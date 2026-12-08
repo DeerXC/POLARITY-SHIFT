@@ -8,14 +8,13 @@
 
 namespace Meta
 {
-const ComboInfo COMBOS[COMBO_COUNT] = {
-    {Mod::Id::Siphon, Mod::Id::Pulse, "GRAVITY WELL", "PULSE REACHES TWICE AS FAR AND GIVES UP TO 50% MORE ENERGY", "gravity_well"},
-    {Mod::Id::Echo, Mod::Id::Ember, "THUNDERSTORM", "THE FIRE CALLS LIGHTNING: AN ARC EVERY 0.5 S, HARDER ON BURNING ENEMIES", "thunderstorm"},
-    {Mod::Id::Overflow, Mod::Id::Twin, "POISED", "THE HALF BEAM USES THE STORED BULLETS TOO, BUT SPENDS ONLY HALF", "poised"},
-    {Mod::Id::Momentum, Mod::Id::Afterglow, "COMBO", "THE END OF THE BEAM FILLS MOMENTUM, AND IT HOLDS DURING THE AFTERGLOW", "combo"},
-    {Mod::Id::Focus, Mod::Id::Breach, "WEAKPOINT LOCK", "FULL FOCUS: +25% DAMAGE, AND A NEW TARGET KEEPS HALF THE STACKS", "weakpoint_lock"},
-    {Mod::Id::Backwater, Mod::Id::Mend, "UNYIELDING", "UNDER HALF HP: MEND NEEDS NO WAIT AND REPAIRS 50% FASTER", "unyielding"},
-    {Mod::Id::BackupCore, Mod::Id::Deflect, "REVENGE", "THE REVIVE KEEPS HALF A BAR, AND ITS BLAST TAKES WHITE BULLETS TOO", "revenge"}};
+const ComboInfo COMBOS[COMBO_COUNT] = {{Mod::Id::Siphon, Mod::Id::Pulse, "GRAVITY WELL", "PULSE REACHES TWICE AS FAR AND GIVES UP TO 50% MORE ENERGY", "gravity_well"},
+                                       {Mod::Id::Echo, Mod::Id::Ember, "THUNDERSTORM", "THE FIRE CALLS LIGHTNING: AN ARC EVERY 0.5 S, HARDER ON BURNING ENEMIES", "thunderstorm"},
+                                       {Mod::Id::Overflow, Mod::Id::Twin, "POISED", "THE HALF BEAM USES THE STORED BULLETS TOO, BUT SPENDS ONLY HALF", "poised"},
+                                       {Mod::Id::Momentum, Mod::Id::Afterglow, "COMBO", "THE END OF THE BEAM FILLS MOMENTUM, AND IT HOLDS DURING THE AFTERGLOW", "combo"},
+                                       {Mod::Id::Focus, Mod::Id::Breach, "WEAKPOINT LOCK", "FULL FOCUS: +25% DAMAGE, AND A NEW TARGET KEEPS HALF THE STACKS", "weakpoint_lock"},
+                                       {Mod::Id::Backwater, Mod::Id::Mend, "UNYIELDING", "UNDER HALF HP: MEND NEEDS NO WAIT AND REPAIRS 50% FASTER", "unyielding"},
+                                       {Mod::Id::BackupCore, Mod::Id::Deflect, "REVENGE", "THE REVIVE KEEPS HALF A BAR, AND ITS BLAST TAKES WHITE BULLETS TOO", "revenge"}};
 
 struct SaveData
 {
@@ -34,7 +33,7 @@ struct SaveData
     bool tacticOwned[Mod::TACTIC_COUNT] = {};
     int tactic = -1;                         // the tactic that the ship takes into a run, -1 = none
     int talentLevel[Mod::TALENT_COUNT] = {}; // 0 = not bought
-    int overloadBreaks = 0;    // overloads of the boss that the player has broken (the HUD explains the break until it is known)
+    int overloadBreaks = 0;                  // overloads of the boss that the player has broken (the HUD explains the break until it is known)
     bool comboFound[COMBO_COUNT] = {};
 };
 
@@ -579,7 +578,6 @@ int DiscoverNew(const bool owned[], int found[], int capacity)
     int count = 0;
     for (int i = 0; i < COMBO_COUNT; ++i)
     {
-
         if (g_Save.comboFound[i] || !ComboOwned(owned, i)) continue;
         g_Save.comboFound[i] = true;
         if (count < capacity) found[count] = i;
@@ -618,7 +616,3 @@ std::string LastModules()
     return g_Save.lastModules;
 }
 }
-
-
-
-

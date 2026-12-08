@@ -21,7 +21,7 @@ ComPtr<ID3D11RenderTargetView> g_RenderTargetView;
 
 int g_BackBufferWidth = 1280;
 int g_BackBufferHeight = 720;
-int g_RenderWidth = 0;  // the size of the picture of the world (0 = the game rectangle): see SetRenderSize
+int g_RenderWidth = 0; // the size of the picture of the world (0 = the game rectangle): see SetRenderSize
 int g_RenderHeight = 0;
 
 bool CreateRenderTarget(int width, int height)
@@ -33,8 +33,7 @@ bool CreateRenderTarget(int width, int height)
 
     ComPtr<ID3D11Texture2D> backBuffer;
 
-    const HRESULT getBufferResult =
-        g_SwapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), reinterpret_cast<void**>(backBuffer.GetAddressOf()));
+    const HRESULT getBufferResult = g_SwapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), reinterpret_cast<void**>(backBuffer.GetAddressOf()));
 
     if (FAILED(getBufferResult))
     {
@@ -43,8 +42,7 @@ bool CreateRenderTarget(int width, int height)
         return false;
     }
 
-    const HRESULT renderTargetResult =
-        g_Device->CreateRenderTargetView(backBuffer.Get(), nullptr, g_RenderTargetView.GetAddressOf());
+    const HRESULT renderTargetResult = g_Device->CreateRenderTargetView(backBuffer.Get(), nullptr, g_RenderTargetView.GetAddressOf());
 
     if (FAILED(renderTargetResult))
     {
@@ -100,8 +98,7 @@ ComPtr<IDXGIAdapter1> PickHighPerformanceAdapter()
     for (UINT index = 0;; ++index)
     {
         ComPtr<IDXGIAdapter1> adapter;
-        if (FAILED(factory6->EnumAdapterByGpuPreference(index, DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE,
-                                                         IID_PPV_ARGS(adapter.GetAddressOf()))))
+        if (FAILED(factory6->EnumAdapterByGpuPreference(index, DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE, IID_PPV_ARGS(adapter.GetAddressOf()))))
         {
             break;
         }
@@ -185,20 +182,18 @@ bool Initialize(HWND hWnd, int width, int height)
         HRESULT result = E_FAIL;
         if (adapter.Get() != nullptr)
         {
-            result = D3D11CreateDeviceAndSwapChain(adapter.Get(), D3D_DRIVER_TYPE_UNKNOWN, nullptr, D3D11_CREATE_DEVICE_BGRA_SUPPORT,
-                                                   featureLevels, ARRAYSIZE(featureLevels), D3D11_SDK_VERSION, &desc,
-                                                   g_SwapChain.ReleaseAndGetAddressOf(), g_Device.ReleaseAndGetAddressOf(),
-                                                   &createdFeatureLevel, g_Context.ReleaseAndGetAddressOf());
+            result = D3D11CreateDeviceAndSwapChain(adapter.Get(), D3D_DRIVER_TYPE_UNKNOWN, nullptr, D3D11_CREATE_DEVICE_BGRA_SUPPORT, featureLevels, ARRAYSIZE(featureLevels),
+                                                   D3D11_SDK_VERSION, &desc, g_SwapChain.ReleaseAndGetAddressOf(), g_Device.ReleaseAndGetAddressOf(), &createdFeatureLevel,
+                                                   g_Context.ReleaseAndGetAddressOf());
         }
         if (FAILED(result))
         {
             g_SwapChain.Reset();
             g_Device.Reset();
             g_Context.Reset();
-            result = D3D11CreateDeviceAndSwapChain(nullptr, D3D_DRIVER_TYPE_HARDWARE, nullptr, D3D11_CREATE_DEVICE_BGRA_SUPPORT,
-                                                   featureLevels, ARRAYSIZE(featureLevels), D3D11_SDK_VERSION, &desc,
-                                                   g_SwapChain.ReleaseAndGetAddressOf(), g_Device.ReleaseAndGetAddressOf(),
-                                                   &createdFeatureLevel, g_Context.ReleaseAndGetAddressOf());
+            result = D3D11CreateDeviceAndSwapChain(nullptr, D3D_DRIVER_TYPE_HARDWARE, nullptr, D3D11_CREATE_DEVICE_BGRA_SUPPORT, featureLevels, ARRAYSIZE(featureLevels),
+                                                   D3D11_SDK_VERSION, &desc, g_SwapChain.ReleaseAndGetAddressOf(), g_Device.ReleaseAndGetAddressOf(), &createdFeatureLevel,
+                                                   g_Context.ReleaseAndGetAddressOf());
         }
         return result;
     };
@@ -255,8 +250,7 @@ bool Resize(int width, int height)
 
     g_RenderTargetView.Reset();
 
-    const HRESULT resizeResult =
-        g_SwapChain->ResizeBuffers(0, static_cast<UINT>(width), static_cast<UINT>(height), DXGI_FORMAT_UNKNOWN, 0);
+    const HRESULT resizeResult = g_SwapChain->ResizeBuffers(0, static_cast<UINT>(width), static_cast<UINT>(height), DXGI_FORMAT_UNKNOWN, 0);
 
     if (FAILED(resizeResult))
     {
@@ -331,8 +325,7 @@ static void CaptureSnapshot()
     }
     D3D11_TEXTURE2D_DESC desc{};
     backBuffer->GetDesc(&desc);
-    if (g_SnapshotTexture == nullptr || g_SnapshotWidth != desc.Width || g_SnapshotHeight != desc.Height
-        || g_SnapshotFormat != desc.Format)
+    if (g_SnapshotTexture == nullptr || g_SnapshotWidth != desc.Width || g_SnapshotHeight != desc.Height || g_SnapshotFormat != desc.Format)
     {
         g_SnapshotSRV.Reset();
         g_SnapshotTexture.Reset();
@@ -453,6 +446,3 @@ bool IsFlipModel()
     return g_FlipModel;
 }
 }
-
-
-

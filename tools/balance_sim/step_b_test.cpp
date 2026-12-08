@@ -44,14 +44,14 @@ static Player MakePlayer(float y = 0.85f)
 
 static void Reset()
 {
-
     GameEnemy::Initialize(GameState::enemies, GameState::ENEMY_MAX, GameState::enemyBullets, GameState::ENEMY_BULLET_MAX);
 }
 
 static int ActiveBullets()
 {
     int n = 0;
-    for (int i = 0; i < GameState::ENEMY_BULLET_MAX; ++i) n += GameState::enemyBullets[i].active ? 1 : 0;
+    for (int i = 0; i < GameState::ENEMY_BULLET_MAX; ++i)
+        n += GameState::enemyBullets[i].active ? 1 : 0;
     return n;
 }
 
@@ -119,7 +119,8 @@ static void TestWaves()
                 e.active = false;
             }
         }
-        for (int i = 0; i < GameState::ENEMY_BULLET_MAX; ++i) GameState::enemyBullets[i].active = false;
+        for (int i = 0; i < GameState::ENEMY_BULLET_MAX; ++i)
+            GameState::enemyBullets[i].active = false;
     }
     Check(GameWave::IsAllFinished(), "the waves end");
     Check(maxWave == GameWave::WAVE_COUNT + 1, "there are exactly five waves (the counter is on 6 when the last one is done: the boss)");
@@ -162,19 +163,23 @@ static void TestMine()
     Check(mine.size > 1.5f && mine.halfWidth > 0.030f, "the mine is big (drawn and hit as such)");
     Check(mine.polarity == Polarity::Red, "the ship is blue: the mine is red (the colour the ship does not have)");
     int mines = 0;
-    for (int k = 0; k < GameState::ENEMY_BULLET_MAX; ++k) mines += (GameState::enemyBullets[k].active && GameState::enemyBullets[k].fuse > 0) ? 1 : 0;
+    for (int k = 0; k < GameState::ENEMY_BULLET_MAX; ++k)
+        mines += (GameState::enemyBullets[k].active && GameState::enemyBullets[k].fuse > 0) ? 1 : 0;
     Check(mines == 2, "two mines bracket the ship");
     // park the heavy out of the way: it must not fire more while the fuse burns
-    for (auto& e : GameState::enemies) e.active = false;
+    for (auto& e : GameState::enemies)
+        e.active = false;
     for (int k = 0; k < GameState::ENEMY_BULLET_MAX; ++k)
         if (k != mineSlot && GameState::enemyBullets[k].active) GameState::enemyBullets[k].active = false;
     const float speed0 = GameState::enemyBullets[mineSlot].speed;
     int fuse = GameState::enemyBullets[mineSlot].fuse;
-    for (int i = 0; i < 20; ++i) Step(player);
+    for (int i = 0; i < 20; ++i)
+        Step(player);
     Check(GameState::enemyBullets[mineSlot].speed < speed0, "it slows down");
     Check(GameState::enemyBullets[mineSlot].fuse < fuse, "the fuse burns");
     Check(ActiveBullets() <= 2, "it has not burst yet");
-    for (int i = 0; i < 400 && GameState::enemyBullets[mineSlot].fuse > 0; ++i) Step(player);
+    for (int i = 0; i < 400 && GameState::enemyBullets[mineSlot].fuse > 0; ++i)
+        Step(player);
     int ring = 0, same = 0;
     for (int k = 0; k < GameState::ENEMY_BULLET_MAX; ++k)
     {
@@ -194,7 +199,8 @@ static Enemy* SpawnEliteAt(EnemyType type, Player& player, int frames)
 {
     Reset();
     GameEnemy::SpawnElite(GameState::enemies, GameState::ENEMY_MAX, type, Polarity::Red, 0.0f, 1);
-    for (int i = 0; i < frames; ++i) Step(player);
+    for (int i = 0; i < frames; ++i)
+        Step(player);
     return Find(type);
 }
 
@@ -210,7 +216,8 @@ static void TestElites()
     GameEnemy::SpawnElite(GameState::enemies, GameState::ENEMY_MAX, EnemyType::Turret, Polarity::Red, 0.0f, 1);
     const Enemy elite = *Find(EnemyType::Turret);
     Check(!plain.elite && !plain.shield, "a plain turret has no shield");
-    Check(elite.elite && elite.shield && elite.maxHp == Balance::ELITE_HP_TURRET * Balance::HP_UNIT && elite.halfWidth > plain.halfWidth, "an elite turret: its life, a shield, a bigger body");
+    Check(elite.elite && elite.shield && elite.maxHp == Balance::ELITE_HP_TURRET * Balance::HP_UNIT && elite.halfWidth > plain.halfWidth,
+          "an elite turret: its life, a shield, a bigger body");
     // a plain shot on the shield does 75 %; the beam breaks it
     Mod::Reset();
     GameState::ResetRun();
@@ -219,7 +226,8 @@ static void TestElites()
     {
         const int hp0 = e->hp;
         Bullet* all = GamePlayerBullet::GetBullets();
-        for (int k = 0; k < GamePlayerBullet::GetBulletCount(); ++k) all[k].active = false;
+        for (int k = 0; k < GamePlayerBullet::GetBulletCount(); ++k)
+            all[k].active = false;
         Bullet& b = all[0];
         b = {};
         b.active = true;
@@ -306,13 +314,15 @@ static void TestElites()
         Check(ch != nullptr, "the elite charger stays on the screen");
         Check(dashes >= 5, "... and dashes again and again (the zigzag: three in a row)");
     }
-    for (int k = 0; k < GameState::ENEMY_BULLET_MAX; ++k) GameState::enemyBullets[k].active = false;
+    for (int k = 0; k < GameState::ENEMY_BULLET_MAX; ++k)
+        GameState::enemyBullets[k].active = false;
 }
 
 static int RivalCount()
 {
     int n = 0;
-    for (auto& e : GameState::enemies) n += (e.active && e.type == EnemyType::Rival) ? 1 : 0;
+    for (auto& e : GameState::enemies)
+        n += (e.active && e.type == EnemyType::Rival) ? 1 : 0;
     return n;
 }
 
@@ -330,7 +340,8 @@ static void RunDuel(Player& player, DuelStats& d)
     for (int i = 0; i < 60 * 150; ++i)
     {
         player.y = 0.85f;
-        for (int k = 0; k < GameState::ENEMY_BULLET_MAX; ++k) GameState::enemyBullets[k].active = false;
+        for (int k = 0; k < GameState::ENEMY_BULLET_MAX; ++k)
+            GameState::enemyBullets[k].active = false;
         Step(player);
         Enemy* a = nullptr;
         Enemy* b = nullptr;
@@ -393,7 +404,10 @@ static void TestRivalTwin()
     for (auto& e : GameState::enemies)
     {
         if (!e.active || e.type != EnemyType::Rival) continue;
-        if (e.rivalRole == 1) wing = &e; else first = &e;
+        if (e.rivalRole == 1)
+            wing = &e;
+        else
+            first = &e;
     }
     Check(first != nullptr && wing != nullptr, "one of them is the first, the other one the twin");
     if (!first || !wing) return;
@@ -406,13 +420,16 @@ static void TestRivalTwin()
     const std::set<int>& moves = d.moves;
     const int* mines = d.mines;
     const int* dashes = d.dashes;
-    std::printf("  (%d steps with both rivals; overlap in %d; mines first/twin %d/%d, dashes first/twin %d/%d; %d kinds of move seen)\n", frames, overlap, mines[0], mines[1], dashes[0], dashes[1], static_cast<int>(moves.size()));
+    std::printf("  (%d steps with both rivals; overlap in %d; mines first/twin %d/%d, dashes first/twin %d/%d; %d kinds of move seen)\n", frames, overlap, mines[0], mines[1],
+                dashes[0], dashes[1], static_cast<int>(moves.size()));
     Check(frames > 6000, "the two rivals keep fighting");
     Check(overlap * 50 < frames, "the two rivals keep apart (overlap in under 2 % of the steps)");
     Check(bothDash == 0, "never two dashes (two lanes) at the same time");
-    Check(moves.count(static_cast<int>(EnemyAttackType::Mine)) && moves.count(static_cast<int>(EnemyAttackType::Homing)), "they use the mines of the heavy and the shots of the turret that follow the ship");
-    Check(moves.count(static_cast<int>(EnemyAttackType::Dash)) && moves.count(static_cast<int>(EnemyAttackType::Needles)) && moves.count(static_cast<int>(EnemyAttackType::HalfRing))
-              && moves.count(static_cast<int>(EnemyAttackType::Ring)) && moves.count(static_cast<int>(EnemyAttackType::Fan)),
+    Check(moves.count(static_cast<int>(EnemyAttackType::Mine)) && moves.count(static_cast<int>(EnemyAttackType::Homing)),
+          "they use the mines of the heavy and the shots of the turret that follow the ship");
+    Check(moves.count(static_cast<int>(EnemyAttackType::Dash)) && moves.count(static_cast<int>(EnemyAttackType::Needles))
+              && moves.count(static_cast<int>(EnemyAttackType::HalfRing)) && moves.count(static_cast<int>(EnemyAttackType::Ring))
+              && moves.count(static_cast<int>(EnemyAttackType::Fan)),
           "... and the charger, the sniper, the half rings, the heavy ring and the fan: all the moves of the elites");
     Enemy* w = nullptr;
     for (auto& e : GameState::enemies)
@@ -422,7 +439,8 @@ static void TestRivalTwin()
         w->hp = 0;
         w->active = false;
     }
-    for (int i = 0; i < 120; ++i) Step(player);
+    for (int i = 0; i < 120; ++i)
+        Step(player);
     Check(RivalCount() == 1, "when one rival falls the other one is alone");
 }
 
@@ -439,7 +457,8 @@ static void TestRivalRoles()
         GameEnemy::SetTwinEnabled(true);
         Player player = MakePlayer(0.0f);
         GameEnemy::Spawn(GameState::enemies, GameState::ENEMY_MAX, EnemyType::Rival, Polarity::Red, 0.0f, 1);
-        for (int i = 0; i < 600 && RivalCount() < 2; ++i) Step(player);
+        for (int i = 0; i < 600 && RivalCount() < 2; ++i)
+            Step(player);
         if (RivalCount() < 2) continue;
         RunDuel(player, sum);
     }
@@ -479,7 +498,8 @@ static void TestAimedRings()
                 if (b.velocityX < 0.0f) ++towards;
             }
         }
-        for (int k = 0; k < GameState::ENEMY_BULLET_MAX; ++k) GameState::enemyBullets[k].active = false;
+        for (int k = 0; k < GameState::ENEMY_BULLET_MAX; ++k)
+            GameState::enemyBullets[k].active = false;
     }
     std::printf("  (%d rings of the heavy; %d of %d bullets fly towards the ship)\n", ringsSeen, towards, total);
     Check(ringsSeen >= 2, "the heavy fires rings");
@@ -518,7 +538,8 @@ static void TestAbsorbEnergy()
     Check(plain >= 5 && plain <= 7, "a plain bullet gives about 6");
     Check(homing >= 2 * plain - 1 && homing <= 2 * plain + 1, "a bullet that follows the ship gives twice that");
     Check(mine >= 3 * plain - 1 && mine <= 3 * plain + 1, "a mine gives three times that");
-    for (int k = 0; k < GameState::ENEMY_BULLET_MAX; ++k) GameState::enemyBullets[k].active = false;
+    for (int k = 0; k < GameState::ENEMY_BULLET_MAX; ++k)
+        GameState::enemyBullets[k].active = false;
 }
 
 // the modules that answer the bodies and the white bullets
@@ -540,10 +561,12 @@ static void TestSurviveModules()
     Check(Mod::ScaleDamageTaken(13, "sniper") == 0, "AEGIS: the shield takes a hit of ANY kind (a coloured bullet) - it took white bullets only, and DEFLECT answers those");
     Check(Mod::ScaleDamageTaken(13, "white_sniper") == 13, "... once: the shield has to recharge (the next hit, a white bullet, goes through)");
     Check(Mod::ScaleDamageTaken(18, "boss_beam_rail_shot") == 18, "... and so does a beam of the boss while it is down");
-    for (int i = 0; i < Balance::AEGIS_ABSORBS; ++i) Mod::OnAbsorb(6.0f);
+    for (int i = 0; i < Balance::AEGIS_ABSORBS; ++i)
+        Mod::OnAbsorb(6.0f);
     Check(Mod::ScaleDamageTaken(18, "boss_beam_rail_shot") == 0, "... after the absorbed bullets it stops a beam of the boss");
     Check(Mod::ScaleDamageTaken(16, "ram") == 16, "... and then a body hit is not stopped (it is recharging again)");
-    for (int i = 0; i < Balance::AEGIS_ABSORBS; ++i) Mod::OnAbsorb(6.0f);
+    for (int i = 0; i < Balance::AEGIS_ABSORBS; ++i)
+        Mod::OnAbsorb(6.0f);
     Check(Mod::ScaleDamageTaken(16, "ram") == 0, "... but a body is, once it is back");
     // deflect
     Mod::Reset();
@@ -576,7 +599,8 @@ static void TestSurviveModules()
     std::printf("  (%d of %d white bullets that grazed the ship were absorbed)\n", absorbed, trials);
     Check(absorbed > trials * 78 / 100 && absorbed < trials * 92 / 100, "DEFLECT: about 85 % of the white bullets that graze the ship are absorbed");
     Check(energyOfAbsorbed >= 16 && energyOfAbsorbed <= 20, "... and each of them gives three times the energy of a plain bullet");
-    for (int k = 0; k < GameState::ENEMY_BULLET_MAX; ++k) GameState::enemyBullets[k].active = false;
+    for (int k = 0; k < GameState::ENEMY_BULLET_MAX; ++k)
+        GameState::enemyBullets[k].active = false;
 }
 
 // the new modules and the tactics (the real Mod:: code; the TACTIC key is SHIFT)
@@ -601,7 +625,8 @@ static void TestModulesAndTactics()
     for (auto& e : GameState::enemies)
         if (e.active) e.x = 0.2f;
     int before = 0;
-    for (auto& e : GameState::enemies) before += e.active ? e.hp : 0;
+    for (auto& e : GameState::enemies)
+        before += e.active ? e.hp : 0;
     int hit = 0;
     Mod::FireEchoArc(GameState::player.x, GameState::player.y);
     int after = 0;
@@ -617,7 +642,8 @@ static void TestModulesAndTactics()
     fresh();
     Mod::Grant(Mod::Id::Overflow);
     GameState::energy = Mod::EnergyMax();
-    for (int i = 0; i < 20; ++i) Mod::OnAbsorb(6.0f);
+    for (int i = 0; i < 20; ++i)
+        Mod::OnAbsorb(6.0f);
     int energy = GameState::energy;
     Check(Mod::BeginBeam(energy) && energy == 0, "a full bar fires a full beam");
     Check(std::fabs(Mod::SpecialDamageMul() - 1.48f) < 0.01f && std::fabs(Mod::BeamDurationScale() - 1.48f) < 0.01f, "OVERFLOW: 12 stored bullets make it 48 % longer and harder");
@@ -627,7 +653,8 @@ static void TestModulesAndTactics()
     Check(!Mod::BeginBeam(energy), "without TWIN half a bar fires nothing");
     Mod::Grant(Mod::Id::Twin);
     energy = Mod::EnergyMax() * 3 / 4;
-    Check(Mod::BeginBeam(energy) && energy == Mod::EnergyMax() / 4 && std::fabs(Mod::BeamDurationScale() - 0.5f) < 0.01f, "TWIN: three quarters of a bar fire a half beam that costs half a bar");
+    Check(Mod::BeginBeam(energy) && energy == Mod::EnergyMax() / 4 && std::fabs(Mod::BeamDurationScale() - 0.5f) < 0.01f,
+          "TWIN: three quarters of a bar fire a half beam that costs half a bar");
     // AFTERGLOW: after the beam the shots hit harder for a while
     fresh();
     Mod::Grant(Mod::Id::Afterglow);
@@ -638,7 +665,8 @@ static void TestModulesAndTactics()
     fresh();
     Mod::Grant(Mod::Id::Focus);
     float m = 1.0f;
-    for (int i = 0; i < 12; ++i) m = Mod::OnShotHit(3);
+    for (int i = 0; i < 12; ++i)
+        m = Mod::OnShotHit(3);
     Check(std::fabs(m - 1.4f) < 0.001f, "FOCUS: ten hits on one target: +40 %");
     Check(std::fabs(Mod::OnShotHit(4) - 1.0f) < 0.001f, "... another target starts again");
     // BACKWATER: under half of the HP the beam needs less
@@ -710,7 +738,8 @@ static void TestModulesAndTactics()
     GameState::energy = 0;
     Mod::UpdateZones();
     Check(!b.active && GameState::energy > 0, "... it absorbs a bullet of its colour and gives energy");
-    for (int k = 0; k < GameState::ENEMY_BULLET_MAX; ++k) GameState::enemyBullets[k].active = false;
+    for (int k = 0; k < GameState::ENEMY_BULLET_MAX; ++k)
+        GameState::enemyBullets[k].active = false;
     Mod::Reset();
 }
 
@@ -752,7 +781,8 @@ static void TestBeamNoShield()
     scout->y = GameState::player.y;
     Combat::CheckPlayerEnemyCollision();
     Check(GameState::playerHp < Mod::MaxHp(), "an enemy that flies into the ship hurts it while the beam is on");
-    for (int k = 0; k < GameState::ENEMY_BULLET_MAX; ++k) GameState::enemyBullets[k].active = false;
+    for (int k = 0; k < GameState::ENEMY_BULLET_MAX; ++k)
+        GameState::enemyBullets[k].active = false;
     Mod::Reset();
 }
 
@@ -771,5 +801,3 @@ int main()
     std::printf(g_Failures == 0 ? "all checks passed\n" : "%d check(s) FAILED\n", g_Failures);
     return g_Failures == 0 ? 0 : 1;
 }
-
-

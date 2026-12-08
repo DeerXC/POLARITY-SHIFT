@@ -21,15 +21,24 @@ int GameSettings::DefaultKey(Action action)
 {
     switch (action)
     {
-    case Action::MoveUp: return 'W';
-    case Action::MoveDown: return 'S';
-    case Action::MoveLeft: return 'A';
-    case Action::MoveRight: return 'D';
-    case Action::Shoot: return VK_SPACE;
-    case Action::Switch: return 'C';
-    case Action::Special: return 'V';
-    case Action::Tactic: return VK_SHIFT;
-    default: return 0;
+    case Action::MoveUp:
+        return 'W';
+    case Action::MoveDown:
+        return 'S';
+    case Action::MoveLeft:
+        return 'A';
+    case Action::MoveRight:
+        return 'D';
+    case Action::Shoot:
+        return VK_SPACE;
+    case Action::Switch:
+        return 'C';
+    case Action::Special:
+        return 'V';
+    case Action::Tactic:
+        return VK_SHIFT;
+    default:
+        return 0;
     }
 }
 
@@ -37,11 +46,16 @@ int GameSettings::DefaultMouseButton(Action action)
 {
     switch (action)
     {
-    case Action::Shoot: return VK_LBUTTON;
-    case Action::Switch: return VK_RBUTTON;
-    case Action::Special: return VK_MBUTTON;
-    case Action::Tactic: return VK_XBUTTON1;
-    default: return 0;
+    case Action::Shoot:
+        return VK_LBUTTON;
+    case Action::Switch:
+        return VK_RBUTTON;
+    case Action::Special:
+        return VK_MBUTTON;
+    case Action::Tactic:
+        return VK_XBUTTON1;
+    default:
+        return 0;
     }
 }
 
@@ -49,11 +63,16 @@ int GameSettings::DefaultPadButton(Action action)
 {
     switch (action)
     {
-    case Action::Shoot: return PadA;
-    case Action::Switch: return PadX;
-    case Action::Special: return PadY;
-    case Action::Tactic: return PadLT;
-    default: return PadNone;
+    case Action::Shoot:
+        return PadA;
+    case Action::Switch:
+        return PadX;
+    case Action::Special:
+        return PadY;
+    case Action::Tactic:
+        return PadLT;
+    default:
+        return PadNone;
     }
 }
 
@@ -72,13 +91,15 @@ GameSettings::Values& GameSettings::Edit()
 void GameSettings::ResetKeys()
 {
     g_Initialized = true;
-    for (int i = 0; i < ACTION_COUNT; ++i) g_Values.keys[i] = DefaultKey(static_cast<Action>(i));
+    for (int i = 0; i < ACTION_COUNT; ++i)
+        g_Values.keys[i] = DefaultKey(static_cast<Action>(i));
 }
 
 void GameSettings::ResetMouse()
 {
     g_Initialized = true;
-    for (int i = 0; i < BUTTON_ACTION_COUNT; ++i) g_Values.mouseButtons[i] = DefaultMouseButton(ButtonAction(i));
+    for (int i = 0; i < BUTTON_ACTION_COUNT; ++i)
+        g_Values.mouseButtons[i] = DefaultMouseButton(ButtonAction(i));
 }
 
 void GameSettings::ResetAudio()
@@ -93,7 +114,8 @@ void GameSettings::ResetAudio()
 void GameSettings::ResetPad()
 {
     g_Initialized = true;
-    for (int i = 0; i < BUTTON_ACTION_COUNT; ++i) g_Values.padButtons[i] = DefaultPadButton(ButtonAction(i));
+    for (int i = 0; i < BUTTON_ACTION_COUNT; ++i)
+        g_Values.padButtons[i] = DefaultPadButton(ButtonAction(i));
     g_Values.vibrationPercent = 60;
     g_Values.deadZonePercent = 22;
     g_Values.padExtraButtons = true;
@@ -134,12 +156,18 @@ std::string GameSettings::MouseButtonName(int vk)
 {
     switch (vk)
     {
-    case VK_LBUTTON: return "LEFT CLICK";
-    case VK_RBUTTON: return "RIGHT CLICK";
-    case VK_MBUTTON: return "MIDDLE CLICK";
-    case VK_XBUTTON1: return "SIDE 1";
-    case VK_XBUTTON2: return "SIDE 2";
-    default: return "NONE";
+    case VK_LBUTTON:
+        return "LEFT CLICK";
+    case VK_RBUTTON:
+        return "RIGHT CLICK";
+    case VK_MBUTTON:
+        return "MIDDLE CLICK";
+    case VK_XBUTTON1:
+        return "SIDE 1";
+    case VK_XBUTTON2:
+        return "SIDE 2";
+    default:
+        return "NONE";
     }
 }
 
@@ -147,17 +175,28 @@ std::string GameSettings::PadButtonName(int padButton)
 {
     switch (padButton)
     {
-    case PadA: return "A";
-    case PadB: return "B";
-    case PadX: return "X";
-    case PadY: return "Y";
-    case PadLB: return "LB";
-    case PadRB: return "RB";
-    case PadLT: return "LT";
-    case PadRT: return "RT";
-    case PadL3: return "L3";
-    case PadR3: return "R3";
-    default: return "NONE";
+    case PadA:
+        return "A";
+    case PadB:
+        return "B";
+    case PadX:
+        return "X";
+    case PadY:
+        return "Y";
+    case PadLB:
+        return "LB";
+    case PadRB:
+        return "RB";
+    case PadLT:
+        return "LT";
+    case PadRT:
+        return "RT";
+    case PadL3:
+        return "L3";
+    case PadR3:
+        return "R3";
+    default:
+        return "NONE";
     }
 }
 
@@ -224,28 +263,54 @@ std::string GameSettings::KeyName(int key)
     if ((key >= 'A' && key <= 'Z') || (key >= '0' && key <= '9')) return std::string(1, static_cast<char>(key));
     switch (key)
     {
-    case VK_SPACE: return "SPACE";
-    case VK_SHIFT: case VK_LSHIFT: case VK_RSHIFT: return "SHIFT";
-    case VK_CONTROL: case VK_LCONTROL: case VK_RCONTROL: return "CTRL";
-    case VK_MENU: return "ALT";
-    case VK_TAB: return "TAB";
-    case VK_CAPITAL: return "CAPS";
-    case VK_LEFT: return "LEFT";
-    case VK_RIGHT: return "RIGHT";
-    case VK_UP: return "UP";
-    case VK_DOWN: return "DOWN";
-    case VK_INSERT: return "INS";
-    case VK_DELETE: return "DEL";
-    case VK_HOME: return "HOME";
-    case VK_END: return "END";
-    case VK_PRIOR: return "PGUP";
-    case VK_NEXT: return "PGDN";
-    case VK_MULTIPLY: return "NUM *";
-    case VK_ADD: return "NUM +";
-    case VK_SUBTRACT: return "NUM -";
-    case VK_DECIMAL: return "NUM .";
-    case VK_DIVIDE: return "NUM /";
-    default: break;
+    case VK_SPACE:
+        return "SPACE";
+    case VK_SHIFT:
+    case VK_LSHIFT:
+    case VK_RSHIFT:
+        return "SHIFT";
+    case VK_CONTROL:
+    case VK_LCONTROL:
+    case VK_RCONTROL:
+        return "CTRL";
+    case VK_MENU:
+        return "ALT";
+    case VK_TAB:
+        return "TAB";
+    case VK_CAPITAL:
+        return "CAPS";
+    case VK_LEFT:
+        return "LEFT";
+    case VK_RIGHT:
+        return "RIGHT";
+    case VK_UP:
+        return "UP";
+    case VK_DOWN:
+        return "DOWN";
+    case VK_INSERT:
+        return "INS";
+    case VK_DELETE:
+        return "DEL";
+    case VK_HOME:
+        return "HOME";
+    case VK_END:
+        return "END";
+    case VK_PRIOR:
+        return "PGUP";
+    case VK_NEXT:
+        return "PGDN";
+    case VK_MULTIPLY:
+        return "NUM *";
+    case VK_ADD:
+        return "NUM +";
+    case VK_SUBTRACT:
+        return "NUM -";
+    case VK_DECIMAL:
+        return "NUM .";
+    case VK_DIVIDE:
+        return "NUM /";
+    default:
+        break;
     }
     if (key >= VK_NUMPAD0 && key <= VK_NUMPAD9) return std::string("NUM ") + static_cast<char>('0' + key - VK_NUMPAD0);
     if (key >= VK_F1 && key <= VK_F12) return "F" + std::to_string(key - VK_F1 + 1);
@@ -255,5 +320,3 @@ std::string GameSettings::KeyName(int key)
     if (scan != 0 && GetKeyNameTextA(static_cast<LONG>(scan << 16), text, sizeof text) > 0) return text;
     return "KEY " + std::to_string(key);
 }
-
-

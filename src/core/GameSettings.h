@@ -59,9 +59,9 @@ enum PadButton
 struct Values
 {
     bool vsync = true;
-    int fpsCap = 0;          // 0 = no cap
-    int shakePercent = 100;  // 0..100: how much the camera shakes
-    int flashPercent = 100;  // 0..100: the white flashes and the colour fringe of hits and cut-ins
+    int fpsCap = 0;         // 0 = no cap
+    int shakePercent = 100; // 0..100: how much the camera shakes
+    int flashPercent = 100; // 0..100: the white flashes and the colour fringe of hits and cut-ins
     bool mouseSteering = true;
     int keys[ACTION_COUNT] = {};
     int mouseButtons[BUTTON_ACTION_COUNT] = {}; // VK_LBUTTON, VK_RBUTTON, VK_MBUTTON, VK_XBUTTON1, VK_XBUTTON2 (0 = none)
@@ -70,10 +70,10 @@ struct Values
     int deadZonePercent = 22;                   // 5..40: the dead zone of the left stick
     bool padExtraButtons = true;                // RT shoots, LB switches, RB fires the beam, B / L3 are the tactic - until the button is bound to another action
     // ---- audio (the volumes of the music and of the effects are in GameRecordData, next to the old settings)
-    int masterPercent = 100;                    // 0..100: the volume of everything
-    int cuePercent = 50;                        // 0..100: CUE EMPHASIS - how much the warnings are lifted and how hard they push the rest down (see GameAudio.cpp)
-    bool heartbeat = true;                      // the heartbeat and the muffled music of a ship that is nearly lost
-    bool muteInBackground = true;               // the sound stops while the window is not in front
+    int masterPercent = 100;      // 0..100: the volume of everything
+    int cuePercent = 50;          // 0..100: CUE EMPHASIS - how much the warnings are lifted and how hard they push the rest down (see GameAudio.cpp)
+    bool heartbeat = true;        // the heartbeat and the muffled music of a ship that is nearly lost
+    bool muteInBackground = true; // the sound stops while the window is not in front
 };
 
 constexpr int FPS_CAP_COUNT = 7;
@@ -100,7 +100,7 @@ void BindMouseButton(Action action, int vk);
 void BindPadButton(Action action, int padButton);
 // The name of a key as the player reads it: "A", "SPACE", "LEFT", "SHIFT", "F5", "NUM 4" ...
 std::string KeyName(int key);
-std::string MouseButtonName(int vk);    // "LEFT CLICK", "RIGHT CLICK", "MIDDLE CLICK", "SIDE 1", "SIDE 2"
+std::string MouseButtonName(int vk);      // "LEFT CLICK", "RIGHT CLICK", "MIDDLE CLICK", "SIDE 1", "SIDE 2"
 std::string PadButtonName(int padButton); // "A", "LB", "RT", "L STICK CLICK" ...
 // The step of a percent setting for LEFT / RIGHT.
 inline int StepPercent(int value, int direction)
@@ -115,5 +115,3 @@ inline int StepDeadZone(int value, int direction)
     return value < 5 ? 5 : (value > 40 ? 40 : value);
 }
 }
-
-

@@ -250,14 +250,29 @@ void DrawSynergyDemo(int combo, float x, float y, float w, float h, int frame)
     const D::Scene s = D::Begin(x, y, w, h, frame, LOOP);
     switch (combo)
     {
-    case 0: GravityWell(s); break;
-    case 1: Thunderstorm(s); break;
-    case 2: Poised(s); break;
-    case 3: ComboScene(s); break;
-    case 4: WeakpointLock(s); break;
-    case 5: Unyielding(s); break;
-    case 6: Revenge(s); break;
-    default: break;
+    case 0:
+        GravityWell(s);
+        break;
+    case 1:
+        Thunderstorm(s);
+        break;
+    case 2:
+        Poised(s);
+        break;
+    case 3:
+        ComboScene(s);
+        break;
+    case 4:
+        WeakpointLock(s);
+        break;
+    case 5:
+        Unyielding(s);
+        break;
+    case 6:
+        Revenge(s);
+        break;
+    default:
+        break;
     }
 }
 }

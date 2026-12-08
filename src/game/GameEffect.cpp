@@ -158,8 +158,8 @@ void DrawExplosion(const ExplosionEffect& effect)
             if ((i + effect.seed) % 5 == 0) continue; // (gaps: the ring is cut)
             const float a0 = TWO_PI * static_cast<float>(i) / SEG + static_cast<float>(effect.seed) * 0.37f;
             const float a1 = a0 + TWO_PI / SEG * 0.72f;
-            GameVfx::DrawBar(effect.x + std::cos(a0) * rad, effect.y + std::sin(a0) * rad / ASPECT, effect.x + std::cos(a1) * rad,
-                             effect.y + std::sin(a1) * rad / ASPECT, th, 1.0f, 1.0f, 1.0f, life * life * 0.85f);
+            GameVfx::DrawBar(effect.x + std::cos(a0) * rad, effect.y + std::sin(a0) * rad / ASPECT, effect.x + std::cos(a1) * rad, effect.y + std::sin(a1) * rad / ASPECT, th, 1.0f,
+                             1.0f, 1.0f, life * life * 0.85f);
         }
     }
     // 3. (the hull no longer breaks into dark plates: the debris of the game is CRYSTALS, see SpawnCrystals - EnemyArt::OnDeath throws them)
@@ -195,15 +195,15 @@ void DrawAbsorb(const AbsorbEffect& effect)
     {
         const float a0 = turn + 1.5707963f * static_cast<float>(i);
         const float a1 = a0 + 1.0f;
-        GameVfx::DrawBar(effect.x + std::cos(a0) * rad, effect.y + std::sin(a0) * rad / ASPECT, effect.x + std::cos(a1) * rad, effect.y + std::sin(a1) * rad / ASPECT,
-                         0.0040f, r, g, b, Clamp01(progress * 4.0f) * life);
+        GameVfx::DrawBar(effect.x + std::cos(a0) * rad, effect.y + std::sin(a0) * rad / ASPECT, effect.x + std::cos(a1) * rad, effect.y + std::sin(a1) * rad / ASPECT, 0.0040f, r,
+                         g, b, Clamp01(progress * 4.0f) * life);
     }
     for (int i = 0; i < 4; ++i)
     {
         const float a = turn * 0.5f + 1.5707963f * static_cast<float>(i) + 0.7854f;
         const float d0 = rad * 1.25f, d1 = rad * 0.55f;
-        GameVfx::DrawBar(effect.x + std::cos(a) * d0, effect.y + std::sin(a) * d0 / ASPECT, effect.x + std::cos(a) * d1, effect.y + std::sin(a) * d1 / ASPECT,
-                         0.0022f, 1.0f, 1.0f, 1.0f, life * 0.8f);
+        GameVfx::DrawBar(effect.x + std::cos(a) * d0, effect.y + std::sin(a) * d0 / ASPECT, effect.x + std::cos(a) * d1, effect.y + std::sin(a) * d1 / ASPECT, 0.0022f, 1.0f, 1.0f,
+                         1.0f, life * 0.8f);
     }
     if (progress > 0.45f)
     {
@@ -229,8 +229,8 @@ void DrawHit(const HitEffect& effect)
         const float angle = 3.1415926f + (random - 0.5f) * 2.0f;
         const float d0 = (0.008f + eased * 0.050f * (0.6f + random * 0.8f)) * scale;
         const float d1 = d0 + (0.026f * life + 0.004f) * scale;
-        GameVfx::DrawBar(effect.x + std::cos(angle) * d0, effect.y + std::sin(angle) * d0 / ASPECT, effect.x + std::cos(angle) * d1,
-                         effect.y + std::sin(angle) * d1 / ASPECT, 0.0028f, 1.0f, 1.0f, 1.0f, life);
+        GameVfx::DrawBar(effect.x + std::cos(angle) * d0, effect.y + std::sin(angle) * d0 / ASPECT, effect.x + std::cos(angle) * d1, effect.y + std::sin(angle) * d1 / ASPECT,
+                         0.0028f, 1.0f, 1.0f, 1.0f, life);
     }
 }
 
@@ -384,8 +384,7 @@ void GameEffect::SpawnShieldBreak(float x, float y, float radius)
     effect->seed = ++g_SeedCounter;
 }
 
-void GameEffect::SpawnCrystals(float x, float y, int count, float size, CrystalTint tint, float baseAngle, float spread, float speedLow, float speedHigh,
-                               int lifeLow, int lifeHigh)
+void GameEffect::SpawnCrystals(float x, float y, int count, float size, CrystalTint tint, float baseAngle, float spread, float speedLow, float speedHigh, int lifeLow, int lifeHigh)
 {
     for (int i = 0; i < count; ++i)
     {
@@ -538,8 +537,3 @@ void GameEffect::Draw()
     for (const auto& c : g_Crystals)
         if (c.active) DrawCrystal(c);
 }
-
-
-
-
-

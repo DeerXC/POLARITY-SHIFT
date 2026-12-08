@@ -21,9 +21,9 @@ struct Rgb
 
 struct Palette
 {
-    Rgb core;  // the hot line in the middle (white)
-    Rgb body;  // the sheath round it
-    Rgb aura;  // the soft glow outside the sheath
+    Rgb core;    // the hot line in the middle (white)
+    Rgb body;    // the sheath round it
+    Rgb aura;    // the soft glow outside the sheath
     Rgb strandA; // the two strands that braid round the core, and the two rails: one colour each (the seam of the game: red above, blue below)
     Rgb strandB;
 };

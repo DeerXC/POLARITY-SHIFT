@@ -36,7 +36,5 @@ void DrawUnder(const Player& player, int playerHp, int invincibleTimer);
 float GetHurtHalfWidth(const Player& player);
 float GetHurtHalfHeight(const Player& player);
 void GetMoveInput(float& x, float& y); // the move of the last step (-1..1 each; the tactic DASH goes this way)
-void ClampToScreen(Player& player);   // keeps the ship on the screen
+void ClampToScreen(Player& player);    // keeps the ship on the screen
 }
-
-

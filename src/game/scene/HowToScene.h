@@ -8,4 +8,3 @@ void Open(); // always opens on the BASICS page
 void Update();
 void Draw();
 }
-

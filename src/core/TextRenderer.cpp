@@ -122,7 +122,7 @@ std::wstring GetExecutableDirectory()
 // Windows without it they are registered with GDI (FR_PRIVATE) and found in the system collection, as before. Every family has fallbacks,
 // down to the fonts of Windows itself, so a missing file never leaves the text blank.
 ComPtr<IDWriteFontCollection> g_FontCollection; // the private collection (null: the system collection is used)
-std::vector<std::wstring> g_GdiFontPaths;        // files registered with GDI (fallback path), removed in Finalize
+std::vector<std::wstring> g_GdiFontPaths;       // files registered with GDI (fallback path), removed in Finalize
 std::map<int, std::pair<float, float>> g_LineMetricsCache;
 
 // the families in use (resolved once the fonts are loaded)
@@ -236,17 +236,16 @@ void LoadFonts()
 
 void UnloadFonts()
 {
-    for (const std::wstring& path : g_GdiFontPaths) RemoveFontResourceExW(path.c_str(), FR_PRIVATE, nullptr);
+    for (const std::wstring& path : g_GdiFontPaths)
+        RemoveFontResourceExW(path.c_str(), FR_PRIVATE, nullptr);
     g_GdiFontPaths.clear();
     g_FontCollection.Reset();
 }
 
 bool IsCjkCharacter(wchar_t c)
 {
-    return c == 0x00B7 || (c >= 0x2014 && c <= 0x2015) || (c >= 0x2018 && c <= 0x201F) || c == 0x2026
-           || (c >= 0x2E80 && c <= 0x2FDF) || (c >= 0x3000 && c <= 0x30FF) || (c >= 0x3100 && c <= 0x31FF)
-           || (c >= 0x3400 && c <= 0x4DBF) || (c >= 0x4E00 && c <= 0x9FFF) || (c >= 0xFE30 && c <= 0xFE4F)
-           || (c >= 0xFF00 && c <= 0xFFEF);
+    return c == 0x00B7 || (c >= 0x2014 && c <= 0x2015) || (c >= 0x2018 && c <= 0x201F) || c == 0x2026 || (c >= 0x2E80 && c <= 0x2FDF) || (c >= 0x3000 && c <= 0x30FF)
+           || (c >= 0x3100 && c <= 0x31FF) || (c >= 0x3400 && c <= 0x4DBF) || (c >= 0x4E00 && c <= 0x9FFF) || (c >= 0xFE30 && c <= 0xFE4F) || (c >= 0xFF00 && c <= 0xFFEF);
 }
 
 bool IsKenneyX(wchar_t c)
@@ -256,8 +255,7 @@ bool IsKenneyX(wchar_t c)
 
 // Puts a string that contains CJK characters on the same baseline / line height as the Latin font, then switches the CJK runs to the CJK
 // family of the language and the layer (display: heavy text at title size). Strings without CJK characters are left untouched.
-void ApplyCjkFormatting(IDWriteTextLayout* layout, IDWriteTextFormat* baseFormat, const std::wstring& text, float fontSize, int metricsKey, bool bold,
-                        bool display)
+void ApplyCjkFormatting(IDWriteTextLayout* layout, IDWriteTextFormat* baseFormat, const std::wstring& text, float fontSize, int metricsKey, bool bold, bool display)
 {
     if (layout == nullptr || baseFormat == nullptr || g_DWriteFactory == nullptr)
     {
@@ -268,8 +266,10 @@ void ApplyCjkFormatting(IDWriteTextLayout* layout, IDWriteTextFormat* baseFormat
     bool hasX = false;
     for (const wchar_t c : text)
     {
-        if (IsCjkCharacter(c)) hasCjk = true;
-        else if (IsKenneyX(c)) hasX = true;
+        if (IsCjkCharacter(c))
+            hasCjk = true;
+        else if (IsKenneyX(c))
+            hasX = true;
     }
     if (!hasCjk && !hasX)
     {
@@ -311,7 +311,8 @@ void ApplyCjkFormatting(IDWriteTextLayout* layout, IDWriteTextFormat* baseFormat
             continue;
         }
         const UINT32 start = index;
-        while (index < length && IsCjkCharacter(text[index])) index++;
+        while (index < length && IsCjkCharacter(text[index]))
+            index++;
         DWRITE_TEXT_RANGE range{start, index - start};
         layout->SetFontCollection(collection, range);
         layout->SetFontFamilyName(family.c_str(), range);
@@ -451,12 +452,11 @@ bool CreateRenderTarget()
         return false;
     }
 
-    const D2D1_RENDER_TARGET_PROPERTIES properties = D2D1::RenderTargetProperties(
-        D2D1_RENDER_TARGET_TYPE_DEFAULT, D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_IGNORE), 96.0f, 96.0f,
-        D2D1_RENDER_TARGET_USAGE_NONE, D2D1_FEATURE_LEVEL_DEFAULT);
+    const D2D1_RENDER_TARGET_PROPERTIES properties = D2D1::RenderTargetProperties(D2D1_RENDER_TARGET_TYPE_DEFAULT,
+                                                                                  D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_IGNORE), 96.0f, 96.0f,
+                                                                                  D2D1_RENDER_TARGET_USAGE_NONE, D2D1_FEATURE_LEVEL_DEFAULT);
 
-    const HRESULT targetResult =
-        g_D2DFactory->CreateDxgiSurfaceRenderTarget(backBufferSurface.Get(), &properties, g_D2DRenderTarget.GetAddressOf());
+    const HRESULT targetResult = g_D2DFactory->CreateDxgiSurfaceRenderTarget(backBufferSurface.Get(), &properties, g_D2DRenderTarget.GetAddressOf());
 
     if (FAILED(targetResult))
     {
@@ -504,16 +504,15 @@ IDWriteTextFormat* GetTextFormat(float normalizedSize, bool bold)
         fontWeight = DWRITE_FONT_WEIGHT_NORMAL; // (Kenney Future has one weight)
     }
 
-    HRESULT result = g_DWriteFactory->CreateTextFormat(fontFamily, CollectionFor(g_LatinFamily), fontWeight, DWRITE_FONT_STYLE_NORMAL,
-                                                       DWRITE_FONT_STRETCH_NORMAL, fontSize, L"en-us", textFormat.GetAddressOf());
+    HRESULT result = g_DWriteFactory->CreateTextFormat(fontFamily, CollectionFor(g_LatinFamily), fontWeight, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL, fontSize,
+                                                       L"en-us", textFormat.GetAddressOf());
 
     if (FAILED(result) || textFormat == nullptr)
     {
         textFormat.Reset();
 
-        result = g_DWriteFactory->CreateTextFormat(
-            L"Segoe UI", nullptr, bold ? DWRITE_FONT_WEIGHT_BOLD : DWRITE_FONT_WEIGHT_SEMI_BOLD, DWRITE_FONT_STYLE_NORMAL,
-            DWRITE_FONT_STRETCH_NORMAL, fontSize, L"en-us", textFormat.GetAddressOf());
+        result = g_DWriteFactory->CreateTextFormat(L"Segoe UI", nullptr, bold ? DWRITE_FONT_WEIGHT_BOLD : DWRITE_FONT_WEIGHT_SEMI_BOLD, DWRITE_FONT_STYLE_NORMAL,
+                                                   DWRITE_FONT_STRETCH_NORMAL, fontSize, L"en-us", textFormat.GetAddressOf());
     }
 
     if (FAILED(result) || textFormat == nullptr)
@@ -551,8 +550,7 @@ ConvertAlignment(TextAlignment alignment)
     }
 }
 
-IDWriteTextLayout* GetTextLayout(const TextCommand& command, IDWriteTextFormat* textFormat, float fontSize, float layoutWidth,
-                                 float layoutHeight)
+IDWriteTextLayout* GetTextLayout(const TextCommand& command, IDWriteTextFormat* textFormat, float fontSize, float layoutWidth, float layoutHeight)
 {
     std::wstring key = command.text;
     key += L'\x1F';
@@ -584,24 +582,22 @@ IDWriteTextLayout* GetTextLayout(const TextCommand& command, IDWriteTextFormat* 
     }
 
     ComPtr<IDWriteTextLayout> layout;
-    if (FAILED(g_DWriteFactory->CreateTextLayout(command.text.c_str(), static_cast<UINT32>(command.text.length()), textFormat,
-                                                 layoutWidth, layoutHeight, layout.GetAddressOf())))
+    if (FAILED(g_DWriteFactory->CreateTextLayout(command.text.c_str(), static_cast<UINT32>(command.text.length()), textFormat, layoutWidth, layoutHeight, layout.GetAddressOf())))
     {
         return nullptr;
     }
 
     layout->SetTextAlignment(ConvertAlignment(command.style.alignment));
     layout->SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
-    ApplyCjkFormatting(layout.Get(), textFormat, command.text, fontSize, static_cast<int>(std::round(fontSize * 10.0f)) * 2 + (command.style.bold ? 1 : 0),
-                       command.style.bold, IsDisplay(command.style.layer, command.style.bold, command.style.size));
+    ApplyCjkFormatting(layout.Get(), textFormat, command.text, fontSize, static_cast<int>(std::round(fontSize * 10.0f)) * 2 + (command.style.bold ? 1 : 0), command.style.bold,
+                       IsDisplay(command.style.layer, command.style.bold, command.style.size));
 
     return g_LayoutCache.emplace(std::move(key), std::move(layout)).first->second.Get();
 }
 
 void DrawCommand(const TextCommand& command)
 {
-    if (command.text.empty() || g_D2DRenderTarget == nullptr || g_DWriteFactory == nullptr || g_TextBrush == nullptr
-        || g_ShadowBrush == nullptr)
+    if (command.text.empty() || g_D2DRenderTarget == nullptr || g_DWriteFactory == nullptr || g_TextBrush == nullptr || g_ShadowBrush == nullptr)
     {
         return;
     }
@@ -648,14 +644,12 @@ void DrawCommand(const TextCommand& command)
 
         g_ShadowBrush->SetColor(D2D1::ColorF(0.005f, 0.012f, 0.035f, command.style.alpha * 0.72f));
 
-        g_D2DRenderTarget->DrawTextLayout(D2D1::Point2F(pixelX + shadowOffset, pixelY + shadowOffset), textLayout,
-                                          g_ShadowBrush.Get(), D2D1_DRAW_TEXT_OPTIONS_CLIP);
+        g_D2DRenderTarget->DrawTextLayout(D2D1::Point2F(pixelX + shadowOffset, pixelY + shadowOffset), textLayout, g_ShadowBrush.Get(), D2D1_DRAW_TEXT_OPTIONS_CLIP);
     }
 
     g_TextBrush->SetColor(D2D1::ColorF(command.style.red, command.style.green, command.style.blue, command.style.alpha));
 
-    g_D2DRenderTarget->DrawTextLayout(D2D1::Point2F(pixelX, pixelY), textLayout, g_TextBrush.Get(),
-                                      D2D1_DRAW_TEXT_OPTIONS_CLIP);
+    g_D2DRenderTarget->DrawTextLayout(D2D1::Point2F(pixelX, pixelY), textLayout, g_TextBrush.Get(), D2D1_DRAW_TEXT_OPTIONS_CLIP);
 }
 }
 
@@ -675,8 +669,7 @@ bool TextRenderer::Initialize()
         return false;
     }
 
-    const HRESULT dwriteResult = DWriteCreateFactory(DWRITE_FACTORY_TYPE_ISOLATED, __uuidof(IDWriteFactory),
-                                                     reinterpret_cast<IUnknown**>(g_DWriteFactory.GetAddressOf()));
+    const HRESULT dwriteResult = DWriteCreateFactory(DWRITE_FACTORY_TYPE_ISOLATED, __uuidof(IDWriteFactory), reinterpret_cast<IUnknown**>(g_DWriteFactory.GetAddressOf()));
 
     if (FAILED(dwriteResult))
     {
@@ -735,8 +728,7 @@ void TextRenderer::QueueText(const std::string& text, float x, float y, const Te
     g_TextCommands.push_back(std::move(command));
 }
 
-void TextRenderer::QueueText(const std::string& text, float x, float y, float size, float red, float green, float blue,
-                             float alpha)
+void TextRenderer::QueueText(const std::string& text, float x, float y, float size, float red, float green, float blue, float alpha)
 {
     TextStyle style{};
 
@@ -839,10 +831,8 @@ float TextRenderer::MeasureWidth(const std::string& text, float size, bool bold,
     if (format == nullptr) return -1.0f;
     const std::wstring wide = ConvertToWideString(text);
     ComPtr<IDWriteTextLayout> layout;
-    if (FAILED(g_DWriteFactory->CreateTextLayout(wide.c_str(), static_cast<UINT32>(wide.length()), format, 100000.0f, 10000.0f, layout.GetAddressOf())))
-        return -1.0f;
-    ApplyCjkFormatting(layout.Get(), format, wide, fontSize, static_cast<int>(std::round(fontSize * 10.0f)) * 2 + (bold ? 1 : 0), bold,
-                       IsDisplay(layer, bold, size));
+    if (FAILED(g_DWriteFactory->CreateTextLayout(wide.c_str(), static_cast<UINT32>(wide.length()), format, 100000.0f, 10000.0f, layout.GetAddressOf()))) return -1.0f;
+    ApplyCjkFormatting(layout.Get(), format, wide, fontSize, static_cast<int>(std::round(fontSize * 10.0f)) * 2 + (bold ? 1 : 0), bold, IsDisplay(layer, bold, size));
     DWRITE_TEXT_METRICS metrics{};
     if (FAILED(layout->GetMetrics(&metrics))) return -1.0f;
     int gx, gy, gw, gh;
@@ -861,10 +851,7 @@ void TextRenderer::SetFontFamilyOverride(const wchar_t* family)
     g_LayoutCacheOld.clear();
 }
 
- void TextRenderer::SetGlobalAlpha(float alpha)
+void TextRenderer::SetGlobalAlpha(float alpha)
 {
     g_GlobalAlpha = alpha < 0.0f ? 0.0f : (alpha > 1.0f ? 1.0f : alpha);
 }
-
-
-

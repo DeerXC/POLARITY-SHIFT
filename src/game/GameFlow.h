@@ -14,4 +14,3 @@ void StartNewGame(Polarity startPolarity = Polarity::Blue, bool fromTitle = fals
 
 void ReturnToTitle();
 }
-

@@ -157,7 +157,8 @@ void SceneDeflect(const D::Scene& s)
     for (float hit : hits)
     {
         for (int k = 0; k < 2; ++k) // two more bits besides the one that every absorb makes: three in all
-            D::EnergyMote(s, hit + 2.0f + 3.0f * static_cast<float>(k), hit + 12.0f + 3.0f * static_cast<float>(k), sx + 17.0f, cy - 4.0f + 8.0f * static_cast<float>(k) - 4.0f, sx, cy);
+            D::EnergyMote(s, hit + 2.0f + 3.0f * static_cast<float>(k), hit + 12.0f + 3.0f * static_cast<float>(k), sx + 17.0f, cy - 4.0f + 8.0f * static_cast<float>(k) - 4.0f, sx,
+                          cy);
         if (t >= hit && t < hit + 30.0f)
         {
             D::Ring(sx + 17.0f, cy, 6.0f + (t - hit) * 0.9f, 1.6f, A(D::WHITE, s, 1.0f - (t - hit) / 30.0f));
@@ -319,7 +320,9 @@ void SceneBackupCore(const D::Scene& s)
     const float R = blast * 150.0f;
     const float fade = 1.0f - Seg01(t, 120.0f, 140.0f);
     const float ex[2] = {s.x + 200.0f, s.x + 290.0f};
-    for (int i = 0; i < 2; ++i) D::Enemy(ex[i], cy + (i ? 12.0f : -12.0f), D::RED, D::Pulse(t, 56.0f + (ex[i] - cx) / 150.0f * 64.0f, 70.0f + (ex[i] - cx) / 150.0f * 64.0f), s.a * (t > 130.0f ? 0.5f : 1.0f));
+    for (int i = 0; i < 2; ++i)
+        D::Enemy(ex[i], cy + (i ? 12.0f : -12.0f), D::RED, D::Pulse(t, 56.0f + (ex[i] - cx) / 150.0f * 64.0f, 70.0f + (ex[i] - cx) / 150.0f * 64.0f),
+                 s.a * (t > 130.0f ? 0.5f : 1.0f));
     const float ang[8] = {0.4f, -0.5f, 2.6f, -2.4f, 0.0f, 3.1f, -1.2f, 1.4f};
     const float dist[8] = {30.0f, 36.0f, 44.0f, 52.0f, 70.0f, 78.0f, 64.0f, 58.0f};
     for (int i = 0; i < 8; ++i)
@@ -380,7 +383,8 @@ void SceneAegis(const D::Scene& s)
         for (int i = 0; i < 6; ++i)
         {
             const float a = 1.0472f * static_cast<float>(i) + 0.3f;
-            D::Line(sx + std::cos(a) * (20.0f + 16.0f * k), cy + std::sin(a) * (18.0f + 14.0f * k), sx + std::cos(a) * (26.0f + 18.0f * k), cy + std::sin(a) * (23.0f + 16.0f * k), 1.8f, A(D::BLUE, s, 1.0f - k));
+            D::Line(sx + std::cos(a) * (20.0f + 16.0f * k), cy + std::sin(a) * (18.0f + 14.0f * k), sx + std::cos(a) * (26.0f + 18.0f * k), cy + std::sin(a) * (23.0f + 16.0f * k),
+                    1.8f, A(D::BLUE, s, 1.0f - k));
         }
     }
     int charged = 0;
@@ -404,7 +408,8 @@ void SceneMend(const D::Scene& s)
     if (t >= 110.0f) hp = 0.42f + 0.04f * std::floor((t - 110.0f) / 14.0f);
     D::Box(bx, cy - 5.0f, bw, 10.0f, D::Rgba(1.0f, 1.0f, 1.0f, 0.12f * s.a));
     D::Box(bx, cy - 5.0f, bw * hp, 10.0f, A(t >= 16.0f && t < 24.0f ? D::RED : D::GREEN, s, 0.92f));
-    for (int i = 1; i < 10; ++i) D::Line(bx + bw * static_cast<float>(i) / 10.0f, cy - 5.0f, bx + bw * static_cast<float>(i) / 10.0f, cy + 5.0f, 1.0f, A(D::Rgba(0.0f, 0.0f, 0.0f, 1.0f), s, 0.35f));
+    for (int i = 1; i < 10; ++i)
+        D::Line(bx + bw * static_cast<float>(i) / 10.0f, cy - 5.0f, bx + bw * static_cast<float>(i) / 10.0f, cy + 5.0f, 1.0f, A(D::Rgba(0.0f, 0.0f, 0.0f, 1.0f), s, 0.35f));
     if (t >= 16.0f && t < 40.0f) D::Num("-", bx + bw * hp + 12.0f, cy, 16.0f, D::RED, s.a * (1.0f - Seg01(t, 28.0f, 40.0f)));
     const float cx = s.right() - 46.0f;
     D::Ring(cx, cy, 16.0f, 1.0f, A(D::WHITE, s, 0.25f));
@@ -531,7 +536,8 @@ void SceneChargeShot(const D::Scene& s)
         for (int i = 0; i < 6; ++i)
         {
             const float a = 1.0472f * static_cast<float>(i);
-            D::Line(ex + std::cos(a) * (19.0f + 14.0f * k), cy + std::sin(a) * (17.0f + 12.0f * k), ex + std::cos(a) * (25.0f + 16.0f * k), cy + std::sin(a) * (22.0f + 14.0f * k), 1.8f, A(D::GOLD, s, 1.0f - k));
+            D::Line(ex + std::cos(a) * (19.0f + 14.0f * k), cy + std::sin(a) * (17.0f + 12.0f * k), ex + std::cos(a) * (25.0f + 16.0f * k), cy + std::sin(a) * (22.0f + 14.0f * k),
+                    1.8f, A(D::GOLD, s, 1.0f - k));
         }
     }
     if (t >= 26.0f && t < 42.0f) D::Beam(sx + 12.0f, cy, 330.0f * Ease(Seg01(t, 26.0f, 32.0f)), 2.5f, D::WHITE, D::BLUE, s.a * (1.0f - Seg01(t, 36.0f, 42.0f)));
@@ -549,38 +555,75 @@ void DrawModuleDemo(int hangarId, float x, float y, float w, float h, int frame)
     int loop = 200;
     if (tactic)
         loop = hangarId == TACTIC_ID0 + 1 ? 230 : (hangarId == TACTIC_ID0 + 2 ? 210 : 220);
-    else if (hangarId == static_cast<int>(Id::Mend) || hangarId == static_cast<int>(Id::Backwater) || hangarId == static_cast<int>(Id::Focus) || hangarId == static_cast<int>(Id::Aegis))
+    else if (hangarId == static_cast<int>(Id::Mend) || hangarId == static_cast<int>(Id::Backwater) || hangarId == static_cast<int>(Id::Focus)
+             || hangarId == static_cast<int>(Id::Aegis))
         loop = 220;
     const D::Scene s = D::Begin(x, y, w, h, frame, loop);
     if (tactic)
     {
         switch (hangarId - TACTIC_ID0)
         {
-        case 0: SceneDecoy(s); break;
-        case 1: SceneDash(s); break;
-        default: SceneChargeShot(s); break;
+        case 0:
+            SceneDecoy(s);
+            break;
+        case 1:
+            SceneDash(s);
+            break;
+        default:
+            SceneChargeShot(s);
+            break;
         }
         return;
     }
     switch (static_cast<Id>(hangarId))
     {
-    case Id::Siphon: SceneSiphon(s); break;
-    case Id::Echo: SceneEcho(s); break;
-    case Id::Overflow: SceneOverflow(s); break;
-    case Id::Momentum: SceneMomentum(s); break;
-    case Id::Deflect: SceneDeflect(s); break;
-    case Id::Ember: SceneEmber(s); break;
-    case Id::Breach: SceneBreach(s); break;
-    case Id::Twin: SceneTwin(s); break;
-    case Id::Afterglow: SceneAfterglow(s); break;
-    case Id::Focus: SceneFocus(s); break;
-    case Id::BackupCore: SceneBackupCore(s); break;
-    case Id::Pulse: ScenePulse(s); break;
-    case Id::Aegis: SceneAegis(s); break;
-    case Id::Mend: SceneMend(s); break;
-    case Id::Backwater: SceneBackwater(s); break;
-    default: break;
+    case Id::Siphon:
+        SceneSiphon(s);
+        break;
+    case Id::Echo:
+        SceneEcho(s);
+        break;
+    case Id::Overflow:
+        SceneOverflow(s);
+        break;
+    case Id::Momentum:
+        SceneMomentum(s);
+        break;
+    case Id::Deflect:
+        SceneDeflect(s);
+        break;
+    case Id::Ember:
+        SceneEmber(s);
+        break;
+    case Id::Breach:
+        SceneBreach(s);
+        break;
+    case Id::Twin:
+        SceneTwin(s);
+        break;
+    case Id::Afterglow:
+        SceneAfterglow(s);
+        break;
+    case Id::Focus:
+        SceneFocus(s);
+        break;
+    case Id::BackupCore:
+        SceneBackupCore(s);
+        break;
+    case Id::Pulse:
+        ScenePulse(s);
+        break;
+    case Id::Aegis:
+        SceneAegis(s);
+        break;
+    case Id::Mend:
+        SceneMend(s);
+        break;
+    case Id::Backwater:
+        SceneBackwater(s);
+        break;
+    default:
+        break;
     }
 }
 }
-

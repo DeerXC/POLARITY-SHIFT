@@ -51,9 +51,9 @@ extern const Info INFO[COUNT];
 constexpr int TACTIC_COUNT = 3;
 enum class Tactic
 {
-    Decoy,  // drops a decoy that pulls and absorbs the bullets of the colour the ship has
-    Dash,   // a short dash in the direction of the move, invincible while it lasts
-    Charge  // hold to charge a beam, release to fire it; a full charge breaks an overload
+    Decoy, // drops a decoy that pulls and absorbs the bullets of the colour the ship has
+    Dash,  // a short dash in the direction of the move, invincible while it lasts
+    Charge // hold to charge a beam, release to fire it; a full charge breaks an overload
 };
 struct TacticInfo
 {
@@ -72,11 +72,11 @@ constexpr int TALENT_LEVELS = 3;
 constexpr int TALENT_PRICE[TALENT_LEVELS] = {80, 120, 180}; // what level 1 / 2 / 3 costs
 enum class Talent
 {
-    Buffer,  // the invincibility after a hit lasts longer
-    Pierce,  // the piercing beam (and the safe time that comes with it) lasts longer
-    Charge,  // every wave and every phase of the boss starts with some energy
-    Dual,    // red: the gun fires faster, blue: the absorb range is bigger
-    Veteran  // one more reroll on the pick screen per level
+    Buffer, // the invincibility after a hit lasts longer
+    Pierce, // the piercing beam (and the safe time that comes with it) lasts longer
+    Charge, // every wave and every phase of the boss starts with some energy
+    Dual,   // red: the gun fires faster, blue: the absorb range is bigger
+    Veteran // one more reroll on the pick screen per level
 };
 struct TalentInfo
 {
@@ -84,7 +84,7 @@ struct TalentInfo
     const char* gain; // "+" line: the three levels ("+8% / +16% / +25%")
     const char* gain2;
     const char* code; // meta.sav
-    int icon; // cell of the icon atlas
+    int icon;         // cell of the icon atlas
 };
 extern const TalentInfo TALENTS[TALENT_COUNT];
 float TalentValue(Talent talent, int level);
@@ -92,7 +92,7 @@ float TalentValue(Talent talent, int level);
 constexpr int TACTIC_ID0 = COUNT;
 constexpr int TALENT_ID0 = COUNT + TACTIC_COUNT;
 constexpr int HANGAR_ID_COUNT = TALENT_ID0 + TALENT_COUNT; // what a talent gives at a level (0 = not bought): a fraction (0.08 = 8 %) or a count (VETERAN: rerolls)
-extern const char* const VERB_KEY[3]; // Loc keys of the three types
+extern const char* const VERB_KEY[3];                      // Loc keys of the three types
 
 // ---- levels. A module that the ship owns can be upgraded (the pick screen, the forge, the wager) once: level 2.
 // GainAt / CostAt are what the effects multiply their good numbers / costs by. A module takes only a share of the gain of a level (LEVEL_K in ModulesData.cpp).
@@ -119,4 +119,3 @@ struct Headline
 extern const Headline HEADLINE[COUNT];
 float HeadlineValue(Id id, int level);
 }
-

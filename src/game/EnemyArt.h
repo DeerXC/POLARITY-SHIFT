@@ -49,7 +49,7 @@ Pose MakePose(const View& view);
 // the size of the hull picture relative to the hit box of the enemy (the picture is a little larger than the box)
 void VisualScale(EnemyType type, float& widthScale, float& heightScale);
 
-void Reset(); // a new run: no particles
+void Reset();                            // a new run: no particles
 void Update(Enemy enemies[], int count); // once per world step: the particles move, damaged enemies smoke and spark, heavies steam
 
 // drawing, in this order for every enemy: DrawUnder (behind the hull), the hull, DrawGlow (the emissive layer), DrawOver (in front); DrawParticles once at the end
@@ -59,6 +59,7 @@ void DrawOver(const View& view, const Pose& pose);
 void DrawParticles();
 
 // events
-void OnHit(const Enemy& enemy, float hitX, float hitY, bool armourHeld); // a shot of the ship hit it (armourHeld: the shot was of its own colour and an armoured enemy shrugged most of it off)
-void OnDeath(const Enemy& enemy);                                       // it is destroyed: debris, blasts and smoke that fit what it is
+// a shot of the ship hit it (armourHeld: the shot was of its own colour and an armoured enemy shrugged most of it off)
+void OnHit(const Enemy& enemy, float hitX, float hitY, bool armourHeld);
+void OnDeath(const Enemy& enemy); // it is destroyed: debris, blasts and smoke that fit what it is
 }

@@ -4,8 +4,7 @@
 // (Boss label, warnings and the logo keep their bright colours on purpose.)
 namespace
 {
-TextStyle MakeStyle(float size, float red, float green, float blue, float alpha, bool bold, bool shadow, TextAlignment alignment,
-                    float layoutWidth)
+TextStyle MakeStyle(float size, float red, float green, float blue, float alpha, bool bold, bool shadow, TextAlignment alignment, float layoutWidth)
 {
     TextStyle style{};
 
@@ -94,7 +93,3 @@ TextStyle TextTheme::GetStyle(TextRole role)
         return TextStyle{};
     }
 }
-
-
-
-

@@ -10,11 +10,15 @@ std::vector<SubmitLog> g_Submits;
 long long g_Step = 0;
 float g_LimiterLowest = 1.0f;
 
-VoiceImpl* Impl(IXAudio2Voice* v) { return v ? v->impl : nullptr; }
+VoiceImpl* Impl(IXAudio2Voice* v)
+{
+    return v ? v->impl : nullptr;
+}
 
 void Reset()
 {
-    for (VoiceImpl* v : g_Voices) delete v;
+    for (VoiceImpl* v : g_Voices)
+        delete v;
     g_Voices.clear();
     g_Output.clear();
     g_Submits.clear();
@@ -47,9 +51,11 @@ static void DefaultMatrix(unsigned src, unsigned dst, std::vector<float>& m)
 {
     m.assign(static_cast<size_t>(src) * dst, 0.0f);
     if (src == dst)
-        for (unsigned i = 0; i < src; ++i) m[i * dst + i] = 1.0f;
+        for (unsigned i = 0; i < src; ++i)
+            m[i * dst + i] = 1.0f;
     else if (src == 1)
-        for (unsigned d = 0; d < dst; ++d) m[d] = 1.0f;
+        for (unsigned d = 0; d < dst; ++d)
+            m[d] = 1.0f;
 }
 
 static void SendTo(VoiceImpl* from, const float* frames, unsigned fromCh, int n)
@@ -64,7 +70,8 @@ static void SendTo(VoiceImpl* from, const float* frames, unsigned fromCh, int n)
             for (unsigned d = 0; d < 2; ++d)
             {
                 float acc = 0.0f;
-                for (unsigned c = 0; c < fromCh; ++c) acc += frames[static_cast<size_t>(i) * fromCh + c] * s.matrix[fromCh * d + c];
+                for (unsigned c = 0; c < fromCh; ++c)
+                    acc += frames[static_cast<size_t>(i) * fromCh + c] * s.matrix[fromCh * d + c];
                 dst[static_cast<size_t>(i) * 2 + d] += acc;
             }
         }
@@ -97,7 +104,8 @@ static void MixSource(VoiceImpl* v)
             v->finished = true;
             break;
         }
-        for (unsigned c = 0; c < v->channels; ++c) out[static_cast<size_t>(n) * v->channels + c] = Sample(v, v->position, c) * v->volume;
+        for (unsigned c = 0; c < v->channels; ++c)
+            out[static_cast<size_t>(n) * v->channels + c] = Sample(v, v->position, c) * v->volume;
         v->position += stepFrames;
         v->played += stepFrames;
         if (looping && v->position >= v->loopBegin + v->loopLength) v->position = v->loopBegin + std::fmod(v->position - v->loopBegin, static_cast<double>(v->loopLength));
@@ -129,9 +137,11 @@ void Advance(int steps)
         std::stable_sort(submixes.begin(), submixes.end(), [](const VoiceImpl* a, const VoiceImpl* b) { return a->stage < b->stage; });
         for (VoiceImpl* v : submixes)
         {
-            for (float x : v->in) v->peakIn = std::max(v->peakIn, std::fabs(x));
+            for (float x : v->in)
+                v->peakIn = std::max(v->peakIn, std::fabs(x));
             std::vector<float> out = v->in;
-            for (float& x : out) x *= v->volume;
+            for (float& x : out)
+                x *= v->volume;
             if (v->isReverb) continue; // (the reverb itself is not simulated: only what is sent to it is measured)
             if (v->sends.empty() && master != nullptr)
             {
@@ -144,7 +154,8 @@ void Advance(int steps)
         if (master != nullptr)
         {
             std::vector<float> out = master->in;
-            for (float& x : out) x *= master->volume;
+            for (float& x : out)
+                x *= master->volume;
             if (master->limiter != nullptr)
             {
                 XAPO_PROCESS_BUFFER_PARAMETERS in{out.data(), XAPO_BUFFER_VALID, static_cast<UINT32>(STEP_FRAMES)};
@@ -166,7 +177,10 @@ void IXAudio2Voice::GetVoiceDetails(XAUDIO2_VOICE_DETAILS* d)
     d->InputChannels = impl->channels;
     d->InputSampleRate = impl->rate;
 }
-void IXAudio2Voice::DestroyVoice() { if (impl) impl->alive = false; }
+void IXAudio2Voice::DestroyVoice()
+{
+    if (impl) impl->alive = false;
+}
 HRESULT IXAudio2Voice::SetOutputMatrix(IXAudio2Voice* dest, UINT32 src, UINT32 dst, const float* levels, UINT32)
 {
     VoiceImpl* d = Impl(dest);
@@ -183,8 +197,15 @@ HRESULT IXAudio2Voice::SetOutputMatrix(IXAudio2Voice* dest, UINT32 src, UINT32 d
     }
     return E_FAIL; // (a send to a voice that is not in the send list: XAudio2 refuses it, too)
 }
-void IXAudio2Voice::SetVolume(float v, UINT32) { impl->volume = v; }
-HRESULT IXAudio2Voice::SetFilterParameters(const XAUDIO2_FILTER_PARAMETERS* p, UINT32) { impl->filterFrequency = p->Frequency; return S_OK; }
+void IXAudio2Voice::SetVolume(float v, UINT32)
+{
+    impl->volume = v;
+}
+HRESULT IXAudio2Voice::SetFilterParameters(const XAUDIO2_FILTER_PARAMETERS* p, UINT32)
+{
+    impl->filterFrequency = p->Frequency;
+    return S_OK;
+}
 HRESULT IXAudio2Voice::SetEffectChain(const XAUDIO2_EFFECT_CHAIN* chain)
 {
     if (impl->kind == Kind::Master && chain && chain->EffectCount > 0)
@@ -202,10 +223,21 @@ HRESULT IXAudio2Voice::SetEffectChain(const XAUDIO2_EFFECT_CHAIN* chain)
     }
     return S_OK;
 }
-HRESULT IXAudio2Voice::SetEffectParameters(UINT32, const void*, UINT32, UINT32) { return S_OK; }
+HRESULT IXAudio2Voice::SetEffectParameters(UINT32, const void*, UINT32, UINT32)
+{
+    return S_OK;
+}
 
-HRESULT IXAudio2SourceVoice::Start(UINT32, UINT32) { impl->started = true; return S_OK; }
-HRESULT IXAudio2SourceVoice::Stop(UINT32, UINT32) { impl->started = false; return S_OK; }
+HRESULT IXAudio2SourceVoice::Start(UINT32, UINT32)
+{
+    impl->started = true;
+    return S_OK;
+}
+HRESULT IXAudio2SourceVoice::Stop(UINT32, UINT32)
+{
+    impl->started = false;
+    return S_OK;
+}
 HRESULT IXAudio2SourceVoice::SubmitSourceBuffer(const XAUDIO2_BUFFER* b, const void*)
 {
     impl->data = b->pAudioData;
@@ -236,7 +268,11 @@ HRESULT IXAudio2SourceVoice::FlushSourceBuffers()
     impl->played = 0.0;
     return S_OK;
 }
-HRESULT IXAudio2SourceVoice::SetFrequencyRatio(float r, UINT32) { impl->ratio = r; return S_OK; }
+HRESULT IXAudio2SourceVoice::SetFrequencyRatio(float r, UINT32)
+{
+    impl->ratio = r;
+    return S_OK;
+}
 void IXAudio2SourceVoice::GetState(XAUDIO2_VOICE_STATE* s, UINT32)
 {
     s->pCurrentBufferContext = nullptr;
@@ -244,7 +280,8 @@ void IXAudio2SourceVoice::GetState(XAUDIO2_VOICE_STATE* s, UINT32)
     s->SamplesPlayed = static_cast<UINT64>(impl->played);
 }
 
-HRESULT IXAudio2::CreateSourceVoice(IXAudio2SourceVoice** v, const WAVEFORMATEX* f, UINT32, float, IXAudio2VoiceCallback*, const XAUDIO2_VOICE_SENDS* sends, const XAUDIO2_EFFECT_CHAIN*)
+HRESULT IXAudio2::CreateSourceVoice(IXAudio2SourceVoice** v, const WAVEFORMATEX* f, UINT32, float, IXAudio2VoiceCallback*, const XAUDIO2_VOICE_SENDS* sends,
+                                    const XAUDIO2_EFFECT_CHAIN*)
 {
     VoiceImpl* impl = NewVoice(Kind::Source, f->nChannels, f->nSamplesPerSec, 0, sends);
     auto* api = new IXAudio2SourceVoice();
@@ -279,11 +316,26 @@ HRESULT IXAudio2::CreateMasteringVoice(IXAudio2MasteringVoice** v, UINT32, UINT3
     *v = api;
     return S_OK;
 }
-HRESULT IXAudio2::StartEngine() { return S_OK; }
-HRESULT IXAudio2::RegisterForCallbacks(IXAudio2EngineCallback*) { return S_OK; }
+HRESULT IXAudio2::StartEngine()
+{
+    return S_OK;
+}
+HRESULT IXAudio2::RegisterForCallbacks(IXAudio2EngineCallback*)
+{
+    return S_OK;
+}
 void IXAudio2::UnregisterForCallbacks(IXAudio2EngineCallback*) {}
 void IXAudio2::StopEngine() {}
-HRESULT IXAudio2::CommitChanges(UINT32) { return S_OK; }
-ULONG IXAudio2::Release() { return 0; }
-HRESULT XAudio2Create(IXAudio2** pp, UINT32, UINT32) { *pp = new IXAudio2(); return S_OK; }
-
+HRESULT IXAudio2::CommitChanges(UINT32)
+{
+    return S_OK;
+}
+ULONG IXAudio2::Release()
+{
+    return 0;
+}
+HRESULT XAudio2Create(IXAudio2** pp, UINT32, UINT32)
+{
+    *pp = new IXAudio2();
+    return S_OK;
+}

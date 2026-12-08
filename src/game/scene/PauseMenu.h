@@ -11,4 +11,3 @@ void Draw();
 // Closed, first row selected (new run, back to title).
 void Reset();
 }
-

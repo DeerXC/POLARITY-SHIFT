@@ -82,5 +82,3 @@ void Apply()
     Renderer2D_SetCameraOffset(SHAKE_PATTERN_X[patternIndex] * currentStrength, SHAKE_PATTERN_Y[patternIndex] * currentStrength);
 }
 }
-
-

@@ -48,8 +48,7 @@ void BeginFrame();
 // ---- selection -------------------------------------------------------------------------------------------------------
 // When the mouse moves and is over no row, the highlight is cleared: a menu only shows a highlight for what the mouse (or a key) points at.
 // holdSelection = the mouse is over something that belongs to the highlighted row (the mode selector next to START GAME).
-int UpdateMenu(int& selected, int count, int hovered, bool horizontal = false, GameSound moveSound = GameSound::MenuMove,
-               bool holdSelection = false);
+int UpdateMenu(int& selected, int count, int hovered, bool horizontal = false, GameSound moveSound = GameSound::MenuMove, bool holdSelection = false);
 
 // ---- rows ------------------------------------------------------------------------------------------------------------
 // flat = Persona style: no frame behind the row at rest, only a hairline; the highlight is still the plate that slides in.
@@ -111,11 +110,10 @@ void RowMark(float cx, float cy, float lit, float alpha, bool danger = false);
 // INSIDE its top left corner; a slanted tab (SelectTab) has the whole plate as its cursor.
 void SelectTab(float x, float y, float w, float h, float alpha, float offset = 5.0f);
 void SelectTile(float x, float y, float w, float h, float alpha, bool mark = true);
-void SectionTitle(const std::string& text, float x, float y, float width, float alpha);       // seam diamond + heavy label + glass line
-void SeamGauge(float x, float cy, float width, float rate, float alpha, bool lit);             // slanted cells, a seam diamond knob
+void SectionTitle(const std::string& text, float x, float y, float width, float alpha);          // seam diamond + heavy label + glass line
+void SeamGauge(float x, float cy, float width, float rate, float alpha, bool lit);               // slanted cells, a seam diamond knob
 void ValueTag(const std::string& text, float cx, float cy, float fontPx, float alpha, bool lit); // the value of a setting
-void DrawHeavyText(const std::string& text, float x, float y, float fontPx, UiKit::Color c, TextAlignment align = TextAlignment::Left,
-                   float boxWidth = 900.0f);
+void DrawHeavyText(const std::string& text, float x, float y, float fontPx, UiKit::Color c, TextAlignment align = TextAlignment::Left, float boxWidth = 900.0f);
 float EaseOut(float t);
 float Clamp01(float v);
 
@@ -131,8 +129,8 @@ void SetRowExit(float leftPx, float alpha);
 float RowShift(float topNormalized); // x offset in normalized units (<= 0)
 float RowAlpha(float topNormalized); // 0..1
 
-void DrawCutText(const std::string& text, float x, float y, float fontPx, UiKit::Color offsetColor, float offsetPx, float alpha,
-                 TextAlignment align = TextAlignment::Left, float boxWidth = 900.0f);
+void DrawCutText(const std::string& text, float x, float y, float fontPx, UiKit::Color offsetColor, float offsetPx, float alpha, TextAlignment align = TextAlignment::Left,
+                 float boxWidth = 900.0f);
 
 // ---- result screens (game over / clear) -----------------------------------------------------------------------------
 constexpr float RESULT_MENU_LEFT = -0.90f;
@@ -141,10 +139,3 @@ constexpr float RESULT_MENU_HEIGHT = 0.110f;
 void DrawResultMenuItem(const std::string& text, float centerY, bool isSelected, bool danger);
 bool IsMouseInsideRect(float left, float top, float right, float bottom);
 }
-
-
-
-
-
-
-

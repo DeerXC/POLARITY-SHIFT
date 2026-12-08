@@ -20,10 +20,22 @@ constexpr float PI = 3.1415926535f;
 constexpr float SCREEN_W = 1280.0f;
 constexpr float SCREEN_H = 720.0f;
 
-float ToX(float normalized) { return (normalized + 1.0f) * UiKit::VIRTUAL_W * 0.5f; }
-float ToY(float normalized) { return (1.0f - normalized) * UiKit::VIRTUAL_H * 0.5f; }
-float ToW(float normalized) { return normalized * UiKit::VIRTUAL_W * 0.5f; }
-float ToH(float normalized) { return normalized * UiKit::VIRTUAL_H * 0.5f; }
+float ToX(float normalized)
+{
+    return (normalized + 1.0f) * UiKit::VIRTUAL_W * 0.5f;
+}
+float ToY(float normalized)
+{
+    return (1.0f - normalized) * UiKit::VIRTUAL_H * 0.5f;
+}
+float ToW(float normalized)
+{
+    return normalized * UiKit::VIRTUAL_W * 0.5f;
+}
+float ToH(float normalized)
+{
+    return normalized * UiKit::VIRTUAL_H * 0.5f;
+}
 
 Color WithAlpha(Color c, float a)
 {
@@ -44,8 +56,8 @@ using Clock = std::chrono::steady_clock;
 Clock::time_point g_LastFrameTime{};
 bool g_HasLastFrame = false;
 float g_FixedStep = 0.0f;
-float g_Dt = 1.0f;     // length of the last rendered frame in 60 Hz frames
-long long g_Frame = 0; // rendered frames
+float g_Dt = 1.0f;             // length of the last rendered frame in 60 Hz frames
+long long g_Frame = 0;         // rendered frames
 float g_EntranceTime = 1.0e5f; // frames since the current screen started to build up
 
 // ---- row animation -------------------------------------------------------------------------------------------------
@@ -93,13 +105,13 @@ float g_RowExitA = 1.0f;  // ... and faded by this factor
 // ---- backdrop state --------------------------------------------------------------------------------------------------
 float g_BackdropAmount = 0.0f; // 0 = blue wins, 1 = red wins
 // ---- the cut of the title turns with the polarity of the ship (see WithTitleTilt, UpdateBackdrop) --------------------------------------------
-float g_BackdropSpring = 0.0f;   // 0 = blue ship, 1 = red ship, but driven by a spring: it overshoots and swings back
+float g_BackdropSpring = 0.0f; // 0 = blue ship, 1 = red ship, but driven by a spring: it overshoots and swings back
 float g_BackdropVelocity = 0.0f;
-float g_TitleTilt = 0.0f;        // how much of the turn is applied now (it fades away when the title is left)
+float g_TitleTilt = 0.0f;                // how much of the turn is applied now (it fades away when the title is left)
 constexpr float TITLE_PIVOT_X = 1000.0f; // the ship of the title (TitleScene.cpp: SHIP_X / SHIP_Y): the cut turns around this point
 constexpr float TITLE_PIVOT_Y = 330.0f;
-constexpr float TITLE_TILT = 0.06f;      // radians each side of the neutral angle (3.5 degrees): a lean, not a swing
-constexpr float SPRING_K = 0.10f;        // critically damped (C = 2 sqrt K): it arrives fast and does not overshoot - no toy bounce
+constexpr float TITLE_TILT = 0.06f; // radians each side of the neutral angle (3.5 degrees): a lean, not a swing
+constexpr float SPRING_K = 0.10f;   // critically damped (C = 2 sqrt K): it arrives fast and does not overshoot - no toy bounce
 constexpr float SPRING_C = 0.632f;
 // How far a colour switch pushes the red / blue cut (px along its normal). The title pushes it much further: the shape of the ship's colour is what you see
 constexpr float CUT_SHIFT_PX = 70.0f;
@@ -268,48 +280,107 @@ const Layout LAYOUTS[L_COUNT] = {
     // Title
     {{{{0.2108f, 78.2292f, 1.0000f, 0.0000f}, {-2.1708f, -248.0101f, 1.0000f, 1.0000f}, {-2.1708f, -850.0000f, 0.0000f, 0.0000f}},
       {{0.2108f, 78.2292f, 1.0000f, 0.0000f}, {0.9708f, 248.0101f, 0.0000f, -1.0000f}, {-2.1708f, -850.0000f, 0.0000f, 0.0000f}}},
-     1.0000f, 1.0000f, 1.0000f, 0.0500f, 1.0000f, 0.0000f, 0.0000f, 1.0000f},
+     1.0000f,
+     1.0000f,
+     1.0000f,
+     0.0500f,
+     1.0000f,
+     0.0000f,
+     0.0000f,
+     1.0000f},
     // HowTo
     {{{{0.2108f, -381.0000f, 1.0000f, 0.0000f}, {-2.1708f, 400.0000f, 1.0000f, 0.0000f}, {-2.1708f, -850.0000f, 0.0000f, 0.0000f}},
       {{0.2108f, -381.0000f, 1.0000f, 0.0000f}, {0.9708f, -400.0000f, 0.0000f, 0.0000f}, {-2.1708f, -850.0000f, 0.0000f, 0.0000f}}},
-     0.9200f, 1.0000f, 1.0000f, 0.0450f, 1.0000f, 0.0000f},
+     0.9200f,
+     1.0000f,
+     1.0000f,
+     0.0450f,
+     1.0000f,
+     0.0000f},
     // Records
     {{{{3.3524f, -340.0000f, 1.0000f, 0.0000f}, {-2.1708f, -330.0000f, 1.0000f, 0.0000f}, {-2.1708f, -850.0000f, 0.0000f, 0.0000f}},
       {{3.3524f, -340.0000f, 1.0000f, 0.0000f}, {0.9708f, 330.0000f, 0.0000f, 0.0000f}, {-2.1708f, -850.0000f, 0.0000f, 0.0000f}}},
-     0.9200f, 1.0000f, 1.0000f, 0.0450f, 1.0000f, 0.0000f},
+     0.9200f,
+     1.0000f,
+     1.0000f,
+     0.0450f,
+     1.0000f,
+     0.0000f},
     // Settings
     {{{{0.2108f, -850.0000f, 0.0000f, 0.0000f}, {-2.1708f, 420.0000f, 1.0000f, 0.0000f}, {-2.1708f, -850.0000f, 0.0000f, 0.0000f}},
       {{0.2108f, -850.0000f, 0.0000f, 0.0000f}, {0.9708f, 420.0000f, 1.0000f, 0.0000f}, {-2.1708f, -850.0000f, 0.0000f, 0.0000f}}},
-     0.9500f, 1.0000f, 1.0000f, 0.0400f, 1.0000f, 0.0000f},
+     0.9500f,
+     1.0000f,
+     1.0000f,
+     0.0400f,
+     1.0000f,
+     0.0000f},
     // GameOver
     {{{{0.2108f, -850.0000f, 0.0000f, 0.0000f}, {-2.1708f, -212.8339f, 1.0000f, 1.0000f}, {-2.1708f, -850.0000f, 0.0000f, 0.0000f}},
       {{0.2108f, -850.0000f, 0.0000f, 0.0000f}, {0.9708f, 212.8339f, 0.0000f, -1.0000f}, {-2.1708f, -850.0000f, 0.0000f, 0.0000f}}},
-     0.3600f, 0.5000f, 0.0000f, 0.0350f, 1.1500f, 0.0000f},
+     0.3600f,
+     0.5000f,
+     0.0000f,
+     0.0350f,
+     1.1500f,
+     0.0000f},
     // GameClear
     {{{{0.2108f, -850.0000f, 0.0000f, 0.0000f}, {-2.1708f, 173.7415f, 1.0000f, 1.0000f}, {-2.1708f, -850.0000f, 0.0000f, 0.0000f}},
       {{0.2108f, -850.0000f, 0.0000f, 0.0000f}, {0.9708f, -173.7415f, 0.0000f, -1.0000f}, {-2.1708f, -850.0000f, 0.0000f, 0.0000f}}},
-     0.3600f, 0.5000f, 0.0000f, 0.0350f, 1.1500f, 0.0000f},
+     0.3600f,
+     0.5000f,
+     0.0000f,
+     0.0350f,
+     1.1500f,
+     0.0000f},
     // Play
     {{{{0.2108f, -850.0000f, 0.0000f, 0.0000f}, {-2.1708f, -203.2713f, 1.0000f, 0.0000f}, {-2.1708f, -850.0000f, 0.0000f, 0.0000f}},
       {{0.2108f, -850.0000f, 0.0000f, 0.0000f}, {0.9708f, 203.2713f, 0.0000f, 0.0000f}, {-2.1708f, -850.0000f, 0.0000f, 0.0000f}}},
-     0.0480f, 0.0850f, 0.0000f, 0.0000f, 2.6000f, 0.0000f, 0.0000f, 1.0000f},
+     0.0480f,
+     0.0850f,
+     0.0000f,
+     0.0000f,
+     2.6000f,
+     0.0000f,
+     0.0000f,
+     1.0000f},
     // Hangar
     {{{{0.2108f, -850.0000f, 0.0000f, 0.0000f}, {-2.1708f, 560.0000f, 1.0000f, 0.0000f}, {-2.1708f, -850.0000f, 0.0000f, 0.0000f}},
       {{0.2108f, -850.0000f, 0.0000f, 0.0000f}, {0.9708f, 600.0000f, 1.0000f, 0.0000f}, {-2.1708f, -850.0000f, 0.0000f, 0.0000f}}},
-     1.0000f, 1.0000f, 0.0000f, 0.0000f, 1.0000f, 0.9700f},
-      // None (the starting point of the overlays: both shapes are off the screen)
-      {{{{0.2108f, -850.0000f, 0.0000f, 0.0000f}, {-2.1708f, 900.0000f, 0.0000f, 0.0000f}, {-2.1708f, -850.0000f, 0.0000f, 0.0000f}},
-        {{0.2108f, -850.0000f, 0.0000f, 0.0000f}, {0.9708f, 900.0000f, 0.0000f, 0.0000f}, {-2.1708f, -850.0000f, 0.0000f, 0.0000f}}},
-       0.4600f, 0.5500f, 0.0000f, 0.0000f, 1.0000f, 0.0000f},
-      // Pause
-      {{{{0.2108f, -850.0000f, 0.0000f, 0.0000f}, {-2.1708f, 430.0000f, 1.0000f, 0.0000f}, {-2.1708f, -850.0000f, 0.0000f, 0.0000f}},
-        {{0.2108f, -850.0000f, 0.0000f, 0.0000f}, {0.9708f, 480.0000f, 1.0000f, 0.0000f}, {-2.1708f, -850.0000f, 0.0000f, 0.0000f}}},
-       0.4600f, 0.5500f, 0.0000f, 0.0000f, 1.0000f, 0.0000f},
-      // Pick
-      {{{{0.2108f, -850.0000f, 0.0000f, 0.0000f}, {-2.1708f, 380.0000f, 1.0000f, 0.0000f}, {-2.1708f, -850.0000f, 0.0000f, 0.0000f}},
-        {{0.2108f, -850.0000f, 0.0000f, 0.0000f}, {0.9708f, 420.0000f, 1.0000f, 0.0000f}, {-2.1708f, -850.0000f, 0.0000f, 0.0000f}}},
-       0.9000f, 0.8500f, 0.0000f, 0.0000f, 1.0000f, 0.0000f, 1.0000f}
-};
+     1.0000f,
+     1.0000f,
+     0.0000f,
+     0.0000f,
+     1.0000f,
+     0.9700f},
+    // None (the starting point of the overlays: both shapes are off the screen)
+    {{{{0.2108f, -850.0000f, 0.0000f, 0.0000f}, {-2.1708f, 900.0000f, 0.0000f, 0.0000f}, {-2.1708f, -850.0000f, 0.0000f, 0.0000f}},
+      {{0.2108f, -850.0000f, 0.0000f, 0.0000f}, {0.9708f, 900.0000f, 0.0000f, 0.0000f}, {-2.1708f, -850.0000f, 0.0000f, 0.0000f}}},
+     0.4600f,
+     0.5500f,
+     0.0000f,
+     0.0000f,
+     1.0000f,
+     0.0000f},
+    // Pause
+    {{{{0.2108f, -850.0000f, 0.0000f, 0.0000f}, {-2.1708f, 430.0000f, 1.0000f, 0.0000f}, {-2.1708f, -850.0000f, 0.0000f, 0.0000f}},
+      {{0.2108f, -850.0000f, 0.0000f, 0.0000f}, {0.9708f, 480.0000f, 1.0000f, 0.0000f}, {-2.1708f, -850.0000f, 0.0000f, 0.0000f}}},
+     0.4600f,
+     0.5500f,
+     0.0000f,
+     0.0000f,
+     1.0000f,
+     0.0000f},
+    // Pick
+    {{{{0.2108f, -850.0000f, 0.0000f, 0.0000f}, {-2.1708f, 380.0000f, 1.0000f, 0.0000f}, {-2.1708f, -850.0000f, 0.0000f, 0.0000f}},
+      {{0.2108f, -850.0000f, 0.0000f, 0.0000f}, {0.9708f, 420.0000f, 1.0000f, 0.0000f}, {-2.1708f, -850.0000f, 0.0000f, 0.0000f}}},
+     0.9000f,
+     0.8500f,
+     0.0000f,
+     0.0000f,
+     1.0000f,
+     0.0000f,
+     1.0000f}};
 
 // The field behind the game: flat colour, as quiet as the player wants it (settings: BACKGROUND). Everything else of a layout is a constant.
 float g_PlayFieldAlpha = 0.048f; // (40 %, the default of the setting)
@@ -320,7 +391,7 @@ Layout TargetLayout(int id)
     return l;
 }
 
-constexpr float MORPH_DURATION = 22.0f; // frames one plane needs to reach its place
+constexpr float MORPH_DURATION = 22.0f;                                       // frames one plane needs to reach its place
 constexpr float MORPH_DELAY[2][3] = {{0.0f, 2.0f, 4.0f}, {1.0f, 3.0f, 5.0f}}; // the planes do not start together: the change is not rigid
 constexpr float MORPH_DONE = MORPH_DURATION + 8.0f;
 constexpr float FIELD_REACH = 380.0f; // the colour of a field fades over this distance from its cut
@@ -372,8 +443,8 @@ Layout MixLayout(const Layout& a, const Layout& b, float time)
 // top of a screen (pause, module pick), so an overlay can build itself up while the screen below it keeps its own layout.
 struct Morph
 {
-    Layout cur;           // what is on the screen now
-    Layout from;          // where the running change started
+    Layout cur;  // what is on the screen now
+    Layout from; // where the running change started
     int toId = -1;
     float time = 1.0e5f;
     bool init = false;
@@ -494,10 +565,8 @@ void DrawComposition(const Layout& source, float fade, bool effects)
         {
             const float dist = ref.a * x + ref.b * y + ref.c;
             const float t = (std::max)(0.0f, 1.0f - dist / FIELD_REACH);
-            Color c = blue ? Rgba((std::min)(1.0f, (0.014f + 0.020f * t) * br), (std::min)(1.0f, (0.040f + 0.070f * t) * br),
-                                  (std::min)(1.0f, (0.115f + 0.170f * t) * br), fa)
-                           : Rgba((std::min)(1.0f, (0.10f + 0.20f * t) * br), (std::min)(1.0f, (0.018f + 0.030f * t) * br),
-                                  (std::min)(1.0f, (0.030f + 0.040f * t) * br), fa);
+            Color c = blue ? Rgba((std::min)(1.0f, (0.014f + 0.020f * t) * br), (std::min)(1.0f, (0.040f + 0.070f * t) * br), (std::min)(1.0f, (0.115f + 0.170f * t) * br), fa)
+                           : Rgba((std::min)(1.0f, (0.10f + 0.20f * t) * br), (std::min)(1.0f, (0.018f + 0.030f * t) * br), (std::min)(1.0f, (0.030f + 0.040f * t) * br), fa);
             if (flatK > 0.001f) // the key art: one flat saturated colour per field (the covers of Persona 3 Reload: #E8141C and #10B0F0), no gradient
             {
                 const float fr = blue ? 0.063f : 0.909f, fg = blue ? 0.690f : 0.078f, fb = blue ? 0.941f : 0.110f;
@@ -595,8 +664,7 @@ void DrawComposition(const Layout& source, float fade, bool effects)
                 for (int i = 1; i <= 26; ++i) // lines along the cut
                 {
                     const float out = static_cast<float>(i) * 26.0f;
-                    DrawClipped(Pt{origin.x + nrmIn.x * out, origin.y + nrmIn.y * out}, along, set, 7, 1.0f,
-                                Rgba(0.55f, 0.80f, 1.0f, (i % 4 == 0 ? 0.10f : 0.05f) * surfaceA));
+                    DrawClipped(Pt{origin.x + nrmIn.x * out, origin.y + nrmIn.y * out}, along, set, 7, 1.0f, Rgba(0.55f, 0.80f, 1.0f, (i % 4 == 0 ? 0.10f : 0.05f) * surfaceA));
                 }
                 for (int i = -40; i <= 40; ++i) // and across it, wider apart
                 {
@@ -661,8 +729,8 @@ void DrawComposition(const Layout& source, float fade, bool effects)
     const float rsa = std::sin(rc.theta);
     const float rd = rc.d + rc.follow * shift;
     const Pt cutP{CX + rca * rd, CY + rsa * rd};
-    const Pt dirv{-rsa, rca};     // along the cut
-    const Pt nrm{rca, rsa};       // towards the red side
+    const Pt dirv{-rsa, rca}; // along the cut
+    const Pt nrm{rca, rsa};   // towards the red side
     auto onShape = [&](float x, float y)
     {
         for (int sh = 0; sh < 2; ++sh)
@@ -686,9 +754,9 @@ void DrawComposition(const Layout& source, float fade, bool effects)
             const BuiltShape& b = built[sh];
             if (b.poly.empty()) continue;
             const float peak = 0.075f * L.line;
-            const Plane lo{dirv.x, dirv.y, base - (pos - HALF)};  // along >= pos - HALF
+            const Plane lo{dirv.x, dirv.y, base - (pos - HALF)}; // along >= pos - HALF
             const Plane mid{-dirv.x, -dirv.y, -(base - pos)};    // along <= pos
-            const Plane mid2{dirv.x, dirv.y, base - pos};         // along >= pos
+            const Plane mid2{dirv.x, dirv.y, base - pos};        // along >= pos
             const Plane hi{-dirv.x, -dirv.y, -(base - (pos + HALF))};
             auto sheen = [&](float x, float y)
             {
@@ -742,8 +810,7 @@ void DrawComposition(const Layout& source, float fade, bool effects)
                 // the edge of the blade: the new colour on its own side, hard
                 const Color edge = g_BackdropRed ? Rgba(1.0f, 0.30f, 0.24f, 0.9f * life * L.line) : Rgba(0.30f, 0.66f, 1.0f, 0.9f * life * L.line);
                 const float side = g_BackdropRed ? 6.0f : -6.0f;
-                GameMenuUi::Segment(p0.x + d.x * t0 + nrm.x * side, p0.y + d.y * t0 + nrm.y * side, p0.x + d.x * t1 + nrm.x * side, p0.y + d.y * t1 + nrm.y * side,
-                                    2.0f, edge);
+                GameMenuUi::Segment(p0.x + d.x * t0 + nrm.x * side, p0.y + d.y * t0 + nrm.y * side, p0.x + d.x * t1 + nrm.x * side, p0.y + d.y * t1 + nrm.y * side, 2.0f, edge);
             }
             // a few thin splinters thrown off the cut at the head of the blade (hard, short-lived)
             if (age < 10.0f)
@@ -860,8 +927,8 @@ void GameMenuUi::RowMark(float cx, float cy, float lit, float alpha, bool danger
 {
     if (alpha <= 0.002f) return;
     const float k = EaseOut(Clamp01(lit));
-    const float r = 3.2f + 3.8f * k;                 // 3.2 at rest, 7 when the row is selected
-    const float a = alpha * (0.42f + 0.58f * k);     // dim at rest
+    const float r = 3.2f + 3.8f * k;             // 3.2 at rest, 7 when the row is selected
+    const float a = alpha * (0.42f + 0.58f * k); // dim at rest
     if (!danger)
     {
         SeamDiamond(cx, cy, r, a);
@@ -954,10 +1021,8 @@ int GameMenuUi::UpdateMenu(int& selected, int count, int hovered, bool horizonta
     }
     if (selected >= count) selected = count - 1;
     const int before = selected;
-    const bool previousKey = horizontal ? (GameInput::IsTriggered(VK_LEFT) || GameInput::IsTriggered('A'))
-                                        : (GameInput::IsTriggered(VK_UP) || GameInput::IsTriggered('W'));
-    const bool nextKey = horizontal ? (GameInput::IsTriggered(VK_RIGHT) || GameInput::IsTriggered('D'))
-                                    : (GameInput::IsTriggered(VK_DOWN) || GameInput::IsTriggered('S'));
+    const bool previousKey = horizontal ? (GameInput::IsTriggered(VK_LEFT) || GameInput::IsTriggered('A')) : (GameInput::IsTriggered(VK_UP) || GameInput::IsTriggered('W'));
+    const bool nextKey = horizontal ? (GameInput::IsTriggered(VK_RIGHT) || GameInput::IsTriggered('D')) : (GameInput::IsTriggered(VK_DOWN) || GameInput::IsTriggered('S'));
     if (nextKey)
     {
         selected = selected < 0 ? 0 : (selected + 1) % count;
@@ -1080,8 +1145,7 @@ void PlateOffset(const PlateV2 in[4], float offset, PlateV2 out[4])
     }
 }
 
-void PlateQuad(const PlateV2& a, float alphaA, const PlateV2& b, float alphaB, const PlateV2& c, float alphaC, const PlateV2& d, float alphaD,
-               Color col)
+void PlateQuad(const PlateV2& a, float alphaA, const PlateV2& b, float alphaB, const PlateV2& c, float alphaC, const PlateV2& d, float alphaD, Color col)
 {
     const Renderer2DVertex v[4] = {{UiKit::NX(a.x), UiKit::NY(a.y), col.r, col.g, col.b, col.a * alphaA},
                                    {UiKit::NX(b.x), UiKit::NY(b.y), col.r, col.g, col.b, col.a * alphaB},
@@ -1177,8 +1241,7 @@ void GameMenuUi::DrawHeader(const std::string& title, const std::string& sub, fl
     DrawHeavyText(title, 84.0f + dx, 92.0f, px, Rgba(0.98f, 0.97f, 0.94f, p), TextAlignment::Left, 640.0f);
     SeamRule(84.0f, 138.0f, 300.0f, glide, p);
     if (sub.empty()) return;
-    UiKit::Text(sub, 84.0f + dx, 164.0f, UiKit::FitFontPx(sub, 20.0f, 600.0f, 12.0f), Rgba(0.97f, 0.98f, 1.0f, p),
-                TextAlignment::Left, 660.0f, false);
+    UiKit::Text(sub, 84.0f + dx, 164.0f, UiKit::FitFontPx(sub, 20.0f, 600.0f, 12.0f), Rgba(0.97f, 0.98f, 1.0f, p), TextAlignment::Left, 660.0f, false);
 }
 
 // ---- rows ------------------------------------------------------------------------------------------------------------
@@ -1214,28 +1277,27 @@ void GameMenuUi::DrawRow(float left, float top, float right, float bottom, RowSt
         {
             // Persona style: no frame behind the text, only a hairline under the row (the text sits on the background);
             // the highlight is the plate that slides in below
-            const Color line = danger ? Rgba(1.0f, 0.36f, 0.30f, 0.45f)
-                                      : (style == RowStyle::Important ? Rgba(1.0f, 0.80f, 0.30f, 0.55f) : Rgba(1.0f, 1.0f, 1.0f, 0.24f));
+            const Color line = danger ? Rgba(1.0f, 0.36f, 0.30f, 0.45f) : (style == RowStyle::Important ? Rgba(1.0f, 0.80f, 0.30f, 0.55f) : Rgba(1.0f, 1.0f, 1.0f, 0.24f));
             UiKit::Fill(x + h * 0.5f, y + h - 1.0f, w - h * 0.5f, 1.0f, WithAlpha(line, restA));
         }
         else
-        switch (style)
-        {
-        case RowStyle::Quiet:
-            UiKit::Fill(x + h * 0.5f, y + h - 1.0f, w - h, 1.0f, Rgba(1.0f, 1.0f, 1.0f, 0.10f * restA));
-            break;
-        case RowStyle::Normal:
-        case RowStyle::Selected:
-            PlateLine(x, y, w, h, Rgba(1.0f, 1.0f, 1.0f, 0.22f * restA));
-            break;
-        case RowStyle::Danger:
-        case RowStyle::DangerSelected:
-            PlateLine(x, y, w, h, Rgba(1.0f, 0.36f, 0.30f, 0.55f * restA));
-            break;
-        case RowStyle::Important:
-            PlateLine(x, y, w, h, Rgba(1.0f, 0.80f, 0.30f, 0.55f * restA));
-            break;
-        }
+            switch (style)
+            {
+            case RowStyle::Quiet:
+                UiKit::Fill(x + h * 0.5f, y + h - 1.0f, w - h, 1.0f, Rgba(1.0f, 1.0f, 1.0f, 0.10f * restA));
+                break;
+            case RowStyle::Normal:
+            case RowStyle::Selected:
+                PlateLine(x, y, w, h, Rgba(1.0f, 1.0f, 1.0f, 0.22f * restA));
+                break;
+            case RowStyle::Danger:
+            case RowStyle::DangerSelected:
+                PlateLine(x, y, w, h, Rgba(1.0f, 0.36f, 0.30f, 0.55f * restA));
+                break;
+            case RowStyle::Important:
+                PlateLine(x, y, w, h, Rgba(1.0f, 0.80f, 0.30f, 0.55f * restA));
+                break;
+            }
     }
     // THE MARK: the seam diamond is the CURSOR - it exists only in front of the row that is selected, and slides out to the plate as it arrives. A row at
     // rest has no mark at all (a column of small diamonds in front of every row was noise: it said "here" six times and meant nothing).
@@ -1352,14 +1414,22 @@ int LayoutOf(GameMenuUi::Stage stage)
 {
     switch (stage)
     {
-    case GameMenuUi::Stage::Title: return L_TITLE;
-    case GameMenuUi::Stage::HowTo: return L_HOWTO;
-    case GameMenuUi::Stage::Records: return L_RECORDS;
-    case GameMenuUi::Stage::Settings: return L_SETTINGS;
-    case GameMenuUi::Stage::GameOver: return L_GAMEOVER;
-    case GameMenuUi::Stage::GameClear: return L_GAMECLEAR;
-    case GameMenuUi::Stage::Hangar: return L_HANGAR;
-    default: return L_PLAY;
+    case GameMenuUi::Stage::Title:
+        return L_TITLE;
+    case GameMenuUi::Stage::HowTo:
+        return L_HOWTO;
+    case GameMenuUi::Stage::Records:
+        return L_RECORDS;
+    case GameMenuUi::Stage::Settings:
+        return L_SETTINGS;
+    case GameMenuUi::Stage::GameOver:
+        return L_GAMEOVER;
+    case GameMenuUi::Stage::GameClear:
+        return L_GAMECLEAR;
+    case GameMenuUi::Stage::Hangar:
+        return L_HANGAR;
+    default:
+        return L_PLAY;
     }
 }
 
@@ -1409,9 +1479,8 @@ void GameMenuUi::DrawArrow(float centerX, float centerY, bool left, float alpha)
     const float a = (std::min)(1.0f, alpha);
     const Color c = WithAlpha(left ? SEAM_RED : SEAM_BLUE, a);
     const float tip = left ? x - r : x + r, back = left ? x + r * 0.5f : x - r * 0.5f;
-    const Renderer2DVertex v[3] = {{UiKit::NX(tip), UiKit::NY(y), c.r, c.g, c.b, c.a},
-                                   {UiKit::NX(back), UiKit::NY(y - r), c.r, c.g, c.b, c.a},
-                                   {UiKit::NX(back), UiKit::NY(y + r), c.r, c.g, c.b, c.a}};
+    const Renderer2DVertex v[3] = {
+        {UiKit::NX(tip), UiKit::NY(y), c.r, c.g, c.b, c.a}, {UiKit::NX(back), UiKit::NY(y - r), c.r, c.g, c.b, c.a}, {UiKit::NX(back), UiKit::NY(y + r), c.r, c.g, c.b, c.a}};
     Renderer2D_DrawPolygon(v, 3);
 }
 
@@ -1419,8 +1488,10 @@ void GameMenuUi::Band(float x0, float x1, float cx, float cy, float h, float slo
 {
     if (c.a <= 0.0f || h <= 0.0f) return;
     const float y0 = cy + slope * (x0 - cx), y1 = cy + slope * (x1 - cx);
-    const Renderer2DVertex v[4] = {{UiKit::NX(x0), UiKit::NY(y0 - h * 0.5f), c.r, c.g, c.b, c.a}, {UiKit::NX(x1), UiKit::NY(y1 - h * 0.5f), c.r, c.g, c.b, c.a},
-                                   {UiKit::NX(x1), UiKit::NY(y1 + h * 0.5f), c.r, c.g, c.b, c.a}, {UiKit::NX(x0), UiKit::NY(y0 + h * 0.5f), c.r, c.g, c.b, c.a}};
+    const Renderer2DVertex v[4] = {{UiKit::NX(x0), UiKit::NY(y0 - h * 0.5f), c.r, c.g, c.b, c.a},
+                                   {UiKit::NX(x1), UiKit::NY(y1 - h * 0.5f), c.r, c.g, c.b, c.a},
+                                   {UiKit::NX(x1), UiKit::NY(y1 + h * 0.5f), c.r, c.g, c.b, c.a},
+                                   {UiKit::NX(x0), UiKit::NY(y0 + h * 0.5f), c.r, c.g, c.b, c.a}};
     Renderer2D_DrawPolygon(v, 4);
 }
 
@@ -1540,15 +1611,16 @@ void GameMenuUi::DrawHeavyText(const std::string& text, float x, float y, float 
     style.alignment = align;
     style.layoutWidth = boxWidth / (UiKit::VIRTUAL_W * 0.5f);
     float left = x;
-    if (align == TextAlignment::Center) left -= boxWidth * 0.5f;
-    else if (align == TextAlignment::Right) left -= boxWidth;
+    if (align == TextAlignment::Center)
+        left -= boxWidth * 0.5f;
+    else if (align == TextAlignment::Right)
+        left -= boxWidth;
     const float top = y - fontPx * 0.62f;
     const float ny = 1.0f - 2.0f * (top + 0.18f * fontPx + UiKit::g_OriginY) / UiKit::VIRTUAL_H;
     TextRenderer::QueueText(text, UiKit::NX(left), ny, style);
 }
 
-void GameMenuUi::DrawCutText(const std::string& text, float x, float y, float fontPx, Color offsetColor, float offsetPx, float alpha,
-                             TextAlignment align, float boxWidth)
+void GameMenuUi::DrawCutText(const std::string& text, float x, float y, float fontPx, Color offsetColor, float offsetPx, float alpha, TextAlignment align, float boxWidth)
 {
     DrawHeavyText(text, x + offsetPx, y + offsetPx * 0.8f, fontPx, WithAlpha(offsetColor, alpha), align, boxWidth);
     DrawHeavyText(text, x, y, fontPx, Ivory(alpha), align, boxWidth);
@@ -1594,14 +1666,3 @@ bool GameMenuUi::IsMouseInsideRect(float left, float top, float right, float bot
     const float mouseY = GameInput::GetMouseY();
     return mouseX >= left && mouseX <= right && mouseY <= top && mouseY >= bottom;
 }
-
-
-
-
-
-
-
-
-
-
-

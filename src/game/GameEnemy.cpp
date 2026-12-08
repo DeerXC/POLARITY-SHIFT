@@ -24,7 +24,6 @@
 #define GAME_AUDIO_TELEGRAPH_CUES 1
 #endif
 
-
 namespace EnemyInternal
 {
 MuzzleVisual g_MuzzleVisuals[MUZZLE_VISUAL_MAX]{};
@@ -277,7 +276,6 @@ float MoveTowards(float current, float target, float maxDelta)
 {
     if (current < target)
     {
-
         current += maxDelta;
 
         if (current > target)
@@ -323,7 +321,6 @@ int g_EnemyListCount = 0;
 // the big ships (they stop at x = 0.6 .. 0.75 and must not sit on top of each other)
 bool IsEliteEnemy(EnemyType type)
 {
-
     return type == EnemyType::Heavy || type == EnemyType::Turret || type == EnemyType::Sniper || type == EnemyType::Rival;
 }
 
@@ -334,8 +331,8 @@ bool IsEliteEnemy(EnemyType type)
 //   sniper  FALCON  : moves 40 % faster, five needles instead of 3;  RAIL       - a white laser across the screen along the line it locked
 //   heavy   FORTRESS: three mines instead of two, they burst denser; MINEFIELD  - four mines around the ship, bursting one after the other
 //   charger HOUND   : dashes 30 % faster, stays, leaves more bullets; ZIGZAG     - three dashes in a row, each lane shown before it
-constexpr int ELITE_MOVE_EVERY = 3;   // cycles between two elite moves (the charger: 2)
-constexpr float ELITE_WAIT = 0.70f;   // an elite waits this much of the time a plain one waits
+constexpr int ELITE_MOVE_EVERY = 3; // cycles between two elite moves (the charger: 2)
+constexpr float ELITE_WAIT = 0.70f; // an elite waits this much of the time a plain one waits
 constexpr int CROSSNET_WARN = 36;
 constexpr int MINEFIELD_WARN = 34;
 
@@ -475,12 +472,12 @@ float PickEliteSpawnY(EnemyType type, float requestedY, float halfHeight)
 
 // the type of the enemy that is being updated: the bullets it fires take its damage, and the sniper's bullets are white (neutral)
 int g_ShooterType = 0;
-bool g_NextElite = false; // set by GameEnemy::SpawnElite for the Spawn that follows
+bool g_NextElite = false;   // set by GameEnemy::SpawnElite for the Spawn that follows
 int g_LastBulletIndex = -1; // the slot of the bullet that SpawnEnemyBullet filled last
-int g_BulletsSpawned = 0; // counts every bullet an enemy fires: the update of an enemy that raised it has fired (EnemyArt kicks the hull back)
+int g_BulletsSpawned = 0;   // counts every bullet an enemy fires: the update of an enemy that raised it has fired (EnemyArt kicks the hull back)
 
-bool SpawnEnemyBullet(EnemyBullet enemyBullets[], int enemyBulletCount, float x, float y, float angle, float speed,
-                      Polarity polarity, bool isHoming = false, float turnRate = 0.0f, int homingTimer = 0, bool white = false)
+bool SpawnEnemyBullet(EnemyBullet enemyBullets[], int enemyBulletCount, float x, float y, float angle, float speed, Polarity polarity, bool isHoming = false, float turnRate = 0.0f,
+                      int homingTimer = 0, bool white = false)
 {
     for (int i = 0; i < enemyBulletCount; i++)
     {
@@ -552,11 +549,9 @@ void SwitchEnemyPolarity(Enemy& enemy)
 // (or that it can absorb).
 constexpr float AIMED_RING_ARC = PI * 0.85f; // 153 degrees: only the bullets within about 35 degrees of the line to the ship can reach it from the other side of the screen
 
-void SpawnHalfRingShot(EnemyBullet enemyBullets[], int enemyBulletCount, float x, float y, int shotCount, float centerAngle, float spreadAngle, float speed,
-                       Polarity polarity);
+void SpawnHalfRingShot(EnemyBullet enemyBullets[], int enemyBulletCount, float x, float y, int shotCount, float centerAngle, float spreadAngle, float speed, Polarity polarity);
 
-void SpawnAimedRing(EnemyBullet enemyBullets[], int enemyBulletCount, float x, float y, int shotCount, float aimAngle, float speed, Polarity polarity,
-                    float arc = AIMED_RING_ARC)
+void SpawnAimedRing(EnemyBullet enemyBullets[], int enemyBulletCount, float x, float y, int shotCount, float aimAngle, float speed, Polarity polarity, float arc = AIMED_RING_ARC)
 {
     SpawnHalfRingShot(enemyBullets, enemyBulletCount, x, y, shotCount, aimAngle, arc, speed, polarity);
 }
@@ -591,20 +586,22 @@ bool IsRivalPhaseTwo(const Enemy& enemy)
 }
 
 // the duel with two rivals (see SpawnRivalWingman)
-int g_NextRivalRole = 0;         // set before Spawn: 1 = the wingman
+int g_NextRivalRole = 0;        // set before Spawn: 1 = the wingman
 bool g_RivalWingmanOut = false; // the wingman has joined this duel
 bool g_RivalLogged = false;
-bool g_TwinEnabled = true;      // (the tests switch the twin off to look at one rival)
-int g_RivalsAlive = 0;          // rivals on the field (counted at the start of every step)
-int g_RivalFrame = -1;          // the step in which the velocity of the ship was last updated (once per step, whatever the number of rivals)
+bool g_TwinEnabled = true; // (the tests switch the twin off to look at one rival)
+int g_RivalsAlive = 0;     // rivals on the field (counted at the start of every step)
+int g_RivalFrame = -1;     // the step in which the velocity of the ship was last updated (once per step, whatever the number of rivals)
 
 // The three tiers of the duel: 1 = full life, 2 = half life (the second half), 3 = the last quarter.
 int RivalTier(const Enemy& enemy)
 {
     if (enemy.type != EnemyType::Rival || enemy.maxHp <= 0) return 1;
     int tier = 1;
-    if (enemy.hp <= enemy.maxHp / 4) tier = 3;
-    else if (enemy.hp <= enemy.maxHp / 2) tier = 2;
+    if (enemy.hp <= enemy.maxHp / 4)
+        tier = 3;
+    else if (enemy.hp <= enemy.maxHp / 2)
+        tier = 2;
     if (g_RivalWingmanOut && g_RivalsAlive <= 1) tier = 3; // the one that is left on its own fights as it does in its last quarter
     return tier;
 }
@@ -702,7 +699,6 @@ bool TryBeginRivalEvade(Enemy& enemy)
     }
     if (enemy.evadeCooldown > 0)
     {
-
         enemy.specialShotReactionUsed = true;
         return false;
     }
@@ -884,8 +880,8 @@ int RivalMoveIndex(EnemyAttackType type)
 // The twins have the moves of every elite: the turret (fan, with the flip of the glow, and the shot that follows the ship), the heavy (ring and fan, and the mines),
 // the sniper (white needles), the half rings and the charger (the dash).
 constexpr int RIVAL_MOVE_COUNT = 7;
-constexpr EnemyAttackType RIVAL_MOVES[RIVAL_MOVE_COUNT] = {EnemyAttackType::Fan,      EnemyAttackType::Ring, EnemyAttackType::Needles, EnemyAttackType::HalfRing,
-                                                           EnemyAttackType::Dash,     EnemyAttackType::Mine, EnemyAttackType::Homing};
+constexpr EnemyAttackType RIVAL_MOVES[RIVAL_MOVE_COUNT] = {EnemyAttackType::Fan,  EnemyAttackType::Ring, EnemyAttackType::Needles, EnemyAttackType::HalfRing,
+                                                           EnemyAttackType::Dash, EnemyAttackType::Mine, EnemyAttackType::Homing};
 
 // percent weights of the moves (fan, ring, needles, half ring, dash, mine, homing) for a ship that is far / at a middle distance / close. The two twins have a role: the one
 // that was there first (role 0) keeps its distance and fires (the turret, the heavy, the sniper), the one that comes after it (role 1) closes in (the charger, the half rings).
@@ -988,8 +984,7 @@ void SpawnStraightShot(EnemyBullet enemyBullets[], int enemyBulletCount, float x
     SpawnEnemyBullet(enemyBullets, enemyBulletCount, x, y, PI, speed, polarity);
 }
 
-void SpawnFanShot(EnemyBullet enemyBullets[], int enemyBulletCount, float x, float y, float baseAngle, float spreadAngle,
-                  int shotCount, float speed, Polarity polarity)
+void SpawnFanShot(EnemyBullet enemyBullets[], int enemyBulletCount, float x, float y, float baseAngle, float spreadAngle, int shotCount, float speed, Polarity polarity)
 {
     if (shotCount <= 0)
     {
@@ -1015,8 +1010,7 @@ void SpawnFanShot(EnemyBullet enemyBullets[], int enemyBulletCount, float x, flo
     }
 }
 
-void SpawnHalfRingShot(EnemyBullet enemyBullets[], int enemyBulletCount, float x, float y, int shotCount, float centerAngle,
-                       float spreadAngle, float speed, Polarity polarity)
+void SpawnHalfRingShot(EnemyBullet enemyBullets[], int enemyBulletCount, float x, float y, int shotCount, float centerAngle, float spreadAngle, float speed, Polarity polarity)
 {
     if (shotCount <= 0)
     {
@@ -1042,8 +1036,7 @@ void SpawnHalfRingShot(EnemyBullet enemyBullets[], int enemyBulletCount, float x
     }
 }
 
-void SpawnHomingShot(EnemyBullet enemyBullets[], int enemyBulletCount, float x, float y, const Player& player, float speed,
-                     Polarity polarity)
+void SpawnHomingShot(EnemyBullet enemyBullets[], int enemyBulletCount, float x, float y, const Player& player, float speed, Polarity polarity)
 {
     const float directionX = player.x - x;
 
@@ -1106,7 +1099,6 @@ void UpdateSine(Enemy& enemy, EnemyBullet enemyBullets[], int enemyBulletCount, 
         else
         {
             const float aimedAngle = std::atan2(enemy.targetY - enemy.y, enemy.targetX - startX);
-
 
             SpawnFanShot(enemyBullets, enemyBulletCount, startX, enemy.y, aimedAngle, PI * 0.12f, 3, 0.0105f, enemy.polarity);
 
@@ -1258,7 +1250,7 @@ void UpdateHeavy(Enemy& enemy, EnemyBullet enemyBullets[], int enemyBulletCount,
             if (enemy.elite)
             {
                 SpawnMine(enemyBullets, enemyBulletCount, startX, enemy.y, aimed, OppositeOf(mineColour)); // (the third one of the elite: the other colour)
-                for (int k = 0; k < enemyBulletCount; ++k) // (the mines of the elite burst denser)
+                for (int k = 0; k < enemyBulletCount; ++k)                                                 // (the mines of the elite burst denser)
                     if (enemyBullets[k].active && enemyBullets[k].fuse == MINE_FUSE) enemyBullets[k].burst = 9;
             }
         }
@@ -1528,7 +1520,8 @@ void UpdateRival(Enemy& enemy, EnemyBullet enemyBullets[], int enemyBulletCount,
         enemy.fxKind = 0;
     }
     // two rivals do not fly through each other: while they move about (not during a dash) the one pushes the other away
-    if (enemy.state == EnemyState::Enter || enemy.state == EnemyState::Observe || enemy.state == EnemyState::Reposition || enemy.state == EnemyState::Wait || enemy.state == EnemyState::Evade)
+    if (enemy.state == EnemyState::Enter || enemy.state == EnemyState::Observe || enemy.state == EnemyState::Reposition || enemy.state == EnemyState::Wait
+        || enemy.state == EnemyState::Evade)
     {
         if (const Enemy* other = OtherRival(enemy))
         {
@@ -1582,8 +1575,7 @@ void UpdateRival(Enemy& enemy, EnemyBullet enemyBullets[], int enemyBulletCount,
         ScreenShake::Start(14, 0.012f);
         return;
     }
-    const bool canReactToSpecialShot =
-        enemy.state == EnemyState::Observe || enemy.state == EnemyState::Reposition || enemy.state == EnemyState::AttackWarning;
+    const bool canReactToSpecialShot = enemy.state == EnemyState::Observe || enemy.state == EnemyState::Reposition || enemy.state == EnemyState::AttackWarning;
     if (canReactToSpecialShot)
     {
         const bool startedEvade = TryBeginRivalEvade(enemy);
@@ -1877,7 +1869,8 @@ void UpdateRival(Enemy& enemy, EnemyBullet enemyBullets[], int enemyBulletCount,
             break;
         }
         case EnemyAttackType::Counter:
-            SpawnFanShot(enemyBullets, enemyBulletCount, startX, startY, std::atan2(enemy.targetY - startY, enemy.targetX - startX), PI * 0.30f, two ? 9 : 7, 0.0112f, enemy.polarity);
+            SpawnFanShot(enemyBullets, enemyBulletCount, startX, startY, std::atan2(enemy.targetY - startY, enemy.targetX - startX), PI * 0.30f, two ? 9 : 7, 0.0112f,
+                         enemy.polarity);
             break;
         default:
             break;
@@ -2259,13 +2252,11 @@ void GameEnemy::Update(Enemy enemies[], int enemyCount, EnemyBullet enemyBullets
 
         if (enemies[i].hitFlashTimer >= 4)
         {
-            const bool heavyHit = enemies[i].type != EnemyType::Scout && enemies[i].type != EnemyType::Sine
-                                  && enemies[i].type != EnemyType::Charger;
+            const bool heavyHit = enemies[i].type != EnemyType::Scout && enemies[i].type != EnemyType::Sine && enemies[i].type != EnemyType::Charger;
 
             const float random = GameVfx::Hash(g_UpdateFrame * 7 + i * 13 + enemies[i].hp);
 
-            GameEffect::SpawnHit(enemies[i].x - enemies[i].halfWidth * 0.55f,
-                                 enemies[i].y + (random - 0.5f) * enemies[i].halfHeight * 0.9f, heavyHit);
+            GameEffect::SpawnHit(enemies[i].x - enemies[i].halfWidth * 0.55f, enemies[i].y + (random - 0.5f) * enemies[i].halfHeight * 0.9f, heavyHit);
         }
 
         if (enemies[i].hitFlashTimer > 0)
@@ -2344,8 +2335,6 @@ void GameEnemy::Update(Enemy enemies[], int enemyCount, EnemyBullet enemyBullets
     EnemyArt::Update(enemies, enemyCount);
 }
 
-
-
 bool GameEnemy::HasActiveEnemy(const Enemy enemies[], int enemyCount)
 {
     for (int i = 0; i < enemyCount; i++)
@@ -2358,10 +2347,3 @@ bool GameEnemy::HasActiveEnemy(const Enemy enemies[], int enemyCount)
 
     return false;
 }
-
-
-
-
-
-
-

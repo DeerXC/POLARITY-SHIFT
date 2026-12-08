@@ -37,8 +37,8 @@ int HoveredItem()
 {
     for (int i = 0; i < 2; ++i)
     {
-        if (GameMenuUi::IsMouseInsideRect(GameMenuUi::RESULT_MENU_LEFT, GAME_OVER_MENU_Y[i] + GameMenuUi::RESULT_MENU_HEIGHT * 0.5f,
-                                          GameMenuUi::RESULT_MENU_RIGHT, GAME_OVER_MENU_Y[i] - GameMenuUi::RESULT_MENU_HEIGHT * 0.5f))
+        if (GameMenuUi::IsMouseInsideRect(GameMenuUi::RESULT_MENU_LEFT, GAME_OVER_MENU_Y[i] + GameMenuUi::RESULT_MENU_HEIGHT * 0.5f, GameMenuUi::RESULT_MENU_RIGHT,
+                                          GAME_OVER_MENU_Y[i] - GameMenuUi::RESULT_MENU_HEIGHT * 0.5f))
         {
             return i;
         }
@@ -117,7 +117,3 @@ void GameOverScene::ResetSelection()
     g_Timer = 0;
     GameMenuUi::SetBackdropPolarity(true);
 }
-
-
-
-

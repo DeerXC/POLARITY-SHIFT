@@ -47,8 +47,14 @@ constexpr float ROW_HEIGHT = 46.0f;
 constexpr float ROW_FIRST_CENTER = 332.0f;
 constexpr float ROW_STEP = 60.0f;
 
-constexpr float NormX(float px) { return px / 640.0f - 1.0f; }
-constexpr float NormY(float py) { return 1.0f - py / 360.0f; }
+constexpr float NormX(float px)
+{
+    return px / 640.0f - 1.0f;
+}
+constexpr float NormY(float py)
+{
+    return 1.0f - py / 360.0f;
+}
 
 constexpr float TITLE_MENU_LEFT = NormX(ROW_LEFT);
 constexpr float TITLE_MENU_RIGHT = NormX(ROW_LEFT + ROW_WIDTH);
@@ -64,8 +70,8 @@ float RowCenterNorm(int index)
 // Nothing here is soft: flat polygons only. The ship is the hero texture (768 x 768, the same model as the game ship).
 constexpr float SHIP_X = NormX(1004.0f);
 constexpr float SHIP_Y = NormY(372.0f);
-constexpr float SHIP_W = 0.880f;  // 563 px wide
-constexpr float SHIP_H = 1.564f;  // = SHIP_W / (720 / 1280): square on screen
+constexpr float SHIP_W = 0.880f; // 563 px wide
+constexpr float SHIP_H = 1.564f; // = SHIP_W / (720 / 1280): square on screen
 constexpr float SHIP_SCALE = SHIP_W / 0.170f;
 constexpr float TITLE_TILT = 0.30f; // radians, nose up
 constexpr float TITLE_ASPECT = 720.0f / 1280.0f;
@@ -255,12 +261,11 @@ void DrawTitleMenuItem(const std::string& text, int menuIndex)
     const float bottom = centerY - TITLE_MENU_HEIGHT * 0.5f;
     const float exit = ExitK(static_cast<float>(menuIndex) * 1.2f, 12.0f);
     GameMenuUi::SetRowExit(exit * 620.0f, 1.0f - exit);
-    GameMenuUi::DrawRow(TITLE_MENU_LEFT, top, TITLE_MENU_RIGHT, bottom,
-                        isSelected ? GameMenuUi::RowStyle::Selected : GameMenuUi::RowStyle::Normal);
+    GameMenuUi::DrawRow(TITLE_MENU_LEFT, top, TITLE_MENU_RIGHT, bottom, isSelected ? GameMenuUi::RowStyle::Selected : GameMenuUi::RowStyle::Normal);
     GameMenuUi::SetRowExit(0.0f, 1.0f);
     const bool lit = GameMenuUi::SelectionAmount(TITLE_MENU_LEFT, top) > 0.5f;
     TextStyle textStyle = TextTheme::GetStyle(lit ? TextRole::ButtonSelected : TextRole::Button);
-    textStyle.size = 0.0130f; // one size, selected or not: only the colour changes (the letters keep their shape, width and place)
+    textStyle.size = 0.0130f;                  // one size, selected or not: only the colour changes (the letters keep their shape, width and place)
     textStyle.alignment = TextAlignment::Left; // left aligned: the rows read like a list, and the selected one keeps its place
     textStyle.layoutWidth = (ROW_WIDTH - 44.0f) / 640.0f;
     textStyle.shadow = false;
@@ -352,7 +357,8 @@ void TitleScene::Update()
             g_TitleShipLaunchOffsetY = -SHIP_Y * ShipLevelAt(launch);
         }
         // the clouds, light shafts and streaks of the game fade in behind the leaving title
-        GameBackground::SetTitleLook(Clamp01Local(static_cast<float>(g_TitleStartTransitionTimer) / static_cast<float>(TITLE_START_TRANSITION_DURATION))); // (1 when the game takes over: no jump)
+        // (1 when the game takes over: no jump)
+        GameBackground::SetTitleLook(Clamp01Local(static_cast<float>(g_TitleStartTransitionTimer) / static_cast<float>(TITLE_START_TRANSITION_DURATION)));
         if (g_TitleStartTransitionTimer >= TITLE_START_TRANSITION_DURATION) CompleteTitleStartTransition();
         return;
     }
@@ -368,8 +374,8 @@ void TitleScene::Update()
         const float mouseY = GameInput::GetMouseY();
         constexpr float SHIP_CLICK_HALF_WIDTH = 0.078f * SHIP_SCALE;
         constexpr float SHIP_CLICK_HALF_HEIGHT = 0.095f * SHIP_SCALE;
-        const bool mouseOnShip = mouseX >= shipDrawX - SHIP_CLICK_HALF_WIDTH && mouseX <= shipDrawX + SHIP_CLICK_HALF_WIDTH
-                                 && mouseY >= shipDrawY - SHIP_CLICK_HALF_HEIGHT && mouseY <= shipDrawY + SHIP_CLICK_HALF_HEIGHT;
+        const bool mouseOnShip = mouseX >= shipDrawX - SHIP_CLICK_HALF_WIDTH && mouseX <= shipDrawX + SHIP_CLICK_HALF_WIDTH && mouseY >= shipDrawY - SHIP_CLICK_HALF_HEIGHT
+                                 && mouseY <= shipDrawY + SHIP_CLICK_HALF_HEIGHT;
         if (mouseOnShip && GameInput::IsTriggered(VK_LBUTTON))
         {
             shipClicked = true;
@@ -388,8 +394,7 @@ void TitleScene::Update()
     }
     // the ship click must not also press a menu row
     const int hoveredIndex = shipClicked ? -1 : GetHoveredTitleMenuIndex();
-    const int activated = GameMenuUi::UpdateMenu(g_SelectedTitleMenuItem, TITLE_MENU_ITEM_COUNT, hoveredIndex, false, GameSound::MenuMove,
-                                                 Mod::IsMouseOnModeSelector());
+    const int activated = GameMenuUi::UpdateMenu(g_SelectedTitleMenuItem, TITLE_MENU_ITEM_COUNT, hoveredIndex, false, GameSound::MenuMove, Mod::IsMouseOnModeSelector());
     if (activated >= 0)
     {
         if (static_cast<TitleMenuItem>(activated) != TitleMenuItem::StartGame && static_cast<TitleMenuItem>(activated) != TitleMenuItem::Hangar)
@@ -427,16 +432,18 @@ void TitleScene::Draw()
     const float shipRotation = (TITLE_TILT + std::sin(g_TitleShipOrbitAngle * 0.9f) * 0.010f) * (1.0f - charge);
     const bool isRed = g_TitleShipPolarity == Polarity::Red;
     const float time = g_TitleShipOrbitAngle / 0.012f / 60.0f; // seconds of the title (60 steps a second)
-    const float partsOut = 1.0f - ExitK(0.0f, 12.0f); // the ink and the shards leave first when the game starts
+    const float partsOut = 1.0f - ExitK(0.0f, 12.0f);          // the ink and the shards leave first when the game starts
     // the ink: three slender blades that flow back out of the tail, like the ribbons of the covers (flat near-black, ending in needles; on the black of
     // the page they disappear into it)
     {
         const float ink = 0.94f * shipIn * partsOut;
         const float len = 1.0f + 0.04f * std::sin(g_TitleShipOrbitAngle * 1.3f);
-        struct Blade { float b0x, b0y, b1x, b1y, ax, ay; };
-        static const Blade BLADES[3] = {{-0.30f, 0.15f, -0.46f, 0.24f, -1.55f, 0.21f},
-                                        {-0.30f, -0.04f, -0.50f, -0.14f, -1.38f, -0.20f},
-                                        {-0.34f, 0.30f, -0.50f, 0.40f, -1.05f, 0.47f}};
+        struct Blade
+        {
+            float b0x, b0y, b1x, b1y, ax, ay;
+        };
+        static const Blade BLADES[3] = {
+            {-0.30f, 0.15f, -0.46f, 0.24f, -1.55f, 0.21f}, {-0.30f, -0.04f, -0.50f, -0.14f, -1.38f, -0.20f}, {-0.34f, 0.30f, -0.50f, 0.40f, -1.05f, 0.47f}};
         for (const Blade& bl : BLADES)
         {
             float p0x, p0y, p1x, p1y, ax, ay;
@@ -485,8 +492,8 @@ void TitleScene::Draw()
         {
             const float lagged = Clamp01Local(launch - 0.085f * static_cast<float>(k));
             const float ls = ShipScaleAt(lagged);
-            Renderer2D_DrawTextureEx(shipTexture, SHIP_X + ShipOffsetXAt(lagged), SHIP_Y + (-SHIP_Y) * ShipLevelAt(lagged), SHIP_W * ls, SHIP_H * ls, 0.0f,
-                                     engineRed * 1.4f, engineGreen * 1.4f, engineBlue * 1.4f, (0.34f - 0.09f * static_cast<float>(k)) * launch, 0.00f, 0.00f, 1.00f, 1.00f);
+            Renderer2D_DrawTextureEx(shipTexture, SHIP_X + ShipOffsetXAt(lagged), SHIP_Y + (-SHIP_Y) * ShipLevelAt(lagged), SHIP_W * ls, SHIP_H * ls, 0.0f, engineRed * 1.4f,
+                                     engineGreen * 1.4f, engineBlue * 1.4f, (0.34f - 0.09f * static_cast<float>(k)) * launch, 0.00f, 0.00f, 1.00f, 1.00f);
         }
         for (int k = 0; k < 3; ++k)
         {
@@ -506,8 +513,8 @@ void TitleScene::Draw()
     if (shipTexture >= 0)
     {
         // the hard offset shadow of the covers (down and to the right), then the ship
-        Renderer2D_DrawTextureEx(shipTexture, drawX + 0.018f * scale, drawY - 0.030f * scale, sw, sh, shipRotation, 0.0f, 0.0f, 0.02f, 0.62f * shipIn * partsOut,
-                                 0.00f, 0.00f, 1.00f, 1.00f);
+        Renderer2D_DrawTextureEx(shipTexture, drawX + 0.018f * scale, drawY - 0.030f * scale, sw, sh, shipRotation, 0.0f, 0.0f, 0.02f, 0.62f * shipIn * partsOut, 0.00f, 0.00f,
+                                 1.00f, 1.00f);
         Renderer2D_DrawTextureEx(shipTexture, drawX, drawY, sw, sh, shipRotation, 1.00f, 1.00f, 1.00f, shipIn, 0.00f, 0.00f, 1.00f, 1.00f);
     }
     DrawShards(time, shipIn * partsOut, true);
@@ -525,8 +532,7 @@ void TitleScene::Draw()
         GameMenuUi::Plate(plateX, plateY, plateW, plateH, GameMenuUi::Ink(0.80f * hintIn));
         GameMenuUi::PlateLine(plateX, plateY, plateW, plateH, GameMenuUi::Ivory(0.30f * hintIn));
         UiKit::KeyCap("C", plateX + 24.0f, plateY + 7.0f, 26.0f, UiKit::Rgba(0.85f, 0.92f, 1.0f, 0.95f * hintIn));
-        UiKit::Text(hint, plateX + 60.0f, plateY + plateH * 0.5f, 14.0f, UiKit::Rgba(0.92f, 0.95f, 1.0f, 0.95f * hintIn), TextAlignment::Left,
-                    textW + 20.0f, false);
+        UiKit::Text(hint, plateX + 60.0f, plateY + plateH * 0.5f, 14.0f, UiKit::Rgba(0.92f, 0.95f, 1.0f, 0.95f * hintIn), TextAlignment::Left, textW + 20.0f, false);
     }
     DrawTitleMenuItem(Loc::T("START GAME"), 0);
     DrawTitleMenuItem(Loc::T("HOW TO PLAY"), 1);
@@ -544,8 +550,7 @@ void TitleScene::Draw()
     }
     {
         const float footer = 1.0f - ExitK(0.0f, 8.0f);
-        UiKit::Text(Loc::T("ENTER / LEFT CLICK"), ROW_LEFT, 690.0f, 12.0f, UiKit::Rgba(0.54f, 0.62f, 0.76f, 0.78f * footer), TextAlignment::Left,
-                    360.0f, false);
+        UiKit::Text(Loc::T("ENTER / LEFT CLICK"), ROW_LEFT, 690.0f, 12.0f, UiKit::Rgba(0.54f, 0.62f, 0.76f, 0.78f * footer), TextAlignment::Left, 360.0f, false);
     }
     if (!g_TitleStartTransition)
     {
@@ -574,10 +579,3 @@ bool TitleScene::IsStartGameSelected()
 {
     return g_SelectedTitleMenuItem == static_cast<int>(TitleMenuItem::StartGame);
 }
-
-
-
-
-
-
-

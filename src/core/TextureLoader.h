@@ -20,8 +20,7 @@ struct Info
 };
 
 // Returns S_OK and a shader resource view on success; on failure the HRESULT of the step that failed and *view stays null.
-HRESULT LoadFromFile(ID3D11Device* device, ID3D11DeviceContext* context, const wchar_t* fileName, ID3D11ShaderResourceView** view,
-                     Info* info = nullptr);
+HRESULT LoadFromFile(ID3D11Device* device, ID3D11DeviceContext* context, const wchar_t* fileName, ID3D11ShaderResourceView** view, Info* info = nullptr);
 
 // The WIC factory is created on the first load and kept; call this before COM is shut down.
 void Shutdown();

@@ -81,23 +81,23 @@ struct RunResult
 std::vector<int> ModulesFromCsv(const std::string& csv);
 void Ensure();
 int Shards();
-bool IsUnlocked(int id);          // a hangar id (ModulesInternal.h HANGAR_LAYOUT): a module (always), a tactic that was bought, a talent at level 1 or more
-int Price(int id);                // what ENTER on a hangar id costs now (0: nothing to buy)
+bool IsUnlocked(int id); // a hangar id (ModulesInternal.h HANGAR_LAYOUT): a module (always), a tactic that was bought, a talent at level 1 or more
+int Price(int id);       // what ENTER on a hangar id costs now (0: nothing to buy)
 bool CanAfford(int id);
-bool TryUnlock(int id);           // buys the tactic / the next level of the talent
+bool TryUnlock(int id); // buys the tactic / the next level of the talent
 bool AnyAffordable();
 // ---- tactics: bought once, one of them is taken into a run
 bool OwnsTactic(Mod::Tactic tactic);
-int EquippedTactic();             // -1 = none
-void EquipTactic(int tactic);     // -1 = none (the same one again takes it off)
+int EquippedTactic();         // -1 = none
+void EquipTactic(int tactic); // -1 = none (the same one again takes it off)
 // ---- talents: three levels each
 int TalentLevel(Mod::Talent talent);
 // ---- the break of an overload: the HUD explains it until the player has done it three times
 int OverloadBreaks();
 void NoteOverloadBreak();
 // ---- how far the best run came (percent): the defeat screen shows it next to the run that has just ended
-int BestMission();  // the whole mission (waves + boss), normal runs
-int BestBoss();     // how much of the boss bar was shot away, normal runs and practice
+int BestMission();                                                     // the whole mission (waves + boss), normal runs
+int BestBoss();                                                        // how much of the boss bar was shot away, normal runs and practice
 void NoteProgress(int missionPercent, int bossPercent, bool practice); // saved (a practice run only counts for the boss)
 int NextTarget(int& missing);
 int UnlockedCount(); // the tactics that were bought and the levels of the talents
@@ -121,5 +121,3 @@ int ComboCompletedBy(const bool owned[], int candidate);
 int VerbCount(const bool owned[], Mod::Verb verb);
 std::string LastModules(); // module codes of the last finished run, comma separated
 }
-
-

@@ -33,7 +33,6 @@
 #include <cstdio>
 #include <cstdlib>
 
-
 namespace BossInternal
 {
 
@@ -51,17 +50,17 @@ constexpr float P3_HP = 200.0f;
 // A drone that is shot down comes back after DRONE_RESPAWN frames. They do not fire while the boss charges an overload (the overload is the one thing to read then).
 // In phase 3 the drones hold the SHELL of the core: the core can be hurt only while both drones are down, while it charges an overload (the shell opens for the
 // beam to come out), while it is staggered by a broken overload, and once it is DYING (under DYING_RATE of its life: the shell is gone, the drones go wild).
-constexpr float DRONE_HP_P[2] = {60.0f, 45.0f};  // phase 2 / phase 3: the life of a drone ...
-constexpr float CORE_OPEN_MUL = 1.5f;        // ... and the core takes this much more while both drones are down
-constexpr int COLOUR_PERIOD[2] = {144, 96};  // drone 0: frames between two fans ...
-constexpr int COLOUR_COUNT[2] = {5, 7};      // ... the bullets of a fan
-constexpr int WHITE_PERIOD[2] = {150, 110};  // drone 1: frames between two volleys of needles ...
-constexpr int LASER_EVERY[2] = {4, 3};       // ... every this many volleys a laser instead ...
+constexpr float DRONE_HP_P[2] = {60.0f, 45.0f}; // phase 2 / phase 3: the life of a drone ...
+constexpr float CORE_OPEN_MUL = 1.5f;           // ... and the core takes this much more while both drones are down
+constexpr int COLOUR_PERIOD[2] = {144, 96};     // drone 0: frames between two fans ...
+constexpr int COLOUR_COUNT[2] = {5, 7};         // ... the bullets of a fan
+constexpr int WHITE_PERIOD[2] = {150, 110};     // drone 1: frames between two volleys of needles ...
+constexpr int LASER_EVERY[2] = {4, 3};          // ... every this many volleys a laser instead ...
 constexpr int WHITE_DEFER_MAX = 90;
 constexpr int WHITE_HOLD_MAX = 45;
 constexpr int BEAM_QUIET = 40;
-constexpr float DYING_RATE = 0.25f;          // phase 3: under this much of its life the shell breaks for good ...
-constexpr int FRENZY_FRAMES = 480;           // ... and the drones fire twice as often for this long
+constexpr float DYING_RATE = 0.25f; // phase 3: under this much of its life the shell breaks for good ...
+constexpr int FRENZY_FRAMES = 480;  // ... and the drones fire twice as often for this long
 constexpr float TOTAL_HP = P1_HP + P2_BODY_HP + P3_HP;
 
 // anchors on the hull (u, v = texture position 0..1): turret rings, muzzles of the mounted turrets, engine nozzles
@@ -78,7 +77,7 @@ constexpr float RAIL_IN_U = 236.0f / 602.0f; // ... and when it is in (hidden in
 constexpr float RAIL_W_PX = 236.0f, RAIL_H_PX = 64.0f;
 
 // weak points, both on the centre line: the command citadel (phase 1) and the exposed reactor (phase 3)
-constexpr float WEAK_DX = 0.0414f; // from the hull centre (u 0.593 on the texture)
+constexpr float WEAK_DX = 0.0414f;            // from the hull centre (u 0.593 on the texture)
 constexpr float SHIP_HALF_W = 92.0f * POD_KX; // hit box of a gunboat: its body
 constexpr float SHIP_HALF_H = 41.0f * POD_KY;
 constexpr float SHIP_HIT_DX = 20.0f * POD_KX;
@@ -87,28 +86,27 @@ constexpr float POD_Y = 0.44f; // the gunboats hover above and below the middle
 constexpr float POD_X = 0.50f;
 constexpr float HULL_P2_X = 0.80f; // the empty hull drifts to the right edge
 
-
 // damage model
 constexpr float SPECIAL_SCALE = 3.0f; // the special beam hits harder than a normal shot
-constexpr int VENT_FRAMES = 110; // length of the break window
+constexpr int VENT_FRAMES = 110;      // length of the break window
 // OVERLOAD / BREAK: after a combo of two attacks the boss charges a finisher (the overload). The charge is long and lit up: a piercing beam that hits
 // the weak point meanwhile BREAKS it. The finisher is cancelled, the boss is staggered (VENT_FRAMES: it does not resist a shot) and the bullets it had out become energy.
 constexpr float BREAK_MIN_HALF_H = 0.05f; // only the full piercing beam breaks an overload (it is 0.10 high, 0.06 with LANCE); the thin beam of PRISM (0.045) does not
 // The OVERLOAD is the boss's own move (no other enemy has one): it comes after a ROUND of attacks - two combos - every time, never at random
 // (about once in 15 seconds of the fight).
-constexpr int OVERLOAD_EVERY = 4;     // attacks of a round, between two overloads (phase 2 with both gunboats: two turns of each gunboat)
+constexpr int OVERLOAD_EVERY = 4; // attacks of a round, between two overloads (phase 2 with both gunboats: two turns of each gunboat)
 constexpr int RAM_HOLD = 22;
 constexpr int RAM_HOLD_CORE = 40;
 constexpr int RAM_BACK = 40;
-constexpr float RAM_CHASE = 0.012f;      // the lane follows the ship at this speed (the ship is faster: 0.018)
+constexpr float RAM_CHASE = 0.012f; // the lane follows the ship at this speed (the ship is faster: 0.018)
 constexpr float RAM_WIND_BACK = 0.07f;
-constexpr float RAM_END_HULL = -0.77f;   // g_X of the hull / core at the end of the charge: its nose is at the left edge
+constexpr float RAM_END_HULL = -0.77f; // g_X of the hull / core at the end of the charge: its nose is at the left edge
 constexpr float RAM_LANE_HULL = 0.30f;
 constexpr float RAM_SLANT_MIN = 0.10f; // a ram leans (its lane is a slanted line through the ship): the steepest slope is chosen between these two ...
 constexpr float RAM_SLANT_MAX = 0.24f; // ... and it always leans towards the middle of the screen, so the body does not start far outside it
 constexpr int SWEEP_RUN = 88;          // phase 2: frames of the glide of the hull
 constexpr int SWEEP_BACK = 30;
-constexpr float SWEEP_Y = 0.46f;       // ... between +SWEEP_Y and -SWEEP_Y
+constexpr float SWEEP_Y = 0.46f;        // ... between +SWEEP_Y and -SWEEP_Y
 constexpr float RAM_LANE_LIMIT = 0.45f; // the lane of the hull / core never goes further from the middle than this (the hull is 0.3 high on each side of it)
 constexpr float BEAM_MIN_SEP = 0.30f;
 // The colours of one attack never meet in the same place at the same time: a colour holds long enough to switch to it (the switch locks for 18 frames)
@@ -142,15 +140,15 @@ int g_CoreFlash = 0;
 
 Ship g_Ship[2]{};
 DroneLaser g_Laser{};
-int g_WhiteWarn = 0;     // drone 1: frames that the warning of its next volley of needles has run (0 = no warning)
-float g_WhiteAim = 0.0f; // ... the direction of the volley (it follows the ship, then it is locked)
-int g_WhiteHold = 0;     // ... frames that a finished warning has waited for the end of an attack
-int g_WhiteDefer = 0;    // frames that a warning has waited to begin
-int g_BeamQuiet = 0;     // frames since a laser or a beam of the boss was last on (BeamAllowed / the laser of the drone wait for it to run out)
-int g_Frenzy = 0;              // phase 3, dying: frames left of the frenzy of the drones
-bool g_Dying = false;          // phase 3: under DYING_RATE of its life
-bool g_ShellWasOpen = false;   // (the run log notes when the shell opens and closes)
-int g_ShellFlash = 0;          // a shot on the closed shell
+int g_WhiteWarn = 0;         // drone 1: frames that the warning of its next volley of needles has run (0 = no warning)
+float g_WhiteAim = 0.0f;     // ... the direction of the volley (it follows the ship, then it is locked)
+int g_WhiteHold = 0;         // ... frames that a finished warning has waited for the end of an attack
+int g_WhiteDefer = 0;        // frames that a warning has waited to begin
+int g_BeamQuiet = 0;         // frames since a laser or a beam of the boss was last on (BeamAllowed / the laser of the drone wait for it to run out)
+int g_Frenzy = 0;            // phase 3, dying: frames left of the frenzy of the drones
+bool g_Dying = false;        // phase 3: under DYING_RATE of its life
+bool g_ShellWasOpen = false; // (the run log notes when the shell opens and closes)
+int g_ShellFlash = 0;        // a shot on the closed shell
 
 // transition / defeat
 int g_TransT = 0;
@@ -179,9 +177,9 @@ Polarity g_APol = Polarity::Red;
 float g_AFa = 0.0f;
 float g_AFb = 0.0f;
 float g_RailXl = 0.0f, g_RailXl2 = 0.0f; // the columns of the two lanes of the rail strike
-float g_RamM = 0.0f;                      // the ram: the steepest slope that it may have (0 = always straight)
-float g_RamSlope = 0.0f;                  // ... the slope it has now (the lane leans towards the middle of the screen, see TrackRamLane)
-float g_RamXL = -0.85f;                   // ... the column of the ship that the lane passes through
+float g_RamM = 0.0f;                     // the ram: the steepest slope that it may have (0 = always straight)
+float g_RamSlope = 0.0f;                 // ... the slope it has now (the lane leans towards the middle of the screen, see TrackRamLane)
+float g_RamXL = -0.85f;                  // ... the column of the ship that the lane passes through
 int g_AttackCount = 0;
 int g_SinceBeam = 99; // attacks since the last beam attack (the rail shot or the overload)
 AtkId g_Bag[8]{};
@@ -438,8 +436,7 @@ void BurstSparks(float x, float y, int count, float speed, float r, float g, flo
     {
         const float a = RndRange(0.0f, TWO_PI);
         const float s = speed * RndRange(0.4f, 1.0f);
-        SpawnDebris(x, y, 1, std::cos(a) * s, std::sin(a) * s / ASPECT, RndRange(0.04f, 0.09f), RndRange(12.0f, 24.0f), r, g, b,
-                    0.0f);
+        SpawnDebris(x, y, 1, std::cos(a) * s, std::sin(a) * s / ASPECT, RndRange(0.04f, 0.09f), RndRange(12.0f, 24.0f), r, g, b, 0.0f);
     }
 }
 
@@ -622,8 +619,10 @@ void UpdateRail()
 {
     const bool beamAttack = (g_Id == AtkId::RailShot || g_Id == AtkId::OverloadBeam) && g_AState != AtkState::Idle;
     const bool want = g_State == State::Battle && (beamAttack || g_Beam[0].active || g_Beam[1].active);
-    if (want) g_RailExt = std::min(1.0f, g_RailExt + 1.0f / 14.0f); // out in 14 frames (well inside a telegraph)
-    else g_RailExt = std::max(0.0f, g_RailExt - 1.0f / 24.0f);
+    if (want)
+        g_RailExt = std::min(1.0f, g_RailExt + 1.0f / 14.0f); // out in 14 frames (well inside a telegraph)
+    else
+        g_RailExt = std::max(0.0f, g_RailExt - 1.0f / 24.0f);
 }
 
 void DrawRail()
@@ -741,8 +740,8 @@ int ScaledHit(int damage, float phase3Mul)
 
 const char* AtkName(int id)
 {
-    static const char* const NAMES[] = {"none",          "twin_burst",     "polarity_fan", "color_lanes", "cross_wall", "comb_sweep", "double_spiral", "prism_ring",
-                                        "rail_shot",     "overload_beam",  "polarity_storm", "nova_rings", "ram",        "sweep",      "collapse"};
+    static const char* const NAMES[] = {"none",      "twin_burst",    "polarity_fan",   "color_lanes", "cross_wall", "comb_sweep", "double_spiral", "prism_ring",
+                                        "rail_shot", "overload_beam", "polarity_storm", "nova_rings",  "ram",        "sweep",      "collapse"};
     return (id >= 0 && id < static_cast<int>(sizeof(NAMES) / sizeof(NAMES[0]))) ? NAMES[id] : "boss";
 }
 
@@ -818,7 +817,8 @@ void FillBag()
     {
         AtkId a, b;
     };
-    static const Combo p1[4] = {{AtkId::ColorHelix, AtkId::SplitBloom}, {AtkId::PolarityFan, AtkId::CombSweep}, {AtkId::TwinBurst, AtkId::Ram}, {AtkId::PolarityStorm, AtkId::PolarityFan}};
+    static const Combo p1[4] = {
+        {AtkId::ColorHelix, AtkId::SplitBloom}, {AtkId::PolarityFan, AtkId::CombSweep}, {AtkId::TwinBurst, AtkId::Ram}, {AtkId::PolarityStorm, AtkId::PolarityFan}};
     static const Combo p2[4] = {{AtkId::Ram, AtkId::PolarityStorm}, {AtkId::Sweep, AtkId::DoubleSpiral}, {AtkId::Ram, AtkId::NovaRings}, {AtkId::Sweep, AtkId::PolarityStorm}};
     static const Combo p3[3] = {{AtkId::DoubleSpiral, AtkId::RailShot}, {AtkId::PrismRing, AtkId::Collapse}, {AtkId::NovaRings, AtkId::Ram}};
     static int lastCombo = -1;
@@ -836,7 +836,8 @@ void FillBag()
         for (int i = 0; i + 1 < count && fit; ++i)
         {
             fit = src[order[i]].b != src[order[i + 1]].a;
-            if (g_Phase >= 3 && IsHeavyAttack(src[order[i]].b) && IsHeavyAttack(src[order[i + 1]].a)) fit = false; // (a heavy attack never meets another one where two combos join)
+            // (a heavy attack never meets another one where two combos join)
+            if (g_Phase >= 3 && IsHeavyAttack(src[order[i]].b) && IsHeavyAttack(src[order[i + 1]].a)) fit = false;
         }
         if (fit) break;
     }
@@ -963,7 +964,8 @@ void KillShip(int i)
     s.hp = 0.0f;
     s.respawn = DRONE_RESPAWN[g_Phase >= 3 ? 1 : 0];
     GameEffect::SpawnExplosion(s.x, s.y, 0.20f);
-    BurstShards(s.x, s.y, 16, 0.022f, 0.10f, i == 0 ? GameEffect::TintOf(s.polarity) : GameEffect::CrystalTint::White); // (the colour drone breaks in its colour, the white one in white)
+    // (the colour drone breaks in its colour, the white one in white)
+    BurstShards(s.x, s.y, 16, 0.022f, 0.10f, i == 0 ? GameEffect::TintOf(s.polarity) : GameEffect::CrystalTint::White);
     float r, g, b;
     if (i == 0)
         Colour(s.polarity, r, g, b);
@@ -973,7 +975,7 @@ void KillShip(int i)
     GameAudio::Play(GameSound::BossCannonBreak);
     PushShake(10, 0.010f);
     g_HitStopRequest = std::max(g_HitStopRequest, 4);
-    if (i == 1 && g_Laser.state != 0) g_Laser.state = 0; // (a laser that was being shown dies with its drone)
+    if (i == 1 && g_Laser.state != 0) g_Laser.state = 0;      // (a laser that was being shown dies with its drone)
     if (i == 1) g_WhiteWarn = g_WhiteHold = g_WhiteDefer = 0; // (... and so does a volley that was announced)
     // Phase 3: a drone that is down waits for the other one (its timer stands still while the other one is up), so the two can never take turns and keep the
     // shell closed for good. When the second one goes down, both come back TOGETHER after CORE_WINDOW: the core is open for that long.
@@ -1100,7 +1102,7 @@ void BeginTransition(int toPhase)
     g_BannerPhase = toPhase;
     GameAudio::SetBossPhase(toPhase); // the music of the new phase starts now, on the flash (before the sound, so the sound does not count the phase again)
     GameAudio::Play(GameSound::BossPhase);
-Mod::HealPlayer(Balance::BOSS_PHASE_HEAL); // a breather between the phases
+    Mod::HealPlayer(Balance::BOSS_PHASE_HEAL); // a breather between the phases
     if (toPhase == 2)
     {
         g_P2Hp = P2_BODY_HP;
@@ -1407,8 +1409,10 @@ void FinishAttack()
     {
         ++g_AttackCount;
     }
-    if (IsBeamAttack(finished)) g_SinceBeam = 0;
-    else if (g_SinceBeam < 99) ++g_SinceBeam;
+    if (IsBeamAttack(finished))
+        g_SinceBeam = 0;
+    else if (g_SinceBeam < 99)
+        ++g_SinceBeam;
     g_AState = AtkState::Idle;
     // after a beam the boss takes a breath (phase 3 a longer one): the ship gets the time to come back, to switch and to see the next question
     g_ATimer = IdleFrames() + (finisher ? 26 : 0) + (IsBeamAttack(finished) && g_Phase >= 3 ? BEAM_BREATH : 0);
@@ -1457,7 +1461,8 @@ void ChooseNextAttack()
         BeginAttack(FINALE[g_AttackCount % 4]);
         return;
     }
-    if (g_AttackCount >= OVERLOAD_EVERY && OverloadAllowed() && !IsHeavyAttack(g_LastId)) // (too soon after a beam, or right after a heavy attack: the overload is due, it waits for its turn)
+    // (too soon after a beam, or right after a heavy attack: the overload is due, it waits for its turn)
+    if (g_AttackCount >= OVERLOAD_EVERY && OverloadAllowed() && !IsHeavyAttack(g_LastId))
     {
         BeginAttack(AtkId::OverloadBeam);
         return;
@@ -1727,7 +1732,6 @@ void FireOverloadBeam()
 
 void FirePolarityStorm()
 {
-
     // The storm comes in BANDS of one colour with a clear gap between them: 26 steps of red rain, a pause, 26 steps of blue ...
 
     const int block = g_AT / 32;
@@ -1811,7 +1815,8 @@ void FireCollapse()
             b.homing = false;
             b.flips = false;
         }
-        if (g_AT % 10 == 1) SpawnShock(cx, cy, 1.0f, 1.0f, 1.0f, 0.45f - 0.30f * static_cast<float>(g_AT) / static_cast<float>(COLLAPSE_PULL), 14); // the pull: rings that close on the core
+        // the pull: rings that close on the core
+        if (g_AT % 10 == 1) SpawnShock(cx, cy, 1.0f, 1.0f, 1.0f, 0.45f - 0.30f * static_cast<float>(g_AT) / static_cast<float>(COLLAPSE_PULL), 14);
         if (g_AT == 1) GameAudio::Play(GameSound::BossLaserCharge);
     }
     for (int n = 0; n < 2; ++n)
@@ -1867,7 +1872,8 @@ void TrackRamLane()
     const float limit = RAM_LANE_LIMIT; // the lane never goes to the very edge: the edge of the screen is the way out
     g_AFa += Clamp(Clamp(g_PY, -limit, limit) - g_AFa, -RAM_CHASE, RAM_CHASE);
     g_RamXL = g_PX;
-    g_RamSlope = -g_RamM * Clamp(g_AFa / 0.25f, -1.0f, 1.0f); // it leans towards the middle: a lane at the top comes down from the middle of the screen, a lane at the bottom up from it
+    // it leans towards the middle: a lane at the top comes down from the middle of the screen, a lane at the bottom up from it
+    g_RamSlope = -g_RamM * Clamp(g_AFa / 0.25f, -1.0f, 1.0f);
 }
 
 // where the body is during the telegraph (it slides into the lane) and the charge (wind-up, dash, hold, return)
@@ -2069,8 +2075,7 @@ void TickScheduler()
         }
         if (g_Phase == 3 && g_ATimer % 6 == 0)
         {
-            SpawnDebris(WeakX(), g_Y, 2, RndRange(-0.003f, 0.003f), RndRange(-0.006f, 0.006f), 0.07f, 28.0f, 1.0f, 0.85f, 0.35f,
-                        0.0f);
+            SpawnDebris(WeakX(), g_Y, 2, RndRange(-0.003f, 0.003f), RndRange(-0.006f, 0.006f), 0.07f, 28.0f, 1.0f, 0.85f, 0.35f, 0.0f);
         }
         if (--g_ATimer <= 0)
         {
@@ -2085,7 +2090,8 @@ void TickScheduler()
 float MotionScale()
 {
     if (g_AState == AtkState::Vent) return 0.0f;
-    if (g_AState == AtkState::Telegraph && g_Id == AtkId::OverloadBeam) return 0.60f; // it does not hang in the air while it charges: the weak point drifts, the beam has to follow it
+    // it does not hang in the air while it charges: the weak point drifts, the beam has to follow it
+    if (g_AState == AtkState::Telegraph && g_Id == AtkId::OverloadBeam) return 0.60f;
     if (g_AState == AtkState::Telegraph || g_AState == AtkState::Fire) return 0.45f;
     return 1.0f;
 }
@@ -2179,8 +2185,10 @@ void UpdateDrones()
     const bool frenzy = g_Frenzy > 0;
     if (g_Frenzy > 0) --g_Frenzy;
     if (g_ShellFlash > 0) --g_ShellFlash;
-    if (BodyBeamBusy() || g_Laser.state != 0) g_BeamQuiet = BEAM_QUIET; // (the beams and the laser keep their distance from each other)
-    else if (g_BeamQuiet > 0) --g_BeamQuiet;
+    if (BodyBeamBusy() || g_Laser.state != 0)
+        g_BeamQuiet = BEAM_QUIET; // (the beams and the laser keep their distance from each other)
+    else if (g_BeamQuiet > 0)
+        --g_BeamQuiet;
     UpdateRail();
     for (int i = 0; i < 2; ++i)
     {
@@ -2192,7 +2200,7 @@ void UpdateDrones()
             s.y += (i == 0 ? 1.0f : -1.0f) * 0.0006f; // the wreck drifts away ...
             s.x += 0.0008f;
             const bool waits = g_Phase >= 3 && !g_Dying && g_Ship[1 - i].alive; // (phase 3: a drone that is down waits until the other one is down too)
-            if (g_State == State::Battle && !waits && --s.respawn <= 0) // ... and a new drone flies in from its place
+            if (g_State == State::Battle && !waits && --s.respawn <= 0)         // ... and a new drone flies in from its place
             {
                 s.x = 1.30f; // (a new drone is called in from beyond the right edge, like the first ones)
                 s.y = ty;
@@ -2539,8 +2547,7 @@ bool GameBoss::CheckPlayerBullets(Bullet bullets[], int bulletCount)
             for (int s = 0; s < 2; ++s)
             {
                 if (!g_Ship[s].alive) continue;
-                if (Collision::CheckAABB(bullet.x, bullet.y, bullet.halfWidth, bullet.halfHeight, ShipHitX(s), g_Ship[s].y,
-                                         SHIP_HALF_W, SHIP_HALF_H))
+                if (Collision::CheckAABB(bullet.x, bullet.y, bullet.halfWidth, bullet.halfHeight, ShipHitX(s), g_Ship[s].y, SHIP_HALF_W, SHIP_HALF_H))
                 {
                     hitShip = s;
                     break;
@@ -2549,14 +2556,12 @@ bool GameBoss::CheckPlayerBullets(Bullet bullets[], int bulletCount)
         }
         if (hitShip == -2 && g_Phase == 1)
         {
-            if (Collision::CheckAABB(bullet.x, bullet.y, bullet.halfWidth, bullet.halfHeight, BodyX(), g_Y, BODY_HALF_W,
-                                     BODY_HALF_H))
+            if (Collision::CheckAABB(bullet.x, bullet.y, bullet.halfWidth, bullet.halfHeight, BodyX(), g_Y, BODY_HALF_W, BODY_HALF_H))
             {
                 hitShip = -1;
             }
         }
-        else if (hitShip == -2 && g_Phase == 3
-                 && Collision::CheckAABB(bullet.x, bullet.y, bullet.halfWidth, bullet.halfHeight, WeakX(), g_Y, CoreHalfW(), CoreHalfH()))
+        else if (hitShip == -2 && g_Phase == 3 && Collision::CheckAABB(bullet.x, bullet.y, bullet.halfWidth, bullet.halfHeight, WeakX(), g_Y, CoreHalfW(), CoreHalfH()))
         {
             hitShip = -1;
         }
@@ -2580,8 +2585,7 @@ bool GameBoss::CheckSpecialShotHit(float shotStartX, float shotEndX, float shotC
     const float shotTop = shotCenterY + shotHalfHeight;
     const float shotBottom = shotCenterY - shotHalfHeight;
     const float amount = static_cast<float>(damage) * SPECIAL_SCALE * Mod::DamageMul() * scale;
-    auto overlaps = [&](float cx, float cy, float hw, float hh)
-    { return shotEndX >= cx - hw && shotStartX <= cx + hw && shotTop >= cy - hh && shotBottom <= cy + hh; };
+    auto overlaps = [&](float cx, float cy, float hw, float hh) { return shotEndX >= cx - hw && shotStartX <= cx + hw && shotTop >= cy - hh && shotBottom <= cy + hh; };
     const bool breaks = shotHalfHeight >= BREAK_MIN_HALF_H; // (together with Interruptible(): an overload is charging)
     // the beam hurts wherever it crosses the hull (phase 3: only while the core is open, see HitBoss); it breaks an overload when it reaches the weak point
     float hitX = 0.0f;
@@ -2694,8 +2698,7 @@ BossBulletHitResult GameBoss::CheckPlayerCollision(const Player& player, bool pl
         }
         for (int s = 0; s < 2 && g_Phase >= 2; ++s)
         {
-            if (g_Ship[s].alive && Collision::CheckAABB(player.x, player.y, hw, hh, ShipHitX(s), g_Ship[s].y, SHIP_HALF_W, SHIP_HALF_H))
-                touch = true;
+            if (g_Ship[s].alive && Collision::CheckAABB(player.x, player.y, hw, hh, ShipHitX(s), g_Ship[s].y, SHIP_HALF_W, SHIP_HALF_H)) touch = true;
         }
         if (!touch)
         {
@@ -2703,9 +2706,8 @@ BossBulletHitResult GameBoss::CheckPlayerCollision(const Player& player, bool pl
 
             const float sx = hw * 0.6f;
             const float sy = hh * 0.6f;
-            touch = HullSolidAt(player.x, player.y) || HullSolidAt(player.x - sx, player.y - sy)
-                    || HullSolidAt(player.x + sx, player.y - sy) || HullSolidAt(player.x - sx, player.y + sy)
-                    || HullSolidAt(player.x + sx, player.y + sy);
+            touch = HullSolidAt(player.x, player.y) || HullSolidAt(player.x - sx, player.y - sy) || HullSolidAt(player.x + sx, player.y - sy)
+                    || HullSolidAt(player.x - sx, player.y + sy) || HullSolidAt(player.x + sx, player.y + sy);
         }
         if (touch)
         {
@@ -2808,7 +2810,8 @@ BossHudInfo GameBoss::GetHudInfo()
     {
         info.shipAlive[i] = (g_Phase >= 2) && g_Ship[i].alive;
         info.shipRate[i] = info.shipAlive[i] ? Clamp01(g_Ship[i].hp / DroneHp()) : 0.0f;
-        info.shipRespawn[i] = (g_Phase >= 2 && !g_Ship[i].alive) ? Clamp01(1.0f - static_cast<float>(g_Ship[i].respawn) / static_cast<float>(DRONE_RESPAWN[g_Phase >= 3 ? 1 : 0])) : 0.0f;
+        info.shipRespawn[i] = (g_Phase >= 2 && !g_Ship[i].alive) ? Clamp01(1.0f - static_cast<float>(g_Ship[i].respawn) / static_cast<float>(DRONE_RESPAWN[g_Phase >= 3 ? 1 : 0]))
+                                                                 : 0.0f;
     }
     info.shellClosed = g_Phase == 3 && g_State == State::Battle && !CoreExposed();
     info.overheated = g_Vent > 0;
@@ -3007,8 +3010,10 @@ int GameBoss::GetLanesForSim(SimLane* out, int capacity)
     }
     if (g_Id == AtkId::RailShot)
     {
-        if (g_AState == AtkState::Telegraph) add(BeamLineY(g_AFa, g_RailXl, g_PX), RAIL_HALF_H * BeamSlantScale(g_AFa, g_RailXl), g_ATimer);
-        else if (g_AState == AtkState::Fire && g_AT >= 17 && g_AT < 48) add(BeamLineY(g_AFb, g_RailXl2, g_PX), RAIL_HALF_H * BeamSlantScale(g_AFb, g_RailXl2), 48 - g_AT);
+        if (g_AState == AtkState::Telegraph)
+            add(BeamLineY(g_AFa, g_RailXl, g_PX), RAIL_HALF_H * BeamSlantScale(g_AFa, g_RailXl), g_ATimer);
+        else if (g_AState == AtkState::Fire && g_AT >= 17 && g_AT < 48)
+            add(BeamLineY(g_AFb, g_RailXl2, g_PX), RAIL_HALF_H * BeamSlantScale(g_AFb, g_RailXl2), 48 - g_AT);
     }
     return n;
 }
@@ -3043,15 +3048,3 @@ bool GameBoss::GetTargetPosition(float& x, float& y)
     y = g_Y;
     return true;
 }
-
-
-
-
-
-
-
-
-
-
-
-

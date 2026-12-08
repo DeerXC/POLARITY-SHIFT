@@ -16,11 +16,10 @@ void Renderer2D_ClearCameraOffset();
 
 void Renderer2D_DrawQuad(float left, float top, float right, float bottom, float r, float g, float b, float a);
 
-void Renderer2D_DrawTexture(int textureId, float left, float top, float right, float bottom, float r, float g, float b, float a,
-                            float u0, float v0, float u1, float v1);
+void Renderer2D_DrawTexture(int textureId, float left, float top, float right, float bottom, float r, float g, float b, float a, float u0, float v0, float u1, float v1);
 
-void Renderer2D_DrawTextureEx(int textureId, float centerX, float centerY, float width, float height, float rotationRadians,
-                              float r, float g, float b, float a, float u0, float v0, float u1, float v1);
+void Renderer2D_DrawTextureEx(int textureId, float centerX, float centerY, float width, float height, float rotationRadians, float r, float g, float b, float a, float u0, float v0,
+                              float u1, float v1);
 
 struct ID3D11ShaderResourceView;
 
@@ -47,9 +46,9 @@ enum class Renderer2DPatternKind
 struct Renderer2DPattern
 {
     Renderer2DPatternKind kind = Renderer2DPatternKind::Halftone;
-    float originX = 0.0f, originY = 0.0f; // a point on the line (virtual px)
-    float alongX = 1.0f, alongY = 0.0f;   // unit vector along it
-    float normalX = 0.0f, normalY = 1.0f; // unit normal into the surface
+    float originX = 0.0f, originY = 0.0f;              // a point on the line (virtual px)
+    float alongX = 1.0f, alongY = 0.0f;                // unit vector along it
+    float normalX = 0.0f, normalY = 1.0f;              // unit normal into the surface
     float step = 17.0f, reach = 300.0f, radius = 4.4f; // halftone: spacing, distance at which the dots are gone, largest radius
     float r = 1.0f, g = 1.0f, b = 1.0f, a = 1.0f;      // the colour (glass: the lines) and its opacity
     float r2 = 1.0f, g2 = 1.0f, b2 = 1.0f;             // glass: the ivory edge of the slab
@@ -62,4 +61,3 @@ bool Renderer2D_DrawPolygonPattern(const Renderer2DVertex* vertices, int count, 
 // go to the GPU as ONE draw call. The batch is sent when the texture or the blend mode changes, when it is full, and by this call.
 // Call it before the text is rendered and before the frame is presented.
 void Renderer2D_Flush();
-

@@ -37,8 +37,8 @@ enum class Tex
     EnemyTurretGlow,
     EnemySniperGlow,
     EnemyRivalGlow,
-    BossRail, // the rail gun of the boss (slides out of its central pod for the beam attacks)
-    TitleShipRed,  // the hero ship of the title screen (768 x 768, the same model as the game ship)
+    BossRail,     // the rail gun of the boss (slides out of its central pod for the beam attacks)
+    TitleShipRed, // the hero ship of the title screen (768 x 768, the same model as the game ship)
     TitleShipBlue,
     Galaxy, // the Milky Way of the fight background: a simulated all-round panorama in three flat tones, 7200 x 1600 (tools/make_galaxy.py), drawn dim and drifting slowly
     Count
@@ -65,8 +65,3 @@ enum BulletCell
 
 void BulletUv(int cell, float& u0, float& v0, float& u1, float& v1);
 }
-
-
-
-
-

@@ -26,8 +26,8 @@ CutIn::Kind g_Kind = CutIn::Kind::Wave;
 std::string g_Title;
 std::string g_Sub;
 int g_Accent = 0;
-int g_T = 0;        // steps since the trigger
-int g_Length = 0;   // 0 = nothing is showing
+int g_T = 0;      // steps since the trigger
+int g_Length = 0; // 0 = nothing is showing
 bool g_Held = false;
 bool g_Docked = false; // the WAVE CLEAR card has docked as the header of the module pick (the pick shows its header at once)
 constexpr float DOCK_FRAMES = 20.0f;
@@ -41,11 +41,17 @@ int LengthOf(CutIn::Kind kind)
 {
     switch (kind)
     {
-    case CutIn::Kind::Wave: return 96;
-    case CutIn::Kind::Clear: return 60; // (a small tag that is gone before the module pick opens at GameWave clear 90 - CHOICE_OPEN_AT_TIMER 14 = 76 steps: the pick brings its own header)
-    case CutIn::Kind::Warning: return 150;
-    case CutIn::Kind::Phase: return 112;
-    case CutIn::Kind::Break: return 40; // (a short tag, the fight goes on)
+    case CutIn::Kind::Wave:
+        return 96;
+    // (a small tag that is gone before the module pick opens at GameWave clear 90 - CHOICE_OPEN_AT_TIMER 14 = 76 steps: the pick brings its own header)
+    case CutIn::Kind::Clear:
+        return 60;
+    case CutIn::Kind::Warning:
+        return 150;
+    case CutIn::Kind::Phase:
+        return 112;
+    case CutIn::Kind::Break:
+        return 40; // (a short tag, the fight goes on)
     }
     return 96;
 }
@@ -64,7 +70,8 @@ void Start(CutIn::Kind kind, const std::string& title, const std::string& subtit
     g_T = 0;
     g_Length = LengthOf(kind);
     if (kind != CutIn::Kind::Clear) PostFx::Kick(0.008f); // (WAVE CLEAR is quiet: no colour fringe, nothing hits the screen)
-    if (kind == CutIn::Kind::Wave) GameAudio::Play(GameSound::CutInWave); // (the blue card of a new wave: a sweep of air, a glass note; the other cards have their sounds already)
+    // (the blue card of a new wave: a sweep of air, a glass note; the other cards have their sounds already)
+    if (kind == CutIn::Kind::Wave) GameAudio::Play(GameSound::CutInWave);
 }
 
 float SKEW = -0.10f; // the slant of the bands: y moves this much per px of x (rising to the right); the WAVE CLEAR card flattens it as it docks
@@ -208,8 +215,10 @@ void CutIn::Hold(bool hold)
     if (g_Held && !hold && g_Length > 0)
     {
         // the menu has closed: the card that was showing slams in again (it would otherwise pop up mid-way); a card that was leaving is dropped
-        if (g_T >= g_Length - OutFrames(g_Kind)) g_Length = 0;
-        else g_T = 0;
+        if (g_T >= g_Length - OutFrames(g_Kind))
+            g_Length = 0;
+        else
+            g_T = 0;
     }
     g_Held = hold;
 }
@@ -260,7 +269,7 @@ void DrawBossIntro(float t, float len)
 {
     const Renderer2DBlendMode previous = Renderer2D_GetBlendMode();
     SKEW = -0.10f;
-    const Rgb red{0.909f, 0.078f, 0.110f};   // #E8141C
+    const Rgb red{0.909f, 0.078f, 0.110f}; // #E8141C
     const Rgb ink{0.012f, 0.012f, 0.020f};
     const Rgb white{0.97f, 0.97f, 1.0f};
     const float inA = EaseOut(t / 12.0f);
@@ -270,18 +279,18 @@ void DrawBossIntro(float t, float len)
     float cy = 330.0f;
     if (inA >= 1.0f && outA <= 0.0f) cy += std::sin(t * 1.7f) * 2.0f; // the warning shakes
     const float h = 380.0f * (1.0f - outA);
-    const float xr = 1400.0f - 1500.0f * outA;   // leaves to the left
-    const float xl = 1400.0f - 1520.0f * inA;    // comes in from the right
+    const float xr = 1400.0f - 1500.0f * outA; // leaves to the left
+    const float xl = 1400.0f - 1520.0f * inA;  // comes in from the right
     auto bandY = [&](float x) { return cy + SKEW * (x - CX); };
-    auto slab = [&](float x0, float x1, float ym, float hh, const Rgb& c, float a)   // a slanted plate whose middle is at height ym
+    auto slab = [&](float x0, float x1, float ym, float hh, const Rgb& c, float a) // a slanted plate whose middle is at height ym
     { Band(x0, x1, ym - SKEW * ((x0 + x1) * 0.5f - CX), hh, c, a); };
 
     Renderer2D_SetBlendMode(Renderer2DBlendMode::Alpha);
     UiKit::Fill(0.0f, 0.0f, 1280.0f, 720.0f, UiKit::Rgba(0.0f, 0.0f, 0.0f, 0.45f * alive)); // the world dims
     if (h > 2.0f)
     {
-        Band(xl + 14.0f, xr + 14.0f, cy + 16.0f, h, ink, 0.80f);   // the hard offset
-        Band(xl, xr, cy, h, red, 1.0f);                            // the flat band
+        Band(xl + 14.0f, xr + 14.0f, cy + 16.0f, h, ink, 0.80f); // the hard offset
+        Band(xl, xr, cy, h, red, 1.0f);                          // the flat band
         // the print: dark dots, big at the right end, gone at the left
         for (int i = 0; i < 14; ++i)
         {
@@ -297,7 +306,7 @@ void DrawBossIntro(float t, float len)
                 Quad(xx, y - r, xx + r, y, xx, y + r, xx - r, y, Rgb{0.50f, 0.02f, 0.06f}, 0.55f * alive);
             }
         }
-        Band(xl, xr, cy - h * 0.5f + 1.5f, 3.0f, white, 0.9f);     // the cuts: a hairline on both edges
+        Band(xl, xr, cy - h * 0.5f + 1.5f, 3.0f, white, 0.9f); // the cuts: a hairline on both edges
         Band(xl, xr, cy + h * 0.5f - 1.5f, 3.0f, white, 0.9f);
     }
     // the silhouette: bigger than the band, tilted with it, a dark-red offset behind it
@@ -324,8 +333,8 @@ void DrawBossIntro(float t, float len)
             const float r = 7.0f + 22.0f * h2 * h2;
             const float a0 = h3 * 6.2831853f + t * (h1 - 0.5f) * 0.05f, c = std::cos(a0), s = std::sin(a0);
             const float px[3] = {r, -r * 0.55f, -r * 0.25f}, py[3] = {0.0f, r * 0.42f, -r * 0.5f};
-            Tri(x + px[0] * c - py[0] * s, y + px[0] * s + py[0] * c, x + px[1] * c - py[1] * s, y + px[1] * s + py[1] * c, x + px[2] * c - py[2] * s,
-                y + px[2] * s + py[2] * c, Rgb{1.0f, 0.74f, 0.58f}, (0.18f + 0.30f * h1) * alive);
+            Tri(x + px[0] * c - py[0] * s, y + px[0] * s + py[0] * c, x + px[1] * c - py[1] * s, y + px[1] * s + py[1] * c, x + px[2] * c - py[2] * s, y + px[2] * s + py[2] * c,
+                Rgb{1.0f, 0.74f, 0.58f}, (0.18f + 0.30f * h1) * alive);
         }
     }
     Renderer2D_SetBlendMode(previous);
@@ -342,11 +351,11 @@ void DrawBossIntro(float t, float len)
     const float tx = left + nameW * 0.5f;
     const float ty = bandY(tx) + 12.0f;
     Renderer2D_SetBlendMode(Renderer2DBlendMode::Alpha);
-    slab(left - 44.0f, left - 22.0f, ty - 6.0f, 150.0f, white, textA);                       // the solid white block of the logo
+    slab(left - 44.0f, left - 22.0f, ty - 6.0f, 150.0f, white, textA); // the solid white block of the logo
     {
         const std::string tag = Loc::T("WARNING");
         const float tagW = UiKit::TextWidth(tag, 22.0f) + 40.0f;
-        slab(left - 4.0f, left - 4.0f + tagW, ty - 92.0f, 36.0f, white, 0.96f * textA);      // the tag over the name
+        slab(left - 4.0f, left - 4.0f + tagW, ty - 92.0f, 36.0f, white, 0.96f * textA); // the tag over the name
         UiKit::Text(tag, left - 4.0f + tagW * 0.5f, ty - 92.0f, 22.0f, UiKit::Rgba(0.02f, 0.02f, 0.03f, textA), TextAlignment::Center, tagW + 40.0f, false);
     }
     Renderer2D_SetBlendMode(previous);
@@ -355,7 +364,7 @@ void DrawBossIntro(float t, float len)
     {
         const float subW = UiKit::TextWidth(g_Sub, 17.0f) + 40.0f;
         Renderer2D_SetBlendMode(Renderer2DBlendMode::Alpha);
-        slab(left - 4.0f, left - 4.0f + subW, ty + 80.0f, 32.0f, ink, 0.92f * textA);        // the plate under the name (black on the red)
+        slab(left - 4.0f, left - 4.0f + subW, ty + 80.0f, 32.0f, ink, 0.92f * textA); // the plate under the name (black on the red)
         Renderer2D_SetBlendMode(previous);
         UiKit::Text(g_Sub, left - 4.0f + subW * 0.5f, ty + 80.0f, 17.0f, UiKit::Rgba(0.97f, 0.97f, 1.0f, textA), TextAlignment::Center, subW + 40.0f, false);
     }
@@ -382,14 +391,14 @@ void DrawClearTag(float t, float len, const Rgb& acc, const Rgb& counter, Render
     tag(5.0f, 4.0f, acc, 0.85f);
     tag(0.0f, 0.0f, black, 0.93f);
     Quad(x0 + 10.0f, top, x1 + 10.0f, top, x1 + 10.0f, top + 2.0f, x0 + 10.0f, top + 2.0f, white, 0.85f); // the white hairline on top (the cut)
-    Quad(x0 + 26.0f, top - 6.0f, x0 + 26.0f + (x1 - x0) * 0.45f, top - 6.0f, x0 + 26.0f + (x1 - x0) * 0.45f, top - 4.5f, x0 + 26.0f, top - 4.5f, counter, 0.85f); // (the glass line)
+    // (the glass line)
+    Quad(x0 + 26.0f, top - 6.0f, x0 + 26.0f + (x1 - x0) * 0.45f, top - 6.0f, x0 + 26.0f + (x1 - x0) * 0.45f, top - 4.5f, x0 + 26.0f, top - 4.5f, counter, 0.85f);
     Renderer2D_SetBlendMode(previous);
     const float textA = Clamp01((t - 6.0f) / 6.0f) * (1.0f - out);
     if (textA <= 0.0f) return;
     const float px = UiKit::FitFontPx(g_Title, 26.0f, 300.0f, 14.0f);
     Title(g_Title, cx + 5.0f, cy + 1.0f, px, white, acc, textA, 3.0f);
-    if (!g_Sub.empty())
-        UiKit::Text(g_Sub, cx + 5.0f, bottom + 20.0f, 15.0f, UiKit::Rgba(0.84f, 0.90f, 1.0f, 0.95f * textA), TextAlignment::Center, 700.0f, false);
+    if (!g_Sub.empty()) UiKit::Text(g_Sub, cx + 5.0f, bottom + 20.0f, 15.0f, UiKit::Rgba(0.84f, 0.90f, 1.0f, 0.95f * textA), TextAlignment::Center, 700.0f, false);
 }
 }
 
@@ -403,7 +412,7 @@ void CutIn::Draw()
     const Rgb black{0.015f, 0.015f, 0.022f};
     const Rgb white{0.97f, 0.97f, 1.0f};
     // THE SEAM: every card has both halves. The hard band (P5) is the accent of the card; the glass lines (P3) are the other polarity colour.
-    const bool hard = g_Accent == AccentRed || g_Accent == AccentOrange || g_Accent == AccentGold;  // red side: teeth on the hard band
+    const bool hard = g_Accent == AccentRed || g_Accent == AccentOrange || g_Accent == AccentGold; // red side: teeth on the hard band
     const Rgb counter = (g_Accent == AccentBlue || g_Accent == AccentWhite) ? ACCENT[AccentRed] : ACCENT[AccentBlue];
     const bool brk = g_Kind == Kind::Break;
     if (g_Kind == Kind::Warning)
@@ -430,8 +439,8 @@ void CutIn::Draw()
 
     float cy = brk ? 360.0f : 300.0f;
     float h = (brk ? 84.0f : 112.0f) * (1.0f - out);
-    float xr = 1400.0f - 1500.0f * out;      // leaves to the left
-    float xl = 1400.0f - 1520.0f * in;       // comes in from the right
+    float xr = 1400.0f - 1500.0f * out; // leaves to the left
+    float xl = 1400.0f - 1520.0f * in;  // comes in from the right
     if (clear)
     {
         cy = cy + (90.0f - cy) * dock;
@@ -552,19 +561,13 @@ void CutIn::Draw()
     if (!g_Sub.empty() && deco > 0.0f)
     {
         const float sy = cy + h * 0.5f + (hard ? 50.0f : 38.0f); // (below the teeth)
-            // the subtitle on a white tag (both halves use it now), black letters, slanted with the band
-            const float tw = UiKit::TextWidth(g_Sub, 20.0f) + 44.0f;
-            const float x0 = tx - tw * 0.5f, x1 = tx + tw * 0.5f;
-            Renderer2D_SetBlendMode(Renderer2DBlendMode::Alpha);
-            Quad(x0 + 8.0f, sy - 16.0f + SKEW * (x0 - tx), x1 + 8.0f, sy - 16.0f + SKEW * (x1 - tx), x1 - 8.0f, sy + 16.0f + SKEW * (x1 - tx),
-                 x0 - 8.0f, sy + 16.0f + SKEW * (x0 - tx), white, 0.95f * textA * deco);
-            Renderer2D_SetBlendMode(previous);
-            UiKit::Text(g_Sub, tx, sy, 20.0f, UiKit::Rgba(0.02f, 0.02f, 0.03f, textA * deco), TextAlignment::Center, 900.0f, false);
-            }
+        // the subtitle on a white tag (both halves use it now), black letters, slanted with the band
+        const float tw = UiKit::TextWidth(g_Sub, 20.0f) + 44.0f;
+        const float x0 = tx - tw * 0.5f, x1 = tx + tw * 0.5f;
+        Renderer2D_SetBlendMode(Renderer2DBlendMode::Alpha);
+        Quad(x0 + 8.0f, sy - 16.0f + SKEW * (x0 - tx), x1 + 8.0f, sy - 16.0f + SKEW * (x1 - tx), x1 - 8.0f, sy + 16.0f + SKEW * (x1 - tx), x0 - 8.0f, sy + 16.0f + SKEW * (x0 - tx),
+             white, 0.95f * textA * deco);
+        Renderer2D_SetBlendMode(previous);
+        UiKit::Text(g_Sub, tx, sy, 20.0f, UiKit::Rgba(0.02f, 0.02f, 0.03f, textA * deco), TextAlignment::Center, 900.0f, false);
+    }
 }
-
-
-
-
-
-

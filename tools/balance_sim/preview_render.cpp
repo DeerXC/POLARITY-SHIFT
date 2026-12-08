@@ -45,8 +45,8 @@ void BlendPixel(int x, int y, float r, float g, float b, float a)
 
 struct V
 {
-    float x, y;         // pixels
-    float r, g, b, a;   // colour
+    float x, y;       // pixels
+    float r, g, b, a; // colour
     float u, v;
 };
 
@@ -124,7 +124,11 @@ bool preview_load(const char* directory)
         t.h = h;
         t.rgba.resize(static_cast<size_t>(w) * h * 4);
         FILE* d = std::fopen((std::string(directory) + "/" + name).c_str(), "rb");
-        if (!d || std::fread(t.rgba.data(), 1, t.rgba.size(), d) != t.rgba.size()) { std::fprintf(stderr, "cannot read %s\n", name); return false; }
+        if (!d || std::fread(t.rgba.data(), 1, t.rgba.size(), d) != t.rgba.size())
+        {
+            std::fprintf(stderr, "cannot read %s\n", name);
+            return false;
+        }
         std::fclose(d);
     }
     std::fclose(f);
@@ -150,8 +154,15 @@ void preview_begin(int width, int height, float r, float g, float b)
     g_Capture = true;
 }
 
-void preview_shift(float dx) { g_ShiftX = dx; }
-void preview_skip() { g_Capture = false; } // the next draw calls are dropped (frames that only advance the animation)
+void preview_shift(float dx)
+{
+    g_ShiftX = dx;
+}
+// the next draw calls are dropped (frames that only advance the animation)
+void preview_skip()
+{
+    g_Capture = false;
+}
 
 // writes a crop of the buffer (centre in normalized coordinates, half size in pixels) as a binary PPM
 bool preview_save(const char* path, float cx, float cy, int halfW, int halfH)
@@ -177,8 +188,14 @@ bool preview_save(const char* path, float cx, float cy, int halfW, int halfH)
 }
 
 // ---- Renderer2D ------------------------------------------------------------------------------------------------------------------------------------------
-void Renderer2D_SetBlendMode(Renderer2DBlendMode m) { g_Blend = m; }
-Renderer2DBlendMode Renderer2D_GetBlendMode() { return g_Blend; }
+void Renderer2D_SetBlendMode(Renderer2DBlendMode m)
+{
+    g_Blend = m;
+}
+Renderer2DBlendMode Renderer2D_GetBlendMode()
+{
+    return g_Blend;
+}
 void Renderer2D_SetCameraOffset(float, float) {}
 void Renderer2D_ClearCameraOffset() {}
 void Renderer2D_BindExternalTexture(ID3D11ShaderResourceView*) {}
@@ -198,7 +215,8 @@ void Renderer2D_DrawTexture(int id, float left, float top, float right, float bo
     if (!g_Capture) return;
     const Texture* t = TexById(id);
     if (!t) return;
-    const V tl = Make(left, top, r, g, b, a, u0, v0), tr = Make(right, top, r, g, b, a, u1, v0), bl = Make(left, bottom, r, g, b, a, u0, v1), br = Make(right, bottom, r, g, b, a, u1, v1);
+    const V tl = Make(left, top, r, g, b, a, u0, v0), tr = Make(right, top, r, g, b, a, u1, v0), bl = Make(left, bottom, r, g, b, a, u0, v1),
+            br = Make(right, bottom, r, g, b, a, u1, v1);
     Triangle(tl, tr, bl, t);
     Triangle(tr, br, bl, t);
 }
@@ -220,7 +238,8 @@ void Renderer2D_DrawTextureEx(int id, float cx, float cy, float w, float h, floa
     rp(hw, hh, x[1], y[1]);
     rp(-hw, -hh, x[2], y[2]);
     rp(hw, -hh, x[3], y[3]);
-    const V tl = Make(x[0], y[0], r, g, b, a, u0, v0), tr = Make(x[1], y[1], r, g, b, a, u1, v0), bl = Make(x[2], y[2], r, g, b, a, u0, v1), br = Make(x[3], y[3], r, g, b, a, u1, v1);
+    const V tl = Make(x[0], y[0], r, g, b, a, u0, v0), tr = Make(x[1], y[1], r, g, b, a, u1, v0), bl = Make(x[2], y[2], r, g, b, a, u0, v1),
+            br = Make(x[3], y[3], r, g, b, a, u1, v1);
     Triangle(tl, tr, bl, t);
     Triangle(tr, br, bl, t);
 }
@@ -239,7 +258,10 @@ void Renderer2D_DrawPolygon(const Renderer2DVertex* v, int n)
 // The pattern shader (shaders/shader_pattern_2d.hlsl) on the CPU, line for line: the previews show what the GPU draws.
 namespace
 {
-float Sat(float v) { return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v); }
+float Sat(float v)
+{
+    return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v);
+}
 float LineCoverage(float dist, float width, float px)
 {
     const float lo = std::max(dist - px * 0.5f, -width * 0.5f);
@@ -302,7 +324,8 @@ bool Renderer2D_DrawPolygonPattern(const Renderer2DVertex* v, int n, const Rende
         minX = std::min(minX, p.x), maxX = std::max(maxX, p.x), minY = std::min(minY, p.y), maxY = std::max(maxY, p.y);
     }
     float area = 0.0f;
-    for (int k = 0; k < n; ++k) area += xs[k] * ys[(k + 1) % n] - xs[(k + 1) % n] * ys[k];
+    for (int k = 0; k < n; ++k)
+        area += xs[k] * ys[(k + 1) % n] - xs[(k + 1) % n] * ys[k];
     const float scale = static_cast<float>(g_W) / 1280.0f; // (pixels per virtual px)
     const float strength = v[0].a;
     for (int y = std::max(0, static_cast<int>(minY)); y <= std::min(g_H - 1, static_cast<int>(maxY) + 1); ++y)
@@ -337,6 +360,9 @@ int EnemyGlow(int type)
 {
     return type < 0 || type > 7 ? -1 : Get(static_cast<Tex>(static_cast<int>(Tex::EnemyScoutGlow) + type));
 }
-void BulletUv(int, float& u0, float& v0, float& u1, float& v1) { u0 = v0 = 0.0f; u1 = v1 = 1.0f; }
+void BulletUv(int, float& u0, float& v0, float& u1, float& v1)
+{
+    u0 = v0 = 0.0f;
+    u1 = v1 = 1.0f;
 }
-
+}

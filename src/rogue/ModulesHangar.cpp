@@ -182,7 +182,8 @@ bool UpdateTitleOverlay()
             g_HangarSyn = -1;
             g_HangarSel = HANGAR_LAYOUT[0][0];
         }
-        else if (left || right || up || down) g_HangarSyn = HangarSynergyStep(g_HangarSyn, (down ? 1 : 0) - (up ? 1 : 0), (left || right) ? 1 : 0);
+        else if (left || right || up || down)
+            g_HangarSyn = HangarSynergyStep(g_HangarSyn, (down ? 1 : 0) - (up ? 1 : 0), (left || right) ? 1 : 0);
     }
     else if (tab && HangarSynergyFirst() >= 0)
     {
@@ -235,15 +236,12 @@ bool UpdateTitleOverlay()
         g_HangarSynFocus = false;
     }
     if (g_HangarSel != before || g_HangarSyn != beforeSyn) GameAudio::Play(GameSound::MenuCursor);
-    if (g_HangarSel >= 0 && (GameInput::IsTriggered(VK_RETURN) || GameInput::IsTriggered(VK_SPACE)
-        || (hovered >= 0 && GameInput::IsTriggered(VK_LBUTTON))))
+    if (g_HangarSel >= 0 && (GameInput::IsTriggered(VK_RETURN) || GameInput::IsTriggered(VK_SPACE) || (hovered >= 0 && GameInput::IsTriggered(VK_LBUTTON))))
     {
         UnlockSelected();
     }
 
-    if (g_HangarTimer > 8
-        && (GameInput::IsTriggered(VK_ESCAPE) || GameInput::IsTriggered(VK_BACK) || GameInput::IsTriggered(VK_RBUTTON)
-            || GameInput::IsTriggered('H')))
+    if (g_HangarTimer > 8 && (GameInput::IsTriggered(VK_ESCAPE) || GameInput::IsTriggered(VK_BACK) || GameInput::IsTriggered(VK_RBUTTON) || GameInput::IsTriggered('H')))
     {
         g_HangarOpen = false;
         GameAudio::Play(GameSound::MenuCursor);
@@ -251,6 +249,3 @@ bool UpdateTitleOverlay()
     return true; // also on the closing frame, so that ESC does not reach the title menu
 }
 }
-
-
-

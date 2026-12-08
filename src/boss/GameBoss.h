@@ -19,17 +19,17 @@ struct BossHudInfo
     float segmentRate[3] = {1.0f, 1.0f, 1.0f}; // remaining HP of each phase segment, 0..1
     float shipRate[2] = {0.0f, 0.0f};          // phase 2 and 3: the life of the drones (0: the colour drone, 1: the white drone)
     bool shipAlive[2] = {false, false};
-    float shipRespawn[2] = {0.0f, 0.0f};       // ... a drone that is down: 0..1, how far it is from coming back
-    bool shellClosed = false; // phase 3: the shell of the core is closed (shoot the drones)
-    bool overheated = false; // the boss is staggered (a broken overload): it does not resist a shot
-    bool overload = false;   // the overload charges: a piercing beam on the weak point breaks it
-    float overloadRate = 0.0f; // 0..1: how far the charge has come
-    bool overloadHint = false; // the player has broken fewer than three overloads in all: the HUD says what to do
+    float shipRespawn[2] = {0.0f, 0.0f}; // ... a drone that is down: 0..1, how far it is from coming back
+    bool shellClosed = false;            // phase 3: the shell of the core is closed (shoot the drones)
+    bool overheated = false;             // the boss is staggered (a broken overload): it does not resist a shot
+    bool overload = false;               // the overload charges: a piercing beam on the weak point breaks it
+    float overloadRate = 0.0f;           // 0..1: how far the charge has come
+    bool overloadHint = false;           // the player has broken fewer than three overloads in all: the HUD says what to do
     bool berserk = false;
     bool transition = false;
     int bannerPhase = 0; // > 0 while the phase banner is visible
     float bannerAlpha = 0.0f;
-    int breaks = 0;          // overloads broken in this fight (the HUD plays the BREAK cut-in when it goes up)
+    int breaks = 0; // overloads broken in this fight (the HUD plays the BREAK cut-in when it goes up)
 };
 
 namespace GameBoss
@@ -40,7 +40,8 @@ void Update(const Player& player);
 void Draw();
 
 bool CheckPlayerBullets(Bullet bullets[], int bulletCount);
-bool CheckSpecialShotHit(float shotStartX, float shotEndX, float shotCenterY, float shotHalfHeight, int damage, float scale = 1.0f); // scale: the beam that is on (TWIN, OVERFLOW)
+// scale: the beam that is on (TWIN, OVERFLOW)
+bool CheckSpecialShotHit(float shotStartX, float shotEndX, float shotCenterY, float shotHalfHeight, int damage, float scale = 1.0f);
 bool TakeDamage(int damage);
 bool DamagePhaseShare(float share); // BACKUP CORE: takes this share of the life of the phase the boss is in (true: the boss is down)
 // HP the ship loses for the hit that CheckPlayerCollision() has just reported as Damaged (Balance::DMG_BOSS_*).
@@ -65,7 +66,7 @@ BossHudInfo GetHudInfo();
 // One-shot requests that PlayScene polls every frame.
 int ConsumeHitStop();                              // frames to freeze the game
 bool ConsumeShake(int& duration, float& strength); // false when the queue is empty
-int ConsumeAbsorbBonus();                           // homing bolts absorbed since the last call (each gives extra energy: Mod::FlushBossAbsorbBonus)
+int ConsumeAbsorbBonus();                          // homing bolts absorbed since the last call (each gives extra energy: Mod::FlushBossAbsorbBonus)
 int ConsumeEnergyReward();                         // converted bullets that reached the player
 
 // Called when the player dies so the game over screen does not show a frozen beam / telegraph.
@@ -100,18 +101,14 @@ struct SimPod
 };
 void GetPodsForSim(SimPod out[2]);      // phase 2 and 3: where the drones are (red: drone 0 fires its red fan next; alive: it is up)
 bool GetHullForSim(float& x, float& y); // the hull (the open strip of its body is centred on this point)
-bool IsCoreExposedForSim();              // phase 3: the shell of the core is open (a shot on the core hurts)
-int GetDroneRespawnForSim(int i);        // frames until drone i is back (0 while it is up)
-int GetLaserStateForSim();               // the laser of drone 1: 0 off, 1 shown, 2 firing
-int GetDroneVolleysForSim(int i);        // volleys that drone i has fired so far
+bool IsCoreExposedForSim();             // phase 3: the shell of the core is open (a shot on the core hurts)
+int GetDroneRespawnForSim(int i);       // frames until drone i is back (0 while it is up)
+int GetLaserStateForSim();              // the laser of drone 1: 0 off, 1 shown, 2 firing
+int GetDroneVolleysForSim(int i);       // volleys that drone i has fired so far
 int GetBoltsForSim(SimBolt* out, int capacity);
 int GetLanesForSim(SimLane* out, int capacity);
-int GetAttackForSim(); // the attack that is running (AtkId as a number), 0 = none
-float GetLaneSlopeForSim(); // the slope (y per x) of the lane of the ram / the beam that is running (0 = a level one)
+int GetAttackForSim();                          // the attack that is running (AtkId as a number), 0 = none
+float GetLaneSlopeForSim();                     // the slope (y per x) of the lane of the ram / the beam that is running (0 = a level one)
 bool GetInterruptWindowForSim(int& framesLeft); // the overload charges: a piercing beam on the weak point breaks it (frames left to do it)
 void GetBreakStatsForSim(int& overloads, int& breaks);
 }
-
-
-
-

@@ -33,4 +33,3 @@ void Draw(const HudState& state);   // once per rendered frame
 // Pause button for mouse-only play: drawn at the top right while the mouse steers the ship, clicking it opens the pause menu.
 bool PauseButtonHovered();
 }
-

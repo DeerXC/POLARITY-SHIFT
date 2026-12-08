@@ -368,10 +368,14 @@ struct StepBudget
         const int total = Total();
         switch (p)
         {
-        case Priority::Critical: return true;
-        case Priority::High: return total < 14;
-        case Priority::Normal: return total < 10 && used[2] < 7;
-        default: return total < 7 && used[3] < 4;
+        case Priority::Critical:
+            return true;
+        case Priority::High:
+            return total < 14;
+        case Priority::Normal:
+            return total < 10 && used[2] < 7;
+        default:
+            return total < 7 && used[3] < 4;
         }
     }
 
@@ -592,5 +596,3 @@ private:
     float delay_[MAX_LOOKAHEAD + 1][MAX_CHANNELS];
 };
 }
-
-

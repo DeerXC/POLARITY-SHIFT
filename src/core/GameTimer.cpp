@@ -127,8 +127,10 @@ void GameTimer::LimitFrameRate()
         now = Clock::now();
         if (now >= s_Next) break;
         const auto left = s_Next - now;
-        if (left > std::chrono::milliseconds(2)) std::this_thread::sleep_for(left - std::chrono::milliseconds(1) - std::chrono::microseconds(500));
-        else std::this_thread::yield();
+        if (left > std::chrono::milliseconds(2))
+            std::this_thread::sleep_for(left - std::chrono::milliseconds(1) - std::chrono::microseconds(500));
+        else
+            std::this_thread::yield();
     }
 }
 
@@ -175,4 +177,3 @@ GameTimer::FrameStats GameTimer::GetStats()
 {
     return g_Stats;
 }
-

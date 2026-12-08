@@ -67,8 +67,7 @@ void CheckBulletEnemyCollision()
                 continue;
             }
 
-            const bool isHit = Collision::CheckAABB(bullet.x, bullet.y, bullet.halfWidth, bullet.halfHeight, enemy.x, enemy.y,
-                                                    enemy.halfWidth, enemy.halfHeight);
+            const bool isHit = Collision::CheckAABB(bullet.x, bullet.y, bullet.halfWidth, bullet.halfHeight, enemy.x, enemy.y, enemy.halfWidth, enemy.halfHeight);
 
             if (!isHit)
             {
@@ -91,7 +90,8 @@ void CheckBulletEnemyCollision()
             const int dealt = (std::min)(damage, (std::max)(0, enemy.hp));
             enemy.hp -= damage;
             Mod::NoteDamage(static_cast<float>(damage) / static_cast<float>(Balance::HP_UNIT));
-            Mod::NoteDealt(static_cast<float>(dealt) / static_cast<float>(Balance::HP_UNIT), enemy.shield ? 1.0f - Balance::ELITE_SHIELD : 0.0f, bonusTarget, false); // (the run report)
+            // (the run report)
+            Mod::NoteDealt(static_cast<float>(dealt) / static_cast<float>(Balance::HP_UNIT), enemy.shield ? 1.0f - Balance::ELITE_SHIELD : 0.0f, bonusTarget, false);
 
             const bool usesHeavyAudio = UsesHeavyEnemyAudio(enemy.type);
 
@@ -352,9 +352,9 @@ void CheckPlayerEnemyCollision()
             continue;
         }
 
-        const bool isHit = Collision::CheckAABB(
-            GameState::player.x, GameState::player.y, GamePlayer::GetHurtHalfWidth(GameState::player), GamePlayer::GetHurtHalfHeight(GameState::player),
-            GameState::enemies[enemyIndex].x, GameState::enemies[enemyIndex].y, GameState::enemies[enemyIndex].halfWidth, GameState::enemies[enemyIndex].halfHeight);
+        const bool isHit = Collision::CheckAABB(GameState::player.x, GameState::player.y, GamePlayer::GetHurtHalfWidth(GameState::player),
+                                                GamePlayer::GetHurtHalfHeight(GameState::player), GameState::enemies[enemyIndex].x, GameState::enemies[enemyIndex].y,
+                                                GameState::enemies[enemyIndex].halfWidth, GameState::enemies[enemyIndex].halfHeight);
 
         if (!isHit)
         {
@@ -395,11 +395,12 @@ void CheckPlayerEnemyBulletCollision()
         }
 
         // a white (neutral) bullet is never the colour of the ship: it cannot be absorbed ...
-        bool isSamePolarity = (!enemyBullet.neutral && GameState::player.polarity == enemyBullet.polarity) || enemyBullet.deflected; // (a deflected bullet stays absorbable until it is in the ship)
+        // (a deflected bullet stays absorbable until it is in the ship)
+        bool isSamePolarity = (!enemyBullet.neutral && GameState::player.polarity == enemyBullet.polarity) || enemyBullet.deflected;
         // ... unless it grazes a ship that has DEFLECT: the first time it touches the net of the ship (a little wider than the box that absorbs) it is rolled once
         if (!isSamePolarity && enemyBullet.neutral && !enemyBullet.grazed && Mod::DeflectChance() > 0.0f
-            && Collision::CheckAABB(GameState::player.x, GameState::player.y, GameState::player.halfWidth * Mod::DeflectNetScale(), GameState::player.halfHeight * Mod::DeflectNetScale(),
-                                    enemyBullet.x, enemyBullet.y, enemyBullet.halfWidth, enemyBullet.halfHeight))
+            && Collision::CheckAABB(GameState::player.x, GameState::player.y, GameState::player.halfWidth * Mod::DeflectNetScale(),
+                                    GameState::player.halfHeight * Mod::DeflectNetScale(), enemyBullet.x, enemyBullet.y, enemyBullet.halfWidth, enemyBullet.halfHeight))
         {
             enemyBullet.grazed = true;
             if (Mod::TryDeflect())
@@ -412,18 +413,16 @@ void CheckPlayerEnemyBulletCollision()
         }
 
         // same colour: absorbed by the whole ship box; other colour: only the small hurt box hurts
-        bool isHit = Collision::CheckAABB(GameState::player.x, GameState::player.y,
-                                          isSamePolarity ? GameState::player.halfWidth : GamePlayer::GetHurtHalfWidth(GameState::player),
-                                          isSamePolarity ? GameState::player.halfHeight : GamePlayer::GetHurtHalfHeight(GameState::player),
-                                          enemyBullet.x, enemyBullet.y, enemyBullet.halfWidth, enemyBullet.halfHeight);
+        bool isHit = Collision::CheckAABB(GameState::player.x, GameState::player.y, isSamePolarity ? GameState::player.halfWidth : GamePlayer::GetHurtHalfWidth(GameState::player),
+                                          isSamePolarity ? GameState::player.halfHeight : GamePlayer::GetHurtHalfHeight(GameState::player), enemyBullet.x, enemyBullet.y,
+                                          enemyBullet.halfWidth, enemyBullet.halfHeight);
 
         // siphon: same-colour bullets are absorbed from further away (the effect shows the net taking it)
         bool bySiphon = false;
         if (!isHit && isSamePolarity && siphonScale > 1.0f)
         {
-            bySiphon = isHit =
-                Collision::CheckAABB(GameState::player.x, GameState::player.y, GameState::player.halfWidth * siphonScale, GameState::player.halfHeight * siphonScale,
-                                     enemyBullet.x, enemyBullet.y, enemyBullet.halfWidth, enemyBullet.halfHeight);
+            bySiphon = isHit = Collision::CheckAABB(GameState::player.x, GameState::player.y, GameState::player.halfWidth * siphonScale, GameState::player.halfHeight * siphonScale,
+                                                    enemyBullet.x, enemyBullet.y, enemyBullet.halfWidth, enemyBullet.halfHeight);
         }
 
         if (!isHit)
@@ -441,7 +440,8 @@ void CheckPlayerEnemyBulletCollision()
             GameAudio::PlayAbsorb(enemyBullet.polarity == Polarity::Red); // the colour of the bullet that was absorbed
 
             // (the run report: a bullet that only the wide net of SIPHON caught, a white bullet that DEFLECT turned)
-            Mod::OnAbsorb(GameState::ENERGY_PER_ABSORB * enemyBullet.energyMul, enemyBullet.neutral ? static_cast<int>(Mod::Id::Deflect) : (bySiphon ? static_cast<int>(Mod::Id::Siphon) : -1));
+            Mod::OnAbsorb(GameState::ENERGY_PER_ABSORB * enemyBullet.energyMul,
+                          enemyBullet.neutral ? static_cast<int>(Mod::Id::Deflect) : (bySiphon ? static_cast<int>(Mod::Id::Siphon) : -1));
 
             continue;
         }
@@ -460,10 +460,3 @@ void CheckPlayerEnemyBulletCollision()
     }
 }
 }
-
-
-
-
-
-
-

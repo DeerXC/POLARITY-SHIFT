@@ -58,9 +58,9 @@ constexpr int MAX_PENDING = 8;           // sounds that wait for a beat of the m
 constexpr UINT32 STAGE_BUS = 1;
 constexpr UINT32 STAGE_REVERB = 2;
 constexpr UINT32 STAGE_SFX = 3;
-constexpr UINT32 REVERB_RATE = 48000; // the reverb of XAudio2 works at 24 - 48 kHz: the sends are converted to it
-constexpr float REVERB_SEND_BASE = 0.06f;  // how much of the world bus goes to the reverb ...
-constexpr float REVERB_SEND_BOSS = 0.15f;  // ... in the fight with the boss
+constexpr UINT32 REVERB_RATE = 48000;     // the reverb of XAudio2 works at 24 - 48 kHz: the sends are converted to it
+constexpr float REVERB_SEND_BASE = 0.06f; // how much of the world bus goes to the reverb ...
+constexpr float REVERB_SEND_BOSS = 0.15f; // ... in the fight with the boss
 // The music bus has ONE low-pass filter (ApplyBusFilter: amount 0 = open, 1 = the pause menu, 1.5 kHz). The state variable filter of XAudio2 is only defined up to
 // a sixth of the sample rate (8 kHz at 48 kHz): above it, the filter is wide open. So a low HP and an overload start at amount 0.30 (8 kHz, no change you can hear)
 // and go on from there.
@@ -68,17 +68,17 @@ constexpr float DANGER_FILTER_BASE = 0.30f;
 constexpr float DANGER_FILTER_SPAN = 0.30f; // a ship at zero HP: amount 0.60 = about 4 kHz
 constexpr float TENSION_FILTER_BASE = 0.30f;
 constexpr float TENSION_FILTER_SPAN = 0.30f; // the end of the charge of an overload: amount 0.60 = about 4 kHz
-constexpr float TENSION_GAIN_DROP = 0.18f; // ... and how much lower
+constexpr float TENSION_GAIN_DROP = 0.18f;   // ... and how much lower
 constexpr float MAX_PITCH_RATIO = 4.0f;
 constexpr float PAUSE_MUSIC_GAIN = 0.55f;  // the music while the game is paused
 constexpr float PAUSE_CUTOFF_HZ = 1500.0f; // ... and how muffled it is
 constexpr float PAUSE_STEP = 0.12f;
-constexpr float PICK_MUSIC_GAIN = 0.82f;   // the card screen: a little lower ...
+constexpr float PICK_MUSIC_GAIN = 0.82f;    // the card screen: a little lower ...
 constexpr float PICK_CUTOFF_AMOUNT = 0.75f; // ... and muffled, but not as much as in the pause menu
 constexpr float PICK_STEP = 0.06f;
-constexpr int LAYER_FADE_IN = 90;          // frames: a layer that comes in takes 1.5 s
-constexpr int LAYER_FADE_OUT = 150;        // ... one that leaves 2.5 s
-constexpr int LAYER_FADE_PICK = 24;        // the card screen cuts the layers quickly
+constexpr int LAYER_FADE_IN = 90;   // frames: a layer that comes in takes 1.5 s
+constexpr int LAYER_FADE_OUT = 150; // ... one that leaves 2.5 s
+constexpr int LAYER_FADE_PICK = 24; // the card screen cuts the layers quickly
 constexpr long long NEVER = -1000000;
 
 // ---------------------------------------------------------------------------------------------------------------------------------
@@ -108,16 +108,22 @@ struct SoundDef
 };
 
 #define BGM(id) {GameSound::id, nullptr, true, 1, 0.0f, 0, 0.0f, false, 0.0f, 0, 1, 0.0f}
-#define SE(id, file, voices, gainDb, cooldown, pitchVar, variants, heat) \
+#define SE(id, file, voices, gainDb, cooldown, pitchVar, variants, heat)                                                                                                           \
     {GameSound::id, "assets/audio/se/" file, false, voices, gainDb, cooldown, pitchVar, false, 0.0f, 0, variants, heat}
-#define SE_DUCK(id, file, voices, gainDb, cooldown, pitchVar, variants, heat, duckDb, duckFrames) \
+#define SE_DUCK(id, file, voices, gainDb, cooldown, pitchVar, variants, heat, duckDb, duckFrames)                                                                                  \
     {GameSound::id, "assets/audio/se/" file, false, voices, gainDb, cooldown, pitchVar, false, duckDb, duckFrames, variants, heat}
-#define SE_CHAIN(id, file, voices, gainDb, cooldown, pitchVar, variants, heat) \
+#define SE_CHAIN(id, file, voices, gainDb, cooldown, pitchVar, variants, heat)                                                                                                     \
     {GameSound::id, "assets/audio/se/" file, false, voices, gainDb, cooldown, pitchVar, true, 0.0f, 0, variants, heat}
 
 const SoundDef SOUNDS[] = {
     // ---- music (see MUSIC)
-    BGM(TitleBgm), BGM(StageBgm), BGM(BossBgm), BGM(BossBerserkBgm), BGM(ClearBgm), BGM(GameOverBgm), BGM(BossPhase2Bgm),
+    BGM(TitleBgm),
+    BGM(StageBgm),
+    BGM(BossBgm),
+    BGM(BossBerserkBgm),
+    BGM(ClearBgm),
+    BGM(GameOverBgm),
+    BGM(BossPhase2Bgm),
     // ---- Version 7 ("MIRROR": the sound world of the music, tools/audio/build_sfx.py and tools/audio/sfx/). Every tone of every effect is D, E, G, A or C (the notes that all the keys of the
     // music share), the big moments play the motto of the theme (A A D), blue is glass and red is ink. The LEVEL of every sound is set in the file (the class of the sound: LEVELS in
     // build_sfx.py: alerts -18, hits -27, shots -31 dB A-weighted ...), so gainDb is 0 everywhere: to make a sound louder or quieter, change its class there or its gainDb here.
@@ -134,7 +140,8 @@ const SoundDef SOUNDS[] = {
     SE(Unlock, "unlock.wav", 1, 0.0f, 0, 0.0f, 1, 0.0f),
     SE(SynergyFound, "synergy_found.wav", 1, 0.0f, 0, 0.0f, 1, 0.0f),
     // ---- the ship: BLUE = glass, RED = ink
-    SE(PlayerShotBlue, "player_shot_blue.wav", 5, 0.0f, 0, 0.12f, 4, 0.0f), // (the four variants are four notes of the scale: the spread is only to keep a sound from being a machine)
+    // (the four variants are four notes of the scale: the spread is only to keep a sound from being a machine)
+    SE(PlayerShotBlue, "player_shot_blue.wav", 5, 0.0f, 0, 0.12f, 4, 0.0f),
     SE(PlayerShotRed, "player_shot_red.wav", 5, 0.0f, 0, 0.12f, 4, 0.0f),
     SE(PolaritySwitchBlue, "polarity_switch_blue.wav", 2, 0.0f, 3, 0.0f, 1, 0.02f),
     SE(PolaritySwitchRed, "polarity_switch_red.wav", 2, 0.0f, 3, 0.0f, 1, 0.02f),
@@ -216,9 +223,9 @@ struct MusicDef
     int fadeIn;
     int fadeOut;
     float gainDb;
-    bool boss;        // a boss theme: the music never falls below the second layer while it plays
-    bool startsBoss;  // starting it also restarts the count of the boss phases (only the first phase does)
-    bool resume;      // a PlayLoop() while it is still fading out brings it back from where it is, it does not restart (the title)
+    bool boss;       // a boss theme: the music never falls below the second layer while it plays
+    bool startsBoss; // starting it also restarts the count of the boss phases (only the first phase does)
+    bool resume;     // a PlayLoop() while it is still fading out brings it back from where it is, it does not restart (the title)
     int trackCount;
     TrackDef tracks[4];
 };
@@ -290,7 +297,7 @@ struct MusicData
     Fader master;
     Fader stem[MAX_STEMS];
     float stemTarget[MAX_STEMS]{};
-    int stemDelay[MAX_STEMS]{};         // a layer that is to come in waits for the next bar: steps left (-1 = nothing is waiting)
+    int stemDelay[MAX_STEMS]{}; // a layer that is to come in waits for the next bar: steps left (-1 = nothing is waiting)
     float stemDelayTarget[MAX_STEMS]{};
 };
 
@@ -305,9 +312,9 @@ struct Pending
 IXAudio2* g_XAudio2 = nullptr;
 IXAudio2MasteringVoice* g_MasteringVoice = nullptr;
 IXAudio2SubmixVoice* g_MusicBus = nullptr;
-IXAudio2SubmixVoice* g_SfxBus = nullptr;                       // the sum of the effects (its volume is the slider)
-IXAudio2SubmixVoice* g_Bus[BUS_COUNT]{};                       // UI, PLAYER, WORLD, ALERT (AudioMap.h): every effect voice plays into one of them
-IXAudio2SubmixVoice* g_ReverbBus = nullptr;                    // the world bus sends a little to it
+IXAudio2SubmixVoice* g_SfxBus = nullptr;    // the sum of the effects (its volume is the slider)
+IXAudio2SubmixVoice* g_Bus[BUS_COUNT]{};    // UI, PLAYER, WORLD, ALERT (AudioMap.h): every effect voice plays into one of them
+IXAudio2SubmixVoice* g_ReverbBus = nullptr; // the world bus sends a little to it
 Ducker g_BusDuck[BUS_COUNT];
 float g_LastBusGain[BUS_COUNT] = {-1.0f, -1.0f, -1.0f, -1.0f};
 float g_ReverbSend = REVERB_SEND_BASE;
@@ -332,16 +339,16 @@ float g_SeSlider = 0.80f;
 Ducker g_Duck;
 Director g_Director;
 BossStage g_Boss;
-PolarityMix g_Polar;            // the faces of the music: 0 blue .. 1 red
-bool g_PolarityRed = false;     // the colour that the music follows (SetMusicPolarity)
+PolarityMix g_Polar;        // the faces of the music: 0 blue .. 1 red
+bool g_PolarityRed = false; // the colour that the music follows (SetMusicPolarity)
 float g_PauseAmount = 0.0f; // 0 = playing, 1 = paused
 bool g_PauseTarget = false;
-float g_PickAmount = 0.0f;  // 0 = no card screen, 1 = card screen
+float g_PickAmount = 0.0f; // 0 = no card screen, 1 = card screen
 bool g_PickTarget = false;
 float g_LastMusicBus = -1.0f;
 float g_LastSfxBus = -1.0f;
 float g_LastFilterAmount = -1.0f;
-bool g_Active = true;        // the game is the window the player is looking at
+bool g_Active = true; // the game is the window the player is looking at
 bool g_EngineRunning = true;
 Fader g_FocusGain;
 float g_LastMasterGain = -1.0f;
@@ -554,8 +561,7 @@ bool LoadSound(const SoundDef& def)
     for (int i = 0; i < data.voiceCount; ++i)
     {
         data.voiceEnd[i] = NEVER;
-        const HRESULT hr = g_XAudio2->CreateSourceVoice(&data.voices[i], &data.format, 0, MAX_PITCH_RATIO, nullptr, target != nullptr ? &sends : nullptr,
-                                                         nullptr);
+        const HRESULT hr = g_XAudio2->CreateSourceVoice(&data.voices[i], &data.format, 0, MAX_PITCH_RATIO, nullptr, target != nullptr ? &sends : nullptr, nullptr);
         if (FAILED(hr))
         {
             DestroyVoices(data);
@@ -626,8 +632,7 @@ bool LoadMusic(const MusicDef& def)
     XAUDIO2_VOICE_SENDS sends{1, &send};
     for (int s = 0; s < maxStems; ++s)
     {
-        const HRESULT hr = g_XAudio2->CreateSourceVoice(&m.voices[s], &m.stemFormat[s], 0, MAX_PITCH_RATIO, nullptr, g_MusicBus != nullptr ? &sends : nullptr,
-                                                         nullptr);
+        const HRESULT hr = g_XAudio2->CreateSourceVoice(&m.voices[s], &m.stemFormat[s], 0, MAX_PITCH_RATIO, nullptr, g_MusicBus != nullptr ? &sends : nullptr, nullptr);
         if (FAILED(hr))
         {
             DestroyVoices(m);
@@ -1198,8 +1203,8 @@ public:
         wcscpy_s((*properties)->CopyrightInfo, L"-");
         (*properties)->MajorVersion = 1;
         (*properties)->MinorVersion = 0;
-        (*properties)->Flags = XAPO_FLAG_CHANNELS_MUST_MATCH | XAPO_FLAG_FRAMERATE_MUST_MATCH | XAPO_FLAG_BITSPERSAMPLE_MUST_MATCH | XAPO_FLAG_BUFFERCOUNT_MUST_MATCH |
-                               XAPO_FLAG_INPLACE_SUPPORTED;
+        (*properties)->Flags = XAPO_FLAG_CHANNELS_MUST_MATCH | XAPO_FLAG_FRAMERATE_MUST_MATCH | XAPO_FLAG_BITSPERSAMPLE_MUST_MATCH | XAPO_FLAG_BUFFERCOUNT_MUST_MATCH
+                               | XAPO_FLAG_INPLACE_SUPPORTED;
         (*properties)->MinInputBufferCount = 1;
         (*properties)->MaxInputBufferCount = 1;
         (*properties)->MinOutputBufferCount = 1;
@@ -1234,8 +1239,7 @@ public:
         return S_OK;
     }
     STDMETHOD_(void, UnlockForProcess)() override {}
-    STDMETHOD_(void, Process)(UINT32, const XAPO_PROCESS_BUFFER_PARAMETERS* inputParameters, UINT32, XAPO_PROCESS_BUFFER_PARAMETERS* outputParameters,
-                              BOOL isEnabled) override
+    STDMETHOD_(void, Process)(UINT32, const XAPO_PROCESS_BUFFER_PARAMETERS* inputParameters, UINT32, XAPO_PROCESS_BUFFER_PARAMETERS* outputParameters, BOOL isEnabled) override
     {
         outputParameters[0].ValidFrameCount = inputParameters[0].ValidFrameCount;
         outputParameters[0].BufferFlags = inputParameters[0].BufferFlags;
@@ -1438,7 +1442,10 @@ class EngineCallback : public IXAudio2EngineCallback
 public:
     STDMETHOD_(void, OnProcessingPassStart)() override {}
     STDMETHOD_(void, OnProcessingPassEnd)() override {}
-    STDMETHOD_(void, OnCriticalError)(HRESULT) override { g_DeviceLost.store(true); }
+    STDMETHOD_(void, OnCriticalError)(HRESULT) override
+    {
+        g_DeviceLost.store(true);
+    }
 };
 EngineCallback g_EngineCallback;
 struct SavedAudio
@@ -1916,9 +1923,3 @@ float GameAudio::GetSeVolume()
 {
     return g_SeSlider;
 }
-
-
-
-
-
-

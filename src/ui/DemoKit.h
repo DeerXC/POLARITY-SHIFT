@@ -28,17 +28,26 @@ struct Scene
     float x, y, w, h; // the strip on the screen
     float t;          // the clock, 0 .. loop
     float a;          // opacity of everything (the loop fades in and out at its seam)
-    float cy() const { return y + h * 0.5f; }
-    float right() const { return x + w; }
-    float bottom() const { return y + h; }
+    float cy() const
+    {
+        return y + h * 0.5f;
+    }
+    float right() const
+    {
+        return x + w;
+    }
+    float bottom() const
+    {
+        return y + h;
+    }
 };
 
 float Clamp01(float v);
-float Ease(float t);                           // fast start, soft landing
-float Seg01(float t, float a, float b);        // 0 before a, 1 after b, linear between
-float Pulse(float t, float a, float b);        // 0 outside a .. b, 1 in the middle, soft at both ends (a flash)
+float Ease(float t);                    // fast start, soft landing
+float Seg01(float t, float a, float b); // 0 before a, 1 after b, linear between
+float Pulse(float t, float a, float b); // 0 outside a .. b, 1 in the middle, soft at both ends (a flash)
 
-Color Fade(Color c, float a);                  // the colour with its alpha multiplied by a
+Color Fade(Color c, float a); // the colour with its alpha multiplied by a
 Color Mix(Color a, Color b, float t);
 
 // the ground of a strip: a dark panel with a hairline frame and a faint grid; sets the clip rectangle of every shape below. `loop` frames long; `fadeSeam` hides the jump of the loop.
@@ -49,15 +58,15 @@ void Line(float x0, float y0, float x1, float y1, float th, Color c);
 void Disc(float cx, float cy, float r, Color c);
 void Ring(float cx, float cy, float r, float th, Color c);
 void DashedRing(float cx, float cy, float r, float th, Color c, int dashes = 12);
-void Dia(float cx, float cy, float r, Color c);                       // a diamond
+void Dia(float cx, float cy, float r, Color c); // a diamond
 void DiaOutline(float cx, float cy, float r, float th, Color c);
-void Box(float x, float y, float w, float h, Color c);                // a filled rectangle (clipped)
-void Frame(float x, float y, float w, float h, float th, Color c);    // a rectangle outline
+void Box(float x, float y, float w, float h, Color c);             // a filled rectangle (clipped)
+void Frame(float x, float y, float w, float h, float th, Color c); // a rectangle outline
 void Bolt(float x0, float y0, float x1, float y1, int seed, float th, Color c);
 void Brackets(float cx, float cy, float r, float th, Color c);
-void Hex(float cx, float cy, float r, float th, Color c);             // a hexagon outline (a shield)
+void Hex(float cx, float cy, float r, float th, Color c);                       // a hexagon outline (a shield)
 void Arc(float cx, float cy, float r, float th, float from, float to, Color c); // part of a circle; angles in turns, 0 = up, clockwise
-void Cross(float cx, float cy, float r, float th, Color c);           // an X
+void Cross(float cx, float cy, float r, float th, Color c);                     // an X
 
 // the ship: a chevron pointing right; `tint` is the colour of its core (its polarity)
 void Ship(float cx, float cy, Color tint, float a, float scale = 1.0f);
@@ -69,9 +78,9 @@ void Bullet(float cx, float cy, Color c, bool white, float scale, float a);
 void Shot(float cx, float cy, Color c, float a);
 
 // ---- gauges ---------------------------------------------------------------------------------------------------------------------------------------------
-void Bar(float x, float y, float w, float h, float fill, Color c, float a);                   // a bar with its ground; fill 0..1
-void Pips(float x, float cy, int count, float lit, float gap, float r, Color c, float a);       // a row of diamonds; `lit` of them are on (fractions grow the next one)
-void Beam(float x0, float cy, float len, float half, Color core, Color glow, float a);         // the white beam: a core and a glow, `half` = half its height
+void Bar(float x, float y, float w, float h, float fill, Color c, float a);               // a bar with its ground; fill 0..1
+void Pips(float x, float cy, int count, float lit, float gap, float r, Color c, float a); // a row of diamonds; `lit` of them are on (fractions grow the next one)
+void Beam(float x0, float cy, float len, float half, Color core, Color glow, float a);    // the white beam: a core and a glow, `half` = half its height
 void Num(const std::string& text, float x, float y, float px, Color c, float a, bool centre = true);
 
 // ---- motion ---------------------------------------------------------------------------------------------------------------------------------------------
@@ -80,11 +89,11 @@ void Num(const std::string& text, float x, float y, float px, Color c, float a, 
 struct Flight
 {
     float t0;
-    float y;       // the lane (absolute px)
+    float y; // the lane (absolute px)
     Color color;
     bool white;
     bool absorbed;
-    float hitX;    // where it is taken
+    float hitX;          // where it is taken
     float startX = 0.0f; // where it appears (0 = the right edge of the strip)
 };
 bool Fly(const Scene& s, const Flight& f, float shipX, float shipY, float speed = 2.4f);

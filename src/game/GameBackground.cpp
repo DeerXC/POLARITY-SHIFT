@@ -35,10 +35,8 @@ float Wrap(float value, float minimum, float range)
 // A rectangle with one colour at the top and one at the bottom (per-vertex colours: smooth, no steps).
 void VerticalGradient(float left, float top, float right, float bottom, const float c0[4], const float c1[4])
 {
-    const Renderer2DVertex v[4] = {{left, top, c0[0], c0[1], c0[2], c0[3]},
-                                   {right, top, c0[0], c0[1], c0[2], c0[3]},
-                                   {right, bottom, c1[0], c1[1], c1[2], c1[3]},
-                                   {left, bottom, c1[0], c1[1], c1[2], c1[3]}};
+    const Renderer2DVertex v[4] = {
+        {left, top, c0[0], c0[1], c0[2], c0[3]}, {right, top, c0[0], c0[1], c0[2], c0[3]}, {right, bottom, c1[0], c1[1], c1[2], c1[3]}, {left, bottom, c1[0], c1[1], c1[2], c1[3]}};
     Renderer2D_DrawPolygon(v, 4);
 }
 
@@ -62,10 +60,8 @@ void EdgeFade(float left, float top, float right, float bottom, int edge, float 
         aTR = aBR = alpha;
         break;
     }
-    const Renderer2DVertex v[4] = {{left, top, 0.0f, 0.0f, 0.0f, aTL},
-                                   {right, top, 0.0f, 0.0f, 0.0f, aTR},
-                                   {right, bottom, 0.0f, 0.0f, 0.0f, aBR},
-                                   {left, bottom, 0.0f, 0.0f, 0.0f, aBL}};
+    const Renderer2DVertex v[4] = {
+        {left, top, 0.0f, 0.0f, 0.0f, aTL}, {right, top, 0.0f, 0.0f, 0.0f, aTR}, {right, bottom, 0.0f, 0.0f, 0.0f, aBR}, {left, bottom, 0.0f, 0.0f, 0.0f, aBL}};
     Renderer2D_DrawPolygon(v, 4);
 }
 
@@ -114,16 +110,17 @@ constexpr float GALAXY_ANGLE = -0.42f;          // radians: the band falls to th
 constexpr float GALAXY_DEG_PER_SCREEN = 140.0f; // how many degrees of the panorama the 1280 px of the screen show
 constexpr float GALAXY_PPD = 20.0f;             // pixels per degree of the texture
 constexpr float GALAXY_W = 7200.0f, GALAXY_H = 1600.0f;
-constexpr float GALAXY_LAT = 40.0f;             // degrees of latitude from the middle of the picture to its edge
-constexpr float GALAXY_DRIFT = 0.020f;          // virtual px per step along the band (a star of the far field moves about 4 px per second, this one 1.2)
+constexpr float GALAXY_LAT = 40.0f;    // degrees of latitude from the middle of the picture to its edge
+constexpr float GALAXY_DRIFT = 0.020f; // virtual px per step along the band (a star of the far field moves about 4 px per second, this one 1.2)
 // How loud the Milky Way may be. The order of what the player has to read is: enemy bullet > the hit point of the ship > the ship > an enemy > the background, and a
 // bullet is a saturated, bright thing. So the sky stays far under it: the three tones of the band add 5, 11 and 17 of 255 (the hairline 13), the stars are a third of the
 // brightness of a bullet at most, and only a part of the 2600 stars of the simulation is drawn (every 4th of the faint ones, every 2nd of the middle ones, all the big ones).
-constexpr float GALAXY_TEXTURE_GAIN = 0.13f;    // the tones of the picture are baked 7.7 times as bright as they are drawn (8 bit): this is the factor back (the tones: 40, 84, 132 of 255)
-constexpr float GALAXY_STRENGTH = 1.0f;         // the tones: the light the band adds to the sky (the polarity field and the clouds come on top)
-constexpr float GALAXY_STAR_STRENGTH = 0.55f;   // the stars of the band
-constexpr int GALAXY_STAR_STEP[3] = {4, 2, 1};  // of the stars of a tier (small, middle, big) every n-th is drawn
-constexpr float GALAXY_START_DEG = 18.0f;       // at the start of a run the bulge and the great rift are just left of the middle
+// the tones of the picture are baked 7.7 times as bright as they are drawn (8 bit): this is the factor back (the tones: 40, 84, 132 of 255)
+constexpr float GALAXY_TEXTURE_GAIN = 0.13f;
+constexpr float GALAXY_STRENGTH = 1.0f;        // the tones: the light the band adds to the sky (the polarity field and the clouds come on top)
+constexpr float GALAXY_STAR_STRENGTH = 0.55f;  // the stars of the band
+constexpr int GALAXY_STAR_STEP[3] = {4, 2, 1}; // of the stars of a tier (small, middle, big) every n-th is drawn
+constexpr float GALAXY_START_DEG = 18.0f;      // at the start of a run the bulge and the great rift are just left of the middle
 
 void DrawGalaxy(float frame, float strength)
 {
@@ -143,7 +140,7 @@ void DrawGalaxy(float frame, float strength)
     for (int k = -1; k <= 2; ++k)
     {
         const float along = (k0 + static_cast<float>(k)) * tileLength - scroll; // the centre of tile k along the band, from the middle of the screen
-        if (std::fabs(along) > tileLength * 0.5f + 760.0f) continue;           // (760 = the half diagonal of the screen: this tile is not on the screen)
+        if (std::fabs(along) > tileLength * 0.5f + 760.0f) continue;            // (760 = the half diagonal of the screen: this tile is not on the screen)
         const float cx = along * ca - across * sa;
         const float cy = along * sa + across * ca;
         Renderer2D_DrawTextureEx(texture, cx / 640.0f, cy / 360.0f, tileLength / 640.0f, tileHeight / 360.0f, GALAXY_ANGLE, 1.0f, 1.0f, 1.0f,
@@ -160,7 +157,8 @@ void DrawGalaxy(float frame, float strength)
             const float X = cx + lx * ca - ly * sa;
             const float Y = cy + lx * sa + ly * ca;
             if (std::fabs(X) > 660.0f || std::fabs(Y) > 380.0f) continue;
-            static const float TINT[3][3] = {{0.92f, 0.93f, 0.96f}, {0.62f, 0.78f, 1.00f}, {1.00f, 0.66f, 0.58f}}; // ivory, cool (young stars), the red of the game (old giants)
+            // ivory, cool (young stars), the red of the game (old giants)
+            static const float TINT[3][3] = {{0.92f, 0.93f, 0.96f}, {0.62f, 0.78f, 1.00f}, {1.00f, 0.66f, 0.58f}};
             const float* c = TINT[star.tint < 3 ? star.tint : 0];
             const float nx = X / 640.0f, ny = Y / 360.0f;
             if (star.tier == 0)
@@ -267,8 +265,10 @@ void DrawFarSeam(float time, float look)
         const float r = k == 0 ? 1.0f : 0.20f, g = k == 0 ? 0.22f : 0.55f, b = k == 0 ? 0.18f : 1.0f;
         const float x0 = cx - dx * L + nx * s, y0 = cy - dy * L + ny * s, x1 = cx + dx * L + nx * s, y1 = cy + dy * L + ny * s;
         const float h = 0.8f;
-        const Renderer2DVertex v[4] = {{UiKit::NX(x0 + nx * h), UiKit::NY(y0 + ny * h), r, g, b, a}, {UiKit::NX(x1 + nx * h), UiKit::NY(y1 + ny * h), r, g, b, a},
-                                       {UiKit::NX(x1 - nx * h), UiKit::NY(y1 - ny * h), r, g, b, a}, {UiKit::NX(x0 - nx * h), UiKit::NY(y0 - ny * h), r, g, b, a}};
+        const Renderer2DVertex v[4] = {{UiKit::NX(x0 + nx * h), UiKit::NY(y0 + ny * h), r, g, b, a},
+                                       {UiKit::NX(x1 + nx * h), UiKit::NY(y1 + ny * h), r, g, b, a},
+                                       {UiKit::NX(x1 - nx * h), UiKit::NY(y1 - ny * h), r, g, b, a},
+                                       {UiKit::NX(x0 - nx * h), UiKit::NY(y0 - ny * h), r, g, b, a}};
         Renderer2D_DrawPolygon(v, 4);
     }
     // (no travelling diamonds on the line any more)
@@ -305,10 +305,8 @@ void DrawStreaks(float time, float look)
         const float length = 0.22f + 0.34f * h3;
         const float a = (0.05f + 0.07f * h3) * look;
         const float t = 0.0014f; // half the thickness, normalized y
-        const Renderer2DVertex v[4] = {{x, y + t, 0.80f, 0.88f, 1.0f, a},
-                                       {x + length, y + t, 0.80f, 0.88f, 1.0f, 0.0f},
-                                       {x + length, y - t, 0.80f, 0.88f, 1.0f, 0.0f},
-                                       {x, y - t, 0.80f, 0.88f, 1.0f, a}};
+        const Renderer2DVertex v[4] = {
+            {x, y + t, 0.80f, 0.88f, 1.0f, a}, {x + length, y + t, 0.80f, 0.88f, 1.0f, 0.0f}, {x + length, y - t, 0.80f, 0.88f, 1.0f, 0.0f}, {x, y - t, 0.80f, 0.88f, 1.0f, a}};
         Renderer2D_DrawPolygon(v, 4);
     }
 }
@@ -362,8 +360,8 @@ void GameBackground::Draw(float frame, bool bossWarning, bool bossBattle, int bo
         DrawShaft(560.0f, 90.0f, 0.017f * layer, time, 0.05f);
     }
     // the Milky Way (the farthest layer), then three layers of stars (parallax): the nearest bright ones as hard four-point stars
-    const float drift = inGame ? 1.0f : 0.30f; // (on the title the sky hardly moves)
-    DrawGalaxy(frame, bossWarning ? 0.35f : 1.0f); // (the title and the other pages of the menu have it too, as quiet as in a fight: the sky is one sky)
+    const float drift = inGame ? 1.0f : 0.30f;                         // (on the title the sky hardly moves)
+    DrawGalaxy(frame, bossWarning ? 0.35f : 1.0f);                     // (the title and the other pages of the menu have it too, as quiet as in a fight: the sky is one sky)
     DrawStars(frame, 1100, 40, 0.00012f, 0.006f, 0.26f, false, drift); // the far field: a few tiny points (the galaxy has its own stars now)
     DrawStars(frame, 100, 70, 0.00030f, 0.010f, 0.34f, false, drift);
     DrawStars(frame, 400, 28, 0.00090f, 0.016f, 0.55f, false, drift);
@@ -384,10 +382,14 @@ void GameBackground::Draw(float frame, bool bossWarning, bool bossBattle, int bo
         const float pulse = 0.5f + 0.5f * std::sin(time * 0.08f);
         if (bossPhase == 2)
         {
-            const Renderer2DVertex up[4] = {{-1.0f, 1.0f, 1.0f, 0.16f, 0.12f, 0.010f}, {1.0f, 1.0f, 1.0f, 0.16f, 0.12f, 0.010f},
-                                            {1.0f, 0.0f, 1.0f, 0.16f, 0.12f, 0.045f}, {-1.0f, 0.0f, 1.0f, 0.16f, 0.12f, 0.045f}};
-            const Renderer2DVertex dn[4] = {{-1.0f, 0.0f, 0.12f, 0.45f, 1.0f, 0.045f}, {1.0f, 0.0f, 0.12f, 0.45f, 1.0f, 0.045f},
-                                            {1.0f, -1.0f, 0.12f, 0.45f, 1.0f, 0.010f}, {-1.0f, -1.0f, 0.12f, 0.45f, 1.0f, 0.010f}};
+            const Renderer2DVertex up[4] = {{-1.0f, 1.0f, 1.0f, 0.16f, 0.12f, 0.010f},
+                                            {1.0f, 1.0f, 1.0f, 0.16f, 0.12f, 0.010f},
+                                            {1.0f, 0.0f, 1.0f, 0.16f, 0.12f, 0.045f},
+                                            {-1.0f, 0.0f, 1.0f, 0.16f, 0.12f, 0.045f}};
+            const Renderer2DVertex dn[4] = {{-1.0f, 0.0f, 0.12f, 0.45f, 1.0f, 0.045f},
+                                            {1.0f, 0.0f, 0.12f, 0.45f, 1.0f, 0.045f},
+                                            {1.0f, -1.0f, 0.12f, 0.45f, 1.0f, 0.010f},
+                                            {-1.0f, -1.0f, 0.12f, 0.45f, 1.0f, 0.010f}};
             Renderer2D_DrawPolygon(up, 4);
             Renderer2D_DrawPolygon(dn, 4);
         }
@@ -403,8 +405,10 @@ void GameBackground::Draw(float frame, bool bossWarning, bool bossBattle, int bo
         }
         else // phase 3: heat from below, rising embers
         {
-            const Renderer2DVertex heat[4] = {{-1.0f, -0.2f, 1.0f, 0.45f, 0.10f, 0.0f}, {1.0f, -0.2f, 1.0f, 0.45f, 0.10f, 0.0f},
-                                              {1.0f, -1.0f, 1.0f, 0.45f, 0.10f, 0.05f + 0.03f * pulse}, {-1.0f, -1.0f, 1.0f, 0.45f, 0.10f, 0.05f + 0.03f * pulse}};
+            const Renderer2DVertex heat[4] = {{-1.0f, -0.2f, 1.0f, 0.45f, 0.10f, 0.0f},
+                                              {1.0f, -0.2f, 1.0f, 0.45f, 0.10f, 0.0f},
+                                              {1.0f, -1.0f, 1.0f, 0.45f, 0.10f, 0.05f + 0.03f * pulse},
+                                              {-1.0f, -1.0f, 1.0f, 0.45f, 0.10f, 0.05f + 0.03f * pulse}};
             Renderer2D_DrawPolygon(heat, 4);
             for (int i = 0; i < 16; ++i)
             {
@@ -473,11 +477,3 @@ int GameBackground::GetFrame()
 {
     return g_FrameCounter;
 }
-
-
-
-
-
-
-
-

@@ -14,7 +14,7 @@ namespace Mod
 {
 // ---------------------------------------------------------------- tuning (starting values)
 constexpr float SIPHON_RANGE = Balance::SIPHON_RANGE; // absorb box scale for same-colour bullets (the area grows with the square of it)
-constexpr float DECOY_HALF_W = 0.10f; // the box in which the decoy absorbs
+constexpr float DECOY_HALF_W = 0.10f;                 // the box in which the decoy absorbs
 constexpr float DECOY_HALF_H = 0.178f;
 constexpr float DECOY_PULL_STEP = 0.0060f;
 constexpr float PULSE_RADIUS = 0.32f;
@@ -23,11 +23,11 @@ constexpr int PULSE_REFUND_CAP = 22;
 constexpr int EMBER_FRAMES = 120;
 constexpr int EMBER_TICK = 15;
 constexpr int BACKUP_INVINCIBLE_FRAMES = 180;
-constexpr int MEND_START_FRAMES = 30; // the ring that marks the start of a repair
-constexpr int MEND_TICK_FRAMES = 16;  // the small flash of every repaired point
-constexpr int REVIVE_BURST_AT = 17;   // the step of the blast at which the rings are born (the hit stop of the revive is 18 steps long)
-constexpr int REVIVE_FRAMES = 72;     // the blast of the backup core: 17 steps of light that gathers (the hit stop), then the shock rings
-constexpr float CHARGE_HALF_MIN = 0.025f; // the beam of the tactic CHARGE: a short charge is this high ...
+constexpr int MEND_START_FRAMES = 30;      // the ring that marks the start of a repair
+constexpr int MEND_TICK_FRAMES = 16;       // the small flash of every repaired point
+constexpr int REVIVE_BURST_AT = 17;        // the step of the blast at which the rings are born (the hit stop of the revive is 18 steps long)
+constexpr int REVIVE_FRAMES = 72;          // the blast of the backup core: 17 steps of light that gathers (the hit stop), then the shock rings
+constexpr float CHARGE_HALF_MIN = 0.025f;  // the beam of the tactic CHARGE: a short charge is this high ...
 constexpr float CHARGE_HALF_PART = 0.020f; // ... a longer one up to this much more (still lower than GameBoss BREAK_MIN_HALF_H) ...
 constexpr float CHARGE_HALF_FULL = 0.060f; // ... a full one is this high: high enough to break an overload of the boss
 constexpr int CHOICE_INPUT_LOCK = 30;
@@ -59,15 +59,15 @@ constexpr int HANGAR_COLS = 5;
 constexpr int HANGAR_TACTIC = TACTIC_ID0;
 constexpr int HANGAR_TALENT = TALENT_ID0;
 constexpr int HANGAR_LAYOUT[HANGAR_ROWS][HANGAR_COLS] = {
-    {0, 1, 2, 3, 4},                                                       // absorb
-    {5, 6, 7, 8, 9},                                                       // break
-    {10, 11, 12, 13, 14},                                                  // survive
-    {HANGAR_TACTIC, HANGAR_TACTIC + 1, HANGAR_TACTIC + 2, -1, -1},         // tactics
+    {0, 1, 2, 3, 4},                                                                            // absorb
+    {5, 6, 7, 8, 9},                                                                            // break
+    {10, 11, 12, 13, 14},                                                                       // survive
+    {HANGAR_TACTIC, HANGAR_TACTIC + 1, HANGAR_TACTIC + 2, -1, -1},                              // tactics
     {HANGAR_TALENT, HANGAR_TALENT + 1, HANGAR_TALENT + 2, HANGAR_TALENT + 3, HANGAR_TALENT + 4} // talents
 };
 constexpr float HANGAR_TILE = 60.0f;
 constexpr float HANGAR_GAP = 12.0f; // (wide enough for the offset plates of the selected tile: they stay in the gap)
-constexpr float HANGAR_X = 222.0f; // pixels in the virtual 1280x720 layout
+constexpr float HANGAR_X = 222.0f;  // pixels in the virtual 1280x720 layout
 constexpr float HANGAR_Y = 150.0f;
 // title screen hint rectangle (normalized coordinates) - drawn by DrawTitleHint
 constexpr float HINT_LEFT = -0.9625f;
@@ -131,11 +131,11 @@ extern float g_BranchAnim[3];
 extern float g_RerollAnim;      // 0..1: how much the reroll button is highlighted (smoothed)
 extern bool g_RerollFocus;      // keyboard / pad: the highlight is on the reroll button (DOWN from the cards)
 extern int g_RerollShake;       // frames left of the shake of the button (pressed with no reroll left)
-extern int g_Level[COUNT];       // 0 = not owned in this run, 1..2 = the level of the module
-extern bool g_ChoiceUpgrade[3];  // the card of the pick screen is an upgrade of a module that the ship owns
-extern bool g_ForgeNext;         // the next pick screen offers upgrades only
-extern int g_ForgeQueue;         // the LAST this many of the picks that are left are forges (upgrades only): the wager is a module, then a forge
-extern int g_RouteStage;         // 1 = after wave 2, 2 = after wave 3
+extern int g_Level[COUNT];      // 0 = not owned in this run, 1..2 = the level of the module
+extern bool g_ChoiceUpgrade[3]; // the card of the pick screen is an upgrade of a module that the ship owns
+extern bool g_ForgeNext;        // the next pick screen offers upgrades only
+extern int g_ForgeQueue;        // the LAST this many of the picks that are left are forges (upgrades only): the wager is a module, then a forge
+extern int g_RouteStage;        // 1 = after wave 2, 2 = after wave 3
 extern int g_RouteKind[3];
 extern int g_RouteCount;
 extern bool g_Branch2Done;
@@ -143,22 +143,22 @@ extern float g_ChainHeat;
 extern float g_EnergyFrac;
 extern int g_EmberLife;
 extern bool g_StartPickDone; // the module pick at the start of the run has been offered
-extern int g_RerollsLeft;       // rerolls of this run that are still unused (Balance::REROLLS_PER_RUN at the start)
-extern int g_PrevChoice[3];     // the cards that were on offer before a reroll: they are not dealt again
+extern int g_RerollsLeft;    // rerolls of this run that are still unused (Balance::REROLLS_PER_RUN at the start)
+extern int g_PrevChoice[3];  // the cards that were on offer before a reroll: they are not dealt again
 extern int g_PrevChoiceCount;
 extern bool g_Rerolling;
-extern int g_AegisTimer;        // absorbed bullets until the AEGIS shield is back (0 = the shield is up)
-extern int g_AegisFlash;        // frames left of the flash when the shield took a hit
-extern float g_Momentum;        // MOMENTUM stacks
-extern int g_MomentumIdle;      // frames since the last absorb
-extern float g_RateAcc;         // the fire rate bonuses (MOMENTUM, AFTERGLOW, DUAL) take frames off the cool time of the gun through this
-extern int g_SinceHurt;         // frames since the ship was last hurt (MEND)
-extern float g_Streak;          // the damage dealt since the ship was last hurt (shots); GameState::combo shows it
-extern int g_WaveSpawned;       // ships that came in this wave ...
-extern int g_WaveKilled;        // ... and that were shot down
+extern int g_AegisTimer;   // absorbed bullets until the AEGIS shield is back (0 = the shield is up)
+extern int g_AegisFlash;   // frames left of the flash when the shield took a hit
+extern float g_Momentum;   // MOMENTUM stacks
+extern int g_MomentumIdle; // frames since the last absorb
+extern float g_RateAcc;    // the fire rate bonuses (MOMENTUM, AFTERGLOW, DUAL) take frames off the cool time of the gun through this
+extern int g_SinceHurt;    // frames since the ship was last hurt (MEND)
+extern float g_Streak;     // the damage dealt since the ship was last hurt (shots); GameState::combo shows it
+extern int g_WaveSpawned;  // ships that came in this wave ...
+extern int g_WaveKilled;   // ... and that were shot down
 extern int g_LastClearPercent;
-extern int g_LastClearHeal; // the HP that the repair of the last cleared wave gave
-extern float g_StatKillEnergy;   // (the simulator: energy that kills dropped / that absorbing gave, this run)
+extern int g_LastClearHeal;    // the HP that the repair of the last cleared wave gave
+extern float g_StatKillEnergy; // (the simulator: energy that kills dropped / that absorbing gave, this run)
 extern float g_StatAbsorbEnergy;
 extern float g_MendAcc;
 extern int g_OverflowStore;     // OVERFLOW: absorbed bullets stored for the next beam
@@ -168,14 +168,14 @@ extern int g_AfterglowTimer;    // AFTERGLOW: frames left
 extern int g_FocusTarget;       // FOCUS: the target that is being hit (an enemy slot, 1000 + the part of the boss), -1 = none
 extern int g_FocusStacks;
 extern int g_FocusIdle;
-extern int g_PulseCooldown;     // PULSE: frames to the next shockwave
-extern int g_ResArcCounter;     // resonance of three absorb modules: absorbs since the last arc
-extern int g_Tactic;            // the tactic of this run (Tactic as a number), -1 = none
+extern int g_PulseCooldown; // PULSE: frames to the next shockwave
+extern int g_ResArcCounter; // resonance of three absorb modules: absorbs since the last arc
+extern int g_Tactic;        // the tactic of this run (Tactic as a number), -1 = none
 extern int g_TacticCooldown;
-extern int g_DashTimer;         // DASH: frames left of the dash ...
-extern float g_DashX, g_DashY;  // ... and the step of it
-extern int g_ChargeFrames;      // CHARGE: frames charged (0 = not charging)
-extern int g_TacticFlash;       // the beam of the charge, drawn for a moment
+extern int g_DashTimer;        // DASH: frames left of the dash ...
+extern float g_DashX, g_DashY; // ... and the step of it
+extern int g_ChargeFrames;     // CHARGE: frames charged (0 = not charging)
+extern int g_TacticFlash;      // the beam of the charge, drawn for a moment
 extern float g_TacticBeamX, g_TacticBeamY, g_TacticBeamHalf;
 extern bool g_PrevTacticDown;
 extern int g_SlowT;
@@ -185,9 +185,9 @@ extern bool g_ChoiceDone;
 extern bool g_PrevStarting;
 extern bool g_PrevCleared;
 extern int g_PicksLeft;
-extern int g_DirectorElitesDown;  // the extra elites of the elite fleet that were shot down in this wave (each one pays an upgrade)
-extern bool g_EliteBonus;         // the wave that was cleared last paid an elite upgrade (the reward screen says so)
-extern bool g_CalibrateOn;        // the route CALIBRATION was taken: the picks of waves 3 and 4 show a card that links to a module the ship owns
+extern int g_DirectorElitesDown; // the extra elites of the elite fleet that were shot down in this wave (each one pays an upgrade)
+extern bool g_EliteBonus;        // the wave that was cleared last paid an elite upgrade (the reward screen says so)
+extern bool g_CalibrateOn;       // the route CALIBRATION was taken: the picks of waves 3 and 4 show a card that links to a module the ship owns
 extern int g_EchoCounter;
 extern int g_IdleAbsorbFrames;
 extern int g_SoundCooldown;
@@ -218,11 +218,11 @@ extern int g_DeathWave;
 extern bool g_DeathInBoss;
 extern int g_DeathBossPhase;
 extern int g_DeathSeconds;
-extern int g_EndMission;      // the end of the run in percent: how far the mission came (waves + boss) ...
-extern int g_EndBoss;         // ... how much of the boss bar is gone ...
-extern int g_EndBestMission;  // ... and the best of both from BEFORE this run (0 = none yet)
+extern int g_EndMission;     // the end of the run in percent: how far the mission came (waves + boss) ...
+extern int g_EndBoss;        // ... how much of the boss bar is gone ...
+extern int g_EndBestMission; // ... and the best of both from BEFORE this run (0 = none yet)
 extern int g_EndBestBoss;
-extern int g_BossScorePaid;   // points of BOSS_SCORE_DAMAGE paid so far
+extern int g_BossScorePaid; // points of BOSS_SCORE_DAMAGE paid so far
 extern bool g_BossClearPaid;
 extern int g_GameOverLock;
 extern bool g_ResultAwarded;
@@ -277,8 +277,14 @@ void CreditCount(int module, int n = 1);
 struct DamageSource
 {
     int previous;
-    explicit DamageSource(int module) : previous(g_DamageSource) { g_DamageSource = module; }
-    ~DamageSource() { g_DamageSource = previous; }
+    explicit DamageSource(int module) : previous(g_DamageSource)
+    {
+        g_DamageSource = module;
+    }
+    ~DamageSource()
+    {
+        g_DamageSource = previous;
+    }
 };
 
 // ---------------------------------------------------------------- internal functions
@@ -344,12 +350,3 @@ void OpenHangar();
 void UnlockSelected();
 void UpdateModeSelector(bool mouseInside, float mx, float my);
 }
-
-
-
-
-
-
-
-
-

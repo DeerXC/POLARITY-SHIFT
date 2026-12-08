@@ -68,7 +68,7 @@ void NoteDealt(float shots, float reduction, bool bonusTarget, bool beam)
     const float rate = beam ? 0.0f : FireRateBonus();
     if (Has(Id::Afterglow) && g_AfterglowTimer > 0)
     {
-        float factor = 1.0f + Balance::AFTERGLOW_BONUS; // every shot hits harder ...
+        float factor = 1.0f + Balance::AFTERGLOW_BONUS;                                                                    // every shot hits harder ...
         if (!beam && rate >= Balance::AFTERGLOW_BONUS) factor *= (1.0f + rate) / (1.0f + rate - Balance::AFTERGLOW_BONUS); // ... and the gun fires faster
         CreditDamage(static_cast<int>(Id::Afterglow), shots * (1.0f - 1.0f / factor));
     }
@@ -114,22 +114,38 @@ const char* ModuleReportCountLabel(int module)
 {
     switch (static_cast<Id>(module))
     {
-    case Id::Siphon: return "EXTRA ABSORBS";
-    case Id::Echo: return "ARCS";
-    case Id::Overflow: return "BULLETS STORED";
-    case Id::Momentum: return "STACKS";
-    case Id::Deflect: return "GRAZED AND TAKEN";
-    case Id::Ember: return "BULLETS BURNT";
-    case Id::Breach: return "HITS THROUGH SHIELDS";
-    case Id::Twin: return "HALF BEAMS";
-    case Id::Afterglow: return "AFTERGLOWS";
-    case Id::Focus: return "FULL FOCUS";
-    case Id::BackupCore: return "REVIVES";
-    case Id::Pulse: return "BULLETS TURNED";
-    case Id::Aegis: return "HITS BLOCKED";
-    case Id::Mend: return "REPAIRS";
-    case Id::Backwater: return "TIMES UNDER HALF HP";
-    default: return "";
+    case Id::Siphon:
+        return "EXTRA ABSORBS";
+    case Id::Echo:
+        return "ARCS";
+    case Id::Overflow:
+        return "BULLETS STORED";
+    case Id::Momentum:
+        return "STACKS";
+    case Id::Deflect:
+        return "GRAZED AND TAKEN";
+    case Id::Ember:
+        return "BULLETS BURNT";
+    case Id::Breach:
+        return "HITS THROUGH SHIELDS";
+    case Id::Twin:
+        return "HALF BEAMS";
+    case Id::Afterglow:
+        return "AFTERGLOWS";
+    case Id::Focus:
+        return "FULL FOCUS";
+    case Id::BackupCore:
+        return "REVIVES";
+    case Id::Pulse:
+        return "BULLETS TURNED";
+    case Id::Aegis:
+        return "HITS BLOCKED";
+    case Id::Mend:
+        return "REPAIRS";
+    case Id::Backwater:
+        return "TIMES UNDER HALF HP";
+    default:
+        return "";
     }
 }
 

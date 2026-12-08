@@ -51,8 +51,10 @@ int main()
         }
         if (GameState::playerHp > prevHp)
         {
-            if (Mod::g_MendTickFlash > 0) ++tickFlashes;
-            else waited = false;
+            if (Mod::g_MendTickFlash > 0)
+                ++tickFlashes;
+            else
+                waited = false;
         }
         prevHp = GameState::playerHp;
         if (i < Balance::MEND_DELAY && Mod::MendActive()) waited = false; // (it must not show a repair that has not begun)

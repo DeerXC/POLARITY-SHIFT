@@ -30,7 +30,8 @@ static void BeginRun(bool practice, int frames, int score)
     GameState::ResetRun();
     Mod::Reset();
     Mod::g_PracticePhase = practice ? 1 : 0;
-    for (int i = 0; i < frames; ++i) Mod::Tick();
+    for (int i = 0; i < frames; ++i)
+        Mod::Tick();
     GameState::score = score;
     GameState::maxCombo = 7;
     GameSave::g_AbandonedScore = -1;
@@ -75,4 +76,3 @@ int main()
     std::printf(g_Failures == 0 ? "all checks passed\n" : "%d CHECKS FAILED\n", g_Failures);
     return g_Failures == 0 ? 0 : 1;
 }
-

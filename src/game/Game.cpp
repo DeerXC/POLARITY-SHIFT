@@ -117,8 +117,7 @@ void DrawFpsOverlay()
     char line2[96];
     char line3[192];
     std::snprintf(line1, sizeof line1, "%d FPS", static_cast<int>(stats.fps + 0.5f));
-    std::snprintf(line2, sizeof line2, "%.1f ms   worst %.1f   cpu %.1f   upd %.2f", stats.avgMs, stats.maxMs, stats.cpuMs,
-                  stats.updatesPerFrame);
+    std::snprintf(line2, sizeof line2, "%.1f ms   worst %.1f   cpu %.1f   upd %.2f", stats.avgMs, stats.maxMs, stats.cpuMs, stats.updatesPerFrame);
     int sceneW = 0, sceneH = 0, gameX = 0, gameY = 0, gameW = 0, gameH = 0;
     DirectXSystem::GetGameRect(gameX, gameY, gameW, gameH);
     if (PostFx::GetSceneSize(sceneW, sceneH) && (sceneW != gameW || sceneH != gameH))
@@ -128,8 +127,8 @@ void DrawFpsOverlay()
     }
     else
     {
-        std::snprintf(line3, sizeof line3, "%dx%d%s   %s", DirectXSystem::GetBackBufferWidth(), DirectXSystem::GetBackBufferHeight(),
-                      DirectXSystem::IsFlipModel() ? " FLIP" : "", DirectXSystem::GetAdapterName());
+        std::snprintf(line3, sizeof line3, "%dx%d%s   %s", DirectXSystem::GetBackBufferWidth(), DirectXSystem::GetBackBufferHeight(), DirectXSystem::IsFlipModel() ? " FLIP" : "",
+                      DirectXSystem::GetAdapterName());
     }
 
     const float width = (std::max)(UiKit::TextWidth(line2, 11.0f), UiKit::TextWidth(line3, 11.0f)) + 28.0f;
@@ -139,9 +138,8 @@ void DrawFpsOverlay()
     UiKit::Fill(right - width, 670.0f, width, 48.0f, UiKit::Rgba(0.0f, 0.0f, 0.0f, 0.55f)); // (low enough to stay clear of the hangar list)
     UiKit::Fill(right - width, 670.0f, 3.0f, 48.0f, FpsColor(stats.fps));
     UiKit::Text(line1, right - 12.0f, 686.0f, 17.0f, FpsColor(stats.fps), TextAlignment::Right, width, false);
-    UiKit::Text(line2, right - 12.0f, 701.0f, 11.0f,
-                slowFrame ? UiKit::Rgba(1.00f, 0.80f, 0.30f, 1.0f) : UiKit::Rgba(0.78f, 0.84f, 0.94f, 0.95f), TextAlignment::Right,
-                width, false);
+    UiKit::Text(line2, right - 12.0f, 701.0f, 11.0f, slowFrame ? UiKit::Rgba(1.00f, 0.80f, 0.30f, 1.0f) : UiKit::Rgba(0.78f, 0.84f, 0.94f, 0.95f), TextAlignment::Right, width,
+                false);
     UiKit::Text(line3, right - 12.0f, 712.0f, 11.0f, UiKit::Rgba(0.62f, 0.70f, 0.85f, 0.95f), TextAlignment::Right, width, false);
 }
 }
@@ -240,7 +238,7 @@ void Game_Update()
     // the pause menu and the module pick screen use the cursor: it must not steer the ship meanwhile (nor right after they close)
     GameInput::SetMouseSteeringBlocked(GameState::scene != GameState::Scene::Game || PauseMenu::IsOpen() || Mod::ChoiceOpen() || GamePlayer::IsIntro() || GamePlayer::IsHeld());
 
-    GameAudio::SetPaused(GameState::scene == GameState::Scene::Game && PauseMenu::IsOpen()); // the music is lowered and muffled in the pause menu
+    GameAudio::SetPaused(GameState::scene == GameState::Scene::Game && PauseMenu::IsOpen());   // the music is lowered and muffled in the pause menu
     GameAudio::SetPickScreen(GameState::scene == GameState::Scene::Game && Mod::ChoiceOpen()); // the card / route screen: only the foundation of the music, muffled
     {
         // the fight, for the ears: the heartbeat and the muffled music of a ship that is nearly lost, the music that holds its breath while an overload charges
@@ -257,7 +255,8 @@ void Game_Update()
             fight.overloadRate = info.overloadRate;
         }
         GameAudio::SetFightState(fight);
-        if (GameState::scene == GameState::Scene::Game) GameAudio::SetMusicPolarity(GameState::player.polarity == Polarity::Red); // the faces of the music follow the colour of the ship
+        // the faces of the music follow the colour of the ship
+        if (GameState::scene == GameState::Scene::Game) GameAudio::SetMusicPolarity(GameState::player.polarity == Polarity::Red);
     }
 
     const Screen after = CurrentScreen();
@@ -323,8 +322,3 @@ void Game_Draw()
     TextRenderer::SetGlobalAlpha(1.0f); // the overlay is never faded
     DrawFpsOverlay();
 }
-
-
-
-
-

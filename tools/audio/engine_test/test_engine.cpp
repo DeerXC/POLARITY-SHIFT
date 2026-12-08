@@ -19,11 +19,16 @@
 #endif
 using namespace MockXAudio2;
 static int g_Failed = 0, g_Passed = 0;
-#define CHECK(cond)                                                                                                       \
-    do                                                                                                                    \
-    {                                                                                                                     \
-        if (!(cond)) { std::printf("  FAIL line %d: %s\n", __LINE__, #cond); ++g_Failed; }                              \
-        else ++g_Passed;                                                                                                  \
+#define CHECK(cond)                                                                                                                                                                \
+    do                                                                                                                                                                             \
+    {                                                                                                                                                                              \
+        if (!(cond))                                                                                                                                                               \
+        {                                                                                                                                                                          \
+            std::printf("  FAIL line %d: %s\n", __LINE__, #cond);                                                                                                                  \
+            ++g_Failed;                                                                                                                                                            \
+        }                                                                                                                                                                          \
+        else                                                                                                                                                                       \
+            ++g_Passed;                                                                                                                                                            \
     } while (0)
 
 static void Step(int n = 1)
@@ -35,13 +40,15 @@ static void Step(int n = 1)
     }
 }
 
-static std::multimap<unsigned, std::string> g_SizeToName; // AudioBytes of a file of the game -> its name (two files can have the same length: a name matches if it is one of them)
+// AudioBytes of a file of the game -> its name (two files can have the same length: a name matches if it is one of them)
+static std::multimap<unsigned, std::string> g_SizeToName;
 static void IndexAssets()
 {
     const char* dirs[] = {"assets/audio/se/"};
-    const char* names[] = {"white_warn", "overload_alarm", "overload_break", "wave_clear", "heal", "synergy_found", "unlock", "tactic_decoy", "tactic_dash", "aegis_block",
-                           "backup_revive", "echo_arc", "low_hp_pulse", "player_shot_blue", "player_shot_red", "enemy_hit_blue", "enemy_hit_red", "enemy_explosion", "elite_explosion", "boss_cannon_fire", "absorb_blue", "absorb_red", "sniper_lock", "charger_warning",
-                           "boss_laser_fire", "boss_explosion", "player_damage", "enemy_hit_armor"};
+    const char* names[] = {"white_warn",      "overload_alarm",  "overload_break",  "wave_clear",       "heal",         "synergy_found",    "unlock",          "tactic_decoy",
+                           "tactic_dash",     "aegis_block",     "backup_revive",   "echo_arc",         "low_hp_pulse", "player_shot_blue", "player_shot_red", "enemy_hit_blue",
+                           "enemy_hit_red",   "enemy_explosion", "elite_explosion", "boss_cannon_fire", "absorb_blue",  "absorb_red",       "sniper_lock",     "charger_warning",
+                           "boss_laser_fire", "boss_explosion",  "player_damage",   "enemy_hit_armor"};
     for (const char* n : names)
     {
         std::ifstream f(std::string(dirs[0]) + n + ".wav", std::ios::binary | std::ios::ate);
@@ -71,7 +78,12 @@ static VoiceImpl* FindStage(unsigned stage)
         if (x->alive && x->kind == Kind::Submix && x->stage == stage) return x;
     return nullptr;
 }
-static VoiceImpl* Master() { for (VoiceImpl* x : g_Voices) if (x->kind == Kind::Master) return x; return nullptr; }
+static VoiceImpl* Master()
+{
+    for (VoiceImpl* x : g_Voices)
+        if (x->kind == Kind::Master) return x;
+    return nullptr;
+}
 static int CountSubmits(size_t from, const std::string& name)
 {
     int n = 0;
@@ -99,7 +111,8 @@ static void TestRouting()
     CHECK(buses.size() == 4);
     VoiceImpl* sfx = FindStage(3);
     VoiceImpl* reverb = nullptr;
-    for (VoiceImpl* x : g_Voices) if (x->isReverb) reverb = x;
+    for (VoiceImpl* x : g_Voices)
+        if (x->isReverb) reverb = x;
     CHECK(sfx != nullptr);
     CHECK(reverb != nullptr);
     if (buses.size() == 4)
@@ -113,7 +126,14 @@ static void TestRouting()
         {
             if (x->kind != Kind::Source || x->sends.empty()) continue;
             VoiceImpl* d = x->sends[0].dest;
-            if (d == buses[0]) ++ui; else if (d == buses[1]) ++player; else if (d == buses[2]) ++world; else if (d == buses[3]) ++alert;
+            if (d == buses[0])
+                ++ui;
+            else if (d == buses[1])
+                ++player;
+            else if (d == buses[2])
+                ++world;
+            else if (d == buses[3])
+                ++alert;
         }
         std::printf("  voices per bus: ui %d player %d world %d alert %d\n", ui, player, world, alert);
         CHECK(ui > 0 && player > 0 && world > 0 && alert > 0);
@@ -160,9 +180,12 @@ static void TestDuckingAndPriority()
     // priorities: in ONE step a burst of texture and a warning: the warning always plays, the texture is limited
     FreshEngine();
     size_t from = g_Submits.size();
-    for (int i = 0; i < 40; ++i) GameAudio::Play(GameSound::PlayerShotBlue);
-    for (int i = 0; i < 30; ++i) GameAudio::Play(GameSound::EnemyHitBlue);
-    for (int i = 0; i < 12; ++i) GameAudio::Play(GameSound::EnemyExplosion);
+    for (int i = 0; i < 40; ++i)
+        GameAudio::Play(GameSound::PlayerShotBlue);
+    for (int i = 0; i < 30; ++i)
+        GameAudio::Play(GameSound::EnemyHitBlue);
+    for (int i = 0; i < 12; ++i)
+        GameAudio::Play(GameSound::EnemyExplosion);
     GameAudio::Play(GameSound::WhiteWarn);
     GameAudio::Play(GameSound::OverloadAlarm);
     GameAudio::Play(GameSound::PlayerDamage);
@@ -174,7 +197,8 @@ static void TestDuckingAndPriority()
     // (in this one step the budget was used up by the first requests: the texture that came later was dropped, the cues were not)
     Step(1);
     from = g_Submits.size();
-    for (int i = 0; i < 40; ++i) GameAudio::Play(GameSound::PlayerShotBlue);
+    for (int i = 0; i < 40; ++i)
+        GameAudio::Play(GameSound::PlayerShotBlue);
     CHECK(CountSubmits(from, "player_shot_blue") <= 4);
 }
 
@@ -185,9 +209,12 @@ static void TestHeartbeat()
     GameAudio::PlayLoop(GameSound::StageBgm);
     Step(10);
     VoiceImpl* music = nullptr;
-    for (VoiceImpl* x : g_Voices) if (x->kind == Kind::Submix && x->stage == 0) music = x;
+    for (VoiceImpl* x : g_Voices)
+        if (x->kind == Kind::Submix && x->stage == 0) music = x;
     GameAudio::FightState f;
-    f.active = true; f.alive = true; f.hpRate = 0.8f;
+    f.active = true;
+    f.alive = true;
+    f.hpRate = 0.8f;
     GameAudio::SetFightState(f);
     size_t from = g_Submits.size();
     Step(300);
@@ -225,7 +252,8 @@ static void TestHeartbeat()
     from = g_Submits.size();
     Step(200);
     CHECK(CountSubmits(from, "low_hp_pulse") == 0);
-    f.active = true; f.alive = false;
+    f.active = true;
+    f.alive = false;
     GameAudio::SetFightState(f);
     Step(10);
     from = g_Submits.size();
@@ -246,7 +274,9 @@ static void TestHeartbeat()
     std::printf("  HP full again: music filter %.3f\n", music->filterFrequency);
     CHECK(music->filterFrequency >= 0.99f);
     // the overload: the music holds its breath (the bus is lowered and muffled), and lets go
-    f.overload = true; f.bossFight = true; f.overloadRate = 0.8f;
+    f.overload = true;
+    f.bossFight = true;
+    f.overloadRate = 0.8f;
     GameAudio::SetFightState(f);
     Step(120);
     std::printf("  while an overload charges: music filter %.3f, bus gain %.3f\n", music->filterFrequency, music->volume);
@@ -277,7 +307,10 @@ static MusicProbe ProbeMusic(size_t submitFrom)
     }
     return p;
 }
-static long long PositionOf(const VoiceImpl* v) { return AudioLogic::PositionInFile(static_cast<unsigned long long>(v->played), 0, v->frames); }
+static long long PositionOf(const VoiceImpl* v)
+{
+    return AudioLogic::PositionInFile(static_cast<unsigned long long>(v->played), 0, v->frames);
+}
 
 static void TestQuantizedLayers()
 {
@@ -296,7 +329,8 @@ static void TestQuantizedLayers()
         // heat: the music goes from calm to level 1 (a second layer)
         const float volBefore = p.stems[1]->volume;
         CHECK(volBefore < 0.01f);
-        for (int i = 0; i < 8; ++i) GameAudio::Play(GameSound::EliteExplosion);
+        for (int i = 0; i < 8; ++i)
+            GameAudio::Play(GameSound::EliteExplosion);
         const long long step0 = g_Step;
         long long risen = -1;
         for (int i = 0; i < 260 && risen < 0; ++i)
@@ -321,15 +355,19 @@ static void TestQuantizedLayers()
         sumWait += wait;
         ++tested;
     }
-    std::printf("  %d starts at different places of the bar: the layer began on a bar / beat line within %.2f steps at worst (a step is 1/60 s); it waited %.1f steps on average, %.0f at most\n",
-                tested, worstBar, tested ? sumWait / tested : 0.0, worstWait);
+    std::printf(
+        "  %d starts at different places of the bar: the layer began on a bar / beat line within %.2f steps at worst (a step is 1/60 s); it waited %.1f steps on average, %.0f at most\n",
+        tested, worstBar, tested ? sumWait / tested : 0.0, worstWait);
     CHECK(tested >= 10);
     CHECK(worstBar <= 1.6);
     CHECK(worstWait <= 101);
 }
 
 // ---- version 4: the two faces of the music -------------------------------------------------------------------------------------------------------------
-static float PolarityMixDepth() { return AudioLogic::PolarityMix::DEPTH; }
+static float PolarityMixDepth()
+{
+    return AudioLogic::PolarityMix::DEPTH;
+}
 
 static void TestPolarFaces()
 {
@@ -383,7 +421,8 @@ static void TestPolarFaces()
     std::printf("  switching every 1/3 s: the two faces differ by %.2f at most, the lowest is %.2f\n", worstDiff, lowest);
     CHECK(worstDiff < 0.30f && lowest > 0.30f);
     // the peak: the heat goes up, s3 comes in
-    for (int i = 0; i < 8; ++i) GameAudio::Play(GameSound::EliteExplosion);
+    for (int i = 0; i < 8; ++i)
+        GameAudio::Play(GameSound::EliteExplosion);
     float peakS3 = 0.0f;
     for (int i = 0; i < 300; ++i)
     {
@@ -451,15 +490,27 @@ static void TestStinger()
         for (int i = 0; i < 40 && played < 0; ++i)
         {
             const bool had = CountSubmits(before, "wave_clear") > 0;
-            if (had) { played = g_Step; break; }
+            if (had)
+            {
+                played = g_Step;
+                break;
+            }
             Step(1);
-            if (CountSubmits(before, "wave_clear") > 0) { played = g_Step; posAt = PositionOf(v); }
+            if (CountSubmits(before, "wave_clear") > 0)
+            {
+                played = g_Step;
+                posAt = PositionOf(v);
+            }
         }
-        if (played < 0) { CHECK(false); continue; }
+        if (played < 0)
+        {
+            CHECK(false);
+            continue;
+        }
         if (posAt == 0) posAt = PositionOf(v);
         const double spb = AudioLogic::SamplesPerBeat(44100, p.bpm);
         // it was started in the step that ended at `played`: its sound is heard in the NEXT step of the engine (the position of the music at the START of that step is posAt - 735)
-        const long long startPos = posAt;   // (the mock mixes after Update: the voice starts at the beginning of the next mixing step, where the music is `posAt` frames in)
+        const long long startPos = posAt; // (the mock mixes after Update: the voice starts at the beginning of the next mixing step, where the music is `posAt` frames in)
         const double r = std::fmod(static_cast<double>(startPos), spb * 0.25);
         const double err = std::fmin(r, spb * 0.25 - r) / (44100.0 / 60.0); // distance to the nearest line of a 16th grid, in steps
         const double r1 = std::fmod(static_cast<double>(startPos), spb * 0.5);
@@ -469,8 +520,8 @@ static void TestStinger()
         sumWait += static_cast<double>(played - step0);
         ++tested;
     }
-    std::printf("  %d requests at different places of the beat: it started %.2f steps from a line of the grid at worst; it waited %.1f steps on average, %.0f at most\n", tested, worstErr,
-                tested ? sumWait / tested : 0.0, worstWait);
+    std::printf("  %d requests at different places of the beat: it started %.2f steps from a line of the grid at worst; it waited %.1f steps on average, %.0f at most\n", tested,
+                worstErr, tested ? sumWait / tested : 0.0, worstWait);
     CHECK(tested >= 20);
     CHECK(worstWait <= 21);
     CHECK(worstErr <= 1.6);
@@ -498,7 +549,8 @@ static void TestSettings()
     Step(2);
     // pause
     VoiceImpl* music = nullptr;
-    for (VoiceImpl* x : g_Voices) if (x->kind == Kind::Submix && x->stage == 0) music = x;
+    for (VoiceImpl* x : g_Voices)
+        if (x->kind == Kind::Submix && x->stage == 0) music = x;
     GameAudio::PlayLoop(GameSound::StageBgm);
     GameAudio::SetPaused(true);
     Step(30);
@@ -513,7 +565,8 @@ static void TestSettings()
 static float PeakOf(size_t from, size_t to)
 {
     float p = 0;
-    for (size_t i = from; i < to && i < g_Output.size(); ++i) p = std::fmax(p, std::fabs(g_Output[i]));
+    for (size_t i = from; i < to && i < g_Output.size(); ++i)
+        p = std::fmax(p, std::fabs(g_Output[i]));
     return p;
 }
 static void WriteWav(const char* path, const std::vector<float>& s)
@@ -522,16 +575,30 @@ static void WriteWav(const char* path, const std::vector<float>& s)
     const unsigned n = static_cast<unsigned>(s.size());
     unsigned data = n * 2, riff = 36 + data, fmt = 16, rate = 48000, avg = 48000 * 4;
     unsigned short tag = 1, ch = 2, align = 4, bits = 16;
-    f.write("RIFF", 4); f.write((char*)&riff, 4); f.write("WAVEfmt ", 8); f.write((char*)&fmt, 4); f.write((char*)&tag, 2); f.write((char*)&ch, 2); f.write((char*)&rate, 4);
-    f.write((char*)&avg, 4); f.write((char*)&align, 2); f.write((char*)&bits, 2); f.write("data", 4); f.write((char*)&data, 4);
-    for (float x : s) { short v = (short)std::lround(std::fmax(-1.0f, std::fmin(1.0f, x)) * 32767.0f); f.write((char*)&v, 2); }
+    f.write("RIFF", 4);
+    f.write((char*)&riff, 4);
+    f.write("WAVEfmt ", 8);
+    f.write((char*)&fmt, 4);
+    f.write((char*)&tag, 2);
+    f.write((char*)&ch, 2);
+    f.write((char*)&rate, 4);
+    f.write((char*)&avg, 4);
+    f.write((char*)&align, 2);
+    f.write((char*)&bits, 2);
+    f.write("data", 4);
+    f.write((char*)&data, 4);
+    for (float x : s)
+    {
+        short v = (short)std::lround(std::fmax(-1.0f, std::fmin(1.0f, x)) * 32767.0f);
+        f.write((char*)&v, 2);
+    }
 }
 
 static void TestLoudScene(const char* label, const char* wavPath)
 {
     std::printf("a loud scene (%s)\n", label);
     FreshEngine();
-    GameAudio::SetSeVolume(1.0f);   // the sliders at the top: the worst case
+    GameAudio::SetSeVolume(1.0f); // the sliders at the top: the worst case
     GameAudio::SetBgmVolume(1.0f);
     GameAudio::PlayLoop(GameSound::BossBgm);
     Step(60);
@@ -552,8 +619,13 @@ static void TestLoudScene(const char* label, const char* wavPath)
         Step(1);
     }
     const float peak = PeakOf(start, g_Output.size());
-    float rms = 0; size_t n = 0;
-    for (size_t i = start; i < g_Output.size(); ++i) { rms += g_Output[i] * g_Output[i]; ++n; }
+    float rms = 0;
+    size_t n = 0;
+    for (size_t i = start; i < g_Output.size(); ++i)
+    {
+        rms += g_Output[i] * g_Output[i];
+        ++n;
+    }
     rms = std::sqrt(rms / std::max<size_t>(1, n));
     std::printf("  peak of the final mix %.3f (%.1f dBFS), rms %.1f dBFS\n", peak, 20 * std::log10(peak + 1e-9f), 20 * std::log10(rms + 1e-9f));
     WriteWav(wavPath, std::vector<float>(g_Output.begin() + (long)start, g_Output.end()));
@@ -583,5 +655,3 @@ int main(int argc, char** argv)
     GameAudio::Finalize();
     return g_Failed == 0 ? 0 : 1;
 }
-
-

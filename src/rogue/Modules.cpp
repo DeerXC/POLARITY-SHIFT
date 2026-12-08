@@ -47,16 +47,11 @@ bool g_PrevStarting = false;
 
 bool g_PrevCleared = false;
 
-int g_PicksLeft = 1;     // picks still to make on this pick screen sequence (2 after an elite wave)
+int g_PicksLeft = 1; // picks still to make on this pick screen sequence (2 after an elite wave)
 
 int g_DirectorElitesDown = 0; // the extra elites of the elite fleet that were shot down in this wave (each one pays an upgrade)
 bool g_EliteBonus = false;    // the wave that was cleared last paid an elite upgrade (the reward screen says so)
 bool g_CalibrateOn = false;   // the route CALIBRATION was taken: the picks of waves 3 and 4 show a card that links to a module the ship owns
-
-
-
-
-
 
 int g_EchoCounter = 0;
 
@@ -84,9 +79,6 @@ bool g_Branch2Done = false;
 float g_ChainHeat = 0.0f;
 float g_EnergyFrac = 0.0f;
 int g_EmberLife = EMBER_FRAMES;
-
-
-
 
 EchoArc g_Arcs[6]{};
 Zone g_Decoy{};
@@ -118,8 +110,6 @@ int g_ChargeFrames = 0;
 int g_TacticFlash = 0;
 float g_TacticBeamX = 0.0f, g_TacticBeamY = 0.0f, g_TacticBeamHalf = 0.0f;
 bool g_PrevTacticDown = false;
-
-
 
 int g_PulseTimer = 0;
 
@@ -186,11 +176,11 @@ int g_ToastTimer = 0;
 int g_ToastCombo = -1;
 
 // ---- challenge / route state
-int g_RunLevel = 0;      // challenge level of the current run (0 = standard)
+int g_RunLevel = 0; // challenge level of the current run (0 = standard)
 
 int g_PracticePhase = 0; // 1 = boss practice (whole fight), 0 = normal run
 
-int g_Branch = 0;        // wave route: 0 not chosen, 1 elite fleet, 2 supply run
+int g_Branch = 0; // wave route: 0 not chosen, 1 elite fleet, 2 supply run
 
 bool g_BranchOpen = false;
 
@@ -202,7 +192,7 @@ int g_BranchTimer = 0;
 
 int g_BranchMessage = 0; // frames left of the "needs damage" message
 
-int g_PlayFrames = 0;    // frames since the current wave started to play
+int g_PlayFrames = 0; // frames since the current wave started to play
 
 int g_ElitesSpawned = 0;
 
@@ -221,7 +211,7 @@ int g_HangarTimer = 0;
 
 int g_HangarMessage = 0; // frames left of the "not enough shards" message
 
-int g_HangarFlash = 0;   // frames left of the unlock flash
+int g_HangarFlash = 0; // frames left of the unlock flash
 
 int g_HangarFlashId = -1;
 
@@ -369,7 +359,7 @@ float OnShotHit(int target)
         g_FocusStacks = (g_FocusStacks >= Balance::FOCUS_MAX_STACKS && ComboOn(Meta::ComboLock)) ? Balance::FOCUS_MAX_STACKS / 2 : 0;
     }
     float mul = 1.0f + Balance::FOCUS_STEP * Gain(Id::Focus) * static_cast<float>(g_FocusStacks);
-    if (g_FocusStacks >= Balance::FOCUS_MAX_STACKS && ComboOn(Meta::ComboLock)) mul *= 1.25f; // synergy: weakpoint lock
+    if (g_FocusStacks >= Balance::FOCUS_MAX_STACKS && ComboOn(Meta::ComboLock)) mul *= 1.25f;                                                // synergy: weakpoint lock
     if (g_FocusStacks < Balance::FOCUS_MAX_STACKS && ++g_FocusStacks >= Balance::FOCUS_MAX_STACKS) CreditCount(static_cast<int>(Id::Focus)); // (full focus, counted once)
     g_FocusIdle = 0;
     g_LastFocusMul = mul; // (the report books what it added: NoteDealt)
@@ -569,7 +559,7 @@ int MaxHp()
 {
     int hp = Balance::PLAYER_MAX_HP - (g_RunLevel >= Meta::CHALLENGE_MAX ? Balance::CHALLENGE_MAX_HP_PENALTY : 0);
     if (Resonant(Verb::Survive)) hp += Balance::RES_SURVIVE_HP; // resonance: two survive modules
-    if (Has(Id::Aegis)) // the price of the shield
+    if (Has(Id::Aegis))                                         // the price of the shield
     {
         const float percent = static_cast<float>(Balance::AEGIS_MAXHP_PERCENT) * CostK(Id::Aegis);
         hp -= static_cast<int>(std::lround(static_cast<float>(Balance::PLAYER_MAX_HP) * percent / 100.0f));
@@ -604,10 +594,9 @@ void WriteLogRow(const char* event, const char* note)
         file << "run_id,event,wave,run_seconds,wave_seconds,hp,score,absorbs,hits,modules,note\n";
     }
     const int wave = GameBoss::IsActive() ? Balance::BOSS_WAVE : GameWave::GetCurrentWave();
-    file << g_RunId << ',' << event << ',' << wave << ',' << std::fixed << std::setprecision(1)
-         << static_cast<double>(g_RunFrames) / 60.0 << ',' << static_cast<double>(g_RunFrames - g_WaveStartFrame) / 60.0 << ','
-         << GameState::playerHp << ',' << GameState::score << ',' << g_RunAbsorbs << ',' << g_RunHits << ',' << ModuleCodes('|') << ',' << note
-         << '\n';
+    file << g_RunId << ',' << event << ',' << wave << ',' << std::fixed << std::setprecision(1) << static_cast<double>(g_RunFrames) / 60.0 << ','
+         << static_cast<double>(g_RunFrames - g_WaveStartFrame) / 60.0 << ',' << GameState::playerHp << ',' << GameState::score << ',' << g_RunAbsorbs << ',' << g_RunHits << ','
+         << ModuleCodes('|') << ',' << note << '\n';
 }
 
 // ---------------------------------------------------------------- run history (records page)
@@ -827,7 +816,7 @@ void Grant(Id id)
     g_Owned[index] = true;
     g_Level[index] = 1;
     g_Order[g_OrderCount++] = index;
-    if (id == Id::Aegis) g_AegisTimer = 0; // the shield is up at once
+    if (id == Id::Aegis) g_AegisTimer = 0;                            // the shield is up at once
     if (GameState::playerHp > MaxHp()) GameState::playerHp = MaxHp(); // (AEGIS lowers the maximum)
 }
 
@@ -899,13 +888,3 @@ bool ConsumeGameOverLock()
     return false;
 }
 }
-
-
-
-
-
-
-
-
-
-

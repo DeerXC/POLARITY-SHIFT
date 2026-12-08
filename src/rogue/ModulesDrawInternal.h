@@ -8,12 +8,12 @@ namespace Mod
 {
 // ---------------------------------------------------------------- icon atlas (textures/ui/module_icons.png, 8 x 4 cells of 128 px)
 // (tools/make_module_icons.py draws the atlas; keep ICON_CELL / ICON_ATLAS_W / ICON_ATLAS_H in sync with the texture)
-constexpr int ICON_PLUS = 15; // cells 0..14 are the modules (cell = Mod::Id), 15..18 the symbols of the interface, 19 / 20 / 29 the symbols of the route screen,
+constexpr int ICON_PLUS = 15;  // cells 0..14 are the modules (cell = Mod::Id), 15..18 the symbols of the interface, 19 / 20 / 29 the symbols of the route screen,
 constexpr int ICON_MINUS = 16; // 21..23 the tactics, 24..28 the talents (TacticInfo / TalentInfo::icon)
 constexpr int ICON_LOCK = 17;
 constexpr int ICON_SHARD = 18;
-constexpr int ICON_ELITE = 19; // the starburst (elite fleet)
-constexpr int ICON_FORGE = 20; // the arrow (forge)
+constexpr int ICON_ELITE = 19;  // the starburst (elite fleet)
+constexpr int ICON_FORGE = 20;  // the arrow (forge)
 constexpr int ICON_SUPPLY = 29; // the drop (supply run)
 constexpr int ICON_WAGER = static_cast<int>(Id::Pulse);
 constexpr int ICON_COLS = 8;
@@ -51,5 +51,3 @@ int HangarSynergyFirst();
 float DrawGainRow(const char* key, float x, float y, float maxWidth, float px, bool onLight = false);
 float DrawCostRow(const char* key, float x, float y, float maxWidth, float px, bool onLight = false);
 }
-
-

@@ -95,8 +95,7 @@ bool CreateShaders()
 
     ID3D11Device* device = DirectXSystem::GetDevice();
 
-    HRESULT hr =
-        device->CreateVertexShader(vertexShaderData.data(), vertexShaderData.size(), nullptr, g_VertexShader.GetAddressOf());
+    HRESULT hr = device->CreateVertexShader(vertexShaderData.data(), vertexShaderData.size(), nullptr, g_VertexShader.GetAddressOf());
 
     if (FAILED(hr))
     {
@@ -112,13 +111,11 @@ bool CreateShaders()
         return false;
     }
 
-    D3D11_INPUT_ELEMENT_DESC inputLayoutDesc[] = {
-        {"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0},
-        {"COLOR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0},
-        {"TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 28, D3D11_INPUT_PER_VERTEX_DATA, 0}};
+    D3D11_INPUT_ELEMENT_DESC inputLayoutDesc[] = {{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0},
+                                                  {"COLOR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0},
+                                                  {"TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 28, D3D11_INPUT_PER_VERTEX_DATA, 0}};
 
-    hr = device->CreateInputLayout(inputLayoutDesc, ARRAYSIZE(inputLayoutDesc), vertexShaderData.data(), vertexShaderData.size(),
-                                   g_InputLayout.GetAddressOf());
+    hr = device->CreateInputLayout(inputLayoutDesc, ARRAYSIZE(inputLayoutDesc), vertexShaderData.data(), vertexShaderData.size(), g_InputLayout.GetAddressOf());
 
     if (FAILED(hr))
     {
@@ -413,9 +410,7 @@ void FlushAdditive()
 // The next `extraVertices` vertices go into the batch: send the batch first when they do not belong to it.
 void PrepareBatch(ID3D11ShaderResourceView* texture, size_t extraVertices)
 {
-    if (!g_Batch.empty()
-        && (g_BatchTexture != texture || g_BatchBlend != g_CurrentBlendMode
-            || g_Batch.size() + extraVertices > static_cast<size_t>(BATCH_CAPACITY)))
+    if (!g_Batch.empty() && (g_BatchTexture != texture || g_BatchBlend != g_CurrentBlendMode || g_Batch.size() + extraVertices > static_cast<size_t>(BATCH_CAPACITY)))
     {
         FlushBatch();
     }
@@ -651,8 +646,7 @@ int Renderer2D_LoadTexture(const wchar_t* fileName)
             continue;
         }
 
-        const HRESULT result = TextureLoader::LoadFromFile(DirectXSystem::GetDevice(), DirectXSystem::GetContext(), fileName,
-                                                           g_Textures[i].GetAddressOf());
+        const HRESULT result = TextureLoader::LoadFromFile(DirectXSystem::GetDevice(), DirectXSystem::GetContext(), fileName, g_Textures[i].GetAddressOf());
 
         if (FAILED(result))
         {
@@ -739,8 +733,7 @@ void Renderer2D_DrawQuad(float left, float top, float right, float bottom, float
     DrawVertices(vertices, g_WhiteTextureSRV.Get());
 }
 
-void Renderer2D_DrawTexture(int textureId, float left, float top, float right, float bottom, float r, float g, float b, float a,
-                            float u0, float v0, float u1, float v1)
+void Renderer2D_DrawTexture(int textureId, float left, float top, float right, float bottom, float r, float g, float b, float a, float u0, float v0, float u1, float v1)
 {
     if (textureId < 0 || textureId >= TEXTURE_MAX)
     {
@@ -760,8 +753,8 @@ void Renderer2D_DrawTexture(int textureId, float left, float top, float right, f
     DrawVertices(vertices, g_Textures[textureId].Get());
 }
 
-void Renderer2D_DrawTextureEx(int textureId, float centerX, float centerY, float width, float height, float rotationRadians,
-                              float r, float g, float b, float a, float u0, float v0, float u1, float v1)
+void Renderer2D_DrawTextureEx(int textureId, float centerX, float centerY, float width, float height, float rotationRadians, float r, float g, float b, float a, float u0, float v0,
+                              float u1, float v1)
 {
     if (textureId < 0 || textureId >= TEXTURE_MAX)
     {
@@ -961,4 +954,3 @@ void Renderer2D_Flush()
     FlushBatch();
     g_PipelineBound = false; // what is drawn next (the text) sets its own state
 }
-

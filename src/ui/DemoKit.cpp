@@ -60,7 +60,8 @@ Scene Begin(float x, float y, float w, float h, int frame, int loop, bool fadeSe
     GameMenuUi::Panel(x, y, w, h, 0.0f, Rgba(0.0f, 0.0f, 0.0f, 0.46f), Rgba(1.0f, 1.0f, 1.0f, 0.16f));
     if (grid)
     {
-        for (int i = 1; i < 10; ++i) UiKit::Fill(x + w * static_cast<float>(i) / 10.0f, y + 1.0f, 1.0f, h - 2.0f, Rgba(1.0f, 1.0f, 1.0f, 0.025f));
+        for (int i = 1; i < 10; ++i)
+            UiKit::Fill(x + w * static_cast<float>(i) / 10.0f, y + 1.0f, 1.0f, h - 2.0f, Rgba(1.0f, 1.0f, 1.0f, 0.025f));
     }
     g_ClipX0 = x + 1.0f;
     g_ClipY0 = y + 1.0f;

@@ -22,16 +22,14 @@ bool IsGameRectFull();
 // See DisplayMath.h.
 void SetRenderSize(int width, int height);
 void GetRenderSize(int& width, int& height); // never smaller than the game rectangle
-ID3D11RenderTargetView* GetBackBufferRTV(); // (PostFx draws its last pass onto it)
+ID3D11RenderTargetView* GetBackBufferRTV();  // (PostFx draws its last pass onto it)
 ID3D11Device* GetDevice();
 ID3D11DeviceContext* GetContext();
 IDXGISwapChain* GetSwapChain();
-bool IsFlipModel(); // the swap chain uses the flip model (config.ini: flip_present=1)
+bool IsFlipModel();           // the swap chain uses the flip model (config.ini: flip_present=1)
 const char* GetAdapterName(); // graphics chip that draws the game (UTF-8), shown by the FPS overlay
 
 ID3D11ShaderResourceView* GetSnapshotSRV();
 bool HasSnapshot();
 void SetSnapshotFrozen(bool frozen);
 }
-
-

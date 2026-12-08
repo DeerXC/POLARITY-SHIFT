@@ -30,8 +30,7 @@ inline CrystalTint TintOf(Polarity polarity)
 constexpr int CRYSTAL_MAX = 48;
 // count crystals of about `size` (x units, jittered 0.6 - 1.4) from (x, y), thrown towards baseAngle +- spread at speedLow..speedHigh (x units per frame),
 // living lifeLow..lifeHigh frames
-void SpawnCrystals(float x, float y, int count, float size, CrystalTint tint, float baseAngle, float spread, float speedLow, float speedHigh, int lifeLow = 12,
-                   int lifeHigh = 20);
+void SpawnCrystals(float x, float y, int count, float size, CrystalTint tint, float baseAngle, float spread, float speedLow, float speedHigh, int lifeLow = 12, int lifeHigh = 20);
 
 // SIPHON: a bullet caught by the wide net is pulled into the ship along a thread of light
 void SpawnSiphon(float x, float y, Polarity polarity);
@@ -46,7 +45,3 @@ void Update();
 
 void Draw();
 }
-
-
-
-

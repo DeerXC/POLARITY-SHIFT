@@ -400,7 +400,7 @@ void UpdateWaveEvents()
         // every cleared wave repairs the ship by how much of it was shot down (the ships that flew away do not count as killed)
         g_LastClearPercent = g_WaveSpawned > 0 ? (std::min)(100, g_WaveKilled * 100 / g_WaveSpawned) : 100;
         const int heal = g_LastClearPercent >= 100 ? Balance::CLEAR_HEAL_FULL
-                         : (g_LastClearPercent >= 80 ? Balance::CLEAR_HEAL_MOST : (g_LastClearPercent >= 50 ? Balance::CLEAR_HEAL_HALF : 0));
+                                                   : (g_LastClearPercent >= 80 ? Balance::CLEAR_HEAL_MOST : (g_LastClearPercent >= 50 ? Balance::CLEAR_HEAL_HALF : 0));
         const int hpBefore = GameState::playerHp;
         if (heal > 0 && GameState::playerHp > 0 && GameState::playerHp < MaxHp()) HealPlayer(heal);
         g_LastClearHeal = GameState::playerHp - hpBefore;
@@ -412,14 +412,14 @@ void UpdateWaveEvents()
         OpenChoice();
     }
     // after the picks of wave 2: choose the route of wave 3
-    if (cleared && g_ChoiceDone && !g_ChoiceOpen && !g_BranchOpen && !g_BranchDone && GameState::playerHp > 0
-        && GameWave::GetCurrentWave() == ROUTE_WAVE - 1 && GameWave::GetTransitionTimer() <= CHOICE_OPEN_AT_TIMER)
+    if (cleared && g_ChoiceDone && !g_ChoiceOpen && !g_BranchOpen && !g_BranchDone && GameState::playerHp > 0 && GameWave::GetCurrentWave() == ROUTE_WAVE - 1
+        && GameWave::GetTransitionTimer() <= CHOICE_OPEN_AT_TIMER)
     {
         OpenBranch(1);
     }
     // after wave 3: the reward (no regular pick comes first)
-    if (cleared && g_ChoiceDone && !g_ChoiceOpen && !g_BranchOpen && !g_Branch2Done && GameState::playerHp > 0
-        && GameWave::GetCurrentWave() == ROUTE2_WAVE && GameWave::GetTransitionTimer() <= CHOICE_OPEN_AT_TIMER)
+    if (cleared && g_ChoiceDone && !g_ChoiceOpen && !g_BranchOpen && !g_Branch2Done && GameState::playerHp > 0 && GameWave::GetCurrentWave() == ROUTE2_WAVE
+        && GameWave::GetTransitionTimer() <= CHOICE_OPEN_AT_TIMER)
     {
         OpenBranch(2);
     }
@@ -659,7 +659,3 @@ void UpdateChoice()
 }
 
 }
-
-
-
-

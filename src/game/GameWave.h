@@ -22,4 +22,3 @@ void PrepareBossRetry();
 
 void DebugFinishAllWaves();
 }
-

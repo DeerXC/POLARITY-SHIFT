@@ -10,14 +10,14 @@
 using namespace AudioLogic;
 
 static int g_Failed = 0;
-#define CHECK(cond)                                                                                                      \
-    do                                                                                                                   \
-    {                                                                                                                    \
-        if (!(cond))                                                                                                     \
-        {                                                                                                                \
-            std::printf("FAIL line %d: %s\n", __LINE__, #cond);                                                         \
-            ++g_Failed;                                                                                                  \
-        }                                                                                                                \
+#define CHECK(cond)                                                                                                                                                                \
+    do                                                                                                                                                                             \
+    {                                                                                                                                                                              \
+        if (!(cond))                                                                                                                                                               \
+        {                                                                                                                                                                          \
+            std::printf("FAIL line %d: %s\n", __LINE__, #cond);                                                                                                                    \
+            ++g_Failed;                                                                                                                                                            \
+        }                                                                                                                                                                          \
     } while (0)
 
 static void TestClock()
@@ -70,7 +70,8 @@ static void TestHeartbeat()
 {
     Heartbeat h;
     int beats = 0;
-    for (int i = 0; i < 600; ++i) beats += h.Update(0.8f, true) ? 1 : 0;
+    for (int i = 0; i < 600; ++i)
+        beats += h.Update(0.8f, true) ? 1 : 0;
     CHECK(beats == 0 && h.level == 0.0f);
     // under 34 %: it starts at once, and the beats are 68 steps apart at the threshold
     std::vector<int> at;
@@ -78,7 +79,8 @@ static void TestHeartbeat()
         if (h.Update(0.33f, true)) at.push_back(i);
     CHECK(at.size() >= 5);
     CHECK(at[0] == 0);
-    for (size_t i = 1; i < at.size(); ++i) CHECK(at[i] - at[i - 1] >= 66 && at[i] - at[i - 1] <= 68);
+    for (size_t i = 1; i < at.size(); ++i)
+        CHECK(at[i] - at[i - 1] >= 66 && at[i] - at[i - 1] <= 68);
     // nearly dead: faster and louder
     Heartbeat d;
     std::vector<int> at2;
@@ -116,7 +118,8 @@ static void TestBudget()
     }
     CHECK(b.used[2] >= 1 && b.Total() <= 10);
     // a warning always plays, however full the step is
-    for (int i = 0; i < 30; ++i) b.Note(Priority::High);
+    for (int i = 0; i < 30; ++i)
+        b.Note(Priority::High);
     CHECK(!b.Allow(Priority::High));
     CHECK(b.Allow(Priority::Critical));
     CHECK(DensityGain(5) == 1.0f && DensityGain(10) == 1.0f);
@@ -154,14 +157,17 @@ static void TestPolarity()
 {
     PolarityMix m;
     CHECK(m.mix == 0.0f);
-    CHECK(std::fabs(m.BlueGain() - 1.0f) < 1e-5f);                       // blue: the blue face at full, the red one at its depth
+    CHECK(std::fabs(m.BlueGain() - 1.0f) < 1e-5f); // blue: the blue face at full, the red one at its depth
     CHECK(std::fabs(m.RedGain() - PolarityMix::DEPTH) < 1e-5f);
     // the colour changes: the red face takes over in about two seconds and is not there at once
-    for (int i = 0; i < 12; ++i) m.Update(true);
+    for (int i = 0; i < 12; ++i)
+        m.Update(true);
     CHECK(m.mix > 0.10f && m.mix < 0.30f);
-    for (int i = 0; i < 120; ++i) m.Update(true);
+    for (int i = 0; i < 120; ++i)
+        m.Update(true);
     CHECK(m.mix > 0.80f && m.RedGain() > m.BlueGain());
-    for (int i = 0; i < 600; ++i) m.Update(true);
+    for (int i = 0; i < 600; ++i)
+        m.Update(true);
     CHECK(m.mix > 0.999f && std::fabs(m.RedGain() - 1.0f) < 1e-3f);
     // equal power in the middle: both faces at 0.81, and the sum of the powers never goes more than 1.3 dB over the one face
     for (int k = 0; k <= 20; ++k)
@@ -192,15 +198,15 @@ static void TestPolarity()
     // the layers of a track with two faces
     float t[4];
     PolarLayerTargets(4, 0, false, false, t);
-    CHECK(t[0] == 1.0f && t[1] == 0.0f && t[2] == 0.0f && t[3] == 0.0f);   // calm: the foundation
+    CHECK(t[0] == 1.0f && t[1] == 0.0f && t[2] == 0.0f && t[3] == 0.0f); // calm: the foundation
     PolarLayerTargets(4, 1, false, false, t);
-    CHECK(t[0] == 1.0f && t[1] == 1.0f && t[2] == 1.0f && t[3] == 0.0f);   // drive: both faces (the engine weights them)
+    CHECK(t[0] == 1.0f && t[1] == 1.0f && t[2] == 1.0f && t[3] == 0.0f); // drive: both faces (the engine weights them)
     PolarLayerTargets(4, 2, false, false, t);
-    CHECK(t[0] == 1.0f && t[1] == 1.0f && t[2] == 1.0f && t[3] == 1.0f);   // peak
+    CHECK(t[0] == 1.0f && t[1] == 1.0f && t[2] == 1.0f && t[3] == 1.0f); // peak
     PolarLayerTargets(4, 2, true, false, t);
-    CHECK(t[0] == 1.0f && t[1] == 0.0f && t[2] == 0.0f && t[3] == 0.0f);   // the card screen: the foundation only
+    CHECK(t[0] == 1.0f && t[1] == 0.0f && t[2] == 0.0f && t[3] == 0.0f); // the card screen: the foundation only
     PolarLayerTargets(3, 0, false, true, t);
-    CHECK(t[0] == 1.0f && t[1] == 1.0f && t[2] == 1.0f);                   // the title: everything, all the time
+    CHECK(t[0] == 1.0f && t[1] == 1.0f && t[2] == 1.0f); // the title: everything, all the time
     PolarLayerTargets(3, 0, true, true, t);
     CHECK(t[0] == 1.0f && t[1] == 0.0f && t[2] == 0.0f);
 }
@@ -209,7 +215,8 @@ static void TestPolarity()
 static float Peak(const std::vector<float>& v)
 {
     float p = 0.0f;
-    for (float x : v) p = std::fmax(p, std::fabs(x));
+    for (float x : v)
+        p = std::fmax(p, std::fabs(x));
     return p;
 }
 
@@ -253,7 +260,8 @@ static void TestLimiter()
         }
         std::vector<float> out = in;
         // in blocks of 480 frames, as the engine does
-        for (int pos = 0; pos < rate; pos += 480) lim.Process(out.data() + static_cast<size_t>(pos) * 2, 480);
+        for (int pos = 0; pos < rate; pos += 480)
+            lim.Process(out.data() + static_cast<size_t>(pos) * 2, 480);
         CHECK(Peak(out) <= 0.97f + 1e-6f);
         CHECK(lim.TakeLowestGain() < 0.5f);
         // it is not a hard clipper: the gain is a smooth curve (it changes by at most 1.5 % per frame, where a clipper jumps), so the wave keeps its shape
@@ -297,7 +305,8 @@ static void TestLimiter()
         LookaheadLimiter l6;
         l6.Configure(6, rate);
         std::vector<float> in(static_cast<size_t>(6000) * 6);
-        for (size_t i = 0; i < in.size(); ++i) in[i] = (i % 7 == 0 ? 2.5f : -1.2f) * std::sin(static_cast<float>(i) * 0.1f);
+        for (size_t i = 0; i < in.size(); ++i)
+            in[i] = (i % 7 == 0 ? 2.5f : -1.2f) * std::sin(static_cast<float>(i) * 0.1f);
         l6.Process(in.data(), 6000);
         CHECK(Peak(in) <= 0.97f + 1e-6f);
     }
@@ -307,12 +316,13 @@ static void TestLimiter()
 static void TestChainScale()
 {
     const float expect[6] = {0.0f, 2.0f, 5.0f, 7.0f, 10.0f, 12.0f};
-    for (int i = 0; i < 6; ++i) CHECK(ChainSemitones(i) == expect[i]);
+    for (int i = 0; i < 6; ++i)
+        CHECK(ChainSemitones(i) == expect[i]);
     CHECK(ChainSemitones(-3) == 0.0f && ChainSemitones(99) == 12.0f);
     for (int i = 0; i < 6; ++i)
     {
         const int pc = (static_cast<int>(ChainSemitones(i)) + 2) % 12; // pitch class of the note above D (D = 2)
-        CHECK(pc == 2 || pc == 4 || pc == 7 || pc == 9 || pc == 0);      // D E G A C
+        CHECK(pc == 2 || pc == 4 || pc == 7 || pc == 9 || pc == 0);    // D E G A C
     }
 }
 
@@ -329,5 +339,3 @@ int main()
     if (g_Failed == 0) std::printf("audio logic: all tests passed\n");
     return g_Failed == 0 ? 0 : 1;
 }
-
-

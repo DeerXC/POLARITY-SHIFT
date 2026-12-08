@@ -34,5 +34,3 @@ namespace TextTheme
 {
 TextStyle GetStyle(TextRole role);
 }
-
-

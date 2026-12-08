@@ -11,14 +11,14 @@ namespace BossInternal
 inline constexpr float ASPECT = GameVfx::ASPECT;
 inline constexpr float PI = 3.1415926535f;
 inline constexpr float TWO_PI = 6.2831853f;
-inline constexpr float P1_HP = 210.0f; // (phase 1 and 2 resist a quarter of every shot: Balance::BOSS_RESIST; phase 3 resists nothing)
+inline constexpr float P1_HP = 210.0f;              // (phase 1 and 2 resist a quarter of every shot: Balance::BOSS_RESIST; phase 3 resists nothing)
 inline constexpr int DRONE_RESPAWN[2] = {900, 600}; // and when it is back (15 s / 10 s)
 inline constexpr int CORE_WINDOW = 420;             // phase 3: when the second drone goes down, both come back together after this long (6 s of open shell)
 inline constexpr int WHITE_COUNT[2] = {2, 3};       // the needles of a volley
 inline constexpr int LASER_WARN[2] = {51, 42};      // that is shown this long before it fires (0.85 s / 0.7 s)
 inline constexpr int LASER_FIRE = 16;
 inline constexpr int WHITE_WARN[2] = {36, 40};
-inline constexpr float LASER_HALF = 0.030f;         // half height of the laser (screen units, measured across it)
+inline constexpr float LASER_HALF = 0.030f; // half height of the laser (screen units, measured across it)
 inline constexpr float TEX_ASPECT = 301.0f / 342.0f;
 inline constexpr float VIS_H = 0.90f; // (the carrier hull: a little smaller than the old dreadnought, its drones bigger)
 inline constexpr float VIS_W = VIS_H * TEX_ASPECT * ASPECT;
@@ -35,23 +35,22 @@ inline constexpr float POD_KX = PX_W * POD_SCALE;
 inline constexpr float POD_KY = PX_H * POD_SCALE;
 inline constexpr float POD_W = 260.0f * POD_KX;
 inline constexpr float POD_H = 150.0f * POD_KY;
-inline constexpr float POD_CX = 6.0f * POD_KX;       // sprite centre minus the centre of the turret ring
+inline constexpr float POD_CX = 6.0f * POD_KX; // sprite centre minus the centre of the turret ring
 inline constexpr float POD_NOZZLE_DX = 126.0f * POD_KX;
 inline constexpr float POD_NOZZLE_DY = 21.0f * POD_KY;
-inline constexpr int UNDOCK_AT = 24;      // frame of the transition at which the turrets let go
+inline constexpr int UNDOCK_AT = 24; // frame of the transition at which the turrets let go
 inline constexpr int BOLT_MAX = 360;
 inline constexpr int DEBRIS_MAX = 160;
 inline constexpr int MOTE_MAX = 64;
 inline constexpr int SHOCK_MAX = 14;
 inline constexpr int RAM_WIND = 12;
 inline constexpr int RAM_DASH = 22;
-inline constexpr int RAM_LOCK = 24; // (the lane is locked this long before the dash: the time to step out of it)
-inline constexpr float SWEEP_X = 0.36f;       // the hull glides at this distance from the middle
+inline constexpr int RAM_LOCK = 24;     // (the lane is locked this long before the dash: the time to step out of it)
+inline constexpr float SWEEP_X = 0.36f; // the hull glides at this distance from the middle
 inline constexpr float FLIP_X = 0.10f;
 inline constexpr float BEAM_HALF_H = 0.095f;
 inline constexpr float RAIL_HALF_H = 0.065f; // the rail strike is thinner than the overload beam
 inline constexpr int DEFEAT_FRAMES = 150;
-
 
 // ------------------------------------------------------------------ types
 enum class State
@@ -77,7 +76,7 @@ enum class AtkId
     PolarityFan,
     ColorHelix, // phase 1: two arms that braid, and swap colours on a beat
     SplitBloom, // phase 1: half rings whose colour changes by sector, and again from ring to ring
-    CombSweep, // phase 1
+    CombSweep,  // phase 1
     DoubleSpiral,
     PrismRing,
     RailShot,
@@ -112,11 +111,11 @@ struct Ship
     Polarity polarity;
     int flash;
     int fireFlash;
-    float charge; // 0..1 while this ship is telegraphing
+    float charge;       // 0..1 while this ship is telegraphing
     float prevX, prevY; // position at the start of the last step (render interpolation)
-    int respawn;   // a drone that is down: frames until it is back
-    int fireTimer; // frames to its next volley
-    int volley;    // volleys fired (drone 0: the colour of the next fan; drone 1: when the laser comes)
+    int respawn;        // a drone that is down: frames until it is back
+    int fireTimer;      // frames to its next volley
+    int volley;         // volleys fired (drone 0: the colour of the next fan; drone 1: when the laser comes)
 };
 
 // the laser of drone 1: shown (it follows the ship, then it is locked), then on for LASER_FIRE frames
@@ -229,4 +228,4 @@ bool Interruptible();
 Polarity HelixPol(int arm, int step);
 float RamLaneY(float x);
 float RamLaneHalf();
-}  // namespace BossInternal
+} // namespace BossInternal

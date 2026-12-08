@@ -4,7 +4,7 @@
 namespace ScreenShake
 {
 void Start(int duration, float strength);
-void Update();      // once per game update
-void Apply();       // before drawing the world: moves the camera, or clears the offset when no shake is running
+void Update(); // once per game update
+void Apply();  // before drawing the world: moves the camera, or clears the offset when no shake is running
 void Reset();
 }

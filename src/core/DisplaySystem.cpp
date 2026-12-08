@@ -104,7 +104,8 @@ int NativeResolutionIndex()
         return 0;
     }
     int widths[RESOLUTION_COUNT];
-    for (int i = 0; i < RESOLUTION_COUNT; ++i) widths[i] = RESOLUTIONS[i].width;
+    for (int i = 0; i < RESOLUTION_COUNT; ++i)
+        widths[i] = RESOLUTIONS[i].width;
     return DisplayMath::NativeIndex(widths, RESOLUTION_COUNT, width);
 }
 
@@ -132,14 +133,12 @@ bool CenterWindow(int windowWidth, int windowHeight)
 
     const int windowY = workArea.top + (workHeight - windowHeight) / 2;
 
-    return SetWindowPos(g_WindowHandle, nullptr, windowX, windowY, windowWidth, windowHeight,
-                        SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED | SWP_SHOWWINDOW)
-           != FALSE;
+    return SetWindowPos(g_WindowHandle, nullptr, windowX, windowY, windowWidth, windowHeight, SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED | SWP_SHOWWINDOW) != FALSE;
 }
 
 HWND g_LetterboxWindow = nullptr;
-RECT g_LetterboxRect{};          // the whole monitor
-bool g_LetterboxNeeded = false;  // the 16:9 picture does not fill the monitor (no longer used in full screen: the game fills the bars itself)
+RECT g_LetterboxRect{};         // the whole monitor
+bool g_LetterboxNeeded = false; // the 16:9 picture does not fill the monitor (no longer used in full screen: the game fills the bars itself)
 int g_FullscreenBufferW = 0, g_FullscreenBufferH = 0;
 bool g_FullscreenActive = false; // the game is in full screen mode
 
@@ -178,15 +177,15 @@ void ShowLetterbox(const RECT& monitorRect)
         windowClass.hbrBackground = static_cast<HBRUSH>(GetStockObject(BLACK_BRUSH));
         windowClass.lpszClassName = "PolarityLetterbox";
         RegisterClassA(&windowClass);
-        g_LetterboxWindow = CreateWindowExA(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, "PolarityLetterbox", "", WS_POPUP, 0, 0, 1, 1, nullptr,
-                                            nullptr, GetModuleHandleA(nullptr), nullptr);
+        g_LetterboxWindow = CreateWindowExA(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, "PolarityLetterbox", "", WS_POPUP, 0, 0, 1, 1, nullptr, nullptr, GetModuleHandleA(nullptr),
+                                            nullptr);
     }
     if (g_LetterboxWindow == nullptr)
     {
         return;
     }
-    SetWindowPos(g_LetterboxWindow, HWND_TOPMOST, monitorRect.left, monitorRect.top, monitorRect.right - monitorRect.left,
-                 monitorRect.bottom - monitorRect.top, SWP_NOACTIVATE | SWP_SHOWWINDOW);
+    SetWindowPos(g_LetterboxWindow, HWND_TOPMOST, monitorRect.left, monitorRect.top, monitorRect.right - monitorRect.left, monitorRect.bottom - monitorRect.top,
+                 SWP_NOACTIVATE | SWP_SHOWWINDOW);
 }
 
 void HideLetterbox()
@@ -290,8 +289,7 @@ bool ApplyFullscreen(const DisplayResolution& render)
     g_LetterboxNeeded = false;
     g_FullscreenActive = true;
     SetWindowLongPtrA(g_WindowHandle, GWL_STYLE, static_cast<LONG_PTR>(FULLSCREEN_STYLE));
-    if (!SetWindowPos(g_WindowHandle, HWND_TOP, monitorInfo.rcMonitor.left, monitorInfo.rcMonitor.top, monitorWidth, monitorHeight,
-                      SWP_FRAMECHANGED | SWP_SHOWWINDOW))
+    if (!SetWindowPos(g_WindowHandle, HWND_TOP, monitorInfo.rcMonitor.left, monitorInfo.rcMonitor.top, monitorWidth, monitorHeight, SWP_FRAMECHANGED | SWP_SHOWWINDOW))
     {
         return false;
     }
@@ -347,7 +345,8 @@ int DisplaySystem::LastResolutionIndex(DisplayMode mode)
         return RESOLUTION_COUNT - 1;
     }
     int widths[RESOLUTION_COUNT];
-    for (int i = 0; i < RESOLUTION_COUNT; ++i) widths[i] = RESOLUTIONS[i].width;
+    for (int i = 0; i < RESOLUTION_COUNT; ++i)
+        widths[i] = RESOLUTIONS[i].width;
     return DisplayMath::LastIndex(widths, RESOLUTION_COUNT, width); // (up to twice the picture on the screen: a supersample of more than 2 : 1 shows nothing more)
 }
 
@@ -427,6 +426,3 @@ DisplayResolution DisplaySystem::GetResolution(int resolutionIndex)
 
     return RESOLUTIONS[resolutionIndex];
 }
-
-
-

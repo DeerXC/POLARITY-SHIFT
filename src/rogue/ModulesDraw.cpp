@@ -42,8 +42,7 @@ void DrawIcon(int cell, float x, float y, float size, UiKit::Color c)
     const float v1 = v0 + (ICON_CELL - 1.0f) / ICON_ATLAS_H;
     const Renderer2DBlendMode previous = Renderer2D_GetBlendMode();
     Renderer2D_SetBlendMode(Renderer2DBlendMode::Alpha);
-    Renderer2D_DrawTexture(tex, UiKit::NX(x), UiKit::NY(y), UiKit::NX(x + size), UiKit::NY(y + size), c.r, c.g, c.b, c.a, u0, v0,
-                           u1, v1);
+    Renderer2D_DrawTexture(tex, UiKit::NX(x), UiKit::NY(y), UiKit::NX(x + size), UiKit::NY(y + size), c.r, c.g, c.b, c.a, u0, v0, u1, v1);
     Renderer2D_SetBlendMode(previous);
 }
 
@@ -154,8 +153,8 @@ void DrawShipMarks()
         {
             const float a0 = 6.2831853f * static_cast<float>(i) / static_cast<float>(SEGMENTS) - 1.5707963f;
             const float a1 = 6.2831853f * (static_cast<float>(i) + 0.55f) / static_cast<float>(SEGMENTS) - 1.5707963f;
-            GameVfx::DrawLine(x + std::cos(a0) * 0.098f, y + std::sin(a0) * 0.098f / ASPECT_Y, x + std::cos(a1) * 0.098f, y + std::sin(a1) * 0.098f / ASPECT_Y, 0.0026f,
-                              0.80f, 0.62f, 1.0f, 0.50f);
+            GameVfx::DrawLine(x + std::cos(a0) * 0.098f, y + std::sin(a0) * 0.098f / ASPECT_Y, x + std::cos(a1) * 0.098f, y + std::sin(a1) * 0.098f / ASPECT_Y, 0.0026f, 0.80f,
+                              0.62f, 1.0f, 0.50f);
         }
     }
     if (g_ChargeFrames > 0)
@@ -236,8 +235,8 @@ void DrawMendFx(float x, float y, float t)
             const float a0 = -1.5707963f + 6.2831853f * static_cast<float>(i) / static_cast<float>(DASHES);
             const float a1 = a0 + 6.2831853f / static_cast<float>(DASHES) * 0.55f;
             const bool on = i < lit;
-            GameVfx::DrawBar(x + std::cos(a0) * 0.092f, y + std::sin(a0) * 0.092f / ASPECT_Y, x + std::cos(a1) * 0.092f, y + std::sin(a1) * 0.092f / ASPECT_Y, on ? 0.0030f : 0.0018f, R, G, B,
-                             on ? 0.80f : 0.20f);
+            GameVfx::DrawBar(x + std::cos(a0) * 0.092f, y + std::sin(a0) * 0.092f / ASPECT_Y, x + std::cos(a1) * 0.092f, y + std::sin(a1) * 0.092f / ASPECT_Y,
+                             on ? 0.0030f : 0.0018f, R, G, B, on ? 0.80f : 0.20f);
         }
         for (int n = 0; n < 3; ++n)
         {
@@ -385,7 +384,8 @@ void DrawAegis()
         {
             const float a0 = time * 0.01f + 6.2831853f * static_cast<float>(i) / 6.0f;
             const float a1 = time * 0.01f + 6.2831853f * static_cast<float>(i + 1) / 6.0f;
-            GameVfx::DrawLine(x + std::cos(a0) * R, y + std::sin(a0) * R / ASPECT_Y, x + std::cos(a1) * R, y + std::sin(a1) * R / ASPECT_Y, 0.0030f, 0.70f, 0.92f, 1.0f, 0.42f + 0.18f * pulse);
+            GameVfx::DrawLine(x + std::cos(a0) * R, y + std::sin(a0) * R / ASPECT_Y, x + std::cos(a1) * R, y + std::sin(a1) * R / ASPECT_Y, 0.0030f, 0.70f, 0.92f, 1.0f,
+                              0.42f + 0.18f * pulse);
         }
         GameVfx::DrawRound(GameVfx::Sprite::Glow, x, y, R * 2.2f, 0.55f, 0.85f, 1.0f, 0.07f + 0.04f * pulse);
         return;
@@ -396,7 +396,8 @@ void DrawAegis()
     {
         const float a0 = 6.2831853f * static_cast<float>(i) / static_cast<float>(SEGMENTS) - 1.5707963f;
         const float a1 = 6.2831853f * (static_cast<float>(i) + 0.55f) / static_cast<float>(SEGMENTS) - 1.5707963f;
-        GameVfx::DrawLine(x + std::cos(a0) * 0.112f, y + std::sin(a0) * 0.112f / ASPECT_Y, x + std::cos(a1) * 0.112f, y + std::sin(a1) * 0.112f / ASPECT_Y, 0.0022f, 0.70f, 0.92f, 1.0f, 0.38f);
+        GameVfx::DrawLine(x + std::cos(a0) * 0.112f, y + std::sin(a0) * 0.112f / ASPECT_Y, x + std::cos(a1) * 0.112f, y + std::sin(a1) * 0.112f / ASPECT_Y, 0.0022f, 0.70f, 0.92f,
+                          1.0f, 0.38f);
     }
 }
 
@@ -434,7 +435,7 @@ void DrawReviveBlast()
         for (int i = 0; i < 16; ++i)
         {
             const bool red = (i & 1) == 0;
-            const float ang = 6.2831853f * static_cast<float>(i) / 16.0f + 0.2f + 0.5f * (1.0f - k);                  // a slow turn as they come in
+            const float ang = 6.2831853f * static_cast<float>(i) / 16.0f + 0.2f + 0.5f * (1.0f - k); // a slow turn as they come in
             const float r = 0.04f + 0.34f * std::pow(1.0f - k, 1.8f);
             const float len = 0.010f + 0.040f * k;
             const float px = x + std::cos(ang) * r, py = y + std::sin(ang) * r / ASPECT_Y;
@@ -451,19 +452,19 @@ void DrawReviveBlast()
     const float flashScale = static_cast<float>(GameSettings::Get().flashPercent) / 100.0f;
     const int since = age - REVIVE_BURST_AT;
     if (since < 4) Renderer2D_DrawQuad(-1.0f, 1.0f, 1.0f, -1.0f, 0.95f, 0.97f, 1.0f, 0.24f * flashScale * (1.0f - static_cast<float>(since) / 4.0f));
-    const float reach = 2.0f;                                         // x units: more than the screen is wide, so the rings leave it
+    const float reach = 2.0f; // x units: more than the screen is wide, so the rings leave it
     const float life = std::pow(1.0f - tb, 1.4f);
     const float thick = 0.016f * (1.0f - tb) + 0.0030f;
     HardRing(x, y, reach * EaseOutPow(tb, 2.3f), 96, 0.92f, thick, 0.0f, RED[0], RED[1], RED[2], 0.85f * life);
     HardRing(x, y, reach * 0.88f * EaseOutPow(tb, 2.3f), 96, 0.92f, thick * 0.8f, 0.03f, 1.0f, 1.0f, 1.0f, 0.95f * life);
     HardRing(x, y, reach * 0.76f * EaseOutPow(tb, 2.3f), 96, 0.92f, thick, 0.06f, BLUE[0], BLUE[1], BLUE[2], 0.85f * life);
-    for (int i = 0; i < 14; ++i)                                      // hard rays: they are born with the rings and die first
+    for (int i = 0; i < 14; ++i) // hard rays: they are born with the rings and die first
     {
         const float ang = 6.2831853f * static_cast<float>(i) / 14.0f + 0.11f;
         const float r0 = reach * 0.10f * EaseOutPow(tb, 2.0f), r1 = reach * 0.55f * EaseOutPow(tb, 2.0f);
         const float* c = (i & 1) ? BLUE : RED;
-        GameVfx::DrawBar(x + std::cos(ang) * r0, y + std::sin(ang) * r0 / ASPECT_Y, x + std::cos(ang) * r1, y + std::sin(ang) * r1 / ASPECT_Y, 0.0030f * (1.0f - tb) + 0.0010f, c[0], c[1], c[2],
-                         0.55f * std::pow(1.0f - tb, 2.4f));
+        GameVfx::DrawBar(x + std::cos(ang) * r0, y + std::sin(ang) * r0 / ASPECT_Y, x + std::cos(ang) * r1, y + std::sin(ang) * r1 / ASPECT_Y, 0.0030f * (1.0f - tb) + 0.0010f,
+                         c[0], c[1], c[2], 0.55f * std::pow(1.0f - tb, 2.4f));
     }
     GameVfx::DrawBar(x, y - 1.4f, x, y + 1.4f, 0.0100f * (1.0f - tb) + 0.0015f, 0.85f, 0.94f, 1.0f, 0.65f * std::pow(1.0f - tb * 1.7f > 0.0f ? 1.0f - tb * 1.7f : 0.0f, 1.2f));
     GameVfx::DrawRound(GameVfx::Sprite::Glow, x, y, 0.55f * (1.0f - tb) + 0.12f, 1.0f, 1.0f, 1.0f, 0.30f * life * life);
@@ -510,9 +511,9 @@ void DrawWorld()
         }
         for (int i = 0; i < SEG; ++i)
         {
-            GameVfx::DrawLine(px[i], py[i], px[i + 1], py[i + 1], 0.020f, r, g, b, 0.35f * life);                   // the glow
-            GameVfx::DrawBar(px[i], py[i], px[i + 1], py[i + 1], 0.0055f * life + 0.0015f, r, g, b, 0.95f * life);   // the bolt
-            GameVfx::DrawBar(px[i], py[i], px[i + 1], py[i + 1], 0.0018f, 1.0f, 1.0f, 1.0f, life);                    // its core
+            GameVfx::DrawLine(px[i], py[i], px[i + 1], py[i + 1], 0.020f, r, g, b, 0.35f * life);                  // the glow
+            GameVfx::DrawBar(px[i], py[i], px[i + 1], py[i + 1], 0.0055f * life + 0.0015f, r, g, b, 0.95f * life); // the bolt
+            GameVfx::DrawBar(px[i], py[i], px[i + 1], py[i + 1], 0.0018f, 1.0f, 1.0f, 1.0f, life);                 // its core
         }
         // a fork off the middle
         {
@@ -537,8 +538,8 @@ void DrawWorld()
         {
             const float sa = 0.4f + 1.5707963f * static_cast<float>(i) + static_cast<float>(shape);
             const float d0 = 0.012f, d1 = 0.012f + 0.03f * life;
-            GameVfx::DrawBar(arc.x2 + std::cos(sa) * d0, arc.y2 + std::sin(sa) * d0 / ASPECT_Y, arc.x2 + std::cos(sa) * d1, arc.y2 + std::sin(sa) * d1 / ASPECT_Y,
-                             0.0024f, 1.0f, 1.0f, 1.0f, life);
+            GameVfx::DrawBar(arc.x2 + std::cos(sa) * d0, arc.y2 + std::sin(sa) * d0 / ASPECT_Y, arc.x2 + std::cos(sa) * d1, arc.y2 + std::sin(sa) * d1 / ASPECT_Y, 0.0024f, 1.0f,
+                             1.0f, 1.0f, life);
         }
         GameVfx::DrawDiamond(arc.x1, arc.y1, 0.008f * life, 0.0f, r, g, b, life);
     }
@@ -553,8 +554,8 @@ void DrawWorld()
         for (int i = 0; i < SEG; ++i)
         {
             const float a0 = 6.2831853f * static_cast<float>(i) / SEG, a1 = a0 + 6.2831853f / SEG * 0.78f;
-            GameVfx::DrawBar(g_PulseX + std::cos(a0) * rad, g_PulseY + std::sin(a0) * rad / ASPECT_Y, g_PulseX + std::cos(a1) * rad,
-                             g_PulseY + std::sin(a1) * rad / ASPECT_Y, 0.008f * life + 0.002f, 1.0f, 0.55f, 0.60f, 0.90f * life);
+            GameVfx::DrawBar(g_PulseX + std::cos(a0) * rad, g_PulseY + std::sin(a0) * rad / ASPECT_Y, g_PulseX + std::cos(a1) * rad, g_PulseY + std::sin(a1) * rad / ASPECT_Y,
+                             0.008f * life + 0.002f, 1.0f, 0.55f, 0.60f, 0.90f * life);
         }
         GameVfx::DrawRound(GameVfx::Sprite::Ring, g_PulseX, g_PulseY, size * 0.80f, 1.0f, 1.0f, 1.0f, 0.35f * life);
         GameVfx::DrawRound(GameVfx::Sprite::Glow, g_PulseX, g_PulseY, size, 1.0f, 0.55f, 0.60f, 0.12f * life * life);
@@ -693,8 +694,7 @@ UiKit::Color Mix(UiKit::Color a, UiKit::Color b, float t)
 
 // "+" / "-" row of a module (used by the cards and the hangar details). Returns how far the next row has to move down:
 // a text that is too long for the row breaks into two lines at the space nearest to its middle.
-float DrawEffectRowText(int iconCell, UiKit::Color iconColor, const std::string& text, UiKit::Color textColor, float x, float y,
-                        float maxWidth, float px)
+float DrawEffectRowText(int iconCell, UiKit::Color iconColor, const std::string& text, UiKit::Color textColor, float x, float y, float maxWidth, float px)
 {
     const float textX = x + 24.0f;
     const float textW = maxWidth - 24.0f;
@@ -729,8 +729,7 @@ float DrawEffectRowText(int iconCell, UiKit::Color iconColor, const std::string&
     return lineH + 26.0f;
 }
 
-float DrawEffectRow(int iconCell, UiKit::Color iconColor, const char* key, UiKit::Color textColor, float x, float y, float maxWidth,
-                    float px)
+float DrawEffectRow(int iconCell, UiKit::Color iconColor, const char* key, UiKit::Color textColor, float x, float y, float maxWidth, float px)
 {
     return DrawEffectRowText(iconCell, iconColor, Loc::T(key), textColor, x, y, maxWidth, px);
 }
@@ -828,8 +827,7 @@ void DrawCard(int slot, int count)
     const UiKit::Color tint = lit ? UiKit::Rgba(verbTint.r * 0.50f, verbTint.g * 0.50f, verbTint.b * 0.50f, 1.0f) : verbTint;
     DrawCardFrame(x, y, w, h, sel, alpha, tint);
     // the key that picks the card, the type of the module
-    UiKit::KeyCap(std::to_string(slot + 1), x + 18.0f, y + 18.0f, 26.0f,
-                  Alpha(lit ? UiKit::Rgba(0.20f, 0.22f, 0.30f, 1.0f) : UiKit::Rgba(0.85f, 0.92f, 1.0f, 0.85f), alpha));
+    UiKit::KeyCap(std::to_string(slot + 1), x + 18.0f, y + 18.0f, 26.0f, Alpha(lit ? UiKit::Rgba(0.20f, 0.22f, 0.30f, 1.0f) : UiKit::Rgba(0.85f, 0.92f, 1.0f, 0.85f), alpha));
     const std::string verb = Loc::T(VERB_KEY[static_cast<int>(info.verb)]);
     const float verbPx = 13.0f;
     const float verbW = UiKit::TextWidth(verb, verbPx);
@@ -848,7 +846,8 @@ void DrawCard(int slot, int count)
     if (combo >= 0)
     {
         const Id partner = Meta::COMBOS[combo].a == static_cast<Id>(module) ? Meta::COMBOS[combo].b : Meta::COMBOS[combo].a;
-        const std::string label = Meta::ComboFound(combo) ? Loc::FmtText("SYNERGY: {0}", Loc::T(Meta::COMBOS[combo].name)) : Loc::FmtText("LINKS WITH {0}", Loc::T(INFO[static_cast<int>(partner)].name));
+        const std::string label = Meta::ComboFound(combo) ? Loc::FmtText("SYNERGY: {0}", Loc::T(Meta::COMBOS[combo].name))
+                                                          : Loc::FmtText("LINKS WITH {0}", Loc::T(INFO[static_cast<int>(partner)].name));
         badgeX += Chip(badgeX, y + 54.0f, 22.0f, label, 11.0f, Alpha(GOLD, alpha), badgeEnd - badgeX) + 6.0f;
     }
     if (!upgrade && Meta::VerbCount(g_Owned, info.verb) >= 1 && badgeEnd - badgeX > 60.0f)
@@ -961,8 +960,7 @@ void DrawBranchCard(int slot)
     const UiKit::Color verbTint = route.tint;
     const UiKit::Color tint = lit ? UiKit::Rgba(verbTint.r * 0.50f, verbTint.g * 0.50f, verbTint.b * 0.50f, 1.0f) : verbTint;
     DrawCardFrame(x, y, w, h, sel, fade, tint);
-    UiKit::KeyCap(std::to_string(slot + 1), x + 18.0f, y + 18.0f, 26.0f,
-                  Alpha(lit ? UiKit::Rgba(0.20f, 0.22f, 0.30f, 1.0f) : UiKit::Rgba(0.85f, 0.92f, 1.0f, 0.85f), fade));
+    UiKit::KeyCap(std::to_string(slot + 1), x + 18.0f, y + 18.0f, 26.0f, Alpha(lit ? UiKit::Rgba(0.20f, 0.22f, 0.30f, 1.0f) : UiKit::Rgba(0.85f, 0.92f, 1.0f, 0.85f), fade));
     const std::string routeLabel = Loc::T("ROUTE");
     const float routeW = UiKit::TextWidth(routeLabel, 13.0f);
     const float routeRight = x + w - 20.0f;
@@ -1083,7 +1081,8 @@ void DrawChoice()
         return;
     }
     DrawPickBackground();
-    DrawPickBanner(Loc::T(GameWave::IsWaveCleared() ? "WAVE CLEAR" : "NEW RUN"), Loc::T(g_ForgeNext ? "UPGRADE A MODULE" : "CHOOSE A MODULE")); // (the first pick comes before the first wave)
+    DrawPickBanner(Loc::T(GameWave::IsWaveCleared() ? "WAVE CLEAR" : "NEW RUN"),
+                   Loc::T(g_ForgeNext ? "UPGRADE A MODULE" : "CHOOSE A MODULE")); // (the first pick comes before the first wave)
     for (int i = 0; i < g_ChoiceCount; ++i)
     {
         DrawCard(i, g_ChoiceCount);
@@ -1130,9 +1129,3 @@ void DrawMotes()
     }
 }
 }
-
-
-
-
-
-

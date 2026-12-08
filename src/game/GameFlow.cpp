@@ -126,4 +126,3 @@ void GameFlow::ReturnToTitle()
         GameAudio::PlayLoop(GameSound::TitleBgm);
     }
 }
-

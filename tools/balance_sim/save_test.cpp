@@ -14,10 +14,22 @@
 namespace GameSettings
 {
 static Values g_Values;
-Values& Edit() { return g_Values; }
-const Values& Get() { return g_Values; }
-bool IsBindable(int) { return true; }
-bool IsMouseBindable(int) { return true; }
+Values& Edit()
+{
+    return g_Values;
+}
+const Values& Get()
+{
+    return g_Values;
+}
+bool IsBindable(int)
+{
+    return true;
+}
+bool IsMouseBindable(int)
+{
+    return true;
+}
 void ResetKeys() {}
 void ResetMouse() {}
 void ResetPad() {}
@@ -75,4 +87,3 @@ int main()
     std::printf(g_Failures == 0 ? "all checks passed\n" : "%d CHECKS FAILED\n", g_Failures);
     return g_Failures == 0 ? 0 : 1;
 }
-

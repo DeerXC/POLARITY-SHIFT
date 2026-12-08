@@ -40,7 +40,8 @@ static void BeginFight(Player& player, bool practice = false)
     Mod::Reset();
     Mod::g_PracticePhase = practice ? 1 : 0; // (Reset takes it from the mode that is selected on the title screen)
     GameBoss::Start();
-    for (int i = 0; i < 3000 && !(GameBoss::IsBattleStarted() && !GameBoss::IsTransitioning()); ++i) GameBoss::Update(player);
+    for (int i = 0; i < 3000 && !(GameBoss::IsBattleStarted() && !GameBoss::IsTransitioning()); ++i)
+        GameBoss::Update(player);
     Mod::Tick(); // (the run has met the boss)
 }
 
@@ -73,13 +74,15 @@ int main()
 
     std::printf("2. progress at the phase ends\n");
     GameBoss::TakeDamage(9999);
-    for (int i = 0; i < 3000 && GameBoss::IsTransitioning(); ++i) GameBoss::Update(player);
+    for (int i = 0; i < 3000 && GameBoss::IsTransitioning(); ++i)
+        GameBoss::Update(player);
     Mod::Tick();
     std::printf("     end of phase 1: progress %.3f  score %d\n", GameBoss::GetProgress(), GameState::score);
     Check(GameBoss::GetPhase() == 2 && std::fabs(GameBoss::GetProgress() - 210.0f / 660.0f) < 0.01f, "end of phase 1 = 210 / 660 of the bar");
     Check(std::abs(GameState::score - static_cast<int>(Balance::BOSS_SCORE_DAMAGE * 210.0f / 660.0f)) <= Balance::BOSS_SCORE_STEP, "... and its share of the score");
     GameBoss::TakeDamage(9999);
-    for (int i = 0; i < 3000 && GameBoss::IsTransitioning(); ++i) GameBoss::Update(player);
+    for (int i = 0; i < 3000 && GameBoss::IsTransitioning(); ++i)
+        GameBoss::Update(player);
     Mod::Tick();
     std::printf("     end of phase 2: progress %.3f  score %d\n", GameBoss::GetProgress(), GameState::score);
     Check(GameBoss::GetPhase() == 3 && std::fabs(GameBoss::GetProgress() - 460.0f / 660.0f) < 0.01f, "end of phase 2 = 460 / 660 of the bar");
@@ -99,12 +102,14 @@ int main()
     std::printf("4. boss practice\n");
     BeginFight(player, true);
     GameBoss::TakeDamage(9999);
-    for (int i = 0; i < 3000 && GameBoss::IsTransitioning(); ++i) GameBoss::Update(player);
+    for (int i = 0; i < 3000 && GameBoss::IsTransitioning(); ++i)
+        GameBoss::Update(player);
     Mod::Tick();
     for (int round = 0; round < 12 && !GameBoss::IsDefeated(); ++round)
     {
         GameBoss::TakeDamage(9999);
-        for (int i = 0; i < 3000 && GameBoss::IsTransitioning(); ++i) GameBoss::Update(player);
+        for (int i = 0; i < 3000 && GameBoss::IsTransitioning(); ++i)
+            GameBoss::Update(player);
         Mod::Tick();
     }
     Mod::Tick();
@@ -137,4 +142,3 @@ int main()
     std::printf(g_Failures == 0 ? "all checks passed\n" : "%d CHECKS FAILED\n", g_Failures);
     return g_Failures == 0 ? 0 : 1;
 }
-

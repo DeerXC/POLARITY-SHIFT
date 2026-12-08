@@ -4,7 +4,7 @@ Standard: c++20
 IndentWidth: 4
 TabWidth: 4
 UseTab: Never
-ColumnLimit: 130
+ColumnLimit: 180
 BreakBeforeBraces: Allman
 NamespaceIndentation: None
 IndentCaseLabels: false
@@ -28,3 +28,4 @@ SpaceBeforeParens: ControlStatements
 BreakBeforeBinaryOperators: NonAssignment
 FixNamespaceComments: false
 BreakStringLiterals: false
+PenaltyBreakAssignment: 1000

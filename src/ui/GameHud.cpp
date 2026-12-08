@@ -78,10 +78,7 @@ struct Rect
 {
     float x, y, w, h;
 };
-const Rect FADE_RECTS[FadeCount] = {{30.0f, 16.0f, 250.0f, 76.0f},
-                                    {24.0f, 628.0f, 330.0f, 72.0f},
-                                    {354.0f, 8.0f, 572.0f, 64.0f},
-                                    {1110.0f, 16.0f, 150.0f, 76.0f}};
+const Rect FADE_RECTS[FadeCount] = {{30.0f, 16.0f, 250.0f, 76.0f}, {24.0f, 628.0f, 330.0f, 72.0f}, {354.0f, 8.0f, 572.0f, 64.0f}, {1110.0f, 16.0f, 150.0f, 76.0f}};
 
 int g_DrawTick = 0;
 bool g_HavePrev = false;
@@ -204,7 +201,7 @@ float FadeTarget(const HudState& s, FadeRect which)
 // HUD ink (NieR-like: the HUD is part of the world, not on top of it). Thin ivory lines and small text at low opacity, no panels;
 // the only colour is a small mark of the ship's polarity. Everything here must stay quieter than any bullet.
 const Color INKL = Rgba(0.90f, 0.89f, 0.84f, 1.0f); // the ivory of the HUD
-constexpr float HUD_A = 0.62f;                       // its overall opacity
+constexpr float HUD_A = 0.62f;                      // its overall opacity
 
 // a thin bar: a hairline track and a fill a few px high; `ghost` (0 = none) is the part just lost
 void ThinBar(float x, float y, float w, float h, float rate, float ghost, Color fill, float alpha)
@@ -217,7 +214,8 @@ void ThinBar(float x, float y, float w, float h, float rate, float ghost, Color 
 // small ticks under a bar (every 1 / n)
 void Ticks(float x, float y, float w, int n, float alpha)
 {
-    for (int i = 0; i <= n; ++i) UiKit::Fill(x + w * static_cast<float>(i) / static_cast<float>(n), y, 1.0f, 3.0f, Mul(INKL, 0.30f * alpha));
+    for (int i = 0; i <= n; ++i)
+        UiKit::Fill(x + w * static_cast<float>(i) / static_cast<float>(n), y, 1.0f, 3.0f, Mul(INKL, 0.30f * alpha));
 }
 
 void DrawPill(float x, float y, float w, float h, float rate, Color fill, float alpha)
@@ -324,8 +322,7 @@ void DrawCluster(const HudState& s, float alpha)
         if (s.chain < 0.95f && !ready)
         {
             const float shown = Clamp01((0.95f - s.chain) * 4.0f);
-            UiKit::Text(Loc::Fmt("CHAIN {0}%", static_cast<int>(s.chain * 100.0f + 0.5f)), x, ey + 16.0f, 9.0f, Mul(INKL, 0.6f * shown * a),
-                        TextAlignment::Left, 140.0f, false);
+            UiKit::Text(Loc::Fmt("CHAIN {0}%", static_cast<int>(s.chain * 100.0f + 0.5f)), x, ey + 16.0f, 9.0f, Mul(INKL, 0.6f * shown * a), TextAlignment::Left, 140.0f, false);
         }
         const Color keyTint = ready ? Mix(GOLD, WHITE, pulse * 0.4f) : Rgba(0.75f, 0.82f, 0.95f, 0.22f);
         UiKit::KeyCap("V", x + ew + (ready ? UiKit::TextWidth(Loc::T("READY"), 11.0f) + 40.0f : 12.0f), ey - 9.0f, 20.0f, Mul(keyTint, ready ? alpha : a));
@@ -503,8 +500,7 @@ void DrawHint(const HintGroup* groups, int count, const char* subtitle, float al
     }
     if (subtitle)
     {
-        UiKit::Text(Loc::T(subtitle), 640.0f, cy + 36.0f, 13.0f, Mul(warn ? RED : TEXT_DIM, alpha), TextAlignment::Center,
-                    panelW + 20.0f, false);
+        UiKit::Text(Loc::T(subtitle), 640.0f, cy + 36.0f, 13.0f, Mul(warn ? RED : TEXT_DIM, alpha), TextAlignment::Center, panelW + 20.0f, false);
     }
 }
 
@@ -514,9 +510,7 @@ void DrawTutorialHints()
     const int hint = ActiveHint();
     if (hint == HintWrong)
     {
-
-        const float a = Clamp01(std::min(static_cast<float>(WRONG_HINT_FRAMES - g_WrongTimer), static_cast<float>(g_WrongTimer))
-                                / fadeFrames);
+        const float a = Clamp01(std::min(static_cast<float>(WRONG_HINT_FRAMES - g_WrongTimer), static_cast<float>(g_WrongTimer)) / fadeFrames);
         const HintGroup groups[] = {{"C", "SWITCH COLOR"}};
         DrawHint(groups, 1, "WRONG COLOR HURTS", a, true);
     }
@@ -707,6 +701,3 @@ bool GameHud::PauseButtonHovered()
 {
     return OverPauseButton();
 }
-
-
-

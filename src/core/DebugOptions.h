@@ -20,7 +20,7 @@ namespace DebugOptions
 {
 bool StartAtBoss();
 bool GodMode();
-bool PostFxOff(); // post_fx=0: no bloom / grade / vignette (the picture goes straight to the screen)
+bool PostFxOff();   // post_fx=0: no bloom / grade / vignette (the picture goes straight to the screen)
 bool FlipPresent(); // flip_present=1: the swap chain uses the flip model (can be smoother in a window; the FPS overlay then shows FLIP)
 int BossPhase();
 std::string ModuleList();

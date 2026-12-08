@@ -47,38 +47,84 @@ constexpr int DISPLAY_SETTLE = 30;
 constexpr int NOTICE_FRAMES = 100;
 
 int g_Page = 0;
-int g_PageT = 100;               // frames since the page changed (the rows slide in)
-int g_Selected = -1;             // the row, -1 = nothing highlighted; the last row of a page is BACK
+int g_PageT = 100;   // frames since the page changed (the rows slide in)
+int g_Selected = -1; // the row, -1 = nothing highlighted; the last row of a page is BACK
 DisplayMode g_PendingDisplayMode = DisplayMode::Windowed;
 int g_PendingResolutionIndex = 0;
-int g_SettingsAppliedTimer = 0;  // the notice (SETTINGS APPLIED / failed)
+int g_SettingsAppliedTimer = 0; // the notice (SETTINGS APPLIED / failed)
 bool g_NoticeRefusal = false;
-int g_NoticeKind = 0;            // 0 settings applied, 1 display failed, 2 key set, 3 keys reset, 4 button set, 5 mouse reset, 6 pad reset, 7 no pad
-int g_DisplaySettle = 0;         // > 0: a display change waits to be applied
-bool g_Embedded = false;         // the page is open over the game (the pause menu), not as a scene of its own
-bool g_EmbeddedClosed = false;   // ... and the player has left it
-int g_LocalFrame = 0;            // the clock of the page while it is embedded (the background stands still while the game is paused)
-bool g_Capturing = false;        // waiting for the key / the mouse button / the pad button of an action
+int g_NoticeKind = 0;          // 0 settings applied, 1 display failed, 2 key set, 3 keys reset, 4 button set, 5 mouse reset, 6 pad reset, 7 no pad
+int g_DisplaySettle = 0;       // > 0: a display change waits to be applied
+bool g_Embedded = false;       // the page is open over the game (the pause menu), not as a scene of its own
+bool g_EmbeddedClosed = false; // ... and the player has left it
+int g_LocalFrame = 0;          // the clock of the page while it is embedded (the background stands still while the game is paused)
+bool g_Capturing = false;      // waiting for the key / the mouse button / the pad button of an action
 int g_CaptureT = 0;
-int g_CaptureKind = 0;           // 0 a key, 1 a mouse button, 2 a pad button
+int g_CaptureKind = 0; // 0 a key, 1 a mouse button, 2 a pad button
 
-int Frame() { return g_Embedded ? g_LocalFrame : GameBackground::GetFrame(); }
-float NormY(float py) { return 1.0f - py / 360.0f; }
-float NormX(float px) { return px / 640.0f - 1.0f; }
+int Frame()
+{
+    return g_Embedded ? g_LocalFrame : GameBackground::GetFrame();
+}
+float NormY(float py)
+{
+    return 1.0f - py / 360.0f;
+}
+float NormX(float px)
+{
+    return px / 640.0f - 1.0f;
+}
 
-int RowCount() { return PAGE_ROW_COUNT[g_Page] + 1; } // + BACK
-SettingsMenuItem ItemOfRow(int row) { return row >= PAGE_ROW_COUNT[g_Page] ? SettingsMenuItem::Back : PAGE_ROWS[g_Page][row]; }
-float RowCenterPx(int row) { return ROW_TOP + ROW_PITCH * static_cast<float>(row) + ROW_H * 0.5f; }
-float RowTopNorm(int row) { return NormY(RowCenterPx(row) - ROW_H * 0.5f); }
+// the rows of the page + BACK
+int RowCount()
+{
+    return PAGE_ROW_COUNT[g_Page] + 1;
+}
+SettingsMenuItem ItemOfRow(int row)
+{
+    return row >= PAGE_ROW_COUNT[g_Page] ? SettingsMenuItem::Back : PAGE_ROWS[g_Page][row];
+}
+float RowCenterPx(int row)
+{
+    return ROW_TOP + ROW_PITCH * static_cast<float>(row) + ROW_H * 0.5f;
+}
+float RowTopNorm(int row)
+{
+    return NormY(RowCenterPx(row) - ROW_H * 0.5f);
+}
 
-bool IsKeyItem(SettingsMenuItem item) { return item >= SettingsMenuItem::KeyMoveUp && item <= SettingsMenuItem::KeyTactic; }
-bool IsMouseButtonItem(SettingsMenuItem item) { return item >= SettingsMenuItem::MouseShoot && item <= SettingsMenuItem::MouseTactic; }
-bool IsPadButtonItem(SettingsMenuItem item) { return item >= SettingsMenuItem::PadShoot && item <= SettingsMenuItem::PadTactic; }
-bool IsButtonItem(SettingsMenuItem item) { return IsKeyItem(item) || IsMouseButtonItem(item) || IsPadButtonItem(item); }
-bool IsResetItem(SettingsMenuItem item) { return item == SettingsMenuItem::ResetKeys || item == SettingsMenuItem::ResetMouse || item == SettingsMenuItem::ResetPad; }
-Action ActionOf(SettingsMenuItem item) { return static_cast<Action>(static_cast<int>(item) - static_cast<int>(SettingsMenuItem::KeyMoveUp)); }
-Action MouseActionOf(SettingsMenuItem item) { return GameSettings::ButtonAction(static_cast<int>(item) - static_cast<int>(SettingsMenuItem::MouseShoot)); }
-Action PadActionOf(SettingsMenuItem item) { return GameSettings::ButtonAction(static_cast<int>(item) - static_cast<int>(SettingsMenuItem::PadShoot)); }
+bool IsKeyItem(SettingsMenuItem item)
+{
+    return item >= SettingsMenuItem::KeyMoveUp && item <= SettingsMenuItem::KeyTactic;
+}
+bool IsMouseButtonItem(SettingsMenuItem item)
+{
+    return item >= SettingsMenuItem::MouseShoot && item <= SettingsMenuItem::MouseTactic;
+}
+bool IsPadButtonItem(SettingsMenuItem item)
+{
+    return item >= SettingsMenuItem::PadShoot && item <= SettingsMenuItem::PadTactic;
+}
+bool IsButtonItem(SettingsMenuItem item)
+{
+    return IsKeyItem(item) || IsMouseButtonItem(item) || IsPadButtonItem(item);
+}
+bool IsResetItem(SettingsMenuItem item)
+{
+    return item == SettingsMenuItem::ResetKeys || item == SettingsMenuItem::ResetMouse || item == SettingsMenuItem::ResetPad;
+}
+Action ActionOf(SettingsMenuItem item)
+{
+    return static_cast<Action>(static_cast<int>(item) - static_cast<int>(SettingsMenuItem::KeyMoveUp));
+}
+Action MouseActionOf(SettingsMenuItem item)
+{
+    return GameSettings::ButtonAction(static_cast<int>(item) - static_cast<int>(SettingsMenuItem::MouseShoot));
+}
+Action PadActionOf(SettingsMenuItem item)
+{
+    return GameSettings::ButtonAction(static_cast<int>(item) - static_cast<int>(SettingsMenuItem::PadShoot));
+}
 
 bool IsPercentItem(SettingsMenuItem item)
 {
@@ -91,16 +137,26 @@ int PercentOf(SettingsMenuItem item)
 {
     switch (item)
     {
-    case SettingsMenuItem::Background: return GameSave::GetRecordData().backgroundPercent;
-    case SettingsMenuItem::ScreenShake: return GameSettings::Get().shakePercent;
-    case SettingsMenuItem::Flashes: return GameSettings::Get().flashPercent;
-    case SettingsMenuItem::BgmVolume: return static_cast<int>(GameAudio::GetBgmVolume() * 100.0f + 0.5f);
-    case SettingsMenuItem::SeVolume: return static_cast<int>(GameAudio::GetSeVolume() * 100.0f + 0.5f);
-    case SettingsMenuItem::Vibration: return GameSettings::Get().vibrationPercent;
-    case SettingsMenuItem::DeadZone: return GameSettings::Get().deadZonePercent;
-    case SettingsMenuItem::MasterVolume: return GameSettings::Get().masterPercent;
-    case SettingsMenuItem::CueEmphasis: return GameSettings::Get().cuePercent;
-    default: return 0;
+    case SettingsMenuItem::Background:
+        return GameSave::GetRecordData().backgroundPercent;
+    case SettingsMenuItem::ScreenShake:
+        return GameSettings::Get().shakePercent;
+    case SettingsMenuItem::Flashes:
+        return GameSettings::Get().flashPercent;
+    case SettingsMenuItem::BgmVolume:
+        return static_cast<int>(GameAudio::GetBgmVolume() * 100.0f + 0.5f);
+    case SettingsMenuItem::SeVolume:
+        return static_cast<int>(GameAudio::GetSeVolume() * 100.0f + 0.5f);
+    case SettingsMenuItem::Vibration:
+        return GameSettings::Get().vibrationPercent;
+    case SettingsMenuItem::DeadZone:
+        return GameSettings::Get().deadZonePercent;
+    case SettingsMenuItem::MasterVolume:
+        return GameSettings::Get().masterPercent;
+    case SettingsMenuItem::CueEmphasis:
+        return GameSettings::Get().cuePercent;
+    default:
+        return 0;
     }
 }
 
@@ -115,41 +171,80 @@ const char* LabelKey(SettingsMenuItem item)
 {
     switch (item)
     {
-    case SettingsMenuItem::DisplayMode: return "DISPLAY MODE";
-    case SettingsMenuItem::Resolution: return "RESOLUTION";
-    case SettingsMenuItem::VSync: return "VSYNC";
-    case SettingsMenuItem::FpsCap: return "FPS LIMIT";
-    case SettingsMenuItem::ShowFps: return "SHOW FPS";
-    case SettingsMenuItem::Language: return "LANGUAGE";
-    case SettingsMenuItem::Background: return "BACKGROUND";
-    case SettingsMenuItem::ScreenShake: return "SCREEN SHAKE";
-    case SettingsMenuItem::Flashes: return "FLASHES";
-    case SettingsMenuItem::MouseSteering: return "MOUSE STEERING";
-    case SettingsMenuItem::BgmVolume: return "BGM VOLUME";
-    case SettingsMenuItem::SeVolume: return "SE VOLUME";
-    case SettingsMenuItem::MasterVolume: return "MASTER VOLUME";
-    case SettingsMenuItem::CueEmphasis: return "CUE EMPHASIS";
-    case SettingsMenuItem::Heartbeat: return "LOW HP HEARTBEAT";
-    case SettingsMenuItem::MuteInBackground: return "MUTE IN BACKGROUND";
-    case SettingsMenuItem::KeyMoveUp: return "MOVE UP";
-    case SettingsMenuItem::KeyMoveDown: return "MOVE DOWN";
-    case SettingsMenuItem::KeyMoveLeft: return "MOVE LEFT";
-    case SettingsMenuItem::KeyMoveRight: return "MOVE RIGHT";
-    case SettingsMenuItem::KeyShoot: return "SHOT";
-    case SettingsMenuItem::KeySwitch: return "SWITCH POLARITY";
-    case SettingsMenuItem::KeySpecial: return "SPECIAL";
-    case SettingsMenuItem::KeyTactic: return "TACTIC";
-    case SettingsMenuItem::ResetKeys: return "RESET KEYS";
-    case SettingsMenuItem::MouseShoot: case SettingsMenuItem::PadShoot: return "SHOT";
-    case SettingsMenuItem::MouseSwitch: case SettingsMenuItem::PadSwitch: return "SWITCH POLARITY";
-    case SettingsMenuItem::MouseSpecial: case SettingsMenuItem::PadSpecial: return "SPECIAL";
-    case SettingsMenuItem::MouseTactic: case SettingsMenuItem::PadTactic: return "TACTIC";
-    case SettingsMenuItem::ResetMouse: return "RESET MOUSE BUTTONS";
-    case SettingsMenuItem::PadExtraButtons: return "EXTRA BUTTONS";
-    case SettingsMenuItem::Vibration: return "VIBRATION";
-    case SettingsMenuItem::DeadZone: return "STICK DEAD ZONE";
-    case SettingsMenuItem::ResetPad: return "RESET GAMEPAD";
-    default: return "BACK";
+    case SettingsMenuItem::DisplayMode:
+        return "DISPLAY MODE";
+    case SettingsMenuItem::Resolution:
+        return "RESOLUTION";
+    case SettingsMenuItem::VSync:
+        return "VSYNC";
+    case SettingsMenuItem::FpsCap:
+        return "FPS LIMIT";
+    case SettingsMenuItem::ShowFps:
+        return "SHOW FPS";
+    case SettingsMenuItem::Language:
+        return "LANGUAGE";
+    case SettingsMenuItem::Background:
+        return "BACKGROUND";
+    case SettingsMenuItem::ScreenShake:
+        return "SCREEN SHAKE";
+    case SettingsMenuItem::Flashes:
+        return "FLASHES";
+    case SettingsMenuItem::MouseSteering:
+        return "MOUSE STEERING";
+    case SettingsMenuItem::BgmVolume:
+        return "BGM VOLUME";
+    case SettingsMenuItem::SeVolume:
+        return "SE VOLUME";
+    case SettingsMenuItem::MasterVolume:
+        return "MASTER VOLUME";
+    case SettingsMenuItem::CueEmphasis:
+        return "CUE EMPHASIS";
+    case SettingsMenuItem::Heartbeat:
+        return "LOW HP HEARTBEAT";
+    case SettingsMenuItem::MuteInBackground:
+        return "MUTE IN BACKGROUND";
+    case SettingsMenuItem::KeyMoveUp:
+        return "MOVE UP";
+    case SettingsMenuItem::KeyMoveDown:
+        return "MOVE DOWN";
+    case SettingsMenuItem::KeyMoveLeft:
+        return "MOVE LEFT";
+    case SettingsMenuItem::KeyMoveRight:
+        return "MOVE RIGHT";
+    case SettingsMenuItem::KeyShoot:
+        return "SHOT";
+    case SettingsMenuItem::KeySwitch:
+        return "SWITCH POLARITY";
+    case SettingsMenuItem::KeySpecial:
+        return "SPECIAL";
+    case SettingsMenuItem::KeyTactic:
+        return "TACTIC";
+    case SettingsMenuItem::ResetKeys:
+        return "RESET KEYS";
+    case SettingsMenuItem::MouseShoot:
+    case SettingsMenuItem::PadShoot:
+        return "SHOT";
+    case SettingsMenuItem::MouseSwitch:
+    case SettingsMenuItem::PadSwitch:
+        return "SWITCH POLARITY";
+    case SettingsMenuItem::MouseSpecial:
+    case SettingsMenuItem::PadSpecial:
+        return "SPECIAL";
+    case SettingsMenuItem::MouseTactic:
+    case SettingsMenuItem::PadTactic:
+        return "TACTIC";
+    case SettingsMenuItem::ResetMouse:
+        return "RESET MOUSE BUTTONS";
+    case SettingsMenuItem::PadExtraButtons:
+        return "EXTRA BUTTONS";
+    case SettingsMenuItem::Vibration:
+        return "VIBRATION";
+    case SettingsMenuItem::DeadZone:
+        return "STICK DEAD ZONE";
+    case SettingsMenuItem::ResetPad:
+        return "RESET GAMEPAD";
+    default:
+        return "BACK";
     }
 }
 
@@ -158,23 +253,40 @@ const char* HintKey(SettingsMenuItem item)
 {
     switch (item)
     {
-    case SettingsMenuItem::VSync: return "HINT VSYNC";
-    case SettingsMenuItem::FpsCap: return "HINT FPS LIMIT";
-    case SettingsMenuItem::ShowFps: return "HINT SHOW FPS";
-    case SettingsMenuItem::Background: return "HINT BACKGROUND";
-    case SettingsMenuItem::ScreenShake: return "HINT SCREEN SHAKE";
-    case SettingsMenuItem::Flashes: return "HINT FLASHES";
-    case SettingsMenuItem::MouseSteering: return "HINT MOUSE STEERING";
-    case SettingsMenuItem::ResetKeys: return "HINT RESET KEYS";
-    case SettingsMenuItem::ResetMouse: return "HINT RESET MOUSE";
-    case SettingsMenuItem::ResetPad: return "HINT RESET PAD";
-    case SettingsMenuItem::PadExtraButtons: return "HINT PAD EXTRA";
-    case SettingsMenuItem::Vibration: return "HINT VIBRATION";
-    case SettingsMenuItem::DeadZone: return "HINT DEAD ZONE";
-    case SettingsMenuItem::MasterVolume: return "HINT MASTER VOLUME";
-    case SettingsMenuItem::CueEmphasis: return "HINT CUE EMPHASIS";
-    case SettingsMenuItem::Heartbeat: return "HINT HEARTBEAT";
-    case SettingsMenuItem::MuteInBackground: return "HINT MUTE IN BACKGROUND";
+    case SettingsMenuItem::VSync:
+        return "HINT VSYNC";
+    case SettingsMenuItem::FpsCap:
+        return "HINT FPS LIMIT";
+    case SettingsMenuItem::ShowFps:
+        return "HINT SHOW FPS";
+    case SettingsMenuItem::Background:
+        return "HINT BACKGROUND";
+    case SettingsMenuItem::ScreenShake:
+        return "HINT SCREEN SHAKE";
+    case SettingsMenuItem::Flashes:
+        return "HINT FLASHES";
+    case SettingsMenuItem::MouseSteering:
+        return "HINT MOUSE STEERING";
+    case SettingsMenuItem::ResetKeys:
+        return "HINT RESET KEYS";
+    case SettingsMenuItem::ResetMouse:
+        return "HINT RESET MOUSE";
+    case SettingsMenuItem::ResetPad:
+        return "HINT RESET PAD";
+    case SettingsMenuItem::PadExtraButtons:
+        return "HINT PAD EXTRA";
+    case SettingsMenuItem::Vibration:
+        return "HINT VIBRATION";
+    case SettingsMenuItem::DeadZone:
+        return "HINT DEAD ZONE";
+    case SettingsMenuItem::MasterVolume:
+        return "HINT MASTER VOLUME";
+    case SettingsMenuItem::CueEmphasis:
+        return "HINT CUE EMPHASIS";
+    case SettingsMenuItem::Heartbeat:
+        return "HINT HEARTBEAT";
+    case SettingsMenuItem::MuteInBackground:
+        return "HINT MUTE IN BACKGROUND";
     default:
         if (IsKeyItem(item)) return "HINT KEY";
         if (IsMouseButtonItem(item)) return "HINT MOUSE BUTTON";
@@ -183,7 +295,10 @@ const char* HintKey(SettingsMenuItem item)
     }
 }
 
-std::string FpsCapText(int cap) { return cap <= 0 ? Loc::T("NO LIMIT") : std::to_string(cap); }
+std::string FpsCapText(int cap)
+{
+    return cap <= 0 ? Loc::T("NO LIMIT") : std::to_string(cap);
+}
 
 void SaveCurrentAudioVolumes()
 {
@@ -437,23 +552,43 @@ void DrawRowOf(int row)
         std::string value;
         switch (item)
         {
-        case SettingsMenuItem::DisplayMode: value = Loc::T(g_PendingDisplayMode == DisplayMode::Fullscreen ? "FULLSCREEN" : "WINDOWED"); break;
+        case SettingsMenuItem::DisplayMode:
+            value = Loc::T(g_PendingDisplayMode == DisplayMode::Fullscreen ? "FULLSCREEN" : "WINDOWED");
+            break;
         case SettingsMenuItem::Resolution:
         {
             const DisplayResolution r = DisplaySystem::GetResolution(g_PendingResolutionIndex);
             value = std::to_string(r.width) + " X " + std::to_string(r.height);
-            if (DisplaySystem::IsSupersampled(g_PendingDisplayMode, g_PendingResolutionIndex)) value += "  " + Loc::T("SUPERSAMPLED"); // (drawn larger than the screen and scaled down: smoother edges)
+            // (drawn larger than the screen and scaled down: smoother edges)
+            if (DisplaySystem::IsSupersampled(g_PendingDisplayMode, g_PendingResolutionIndex)) value += "  " + Loc::T("SUPERSAMPLED");
             break;
         }
-        case SettingsMenuItem::VSync: value = Loc::T(GameSettings::Get().vsync ? "ON" : "OFF"); break;
-        case SettingsMenuItem::FpsCap: value = FpsCapText(GameSettings::Get().fpsCap); break;
-        case SettingsMenuItem::ShowFps: value = Loc::T(GameSave::GetRecordData().showFps != 0 ? "ON" : "OFF"); break;
-        case SettingsMenuItem::Language: value = Loc::GetLanguageName(); break;
-        case SettingsMenuItem::MouseSteering: value = Loc::T(GameSettings::Get().mouseSteering ? "ON" : "OFF"); break;
-        case SettingsMenuItem::PadExtraButtons: value = Loc::T(GameSettings::Get().padExtraButtons ? "ON" : "OFF"); break;
-        case SettingsMenuItem::Heartbeat: value = Loc::T(GameSettings::Get().heartbeat ? "ON" : "OFF"); break;
-        case SettingsMenuItem::MuteInBackground: value = Loc::T(GameSettings::Get().muteInBackground ? "ON" : "OFF"); break;
-        default: break;
+        case SettingsMenuItem::VSync:
+            value = Loc::T(GameSettings::Get().vsync ? "ON" : "OFF");
+            break;
+        case SettingsMenuItem::FpsCap:
+            value = FpsCapText(GameSettings::Get().fpsCap);
+            break;
+        case SettingsMenuItem::ShowFps:
+            value = Loc::T(GameSave::GetRecordData().showFps != 0 ? "ON" : "OFF");
+            break;
+        case SettingsMenuItem::Language:
+            value = Loc::GetLanguageName();
+            break;
+        case SettingsMenuItem::MouseSteering:
+            value = Loc::T(GameSettings::Get().mouseSteering ? "ON" : "OFF");
+            break;
+        case SettingsMenuItem::PadExtraButtons:
+            value = Loc::T(GameSettings::Get().padExtraButtons ? "ON" : "OFF");
+            break;
+        case SettingsMenuItem::Heartbeat:
+            value = Loc::T(GameSettings::Get().heartbeat ? "ON" : "OFF");
+            break;
+        case SettingsMenuItem::MuteInBackground:
+            value = Loc::T(GameSettings::Get().muteInBackground ? "ON" : "OFF");
+            break;
+        default:
+            break;
         }
         GameMenuUi::ValueTag(value, vx, cyPx, item == SettingsMenuItem::Resolution ? 14.0f : 15.0f, rowA, lit);
     }
@@ -571,8 +706,10 @@ void UpdatePage()
     }
     // the pages: TAB / Q / E, the shoulder buttons of the pad, a click on a tab
     const bool pad = GameInput::UsingGamepad();
-    if (GameInput::IsTriggered('E') || GameInput::IsTriggered(VK_TAB) || (pad && GameInput::IsTriggered('V'))) SetPage(g_Page + 1);
-    else if (GameInput::IsTriggered('Q') || (pad && GameInput::IsTriggered('C'))) SetPage(g_Page - 1);
+    if (GameInput::IsTriggered('E') || GameInput::IsTriggered(VK_TAB) || (pad && GameInput::IsTriggered('V')))
+        SetPage(g_Page + 1);
+    else if (GameInput::IsTriggered('Q') || (pad && GameInput::IsTriggered('C')))
+        SetPage(g_Page - 1);
     const int hoveredTab = HoveredTab();
     if (hoveredTab >= 0 && GameInput::IsTriggered(VK_LBUTTON))
     {
@@ -640,7 +777,8 @@ void DrawPage()
 {
     GameMenuUi::DrawPageHeader(Loc::T("SETTINGS"));
     DrawTabs();
-    for (int row = 0; row < RowCount(); ++row) DrawRowOf(row);
+    for (int row = 0; row < RowCount(); ++row)
+        DrawRowOf(row);
     // under the page: what the highlighted row does, and one quiet line about the page
     const float fa = GameMenuUi::Entrance(12.0f, 12.0f);
     const SettingsMenuItem item = g_Selected >= 0 ? ItemOfRow(g_Selected) : SettingsMenuItem::Back;
@@ -648,8 +786,7 @@ void DrawPage()
     if (hint == nullptr && g_Page == PAGE_KEYBOARD) hint = "HINT KEY";
     if (hint == nullptr && g_Page == PAGE_MOUSE) hint = "HINT MOUSE BUTTON";
     if (hint == nullptr && g_Page == PAGE_GAMEPAD) hint = "HINT PAD BUTTON";
-    if (hint != nullptr)
-        UiKit::Text(Loc::T(hint), 640.0f, 656.0f, 12.5f, UiKit::Rgba(0.70f, 0.76f, 0.88f, 0.90f * fa), TextAlignment::Center, 900.0f, false);
+    if (hint != nullptr) UiKit::Text(Loc::T(hint), 640.0f, 656.0f, 12.5f, UiKit::Rgba(0.70f, 0.76f, 0.88f, 0.90f * fa), TextAlignment::Center, 900.0f, false);
     const UiKit::Color quiet = UiKit::Rgba(0.52f, 0.58f, 0.72f, 0.80f * fa);
     if (g_Page == PAGE_KEYBOARD)
     {
@@ -730,7 +867,3 @@ void SettingsScene::CloseEmbedded()
     g_Embedded = false;
     g_EmbeddedClosed = false;
 }
-
-
-
-

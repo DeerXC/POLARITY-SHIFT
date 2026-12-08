@@ -6,38 +6,35 @@
 namespace Mod
 {
 // name, "+" line, second "+" line, "-" line, code, type, hangar price (0: every module is free). Every text is a Loc key (assets/lang/*.txt).
-const Info INFO[COUNT] = {
-    {"SIPHON", "ABSORB RANGE +90%", nullptr, nullptr, "siphon", Verb::Absorb, 0},
-    {"ECHO", "EVERY 4 ABSORBS: AN ARC", "THE ARC JUMPS TO 2 MORE ENEMIES", nullptr, "echo", Verb::Absorb, 0},
-    {"OVERFLOW", "FULL BAR: ABSORBED BULLETS ARE STORED", "EACH: NEXT BEAM +4% DAMAGE AND LENGTH", nullptr, "overflow", Verb::Absorb, 0},
-    {"MOMENTUM", "EACH ABSORB: FIRE RATE +5%, MAX +40%", "STACKS FADE AFTER 4 SECONDS", nullptr, "momentum", Verb::Absorb, 0},
-    {"DEFLECT", "WHITE BULLETS THAT COME CLOSE: 85% ABSORBED", "AND THEY GIVE TRIPLE ENERGY", nullptr, "deflect", Verb::Absorb, 0},
-    {"EMBER", "FIRE BAND AFTER SPECIAL", "THE FIRE BURNS BULLETS INTO ENERGY", nullptr, "ember", Verb::Break, 0},
-    {"BREACH", "IGNORES ALL DAMAGE REDUCTION", "ELITE SHIELDS, BOSS RESISTANCE", nullptr, "breach", Verb::Break, 0},
-    {"TWIN", "HALF BAR: A HALF BEAM", "IT COSTS HALF A BAR, 90% DAMAGE", nullptr, "twin", Verb::Break, 0},
-    {"AFTERGLOW", "AFTER THE BEAM: FIRE RATE +40%", "AND SHOT DAMAGE +40% FOR 4 S", nullptr, "afterglow", Verb::Break, 0},
-    {"FOCUS", "HITS ON ONE TARGET: +4% EACH", "UP TO +40%, RESET ON A NEW TARGET", nullptr, "focus", Verb::Break, 0},
-    {"BACKUP CORE", "REVIVE ONCE WITH HALF THE HP", "AND A BLAST OVER THE WHOLE SCREEN", nullptr, "backup_core", Verb::Survive, 0},
-    {"PULSE", "SWITCH COLOUR: A SHOCKWAVE, READY EVERY 6 S", "BULLETS TO ENERGY, BODY HITS -25%", nullptr, "pulse", Verb::Survive, 0},
-    {"AEGIS", "BLOCKS ONE HIT OF ANY KIND", "RECHARGES EVERY 40 ABSORBS", "MAX HP -10%", "aegis", Verb::Survive, 0},
-    {"MEND", "5 S WITHOUT A HIT: 1 HP EVERY 1.5 S", nullptr, nullptr, "mend", Verb::Survive, 0},
-    {"BACKWATER", "UNDER HALF HP: ABSORB ENERGY +20%", "BEAM NEEDS 15 LESS, LONGER INVINCIBILITY", nullptr, "backwater", Verb::Survive, 0}};
+const Info INFO[COUNT] = {{"SIPHON", "ABSORB RANGE +90%", nullptr, nullptr, "siphon", Verb::Absorb, 0},
+                          {"ECHO", "EVERY 4 ABSORBS: AN ARC", "THE ARC JUMPS TO 2 MORE ENEMIES", nullptr, "echo", Verb::Absorb, 0},
+                          {"OVERFLOW", "FULL BAR: ABSORBED BULLETS ARE STORED", "EACH: NEXT BEAM +4% DAMAGE AND LENGTH", nullptr, "overflow", Verb::Absorb, 0},
+                          {"MOMENTUM", "EACH ABSORB: FIRE RATE +5%, MAX +40%", "STACKS FADE AFTER 4 SECONDS", nullptr, "momentum", Verb::Absorb, 0},
+                          {"DEFLECT", "WHITE BULLETS THAT COME CLOSE: 85% ABSORBED", "AND THEY GIVE TRIPLE ENERGY", nullptr, "deflect", Verb::Absorb, 0},
+                          {"EMBER", "FIRE BAND AFTER SPECIAL", "THE FIRE BURNS BULLETS INTO ENERGY", nullptr, "ember", Verb::Break, 0},
+                          {"BREACH", "IGNORES ALL DAMAGE REDUCTION", "ELITE SHIELDS, BOSS RESISTANCE", nullptr, "breach", Verb::Break, 0},
+                          {"TWIN", "HALF BAR: A HALF BEAM", "IT COSTS HALF A BAR, 90% DAMAGE", nullptr, "twin", Verb::Break, 0},
+                          {"AFTERGLOW", "AFTER THE BEAM: FIRE RATE +40%", "AND SHOT DAMAGE +40% FOR 4 S", nullptr, "afterglow", Verb::Break, 0},
+                          {"FOCUS", "HITS ON ONE TARGET: +4% EACH", "UP TO +40%, RESET ON A NEW TARGET", nullptr, "focus", Verb::Break, 0},
+                          {"BACKUP CORE", "REVIVE ONCE WITH HALF THE HP", "AND A BLAST OVER THE WHOLE SCREEN", nullptr, "backup_core", Verb::Survive, 0},
+                          {"PULSE", "SWITCH COLOUR: A SHOCKWAVE, READY EVERY 6 S", "BULLETS TO ENERGY, BODY HITS -25%", nullptr, "pulse", Verb::Survive, 0},
+                          {"AEGIS", "BLOCKS ONE HIT OF ANY KIND", "RECHARGES EVERY 40 ABSORBS", "MAX HP -10%", "aegis", Verb::Survive, 0},
+                          {"MEND", "5 S WITHOUT A HIT: 1 HP EVERY 1.5 S", nullptr, nullptr, "mend", Verb::Survive, 0},
+                          {"BACKWATER", "UNDER HALF HP: ABSORB ENERGY +20%", "BEAM NEEDS 15 LESS, LONGER INVINCIBILITY", nullptr, "backwater", Verb::Survive, 0}};
 
 const char* const VERB_KEY[3] = {"ABSORB", "BREAK", "SURVIVE"};
 
 // name, "+" line, second "+" line, code, price, icon cell
-const TacticInfo TACTICS[TACTIC_COUNT] = {
-    {"DECOY", "TACTIC KEY: DROP A DECOY", "IT PULLS AND ABSORBS BULLETS OF YOUR COLOR", "decoy", 150, 21},
-    {"DASH", "TACTIC KEY: DASH WHERE YOU MOVE", "INVINCIBLE WHILE DASHING, 2.5 S COOLDOWN", "dash", 150, 22},
-    {"CHARGE SHOT", "HOLD THE TACTIC KEY: CHARGE A BEAM", "A FULL CHARGE BREAKS AN OVERLOAD", "charge_beam", 150, 23}};
+const TacticInfo TACTICS[TACTIC_COUNT] = {{"DECOY", "TACTIC KEY: DROP A DECOY", "IT PULLS AND ABSORBS BULLETS OF YOUR COLOR", "decoy", 150, 21},
+                                          {"DASH", "TACTIC KEY: DASH WHERE YOU MOVE", "INVINCIBLE WHILE DASHING, 2.5 S COOLDOWN", "dash", 150, 22},
+                                          {"CHARGE SHOT", "HOLD THE TACTIC KEY: CHARGE A BEAM", "A FULL CHARGE BREAKS AN OVERLOAD", "charge_beam", 150, 23}};
 
 // name, "+" line (the three levels), second "+" line, code, icon cell
-const TalentInfo TALENTS[TALENT_COUNT] = {
-    {"BUFFER", "INVINCIBLE AFTER A HIT +8% / +16% / +25%", "MORE TIME TO GET AWAY AFTER A HIT", "buffer", 24},
-    {"LONG PIERCE", "PIERCING BEAM LASTS +8% / +16% / +25%", "A LONGER BEAM DEALS MORE DAMAGE", "long_pierce", 25},
-    {"CHARGE", "WAVES AND BOSS PHASES START WITH", "8% / 16% / 24% ENERGY", "charge", 26},
-    {"DUAL", "RED: FIRE RATE +6% / +12% / +18%", "BLUE: ABSORB RANGE +6% / +12% / +18%", "dual", 27},
-    {"VETERAN", "+1 / +2 / +3 REROLLS ON THE PICK SCREEN", nullptr, "veteran", 28}};
+const TalentInfo TALENTS[TALENT_COUNT] = {{"BUFFER", "INVINCIBLE AFTER A HIT +8% / +16% / +25%", "MORE TIME TO GET AWAY AFTER A HIT", "buffer", 24},
+                                          {"LONG PIERCE", "PIERCING BEAM LASTS +8% / +16% / +25%", "A LONGER BEAM DEALS MORE DAMAGE", "long_pierce", 25},
+                                          {"CHARGE", "WAVES AND BOSS PHASES START WITH", "8% / 16% / 24% ENERGY", "charge", 26},
+                                          {"DUAL", "RED: FIRE RATE +6% / +12% / +18%", "BLUE: ABSORB RANGE +6% / +12% / +18%", "dual", 27},
+                                          {"VETERAN", "+1 / +2 / +3 REROLLS ON THE PICK SCREEN", nullptr, "veteran", 28}};
 
 float TalentValue(Talent talent, int level)
 {
@@ -108,21 +105,21 @@ int EchoTargetsAt(int level)
 }
 
 const Headline HEADLINE[COUNT] = {
-    {"ABSORB RANGE", StatFmt::PlusPercent, false},          // Siphon
-    {"ARC TARGETS", StatFmt::Count, false},                 // Echo
-    {"BONUS PER STORED BULLET", StatFmt::PlusPercent, false}, // Overflow
+    {"ABSORB RANGE", StatFmt::PlusPercent, false},             // Siphon
+    {"ARC TARGETS", StatFmt::Count, false},                    // Echo
+    {"BONUS PER STORED BULLET", StatFmt::PlusPercent, false},  // Overflow
     {"FIRE RATE AT FULL STACKS", StatFmt::PlusPercent, false}, // Momentum
-    {"ENERGY OF A GRAZED BULLET", StatFmt::Decimal1, false}, // Deflect (times a plain bullet)
-    {"FLAMES LAST", StatFmt::Seconds, false},               // Ember
-    {"DAMAGE TO ELITES AND BOSS", StatFmt::Percent, false}, // Breach
-    {"HALF BEAM DAMAGE", StatFmt::Percent, false},          // Twin
-    {"AFTERGLOW LASTS", StatFmt::Seconds, false},           // Afterglow
-    {"DAMAGE AT FULL STACKS", StatFmt::PlusPercent, false}, // Focus
-    {"REVIVE WITH", StatFmt::Percent, false},               // BackupCore
-    {"SHOCKWAVE EVERY", StatFmt::Seconds, true},            // Pulse
-    {"ABSORBS TO RECHARGE", StatFmt::Count, true},          // Aegis
-    {"HP PER SECOND", StatFmt::Decimal1, false},            // Mend
-    {"ENERGY UNDER HALF HP", StatFmt::PlusPercent, false} // Backwater
+    {"ENERGY OF A GRAZED BULLET", StatFmt::Decimal1, false},   // Deflect (times a plain bullet)
+    {"FLAMES LAST", StatFmt::Seconds, false},                  // Ember
+    {"DAMAGE TO ELITES AND BOSS", StatFmt::Percent, false},    // Breach
+    {"HALF BEAM DAMAGE", StatFmt::Percent, false},             // Twin
+    {"AFTERGLOW LASTS", StatFmt::Seconds, false},              // Afterglow
+    {"DAMAGE AT FULL STACKS", StatFmt::PlusPercent, false},    // Focus
+    {"REVIVE WITH", StatFmt::Percent, false},                  // BackupCore
+    {"SHOCKWAVE EVERY", StatFmt::Seconds, true},               // Pulse
+    {"ABSORBS TO RECHARGE", StatFmt::Count, true},             // Aegis
+    {"HP PER SECOND", StatFmt::Decimal1, false},               // Mend
+    {"ENERGY UNDER HALF HP", StatFmt::PlusPercent, false}      // Backwater
 };
 
 // The headline number at a level. Every line is the formula that the effect itself uses (tools/balance_sim/upgrade_test.cpp compares the ones that can be asked of the real code).
@@ -166,5 +163,3 @@ float HeadlineValue(Id id, int level)
     }
 }
 }
-
-

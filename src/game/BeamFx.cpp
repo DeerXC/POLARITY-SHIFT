@@ -36,9 +36,9 @@ float Hash(int seed)
 // ------------------------------------------------------------------------------------------------------------------------------------------------------------
 struct Frame
 {
-    float ox, oy;   // the origin (x, y * ASPECT)
-    float dx, dy;   // the unit direction
-    float nx, ny;   // the unit normal (to the left of the direction)
+    float ox, oy; // the origin (x, y * ASPECT)
+    float dx, dy; // the unit direction
+    float nx, ny; // the unit normal (to the left of the direction)
     float length;
 };
 
@@ -256,7 +256,7 @@ void DrawBeam(const BeamParams& p, const Palette& pal)
         const float perStep = std::fabs(p.pulseSpeed) / 60.0f * 0.5f;
         for (int j = 0; j < PULSES; ++j)
         {
-            float u = std::fmod(static_cast<float>(j) / PULSES + t * perStep + Hash(p.seed + 11) , 1.0f);
+            float u = std::fmod(static_cast<float>(j) / PULSES + t * perStep + Hash(p.seed + 11), 1.0f);
             if (p.pulseSpeed < 0.0f) u = 1.0f - u;
             const float s = u * length;
             const float k = along(s) * env * (0.55f + 0.45f * Hash(p.seed + 20 + j));
@@ -287,7 +287,8 @@ void DrawBeam(const BeamParams& p, const Palette& pal)
             const Rgb tint = Mix(WHITE, side > 0 ? pal.strandA : pal.strandB, 0.55f);
             Bolt(f, s0, side * hw * 0.25f, s0 + drift, side * (hw * 0.45f + reach), hw * 0.9f, 6, seed + 10, 0.0042f, tint, 1.0f * a0);
             if (Hash(seed + 5) > 0.55f) // a fork
-                Bolt(f, s0 + drift * 0.5f, side * (hw * 0.45f + reach * 0.5f), s0 + drift * 1.8f, side * (hw * 0.8f + reach * 1.2f), hw * 0.6f, 3, seed + 40, 0.0030f, tint, 0.75f * a0);
+                Bolt(f, s0 + drift * 0.5f, side * (hw * 0.45f + reach * 0.5f), s0 + drift * 1.8f, side * (hw * 0.8f + reach * 1.2f), hw * 0.6f, 3, seed + 40, 0.0030f, tint,
+                     0.75f * a0);
         }
     }
 
@@ -325,7 +326,8 @@ void DrawMuzzle(float x, float y, float size, float time, float envelope, const 
     for (int i = 0; i < 8; ++i)
     {
         const bool major = (i & 1) == 0;
-        const float angle = (major ? time * 0.035f : -time * 0.05f + PI * 0.25f) + static_cast<float>(i >> 1) * (PI * 0.5f); // (each of the four points has two spikes: i >> 1 is the whole number)
+        // (each of the four points has two spikes: i >> 1 is the whole number)
+        const float angle = (major ? time * 0.035f : -time * 0.05f + PI * 0.25f) + static_cast<float>(i >> 1) * (PI * 0.5f);
         const float reach = size * (major ? 1.15f : 0.62f) * pulse;
         const float root = size * (major ? 0.16f : 0.11f);
         const float ca = std::cos(angle), sa = std::sin(angle);
@@ -338,7 +340,8 @@ void DrawMuzzle(float x, float y, float size, float time, float envelope, const 
     }
     // a ring that opens and is gone, again and again
     const float ring = std::fmod(time, 12.0f) / 12.0f;
-    GameVfx::DrawRound(GameVfx::Sprite::Ring, x, y, size * (0.5f + 1.4f * (1.0f - (1.0f - ring) * (1.0f - ring))), pal.strandA.r, pal.strandA.g, pal.strandA.b, (1.0f - ring) * 0.55f * env);
+    GameVfx::DrawRound(GameVfx::Sprite::Ring, x, y, size * (0.5f + 1.4f * (1.0f - (1.0f - ring) * (1.0f - ring))), pal.strandA.r, pal.strandA.g, pal.strandA.b,
+                       (1.0f - ring) * 0.55f * env);
     Renderer2D_SetBlendMode(previousBlend);
 }
 
@@ -384,10 +387,10 @@ void DrawFlameBand(const FlameParams& band)
     if (length < 0.05f || band.halfY <= 0.0f || band.lifetime <= 0) return;
     const float t = static_cast<float>(band.age);
     const float life = Saturate(static_cast<float>(band.lifetime - band.age) / static_cast<float>(band.lifetime));
-    const float fade = Saturate(life * 5.0f);                       // the last fifth of its life: everything dims
-    const float lit = Saturate(1.0f - t / 12.0f);                   // the first twelve steps: lit by the beam
+    const float fade = Saturate(life * 5.0f);     // the last fifth of its life: everything dims
+    const float lit = Saturate(1.0f - t / 12.0f); // the first twelve steps: lit by the beam
     const float flicker = 0.80f + 0.20f * std::sin(t * 0.62f) * std::sin(t * 0.23f + 1.0f);
-    const float halfE = band.halfY * ASPECT;                        // half height in equal-scale units
+    const float halfE = band.halfY * ASPECT;                                        // half height in equal-scale units
     auto burn = [&](float u) { return Saturate(life * 1.7f - (1.0f - u) * 0.7f); }; // u: 0 at the ship's end, 1 at the far end
 
     const Renderer2DBlendMode previousBlend = Renderer2D_GetBlendMode();
@@ -403,7 +406,7 @@ void DrawFlameBand(const FlameParams& band)
         const float s = length * static_cast<float>(i) / static_cast<float>(n - 1);
         const float u = s / length;
         const float b = burn(u) * fade;
-        const float travel = 0.5f + 0.5f * std::sin(s * 38.0f + t * 0.55f);         // light that runs to the left along the coals
+        const float travel = 0.5f + 0.5f * std::sin(s * 38.0f + t * 0.55f); // light that runs to the left along the coals
         heat[i] = {s, -0.30f * halfE, halfE * (1.25f + 0.12f * std::sin(s * 18.0f - t * 0.25f)), (0.20f * flicker + 0.10f * lit) * b};
         coals[i] = {s, 0.0f, 0.0042f + 0.0022f * travel, (0.40f + 0.30f * travel) * b};
         white[i] = {s, 0.0f, 0.0026f, 0.90f * lit * b};
@@ -449,14 +452,14 @@ void DrawFlameBand(const FlameParams& band)
             const float phase = t * (mainRow ? 0.17f : 0.25f) + h1 * 40.0f + static_cast<float>(row) * 2.1f;
             const float sway = (0.45f + 0.55f * lick) * (0.72f + 0.28f * std::fabs(std::sin(phase))) * (0.85f + 0.15f * std::sin(t * 0.41f + h2 * 30.0f));
             const float tall = h3 > 0.80f ? 1.35f : (h3 < 0.25f ? 0.70f : 1.0f);
-            const float height = (mainRow ? 2.50f : 1.00f) * halfE * sway * tall * b;       // equal-scale units
+            const float height = (mainRow ? 2.50f : 1.00f) * halfE * sway * tall * b; // equal-scale units
             const float width = (0.020f + 0.020f * h2) * (0.85f + 0.30f * sway);
             const float dirY = mainRow ? 1.0f : -1.0f;
             const Frame ff = MakeFrame(fx, band.y + (mainRow ? -band.halfY : band.halfY), fx, band.y + (mainRow ? 1.0f : -1.0f) * 10.0f); // (straight up / down)
             const float a = (mainRow ? 1.0f : 0.65f) * b;
             for (int layer = 0; layer < 2; ++layer)
             {
-                const float k = layer == 0 ? 1.0f : 0.55f;       // the second, smaller one is the hot heart of the flame
+                const float k = layer == 0 ? 1.0f : 0.55f; // the second, smaller one is the hot heart of the flame
                 Sample sm[FLAME_SAMPLES];
                 for (int j = 0; j < FLAME_SAMPLES; ++j)
                 {

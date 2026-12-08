@@ -379,9 +379,7 @@ void DrawChargerWake(const EnemyArt::View& v, const EnemyArt::Pose& p)
     const float half = p.hh * ASPECT * 1.05f;
     const float reach = 0.42f;
     auto corner = [&](float back, float side, float alpha)
-    {
-        return Renderer2DVertex{tailX + bx * back + nx * side, tailY + (by * back + ny * side) / ASPECT, v.r, v.g, v.b, alpha};
-    };
+    { return Renderer2DVertex{tailX + bx * back + nx * side, tailY + (by * back + ny * side) / ASPECT, v.r, v.g, v.b, alpha}; };
     const Renderer2DVertex wake[4] = {corner(0.0f, half, 0.26f), corner(reach, half * 0.18f, 0.0f), corner(reach, -half * 0.18f, 0.0f), corner(0.0f, -half, 0.26f)};
     const Renderer2DBlendMode previous = Renderer2D_GetBlendMode();
     Renderer2D_SetBlendMode(Renderer2DBlendMode::Additive);
@@ -403,7 +401,7 @@ void DrawScout(const EnemyArt::View& v, const EnemyArt::Pose& p)
     const Enemy& e = *v.enemy;
     const float t = static_cast<float>(v.frame);
     static const float TIPS[2][2] = {{0.80f, 0.10f}, {0.80f, 0.90f}}; // the pods on the wing tips
-    for (int k = 0; k < 2; ++k) // navigation lights on the wing tips, blinking in turn
+    for (int k = 0; k < 2; ++k)                                       // navigation lights on the wing tips, blinking in turn
     {
         float x, y;
         p.Point(TIPS[k][0], TIPS[k][1], x, y);
@@ -472,7 +470,7 @@ void DrawCharger(const EnemyArt::View& v, const EnemyArt::Pose& p)
         GameVfx::Draw(Sprite::Spark, fx, fy, 0.05f + 0.12f * heat, 0.012f, p.rot, 1.0f, 0.96f, 0.88f, 0.6f * heat * v.alpha);
     }
     static const float TIPS[2][2] = {{0.19f, 0.18f}, {0.19f, 0.82f}}; // the tips of the two jaws
-    for (int k = 0; k < 2; ++k) // beacons on the wing tips: slow at rest, frantic while it winds up
+    for (int k = 0; k < 2; ++k)                                       // beacons on the wing tips: slow at rest, frantic while it winds up
     {
         float x, y;
         p.Point(TIPS[k][0], TIPS[k][1], x, y);
@@ -603,7 +601,8 @@ void DrawRival(const EnemyArt::View& v, const EnemyArt::Pose& p)
             }
         }
     }
-    static const float BLADES[2][2] = {{0.74f, 0.21f}, {0.74f, 0.79f}}; // (its wing tips: the rival is the black mirror of the ship) // the rear blades flare while it dashes or coils
+    // (its wing tips: the rival is the black mirror of the ship) // the rear blades flare while it dashes or coils
+    static const float BLADES[2][2] = {{0.74f, 0.21f}, {0.74f, 0.79f}};
     const bool coil = e.state == EnemyState::AttackWarning && e.pendingAttackType == EnemyAttackType::Dash;
     if (IsRush(e) || coil)
     {
@@ -654,9 +653,12 @@ EnemyArt::Pose EnemyArt::MakePose(const View& v)
     {
         const float k = static_cast<float>(e.kick) / 8.0f;
         float amount = 0.007f;
-        if (e.type == EnemyType::Sniper) amount = 0.022f;
-        else if (e.type == EnemyType::Turret) amount = 0.014f;
-        else if (e.type == EnemyType::Heavy) amount = 0.012f;
+        if (e.type == EnemyType::Sniper)
+            amount = 0.022f;
+        else if (e.type == EnemyType::Turret)
+            amount = 0.014f;
+        else if (e.type == EnemyType::Heavy)
+            amount = 0.012f;
         p.x += k * k * amount;
     }
     switch (e.type)
@@ -994,7 +996,7 @@ void EnemyArt::OnHit(const Enemy& e, float hx, float hy, bool armourHeld)
         SpawnRing(hx, hy, 0.040f, 0.010f, 8, 1.0f, 0.92f, 0.70f);
     }
     Sparks(hx, hy, armourHeld ? 7 : 4, 0.006f, 0.016f, PI, 1.15f, 0.03f, 0.07f, r, g, b); // the shots come from the left: the sparks fly back to it
-    if (e.type == EnemyType::Sniper) // glass and thin plating chip off
+    if (e.type == EnemyType::Sniper)                                                      // glass and thin plating chip off
     {
         for (int i = 0; i < 2; ++i)
         {
@@ -1038,7 +1040,8 @@ void EnemyArt::OnDeath(const Enemy& e)
         SpawnBlast(x + hw * 0.5f, y + hh * 0.4f, 0.09f, 5);
         SpawnBlast(x - hw * 0.4f, y - hh * 0.5f, 0.09f, 9);
         SpawnBlast(x + hw * 0.1f, y, 0.11f, 14);
-        for (int i = 0; i < 8; ++i) SpawnSmoke(x + RndRange(-hw, hw), y + RndRange(-hh, hh), RndRange(0.0f, 0.004f), RndRange(-0.002f, 0.004f), RndRange(0.040f, 0.070f), 56, RndRange(0.06f, 0.14f));
+        for (int i = 0; i < 8; ++i)
+            SpawnSmoke(x + RndRange(-hw, hw), y + RndRange(-hh, hh), RndRange(0.0f, 0.004f), RndRange(-0.002f, 0.004f), RndRange(0.040f, 0.070f), 56, RndRange(0.06f, 0.14f));
         break;
     case EnemyType::Charger:
     {
@@ -1051,18 +1054,21 @@ void EnemyArt::OnDeath(const Enemy& e)
     }
     case EnemyType::Turret:
         Debris(x, y, 14, 0.050f, 0.100f, 0.004f, 0.015f, 0.0f, PI, e.polarity);
-        GameEffect::SpawnCrystals(x - hw * 0.4f, y + hh * 0.7f, 1, 0.075f, GameEffect::TintOf(e.polarity), PI * 0.5f, 0.2f, 0.012f, 0.016f, 18, 24); // the two claws break off and fly apart
+        // the two claws break off and fly apart
+        GameEffect::SpawnCrystals(x - hw * 0.4f, y + hh * 0.7f, 1, 0.075f, GameEffect::TintOf(e.polarity), PI * 0.5f, 0.2f, 0.012f, 0.016f, 18, 24);
         GameEffect::SpawnCrystals(x - hw * 0.4f, y - hh * 0.7f, 1, 0.075f, GameEffect::TintOf(e.polarity), -PI * 0.5f, 0.2f, 0.012f, 0.016f, 18, 24);
-        Sparks(x - hw * 0.9f, y, 12, 0.008f, 0.020f, PI, 1.2f, 0.04f, 0.09f, Mix(pr, 1.0f, 0.5f), Mix(pg, 1.0f, 0.5f), Mix(pb, 1.0f, 0.5f)); // the charge goes out of the barrels
+        // the charge goes out of the barrels
+        Sparks(x - hw * 0.9f, y, 12, 0.008f, 0.020f, PI, 1.2f, 0.04f, 0.09f, Mix(pr, 1.0f, 0.5f), Mix(pg, 1.0f, 0.5f), Mix(pb, 1.0f, 0.5f));
         SpawnRing(x, y, 0.16f, 0.020f, 20, 1.0f, 1.0f, 1.0f);
         SpawnBlast(x - hw * 0.5f, y + hh * 0.4f, 0.08f, 4);
         SpawnBlast(x - hw * 0.5f, y - hh * 0.4f, 0.08f, 8);
         SpawnBlast(x + hw * 0.2f, y, 0.10f, 13);
-        for (int i = 0; i < 6; ++i) SpawnSmoke(x + RndRange(-hw, hw), y + RndRange(-hh, hh), RndRange(0.0f, 0.004f), RndRange(-0.002f, 0.004f), RndRange(0.040f, 0.065f), 52, RndRange(0.06f, 0.14f));
+        for (int i = 0; i < 6; ++i)
+            SpawnSmoke(x + RndRange(-hw, hw), y + RndRange(-hh, hh), RndRange(0.0f, 0.004f), RndRange(-0.002f, 0.004f), RndRange(0.040f, 0.065f), 52, RndRange(0.06f, 0.14f));
         break;
     case EnemyType::Sniper:
         GameEffect::SpawnCrystals(x - hw * 0.8f, y, 1, 0.07f, GameEffect::CrystalTint::White, PI, 0.15f, 0.014f, 0.020f, 18, 24); // the barrel snaps off
-        GameEffect::SpawnCrystals(x, y, 4, 0.030f, GameEffect::CrystalTint::White, 0.0f, PI, 0.010f, 0.026f, 12, 18); // glass
+        GameEffect::SpawnCrystals(x, y, 4, 0.030f, GameEffect::CrystalTint::White, 0.0f, PI, 0.010f, 0.026f, 12, 18);             // glass
         Debris(x, y, 10, 0.040f, 0.075f, 0.005f, 0.016f, 0.0f, PI, e.polarity);
         Sparks(x, y, 10, 0.008f, 0.022f, 0.0f, PI, 0.04f, 0.08f, 1.0f, 1.0f, 1.0f);
         SpawnRing(x, y, 0.14f, 0.018f, 18, 1.0f, 1.0f, 1.0f);
@@ -1079,11 +1085,10 @@ void EnemyArt::OnDeath(const Enemy& e)
         SpawnBlast(x - hw * 0.5f, y - hh * 0.5f, 0.10f, 9);
         SpawnBlast(x - hw * 0.2f, y + hh * 0.5f, 0.11f, 15);
         SpawnBlast(x + hw * 0.1f, y, 0.14f, 22);
-        for (int i = 0; i < 12; ++i) SpawnSmoke(x + RndRange(-hw, hw), y + RndRange(-hh, hh), RndRange(0.0f, 0.004f), RndRange(-0.002f, 0.004f), RndRange(0.045f, 0.080f), 62, RndRange(0.06f, 0.14f));
-        for (int i = 0; i < 10; ++i) SpawnGlowDot(x, y, RndRange(0.0f, TWO_PI), RndRange(0.004f, 0.014f), 0.030f, 26, i % 2 == 0 ? 1.0f : 0.25f, i % 2 == 0 ? 0.30f : 0.62f, i % 2 == 0 ? 0.22f : 1.0f);
+        for (int i = 0; i < 12; ++i)
+            SpawnSmoke(x + RndRange(-hw, hw), y + RndRange(-hh, hh), RndRange(0.0f, 0.004f), RndRange(-0.002f, 0.004f), RndRange(0.045f, 0.080f), 62, RndRange(0.06f, 0.14f));
+        for (int i = 0; i < 10; ++i)
+            SpawnGlowDot(x, y, RndRange(0.0f, TWO_PI), RndRange(0.004f, 0.014f), 0.030f, 26, i % 2 == 0 ? 1.0f : 0.25f, i % 2 == 0 ? 0.30f : 0.62f, i % 2 == 0 ? 0.22f : 1.0f);
         break;
     }
 }
-
-
-

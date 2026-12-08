@@ -34,8 +34,8 @@ struct Group
 {
     EnemyType type;
     int count;
-    int every;  // steps between two ships of the group
-    int delay;  // steps after the start of the segment before the first one
+    int every; // steps between two ships of the group
+    int delay; // steps after the start of the segment before the first one
     Pat pat;
     bool elite;
     bool anyElite; // the elite is one of the four templates, drawn when the wave begins (two groups of one wave never draw the same)
@@ -75,20 +75,19 @@ constexpr WaveDef WAVES[WAVE_COUNT] = {
       {2, {{HE, 1, 1, 0, Pat::Spread, true, false}, {SN, 1, 1, 120, Pat::Spread, true, false}}}}},
     // wave 4  ALL OF IT: every question at once; the test is two elites of two of the four templates
     {{{2, {{TU, 1, 1, 0, Pat::Spread, false, false}, {SN, 1, 1, 60, Pat::Spread, false, false}}},
-      {4, {{HE, 1, 1, 0, Pat::Spread, false, false}, {CH, 4, 60, 30, Pat::Spread, false, false}, {SI, 6, 34, 40, Pat::Pairs, false, false}, {SC, 6, 18, 120, Pat::Run, false, false}}},
+      {4,
+       {{HE, 1, 1, 0, Pat::Spread, false, false}, {CH, 4, 60, 30, Pat::Spread, false, false}, {SI, 6, 34, 40, Pat::Pairs, false, false}, {SC, 6, 18, 120, Pat::Run, false, false}}},
       {3, {{TU, 1, 1, 0, Pat::Spread, true, true}, {TU, 1, 1, 100, Pat::Spread, true, true}, {SC, 6, 22, 60, Pat::Run, false, false}}}}},
     // wave 5  THE RIVAL: the duel of the twins; then a few small ships that fill the bar for the boss
-    {{{1, {{RI, 1, 1, 0, Pat::Spread, false, false}}},
-      {2, {{SC, 8, 18, 0, Pat::Run, false, false}, {SI, 4, 40, 40, Pat::Pairs, false, false}}},
-      {0, {}}}}};
+    {{{1, {{RI, 1, 1, 0, Pat::Spread, false, false}}}, {2, {{SC, 8, 18, 0, Pat::Run, false, false}, {SI, 4, 40, 40, Pat::Pairs, false, false}}}, {0, {}}}}};
 
 constexpr int WAVE_START_DURATION = 90;
 constexpr int WAVE_CLEAR_DURATION = 90;
-constexpr int SEGMENT_GAP = 40;       // steps between two segments
-constexpr int SEGMENT_LINGER = 300;   // a segment ends this long after its last ship came, even when the field is not clear
-constexpr int ACTIVE_LIMIT = 9;       // never more ships than this on the field
-constexpr int BULLET_LIMIT = 55;      // no new ship while more enemy bullets than this are on the screen (the field stays readable)
-constexpr int BIG_LIMIT = 3;          // never more big ships (heavy / turret / sniper / rival / elites) than this
+constexpr int SEGMENT_GAP = 40;     // steps between two segments
+constexpr int SEGMENT_LINGER = 300; // a segment ends this long after its last ship came, even when the field is not clear
+constexpr int ACTIVE_LIMIT = 9;     // never more ships than this on the field
+constexpr int BULLET_LIMIT = 55;    // no new ship while more enemy bullets than this are on the screen (the field stays readable)
+constexpr int BIG_LIMIT = 3;        // never more big ships (heavy / turret / sniper / rival / elites) than this
 
 WaveState g_State = WaveState::Starting;
 int g_CurrentWave = 1;
@@ -245,8 +244,7 @@ void UpdateSegment(Enemy enemies[], int enemyCount)
         float y = 0.0f;
         Polarity pol = Polarity::Red;
         UnitPlace(g, k, g_Spawned[k], y, pol);
-        const bool ok = g.elite ? GameEnemy::SpawnElite(enemies, enemyCount, type, pol, y, g_GroupId[k])
-                                : GameEnemy::Spawn(enemies, enemyCount, type, pol, y, g_GroupId[k]);
+        const bool ok = g.elite ? GameEnemy::SpawnElite(enemies, enemyCount, type, pol, y, g_GroupId[k]) : GameEnemy::Spawn(enemies, enemyCount, type, pol, y, g_GroupId[k]);
         if (!ok)
         {
             g_NextAt[k] = g_SegmentTimer + 8;

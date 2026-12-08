@@ -10,22 +10,24 @@ namespace
 constexpr int TEXTURE_COUNT = static_cast<int>(AssetManager::Tex::Count);
 
 // One path per AssetManager::Tex value, in the same order.
-const wchar_t* const TEXTURE_PATHS[TEXTURE_COUNT] = {
-    L"assets/textures/player/ship_red.png",   L"assets/textures/player/ship_blue.png", L"assets/textures/enemies/scout.png",
-    L"assets/textures/enemies/sine.png",      L"assets/textures/enemies/heavy.png",    L"assets/textures/enemies/charger.png",
-    L"assets/textures/enemies/turret.png",    L"assets/textures/enemies/sniper.png",
-    L"assets/textures/enemies/rival.png",     L"assets/textures/boss/hull.png",        L"assets/textures/boss/hull_bare.png",
-    L"assets/textures/boss/hull_berserk.png", L"assets/textures/boss/pod_red.png",     L"assets/textures/boss/pod_blue.png",
-    L"assets/textures/bullets/atlas.png",     L"assets/textures/effects/glow.png",     L"assets/textures/effects/ring.png",
-    L"assets/textures/effects/spark.png",     L"assets/textures/effects/flame.png",    L"assets/textures/effects/beam.png",
-    L"assets/textures/effects/flow.png",      L"assets/textures/effects/shard.png",    L"assets/textures/ui/hud_atlas.png",
-    L"assets/textures/ui/module_icons.png",
-    L"assets/textures/enemies/scout_glow.png",   L"assets/textures/enemies/sine_glow.png",    L"assets/textures/enemies/heavy_glow.png",
-    L"assets/textures/enemies/charger_glow.png", L"assets/textures/enemies/turret_glow.png",  L"assets/textures/enemies/sniper_glow.png",
-    L"assets/textures/enemies/rival_glow.png",
-    L"assets/textures/boss/rail.png",
-    L"assets/textures/player/title_ship_red.png", L"assets/textures/player/title_ship_blue.png",
-    L"assets/textures/effects/galaxy.png"};
+const wchar_t* const TEXTURE_PATHS[TEXTURE_COUNT] = {L"assets/textures/player/ship_red.png",       L"assets/textures/player/ship_blue.png",
+                                                     L"assets/textures/enemies/scout.png",         L"assets/textures/enemies/sine.png",
+                                                     L"assets/textures/enemies/heavy.png",         L"assets/textures/enemies/charger.png",
+                                                     L"assets/textures/enemies/turret.png",        L"assets/textures/enemies/sniper.png",
+                                                     L"assets/textures/enemies/rival.png",         L"assets/textures/boss/hull.png",
+                                                     L"assets/textures/boss/hull_bare.png",        L"assets/textures/boss/hull_berserk.png",
+                                                     L"assets/textures/boss/pod_red.png",          L"assets/textures/boss/pod_blue.png",
+                                                     L"assets/textures/bullets/atlas.png",         L"assets/textures/effects/glow.png",
+                                                     L"assets/textures/effects/ring.png",          L"assets/textures/effects/spark.png",
+                                                     L"assets/textures/effects/flame.png",         L"assets/textures/effects/beam.png",
+                                                     L"assets/textures/effects/flow.png",          L"assets/textures/effects/shard.png",
+                                                     L"assets/textures/ui/hud_atlas.png",          L"assets/textures/ui/module_icons.png",
+                                                     L"assets/textures/enemies/scout_glow.png",    L"assets/textures/enemies/sine_glow.png",
+                                                     L"assets/textures/enemies/heavy_glow.png",    L"assets/textures/enemies/charger_glow.png",
+                                                     L"assets/textures/enemies/turret_glow.png",   L"assets/textures/enemies/sniper_glow.png",
+                                                     L"assets/textures/enemies/rival_glow.png",    L"assets/textures/boss/rail.png",
+                                                     L"assets/textures/player/title_ship_red.png", L"assets/textures/player/title_ship_blue.png",
+                                                     L"assets/textures/effects/galaxy.png"};
 
 int g_Textures[TEXTURE_COUNT];
 }
@@ -89,8 +91,3 @@ void AssetManager::BulletUv(int cell, float& u0, float& v0, float& u1, float& v1
     v0 = (row * 128.0f + 1.0f) / 256.0f;
     v1 = (row * 128.0f + 127.0f) / 256.0f;
 }
-
-
-
-
-

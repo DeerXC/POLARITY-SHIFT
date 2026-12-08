@@ -197,7 +197,3 @@ float GameSpecialShot::GetHalfHeight()
 {
     return SHOT_HALF_HEIGHT;
 }
-
-
-
-

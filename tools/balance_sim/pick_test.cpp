@@ -25,7 +25,8 @@ static void Check(bool ok, const char* what)
 static void Step(std::initializer_list<int> keys)
 {
     SimInput::Clear();
-    for (int k : keys) SimInput::down[k] = true;
+    for (int k : keys)
+        SimInput::down[k] = true;
     Mod::UpdateChoice();
     SimInput::EndFrame();
 }
@@ -42,7 +43,8 @@ static void Open()
     Mod::g_ChoiceDone = false;
     Mod::g_PicksLeft = 1;
     Mod::OpenChoice();
-    for (int i = 0; i < Mod::CHOICE_INPUT_LOCK + 4; ++i) Idle(); // the cards have come in
+    for (int i = 0; i < Mod::CHOICE_INPUT_LOCK + 4; ++i)
+        Idle(); // the cards have come in
 }
 
 static bool Same(const int a[3], int na, const int b[3], int nb)
@@ -62,7 +64,8 @@ int main()
         Check(Mod::g_ChoiceOpen && Mod::g_ChoiceCount == 3, "three cards are on offer");
         Check(Mod::RerollsLeft() == 1, "one reroll in this run");
         int before[3];
-        for (int i = 0; i < 3; ++i) before[i] = Mod::g_Choice[i];
+        for (int i = 0; i < 3; ++i)
+            before[i] = Mod::g_Choice[i];
         Step({'R'});
         Check(Mod::RerollsLeft() == 0, "the reroll is used");
         bool none = true;
@@ -71,10 +74,12 @@ int main()
                 if (Mod::g_Choice[i] == before[k] && !Mod::g_ChoiceUpgrade[i]) none = false;
         Check(none, "none of the cards that were on offer comes back");
         Check(Mod::g_ChoiceTimer <= 1, "the new cards come in again");
-        for (int i = 0; i < Mod::CHOICE_INPUT_LOCK + 4; ++i) Idle();
+        for (int i = 0; i < Mod::CHOICE_INPUT_LOCK + 4; ++i)
+            Idle();
         const int cardsAfter = Mod::g_ChoiceCount;
         int after[3];
-        for (int i = 0; i < 3; ++i) after[i] = Mod::g_Choice[i];
+        for (int i = 0; i < 3; ++i)
+            after[i] = Mod::g_Choice[i];
         Step({'R'});
         Check(Mod::RerollsLeft() == 0 && Same(after, cardsAfter, Mod::g_Choice, Mod::g_ChoiceCount), "a second R changes nothing");
         Check(Mod::g_RerollShake > 0, "the button shakes");
@@ -93,7 +98,8 @@ int main()
         Step({'S'});
         Check(Mod::g_RerollFocus, "DOWN again");
         int before[3];
-        for (int i = 0; i < 3; ++i) before[i] = Mod::g_Choice[i];
+        for (int i = 0; i < 3; ++i)
+            before[i] = Mod::g_Choice[i];
         Step({VK_RETURN});
         Check(Mod::RerollsLeft() == 0 && !Mod::g_RerollFocus, "ENTER on the button rerolls");
         Check(!Same(before, 3, Mod::g_Choice, Mod::g_ChoiceCount), "the cards are new");

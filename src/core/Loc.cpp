@@ -20,8 +20,7 @@ struct Language
     const wchar_t* fontFamily; // which CJK fonts to use (TextRenderer: Noto Sans SC / Smiley Sans for zh, M PLUS 1 / Dela Gothic One for ja; Latin is Chakra Petch)
 };
 
-const Language LANGUAGES[] = {
-    {"en", "assets/lang/en.txt", nullptr}, {"ja", "assets/lang/ja.txt", L"PS CJK JP"}, {"zh", "assets/lang/zh.txt", L"PS CJK SC"}};
+const Language LANGUAGES[] = {{"en", "assets/lang/en.txt", nullptr}, {"ja", "assets/lang/ja.txt", L"PS CJK JP"}, {"zh", "assets/lang/zh.txt", L"PS CJK SC"}};
 constexpr int LANGUAGE_COUNT = static_cast<int>(sizeof(LANGUAGES) / sizeof(LANGUAGES[0]));
 constexpr const char* CONFIG_FILE = "config.ini";
 
@@ -77,8 +76,7 @@ void LoadTable(int index)
         if (first)
         {
             first = false;
-            if (line.size() >= 3 && static_cast<unsigned char>(line[0]) == 0xEF && static_cast<unsigned char>(line[1]) == 0xBB
-                && static_cast<unsigned char>(line[2]) == 0xBF)
+            if (line.size() >= 3 && static_cast<unsigned char>(line[0]) == 0xEF && static_cast<unsigned char>(line[1]) == 0xBB && static_cast<unsigned char>(line[2]) == 0xBF)
             {
                 line.erase(0, 3);
             }
@@ -190,5 +188,3 @@ void SetTutorialDone()
     SaveConfig();
 }
 }
-
-

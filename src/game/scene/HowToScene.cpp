@@ -39,11 +39,26 @@ constexpr float PAGE_GAP = 11.0f;
 constexpr float CONTENT_X = 365.0f;
 constexpr float CONTENT_W = 550.0f;
 
-float NormX(float px) { return px / 640.0f - 1.0f; }
-float NormY(float py) { return 1.0f - py / 360.0f; }
-float RowA(float topPx) { return GameMenuUi::RowAlpha(NormY(topPx)); }
-float RowS(float topPx) { return GameMenuUi::RowShift(NormY(topPx)) * 640.0f; }
-float PageLeft(int index) { return PAGE_X + static_cast<float>(index) * (PAGE_W + PAGE_GAP); }
+float NormX(float px)
+{
+    return px / 640.0f - 1.0f;
+}
+float NormY(float py)
+{
+    return 1.0f - py / 360.0f;
+}
+float RowA(float topPx)
+{
+    return GameMenuUi::RowAlpha(NormY(topPx));
+}
+float RowS(float topPx)
+{
+    return GameMenuUi::RowShift(NormY(topPx)) * 640.0f;
+}
+float PageLeft(int index)
+{
+    return PAGE_X + static_cast<float>(index) * (PAGE_W + PAGE_GAP);
+}
 
 int HoveredPage()
 {
@@ -56,7 +71,10 @@ int HoveredPage()
 }
 
 // the contents of a page slide in from the right when the page changes
-float PageIn() { return GameMenuUi::EaseOut(GameMenuUi::Clamp01(static_cast<float>(g_PageT) / 12.0f)); }
+float PageIn()
+{
+    return GameMenuUi::EaseOut(GameMenuUi::Clamp01(static_cast<float>(g_PageT) / 12.0f));
+}
 
 // the key / button that is bound now, for the device in use
 std::string Label(GameSettings::Action action)
@@ -160,15 +178,16 @@ void SceneBeam(const D::Scene& s)
     const float ex = s.x + s.w - 36.0f;
     const bool broken = t >= 96.0f;
     D::Enemy(ex, cy, D::GOLD, broken ? D::Pulse(t, 96.0f, 110.0f) : 0.0f, s.a, 1.2f);
-    if (!broken) D::Hex(ex, cy, 19.0f, 2.0f, D::Fade(D::GOLD, 0.9f * s.a));
+    if (!broken)
+        D::Hex(ex, cy, 19.0f, 2.0f, D::Fade(D::GOLD, 0.9f * s.a));
     else if (t < 112.0f)
     {
         const float k = (t - 96.0f) / 16.0f;
         for (int i = 0; i < 6; ++i)
         {
             const float a = 1.0472f * static_cast<float>(i);
-            D::Line(ex + std::cos(a) * (19.0f + 14.0f * k), cy + std::sin(a) * (17.0f + 12.0f * k), ex + std::cos(a) * (25.0f + 16.0f * k), cy + std::sin(a) * (22.0f + 14.0f * k), 1.8f,
-                    D::Fade(D::GOLD, s.a * (1.0f - k)));
+            D::Line(ex + std::cos(a) * (19.0f + 14.0f * k), cy + std::sin(a) * (17.0f + 12.0f * k), ex + std::cos(a) * (25.0f + 16.0f * k), cy + std::sin(a) * (22.0f + 14.0f * k),
+                    1.8f, D::Fade(D::GOLD, s.a * (1.0f - k)));
         }
     }
     D::Ship(sx, cy, D::BLUE, s.a, 1.2f);
@@ -190,9 +209,15 @@ void DrawRow(int index, float y, const std::string& title, const std::string& li
     sc.a *= a;
     switch (scene)
     {
-    case 0: SceneSwitch(sc); break;
-    case 1: SceneMatch(sc); break;
-    default: SceneBeam(sc); break;
+    case 0:
+        SceneSwitch(sc);
+        break;
+    case 1:
+        SceneMatch(sc);
+        break;
+    default:
+        SceneBeam(sc);
+        break;
     }
     UiKit::SetOrigin(0.0f, 0.0f);
     const float tx = x + s + STRIP_W + 38.0f, tw = CONTENT_W - STRIP_W - 56.0f;
@@ -202,8 +227,8 @@ void DrawRow(int index, float y, const std::string& title, const std::string& li
     GameMenuUi::DrawHeavyText(title, tx + 14.0f, y + 32.0f, UiKit::FitFontPx(title, 16.0f, tw - 20.0f, 10.0f), UiKit::Rgba(0.98f, 0.99f, 1.0f, a), TextAlignment::Left, tw);
     UiKit::Text(line1, tx + 14.0f, y + 58.0f, UiKit::FitFontPx(line1, 13.0f, tw - 14.0f, 9.0f), UiKit::Rgba(0.72f, 0.80f, 0.92f, 0.96f * a), TextAlignment::Left, tw, false);
     if (!line2.empty())
-        UiKit::Text(line2, tx + 14.0f, y + 79.0f, UiKit::FitFontPx(line2, 13.0f, tw - 14.0f, 9.0f), line2Danger ? UiKit::Rgba(1.0f, 0.55f, 0.48f, 0.96f * a) : UiKit::Rgba(0.72f, 0.80f, 0.92f, 0.96f * a),
-                    TextAlignment::Left, tw, false);
+        UiKit::Text(line2, tx + 14.0f, y + 79.0f, UiKit::FitFontPx(line2, 13.0f, tw - 14.0f, 9.0f),
+                    line2Danger ? UiKit::Rgba(1.0f, 0.55f, 0.48f, 0.96f * a) : UiKit::Rgba(0.72f, 0.80f, 0.92f, 0.96f * a), TextAlignment::Left, tw, false);
 }
 
 void DrawRulesPage(float time)
@@ -222,7 +247,8 @@ void DrawRulesPage(float time)
         for (int i = 0; i < N; ++i)
         {
             const float a0 = 6.2831853f * static_cast<float>(i) / N, a1 = 6.2831853f * static_cast<float>(i + 1) / N;
-            GameMenuUi::Segment(bx + std::cos(a0) * 9.0f, y + std::sin(a0) * 9.0f, bx + std::cos(a1) * 9.0f, y + std::sin(a1) * 9.0f, 1.3f, UiKit::Rgba(0.97f, 0.98f, 1.0f, 0.8f * a));
+            GameMenuUi::Segment(bx + std::cos(a0) * 9.0f, y + std::sin(a0) * 9.0f, bx + std::cos(a1) * 9.0f, y + std::sin(a1) * 9.0f, 1.3f,
+                                UiKit::Rgba(0.97f, 0.98f, 1.0f, 0.8f * a));
         }
     }
     UiKit::Text(Loc::T("WHITE: DODGE ONLY"), CONTENT_X + 36.0f + RowS(y), y, 13.0f, UiKit::Rgba(0.92f, 0.95f, 1.0f, 0.92f * a), TextAlignment::Left, CONTENT_W, false);
@@ -232,7 +258,8 @@ void DrawRulesPage(float time)
 constexpr float TAC_H = 118.0f;
 constexpr float TAC_GAP = 8.0f;
 constexpr float TAC_Y = 232.0f;
-const char* const TACTIC_LINES[3] = {"DROP A DECOY: IT TAKES BULLETS OF YOUR COLOR", "DASH WHERE YOU MOVE: INVINCIBLE WHILE DASHING", "HOLD TO CHARGE: A FULL CHARGE BREAKS AN OVERLOAD"};
+const char* const TACTIC_LINES[3] = {"DROP A DECOY: IT TAKES BULLETS OF YOUR COLOR", "DASH WHERE YOU MOVE: INVINCIBLE WHILE DASHING",
+                                     "HOLD TO CHARGE: A FULL CHARGE BREAKS AN OVERLOAD"};
 
 void DrawTacticRow(int slot, float time)
 {
@@ -246,7 +273,8 @@ void DrawTacticRow(int slot, float time)
     const std::string name = Loc::T(Mod::TACTICS[slot].name);
     const std::string line = Loc::T(TACTIC_LINES[slot]);
     GameMenuUi::DrawHeavyText(name, x + s + 18.0f, y + 19.0f, UiKit::FitFontPx(name, 16.0f, 170.0f, 10.0f), UiKit::Rgba(0.98f, 0.99f, 1.0f, a), TextAlignment::Left, 200.0f);
-    UiKit::Text(line, x + s + 200.0f, y + 19.0f, UiKit::FitFontPx(line, 13.0f, CONTENT_W - 214.0f, 9.0f), UiKit::Rgba(0.72f, 0.80f, 0.92f, 0.96f * a), TextAlignment::Left, CONTENT_W, false);
+    UiKit::Text(line, x + s + 200.0f, y + 19.0f, UiKit::FitFontPx(line, 13.0f, CONTENT_W - 214.0f, 9.0f), UiKit::Rgba(0.72f, 0.80f, 0.92f, 0.96f * a), TextAlignment::Left,
+                CONTENT_W, false);
     UiKit::SetOrigin(s, 0.0f);
     if (a > 0.6f) Mod::DrawModuleDemo(Mod::TACTIC_ID0 + slot, x + (CONTENT_W - 380.0f) * 0.5f, y + 32.0f, 380.0f, STRIP_H, static_cast<int>(time));
     UiKit::SetOrigin(0.0f, 0.0f);
@@ -255,9 +283,12 @@ void DrawTacticRow(int slot, float time)
 void DrawTacticsPage(float time)
 {
     const float a = GameMenuUi::Clamp01((static_cast<float>(g_PageT) - 2.0f) / 10.0f) * RowA(TAC_Y - 22.0f);
-    const std::string head = Loc::T("BOUGHT ONCE WITH SHARDS IN THE HANGAR, ONE PER RUN") + std::string("   ") + Loc::FmtText("USE IT WITH {0}", Label(GameSettings::Action::Tactic));
-    UiKit::Text(head, CONTENT_X + RowS(TAC_Y - 22.0f), TAC_Y - 20.0f, UiKit::FitFontPx(head, 13.0f, CONTENT_W, 9.0f), UiKit::Rgba(0.92f, 0.95f, 1.0f, 0.92f * a), TextAlignment::Left, CONTENT_W + 40.0f, false);
-    for (int i = 0; i < 3; ++i) DrawTacticRow(i, time);
+    const std::string head = Loc::T("BOUGHT ONCE WITH SHARDS IN THE HANGAR, ONE PER RUN") + std::string("   ")
+                             + Loc::FmtText("USE IT WITH {0}", Label(GameSettings::Action::Tactic));
+    UiKit::Text(head, CONTENT_X + RowS(TAC_Y - 22.0f), TAC_Y - 20.0f, UiKit::FitFontPx(head, 13.0f, CONTENT_W, 9.0f), UiKit::Rgba(0.92f, 0.95f, 1.0f, 0.92f * a),
+                TextAlignment::Left, CONTENT_W + 40.0f, false);
+    for (int i = 0; i < 3; ++i)
+        DrawTacticRow(i, time);
 }
 }
 
@@ -286,10 +317,14 @@ void HowToScene::Update()
 
     const bool training = g_Page == PAGE_TRAINING;
     // the pages: LEFT / RIGHT (not in the training: the ship is flown with them), TAB, Q / E, the shoulder buttons of the pad, a click on a tab
-    if (!training && (GameInput::IsTriggered(VK_LEFT) || GameInput::IsTriggered('A'))) setPage(g_Page - 1);
-    else if (!training && (GameInput::IsTriggered(VK_RIGHT) || GameInput::IsTriggered('D'))) setPage(g_Page + 1);
-    if (GameInput::IsTriggered(VK_TAB) || GameInput::IsTriggered('E')) setPage(g_Page + 1);
-    else if (GameInput::IsTriggered('Q')) setPage(g_Page - 1);
+    if (!training && (GameInput::IsTriggered(VK_LEFT) || GameInput::IsTriggered('A')))
+        setPage(g_Page - 1);
+    else if (!training && (GameInput::IsTriggered(VK_RIGHT) || GameInput::IsTriggered('D')))
+        setPage(g_Page + 1);
+    if (GameInput::IsTriggered(VK_TAB) || GameInput::IsTriggered('E'))
+        setPage(g_Page + 1);
+    else if (GameInput::IsTriggered('Q'))
+        setPage(g_Page - 1);
 
     if (training) HowToTraining::Update();
 
@@ -325,4 +360,3 @@ void HowToScene::Draw()
     const float capW = UiKit::KeyCap(training ? "TAB" : "ARROWS", hx, 674.0f, 24.0f, UiKit::Rgba(0.85f, 0.92f, 1.0f, 0.85f * footA));
     UiKit::Text(Loc::T("SWITCH"), hx + capW + 10.0f, 686.0f, 13.0f, UiKit::Rgba(0.97f, 0.98f, 1.0f, footA), TextAlignment::Left, 200.0f, false);
 }
-

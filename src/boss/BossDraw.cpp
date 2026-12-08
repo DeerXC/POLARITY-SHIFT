@@ -71,12 +71,9 @@ bool BerserkArt()
 
 // cracks of the citadel (phase 1), u / v on the hull texture; the lower half mirrors the upper half
 constexpr int CRACK_COUNT = 6;
-constexpr float CRACKS[CRACK_COUNT][4][2] = {{{0.48f, 0.49f}, {0.51f, 0.45f}, {0.50f, 0.42f}, {0.54f, 0.38f}},
-                                             {{0.62f, 0.49f}, {0.60f, 0.44f}, {0.64f, 0.41f}, {0.62f, 0.37f}},
-                                             {{0.72f, 0.49f}, {0.70f, 0.45f}, {0.73f, 0.42f}, {0.71f, 0.39f}},
-                                             {{0.48f, 0.51f}, {0.51f, 0.55f}, {0.50f, 0.58f}, {0.54f, 0.62f}},
-                                             {{0.62f, 0.51f}, {0.60f, 0.56f}, {0.64f, 0.59f}, {0.62f, 0.63f}},
-                                             {{0.72f, 0.51f}, {0.70f, 0.55f}, {0.73f, 0.58f}, {0.71f, 0.61f}}};
+constexpr float CRACKS[CRACK_COUNT][4][2] = {{{0.48f, 0.49f}, {0.51f, 0.45f}, {0.50f, 0.42f}, {0.54f, 0.38f}}, {{0.62f, 0.49f}, {0.60f, 0.44f}, {0.64f, 0.41f}, {0.62f, 0.37f}},
+                                             {{0.72f, 0.49f}, {0.70f, 0.45f}, {0.73f, 0.42f}, {0.71f, 0.39f}}, {{0.48f, 0.51f}, {0.51f, 0.55f}, {0.50f, 0.58f}, {0.54f, 0.62f}},
+                                             {{0.62f, 0.51f}, {0.60f, 0.56f}, {0.64f, 0.59f}, {0.62f, 0.63f}}, {{0.72f, 0.51f}, {0.70f, 0.55f}, {0.73f, 0.58f}, {0.71f, 0.61f}}};
 
 float Time()
 {
@@ -108,8 +105,7 @@ void Hexagon(float x, float y, float radius, float rotation, float th, float r, 
     {
         const float a0 = rotation + TWO_PI * static_cast<float>(i) / 6.0f;
         const float a1 = rotation + TWO_PI * static_cast<float>(i + 1) / 6.0f;
-        GameVfx::DrawBar(x + std::cos(a0) * radius, y + std::sin(a0) * radius / ASPECT, x + std::cos(a1) * radius,
-                         y + std::sin(a1) * radius / ASPECT, th, r, g, b, a);
+        GameVfx::DrawBar(x + std::cos(a0) * radius, y + std::sin(a0) * radius / ASPECT, x + std::cos(a1) * radius, y + std::sin(a1) * radius / ASPECT, th, r, g, b, a);
     }
 }
 
@@ -155,8 +151,7 @@ void ChargeGlow(float x, float y, float p, float scale, bool dual, Polarity pol)
         for (int i = 0; i < 12; ++i)
         {
             const float a0 = TWO_PI * static_cast<float>(i) / 12.0f - Time() * 0.03f, a1 = a0 + TWO_PI / 12.0f * 0.6f;
-            GameVfx::DrawBar(x + std::cos(a0) * rad, y + std::sin(a0) * rad / ASPECT, x + std::cos(a1) * rad, y + std::sin(a1) * rad / ASPECT,
-                             0.0035f, r, g, b, 0.15f + 0.70f * p);
+            GameVfx::DrawBar(x + std::cos(a0) * rad, y + std::sin(a0) * rad / ASPECT, x + std::cos(a1) * rad, y + std::sin(a1) * rad / ASPECT, 0.0035f, r, g, b, 0.15f + 0.70f * p);
         }
     }
     for (int i = 0; i < 6; ++i)
@@ -164,8 +159,8 @@ void ChargeGlow(float x, float y, float p, float scale, bool dual, Polarity pol)
         const float a = TWO_PI * static_cast<float>(i) / 6.0f + Time() * 0.06f;
         const float d = (0.16f * (1.0f - p) + 0.020f) * scale;
         const float l = 0.030f * scale;
-        GameVfx::DrawBar(x + std::cos(a) * (d + l), y + std::sin(a) * (d + l) / ASPECT, x + std::cos(a) * d, y + std::sin(a) * d / ASPECT, 0.0030f,
-                         1.0f, 1.0f, 1.0f, 0.15f + 0.75f * p);
+        GameVfx::DrawBar(x + std::cos(a) * (d + l), y + std::sin(a) * (d + l) / ASPECT, x + std::cos(a) * d, y + std::sin(a) * d / ASPECT, 0.0030f, 1.0f, 1.0f, 1.0f,
+                         0.15f + 0.75f * p);
     }
     GameVfx::DrawDiamond(x, y, (0.008f + 0.012f * p) * scale, Time() * 0.08f, 1.0f, 1.0f, 1.0f, 0.4f + 0.6f * p);
 }
@@ -199,8 +194,8 @@ void DrawShocks()
         {
             if (i % 5 == 4) continue;
             const float a0 = TWO_PI * static_cast<float>(i) / 20.0f + s.size * 7.0f, a1 = a0 + TWO_PI / 20.0f * 0.80f;
-            GameVfx::DrawBar(s.x + std::cos(a0) * rad, s.y + std::sin(a0) * rad / ASPECT, s.x + std::cos(a1) * rad, s.y + std::sin(a1) * rad / ASPECT,
-                             0.010f * life + 0.002f, s.r, s.g, s.b, life * 0.90f);
+            GameVfx::DrawBar(s.x + std::cos(a0) * rad, s.y + std::sin(a0) * rad / ASPECT, s.x + std::cos(a1) * rad, s.y + std::sin(a1) * rad / ASPECT, 0.010f * life + 0.002f, s.r,
+                             s.g, s.b, life * 0.90f);
         }
         Ring(s.x, s.y, s.size * (0.08f + 0.62f * eased), 1.0f, 1.0f, 1.0f, life * life * 0.40f);
         if (progress < 0.20f)
@@ -779,8 +774,8 @@ void DrawDroneLaser()
             constexpr float DASH = 0.06f;
             const float run = std::fmod(static_cast<float>(g_Laser.t) * 0.004f, DASH);
             for (float d = run; d < len; d += DASH)
-                GameVfx::DrawBar(g_Laser.x0 + c * d, g_Laser.y0 + s * d / ASPECT, g_Laser.x0 + c * (d + DASH * 0.55f), g_Laser.y0 + s * (d + DASH * 0.55f) / ASPECT,
-                                 0.0025f, 1.0f, 1.0f, 1.0f, a);
+                GameVfx::DrawBar(g_Laser.x0 + c * d, g_Laser.y0 + s * d / ASPECT, g_Laser.x0 + c * (d + DASH * 0.55f), g_Laser.y0 + s * (d + DASH * 0.55f) / ASPECT, 0.0025f, 1.0f,
+                                 1.0f, 1.0f, a);
         }
         BeamFx::DrawChargeUp(g_Laser.x0, g_Laser.y0, 0.16f, progress, Time(), BeamFx::WhitePalette(), 3); // (the light is drawn into the drone)
         return;
@@ -813,21 +808,16 @@ void DrawBodyOverlays(int tex)
     {
         const bool venting = (g_Vent > 0);
         if (g_BodyFlash > 0)
-            Renderer2D_DrawTextureEx(tex, g_X, g_Y, VIS_W, VIS_H, 0.0f, 1.0f, 0.93f, 0.82f,
-                                     Clamp01(static_cast<float>(g_BodyFlash) / 4.0f) * 0.55f, 0.0f, 0.0f, 1.0f, 1.0f);
-        if (venting)
-            Renderer2D_DrawTextureEx(tex, g_X, g_Y, VIS_W, VIS_H, 0.0f, 1.0f, 0.62f, 0.16f, 0.16f + 0.12f * Pulse(0.35f), 0.0f,
-                                     0.0f, 1.0f, 1.0f);
+            Renderer2D_DrawTextureEx(tex, g_X, g_Y, VIS_W, VIS_H, 0.0f, 1.0f, 0.93f, 0.82f, Clamp01(static_cast<float>(g_BodyFlash) / 4.0f) * 0.55f, 0.0f, 0.0f, 1.0f, 1.0f);
+        if (venting) Renderer2D_DrawTextureEx(tex, g_X, g_Y, VIS_W, VIS_H, 0.0f, 1.0f, 0.62f, 0.16f, 0.16f + 0.12f * Pulse(0.35f), 0.0f, 0.0f, 1.0f, 1.0f);
     }
     else if (g_Phase == 2 && g_BodyFlash > 0)
     {
-        Renderer2D_DrawTextureEx(tex, g_X, g_Y, VIS_W, VIS_H, 0.0f, 1.0f, 0.93f, 0.82f,
-                                 Clamp01(static_cast<float>(g_BodyFlash) / 4.0f) * 0.45f, 0.0f, 0.0f, 1.0f, 1.0f);
+        Renderer2D_DrawTextureEx(tex, g_X, g_Y, VIS_W, VIS_H, 0.0f, 1.0f, 0.93f, 0.82f, Clamp01(static_cast<float>(g_BodyFlash) / 4.0f) * 0.45f, 0.0f, 0.0f, 1.0f, 1.0f);
     }
     else if (g_Phase == 3 && g_CoreFlash > 0)
     {
-        Renderer2D_DrawTextureEx(tex, g_X, g_Y, VIS_W, VIS_H, 0.0f, 1.0f, 0.93f, 0.82f,
-                                 Clamp01(static_cast<float>(g_CoreFlash) / 4.0f) * 0.40f, 0.0f, 0.0f, 1.0f, 1.0f);
+        Renderer2D_DrawTextureEx(tex, g_X, g_Y, VIS_W, VIS_H, 0.0f, 1.0f, 0.93f, 0.82f, Clamp01(static_cast<float>(g_CoreFlash) / 4.0f) * 0.40f, 0.0f, 0.0f, 1.0f, 1.0f);
     }
     Renderer2D_SetBlendMode(prev);
 }
@@ -853,8 +843,7 @@ void DrawPods()
         const float tr = i == 1 ? 0.70f : 1.0f, tg = i == 1 ? 0.78f : 1.0f, tb = 1.0f; // (drone 1: the blue art, washed out)
         const float cx = s.x + POD_CX;
         const float cy = s.y + bob;
-        Renderer2D_DrawTextureEx(tex, cx + 0.012f, cy - 0.022f, POD_W, POD_H, 0.0f, 0.0f, 0.0f, 0.0f, 0.55f * alpha, 0.0f, 0.0f,
-                                 1.0f, 1.0f); // hard shadow
+        Renderer2D_DrawTextureEx(tex, cx + 0.012f, cy - 0.022f, POD_W, POD_H, 0.0f, 0.0f, 0.0f, 0.0f, 0.55f * alpha, 0.0f, 0.0f, 1.0f, 1.0f); // hard shadow
         Renderer2D_DrawTextureEx(tex, cx, cy, POD_W, POD_H, 0.0f, shade * tr, shade * tg, shade * tb, alpha, 0.0f, 0.0f, 1.0f, 1.0f);
         if (i == 1 && s.alive) // a white sheen over the pale drone
         {
@@ -898,8 +887,10 @@ void DrawHullExtras()
         {
             float sx, sy, r, g, b;
             TurretPoint(i, sx, sy);
-            if (i == 0) Colour(g_Ship[0].polarity, r, g, b);
-            else r = 0.85f, g = 0.92f, b = 1.0f; // (drone 1 fires the white bullets)
+            if (i == 0)
+                Colour(g_Ship[0].polarity, r, g, b);
+            else
+                r = 0.85f, g = 0.92f, b = 1.0f; // (drone 1 fires the white bullets)
             const float on = g_Ship[i].alive ? 1.0f : 0.0f;
             Glow(sx, sy, 0.07f, r, g, b, (0.10f + 0.35f * on) * (0.80f + 0.20f * Pulse(0.15f, static_cast<float>(i) * 2.0f)));
             if (on > 0.0f) Glow(sx, sy, 0.025f, 1.0f, 1.0f, 1.0f, 0.55f);
@@ -939,8 +930,8 @@ void DrawHullExtras()
             const float a = 1.5707963f - 6.2831853f * static_cast<float>(k) / TICKS; // clockwise from the top
             const bool lit = open && static_cast<float>(k) < left * TICKS;
             const float r0 = rad * 1.00f, r1 = rad * 1.18f;
-            Line(x + std::cos(a) * r0, y + std::sin(a) * r0 / ASPECT, x + std::cos(a) * r1, y + std::sin(a) * r1 / ASPECT, 0.0045f,
-                 1.0f, lit ? 0.90f : 0.55f, lit ? 0.70f : 0.30f, lit ? 0.95f : 0.22f * cs);
+            Line(x + std::cos(a) * r0, y + std::sin(a) * r0 / ASPECT, x + std::cos(a) * r1, y + std::sin(a) * r1 / ASPECT, 0.0045f, 1.0f, lit ? 0.90f : 0.55f, lit ? 0.70f : 0.30f,
+                 lit ? 0.95f : 0.22f * cs);
         }
     }
     if (g_Vent > 0)
@@ -968,8 +959,7 @@ void DrawDefeatedHull()
         Renderer2D_DrawTextureEx(tex, g_X, g_Y, VIS_W, VIS_H, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f);
         const Renderer2DBlendMode prev = Renderer2D_GetBlendMode();
         Renderer2D_SetBlendMode(Renderer2DBlendMode::Additive);
-        Renderer2D_DrawTextureEx(tex, g_X, g_Y, VIS_W, VIS_H, 0.0f, 1.0f, 0.75f, 0.45f, 0.18f + 0.18f * Pulse(0.9f), 0.0f, 0.0f,
-                                 1.0f, 1.0f);
+        Renderer2D_DrawTextureEx(tex, g_X, g_Y, VIS_W, VIS_H, 0.0f, 1.0f, 0.75f, 0.45f, 0.18f + 0.18f * Pulse(0.9f), 0.0f, 0.0f, 1.0f, 1.0f);
         Renderer2D_SetBlendMode(prev);
     }
     Glow(WeakX(), g_Y, 0.40f + 0.10f * Pulse(0.7f), 1.0f, 0.80f, 0.40f, 0.35f);
@@ -1033,8 +1023,7 @@ void DrawHullPhases()
     if (tex >= 0)
     {
         // hard drop shadow: the same hull in black, shifted down and to the right
-        Renderer2D_DrawTextureEx(tex, g_X + 0.016f, g_Y - 0.030f, VIS_W, VIS_H, 0.0f, 0.0f, 0.0f, 0.0f, 0.55f, 0.0f, 0.0f, 1.0f,
-                                 1.0f);
+        Renderer2D_DrawTextureEx(tex, g_X + 0.016f, g_Y - 0.030f, VIS_W, VIS_H, 0.0f, 0.0f, 0.0f, 0.0f, 0.55f, 0.0f, 0.0f, 1.0f, 1.0f);
         DrawRail(); // (under the hull: it slides out of the pod)
         Renderer2D_DrawTextureEx(tex, g_X, g_Y, VIS_W, VIS_H, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f);
     }
@@ -1073,7 +1062,8 @@ void DrawScreenFlash()
     if (g_FlashAlpha <= 0.0f) return;
     const Renderer2DBlendMode prev = Renderer2D_GetBlendMode();
     Renderer2D_SetBlendMode(Renderer2DBlendMode::Additive);
-    Renderer2D_DrawQuad(-1.0f, 1.0f, 1.0f, -1.0f, 1.0f, 1.0f, 1.0f, g_FlashAlpha * 0.55f * static_cast<float>(GameSettings::Get().flashPercent) / 100.0f); // (settings: FLASHES)
+    // (settings: FLASHES)
+    Renderer2D_DrawQuad(-1.0f, 1.0f, 1.0f, -1.0f, 1.0f, 1.0f, 1.0f, g_FlashAlpha * 0.55f * static_cast<float>(GameSettings::Get().flashPercent) / 100.0f);
     Renderer2D_SetBlendMode(prev);
 }
 }

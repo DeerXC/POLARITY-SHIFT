@@ -7,9 +7,8 @@
 namespace
 {
 // One texture per GameVfx::Sprite, in the order of the enum.
-constexpr AssetManager::Tex SPRITE_TEXTURES[] = {
-    AssetManager::Tex::FxGlow, AssetManager::Tex::FxRing, AssetManager::Tex::FxSpark, AssetManager::Tex::FxFlame,
-    AssetManager::Tex::FxBeam, AssetManager::Tex::FxFlow, AssetManager::Tex::FxShard};
+constexpr AssetManager::Tex SPRITE_TEXTURES[] = {AssetManager::Tex::FxGlow, AssetManager::Tex::FxRing, AssetManager::Tex::FxSpark, AssetManager::Tex::FxFlame,
+                                                 AssetManager::Tex::FxBeam, AssetManager::Tex::FxFlow, AssetManager::Tex::FxShard};
 
 int GetTexture(GameVfx::Sprite sprite)
 {
@@ -38,8 +37,7 @@ struct Heading
 
 void Kite(const Heading& h, float tip, float back, float half, float r, float g, float b, float a)
 {
-    const Renderer2DVertex v[4] = {h.At(tip, 0.0f, r, g, b, a), h.At(0.0f, -half, r, g, b, a), h.At(-back, 0.0f, r, g, b, a),
-                                   h.At(0.0f, half, r, g, b, a)};
+    const Renderer2DVertex v[4] = {h.At(tip, 0.0f, r, g, b, a), h.At(0.0f, -half, r, g, b, a), h.At(-back, 0.0f, r, g, b, a), h.At(0.0f, half, r, g, b, a)};
     Renderer2D_DrawPolygon(v, 4);
 }
 
@@ -56,8 +54,8 @@ void Octagon(const Heading& h, float radius, float r, float g, float b, float a)
 
 void Tail(const Heading& h, float from, float length, float half, float r, float g, float b, float a)
 {
-    const Renderer2DVertex v[4] = {h.At(from, half, r, g, b, a), h.At(from, -half, r, g, b, a),
-                                   h.At(from - length, -half * 0.25f, r, g, b, 0.0f), h.At(from - length, half * 0.25f, r, g, b, 0.0f)};
+    const Renderer2DVertex v[4] = {h.At(from, half, r, g, b, a), h.At(from, -half, r, g, b, a), h.At(from - length, -half * 0.25f, r, g, b, 0.0f),
+                                   h.At(from - length, half * 0.25f, r, g, b, 0.0f)};
     Renderer2D_DrawPolygon(v, 4);
 }
 }
@@ -78,8 +76,7 @@ void GameVfx::DrawRound(Sprite sprite, float x, float y, float size, float r, fl
     Draw(sprite, x, y, size, size / ASPECT, 0.0f, r, g, b, a);
 }
 
-void GameVfx::DrawAlpha(Sprite sprite, float x, float y, float width, float height, float angle, float r, float g, float b,
-                        float a)
+void GameVfx::DrawAlpha(Sprite sprite, float x, float y, float width, float height, float angle, float r, float g, float b, float a)
 {
     if (a <= 0.001f || width <= 0.0f || height <= 0.0f) return;
     const int texture = GetTexture(sprite);
@@ -139,8 +136,7 @@ void GameVfx::DrawDiamond(float x, float y, float radius, float angle, float r, 
     Renderer2D_SetBlendMode(previous);
 }
 
-void GameVfx::DrawStrip(Sprite sprite, float left, float top, float right, float bottom, float u0, float u1, float r, float g,
-                        float b, float a)
+void GameVfx::DrawStrip(Sprite sprite, float left, float top, float right, float bottom, float u0, float u1, float r, float g, float b, float a)
 {
     if (a <= 0.001f || right <= left) return;
     const int texture = GetTexture(sprite);
@@ -178,14 +174,16 @@ void GameVfx::DrawEnemyBullet(float x, float y, float angle, bool isRed, bool is
     float r, g, b;
     GetPolarityColor(isRed, r, g, b);
     const float br = r + (1.0f - r) * 0.22f, bg = g + (1.0f - g) * 0.22f, bb = b + (1.0f - b) * 0.22f; // the body: the colour, a little lighter
-    const float rimA = 0.38f;                                                                             // a faint dark edge (readable on fire)
+    const float rimA = 0.38f;                                                                          // a faint dark edge (readable on fire)
 
     const bool mine = sizeScale > 1.5f;
     float k = sizeScale;
     if (!mine)
     {
-        if (style == BulletBoss) k *= 1.25f;
-        else if (isHoming) k *= 0.85f;
+        if (style == BulletBoss)
+            k *= 1.25f;
+        else if (isHoming)
+            k *= 0.85f;
     }
 
     // glow and streak (under the body)
@@ -303,8 +301,3 @@ float GameVfx::Hash(int seed)
     x ^= x >> 16;
     return static_cast<float>(x & 0xffffu) / 65535.0f;
 }
-
-
-
-
-

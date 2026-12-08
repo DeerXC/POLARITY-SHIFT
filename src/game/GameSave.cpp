@@ -149,8 +149,8 @@ void SaveHistory()
     file << HISTORY_VERSION << '\n';
     for (const RunRecord& r : g_Runs)
     {
-        file << r.time << '\t' << r.result << '\t' << r.wave << '\t' << r.bossPhase << '\t' << r.mode << '\t' << r.score << '\t'
-             << r.maxCombo << '\t' << r.seconds << '\t' << r.absorbs << '\t' << r.hits << '\t' << r.shards << '\t' << r.modules << '\n';
+        file << r.time << '\t' << r.result << '\t' << r.wave << '\t' << r.bossPhase << '\t' << r.mode << '\t' << r.score << '\t' << r.maxCombo << '\t' << r.seconds << '\t'
+             << r.absorbs << '\t' << r.hits << '\t' << r.shards << '\t' << r.modules << '\n';
     }
 }
 
@@ -293,8 +293,7 @@ void GameSave::Load()
 
     else if (loadedVersion == 2)
     {
-        inputFile >> loadedData.highScore >> loadedData.maxCombo >> loadedData.playCount >> loadedData.clearCount
-            >> loadedData.bgmVolumePercent >> loadedData.seVolumePercent;
+        inputFile >> loadedData.highScore >> loadedData.maxCombo >> loadedData.playCount >> loadedData.clearCount >> loadedData.bgmVolumePercent >> loadedData.seVolumePercent;
 
         if (inputFile.fail())
         {
@@ -308,8 +307,8 @@ void GameSave::Load()
 
     else if (loadedVersion >= 3 && loadedVersion <= 8)
     {
-        inputFile >> loadedData.highScore >> loadedData.maxCombo >> loadedData.playCount >> loadedData.clearCount
-            >> loadedData.bgmVolumePercent >> loadedData.seVolumePercent >> loadedData.displayMode >> loadedData.resolutionIndex;
+        inputFile >> loadedData.highScore >> loadedData.maxCombo >> loadedData.playCount >> loadedData.clearCount >> loadedData.bgmVolumePercent >> loadedData.seVolumePercent
+            >> loadedData.displayMode >> loadedData.resolutionIndex;
 
         if (inputFile.fail())
         {
@@ -341,7 +340,8 @@ void GameSave::Load()
             GameSettings::Values v = GameSettings::Get();
             int vsync = 1, steer = 1;
             inputFile >> vsync >> v.fpsCap >> v.shakePercent >> v.flashPercent >> steer;
-            for (int i = 0; i < GameSettings::ACTION_COUNT; ++i) inputFile >> v.keys[i];
+            for (int i = 0; i < GameSettings::ACTION_COUNT; ++i)
+                inputFile >> v.keys[i];
             if (!inputFile.fail())
             {
                 v.vsync = vsync != 0;
@@ -349,13 +349,15 @@ void GameSave::Load()
                 v.shakePercent = v.shakePercent < 0 ? 0 : (v.shakePercent > 100 ? 100 : v.shakePercent);
                 v.flashPercent = v.flashPercent < 0 ? 0 : (v.flashPercent > 100 ? 100 : v.flashPercent);
                 bool capOk = false;
-                for (int cap : GameSettings::FPS_CAPS) capOk = capOk || cap == v.fpsCap;
+                for (int cap : GameSettings::FPS_CAPS)
+                    capOk = capOk || cap == v.fpsCap;
                 if (!capOk) v.fpsCap = 0;
                 bool keysOk = true;
                 for (int i = 0; i < GameSettings::ACTION_COUNT; ++i)
                 {
                     keysOk = keysOk && GameSettings::IsBindable(v.keys[i]);
-                    for (int j = 0; j < i; ++j) keysOk = keysOk && v.keys[i] != v.keys[j];
+                    for (int j = 0; j < i; ++j)
+                        keysOk = keysOk && v.keys[i] != v.keys[j];
                 }
                 GameSettings::Edit() = v;
                 if (!keysOk) GameSettings::ResetKeys(); // (a damaged file never leaves the ship without a key)
@@ -367,8 +369,10 @@ void GameSave::Load()
             // version 7: the mouse buttons and the gamepad buttons of the four button actions, the vibration, the dead zone of the stick, the extra pad buttons
             GameSettings::Values v = GameSettings::Get();
             int extra = 1;
-            for (int i = 0; i < GameSettings::BUTTON_ACTION_COUNT; ++i) inputFile >> v.mouseButtons[i];
-            for (int i = 0; i < GameSettings::BUTTON_ACTION_COUNT; ++i) inputFile >> v.padButtons[i];
+            for (int i = 0; i < GameSettings::BUTTON_ACTION_COUNT; ++i)
+                inputFile >> v.mouseButtons[i];
+            for (int i = 0; i < GameSettings::BUTTON_ACTION_COUNT; ++i)
+                inputFile >> v.padButtons[i];
             inputFile >> v.vibrationPercent >> v.deadZonePercent >> extra;
             if (!inputFile.fail())
             {
@@ -453,9 +457,12 @@ void GameSave::Save()
     {
         const GameSettings::Values& v = GameSettings::Get();
         outputFile << (v.vsync ? 1 : 0) << '\n' << v.fpsCap << '\n' << v.shakePercent << '\n' << v.flashPercent << '\n' << (v.mouseSteering ? 1 : 0) << '\n';
-        for (int i = 0; i < GameSettings::ACTION_COUNT; ++i) outputFile << v.keys[i] << '\n';
-        for (int i = 0; i < GameSettings::BUTTON_ACTION_COUNT; ++i) outputFile << v.mouseButtons[i] << '\n';
-        for (int i = 0; i < GameSettings::BUTTON_ACTION_COUNT; ++i) outputFile << v.padButtons[i] << '\n';
+        for (int i = 0; i < GameSettings::ACTION_COUNT; ++i)
+            outputFile << v.keys[i] << '\n';
+        for (int i = 0; i < GameSettings::BUTTON_ACTION_COUNT; ++i)
+            outputFile << v.mouseButtons[i] << '\n';
+        for (int i = 0; i < GameSettings::BUTTON_ACTION_COUNT; ++i)
+            outputFile << v.padButtons[i] << '\n';
         outputFile << v.vibrationPercent << '\n' << v.deadZonePercent << '\n' << (v.padExtraButtons ? 1 : 0) << '\n';
         outputFile << v.masterPercent << '\n' << v.cuePercent << '\n' << (v.heartbeat ? 1 : 0) << '\n' << (v.muteInBackground ? 1 : 0) << '\n';
     }
@@ -555,9 +562,3 @@ const GameRecordData& GameSave::GetRecordData()
 {
     return g_RecordData;
 }
-
-
-
-
-
-

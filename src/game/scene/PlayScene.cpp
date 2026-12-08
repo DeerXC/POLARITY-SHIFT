@@ -188,7 +188,9 @@ bool g_CutWarn = false, g_CutClear = false;
 void UpdateCutIns()
 {
     const bool warn = GameBoss::IsWarning();
-    if (warn && !g_CutWarn) CutIn::Trigger(CutIn::Kind::Warning, Loc::T("ARBITER"), Loc::T("HIGH ENERGY SIGNATURE DETECTED"), CutIn::AccentRed); // (the name of the boss; the card writes WARNING itself)
+    if (warn && !g_CutWarn)
+        CutIn::Trigger(CutIn::Kind::Warning, Loc::T("ARBITER"), Loc::T("HIGH ENERGY SIGNATURE DETECTED"),
+                       CutIn::AccentRed); // (the name of the boss; the card writes WARNING itself)
     g_CutWarn = warn;
     // (no card when a wave starts: it covered the field. The wave number is in the HUD at the top.)
     const bool clear = GameWave::IsWaveCleared() && !warn;
@@ -409,8 +411,7 @@ void PlayScene::Update()
     GameBoss::Update(GameState::player);
 
     // ---- test switch (config.ini boss_phase=2|3): push the boss to that phase ----
-    if (DebugOptions::BossPhase() > 1 && GameBoss::IsBattleStarted() && !GameBoss::IsTransitioning()
-        && GameBoss::GetPhase() < DebugOptions::BossPhase())
+    if (DebugOptions::BossPhase() > 1 && GameBoss::IsBattleStarted() && !GameBoss::IsTransitioning() && GameBoss::GetPhase() < DebugOptions::BossPhase())
     {
         GameBoss::TakeDamage(9999);
     }
@@ -614,7 +615,6 @@ void PlayScene::DrawWorld()
 
     Mod::DrawWorld();
 
-
     GameEnemy::DrawBullets(GameState::enemyBullets, GameState::ENEMY_BULLET_MAX);
 
     // the ship is drawn last: bullets pass behind it, so it never gets lost in a dense pattern
@@ -648,12 +648,3 @@ void PlayScene::Reset()
     g_LastBossPhase = 1;
     g_BossDefeatShakePlayed = false;
 }
-
-
-
-
-
-
-
-
-

@@ -45,7 +45,8 @@ static bool ToPhase(int phase, Player& player)
 {
     GameBoss::Initialize();
     GameBoss::Start();
-    for (int i = 0; i < 3000 && !(GameBoss::IsBattleStarted() && !GameBoss::IsTransitioning()); ++i) GameBoss::Update(player);
+    for (int i = 0; i < 3000 && !(GameBoss::IsBattleStarted() && !GameBoss::IsTransitioning()); ++i)
+        GameBoss::Update(player);
     for (int k = 0; k < 4 && GameBoss::GetPhase() < phase; ++k)
     {
         if (GameBoss::GetPhase() == 2)
@@ -57,7 +58,8 @@ static bool ToPhase(int phase, Player& player)
         {
             GameBoss::TakeDamage(9999);
         }
-        for (int i = 0; i < 3000 && GameBoss::IsTransitioning(); ++i) GameBoss::Update(player);
+        for (int i = 0; i < 3000 && GameBoss::IsTransitioning(); ++i)
+            GameBoss::Update(player);
     }
     return GameBoss::GetPhase() == phase;
 }
@@ -97,7 +99,11 @@ static void TestPhase2Drones()
     std::printf("phase 2: the drones\n");
     std::srand(11);
     Player player = MakePlayer();
-    if (!ToPhase(2, player)) { Check(false, "reached phase 2"); return; }
+    if (!ToPhase(2, player))
+    {
+        Check(false, "reached phase 2");
+        return;
+    }
     Settle(player, 200);
     GameBoss::SimPod pods[2];
     GameBoss::GetPodsForSim(pods);
@@ -133,7 +139,8 @@ static void TestPhase2Drones()
                 }
             }
         }
-        for (int k = 0; k < n; ++k) prev[k] = bolts[k];
+        for (int k = 0; k < n; ++k)
+            prev[k] = bolts[k];
         prevN = n;
     }
     std::printf("  (in 20 s: red %d, blue %d from drone 0; white %d from drone 1; laser on %d frames)\n", red, blue, white, laser);
@@ -158,7 +165,11 @@ static void TestHull()
     std::printf("phase 2: the hull\n");
     std::srand(12);
     Player player = MakePlayer();
-    if (!ToPhase(2, player)) { Check(false, "reached phase 2"); return; }
+    if (!ToPhase(2, player))
+    {
+        Check(false, "reached phase 2");
+        return;
+    }
     Settle(player, 200);
     float hx = 0.0f, hy = 0.0f;
     const float before = GameBoss::GetHudInfo().segmentRate[1];
@@ -171,7 +182,8 @@ static void TestHull()
     std::printf("  (40 shots on the hull took %.3f of its bar)\n", drop);
     Check(drop > 0.05f, "shots on the hull take its bar down while the drones are up");
     GameBoss::TakeDamage(9999);
-    for (int i = 0; i < 3000 && GameBoss::IsTransitioning(); ++i) GameBoss::Update(player);
+    for (int i = 0; i < 3000 && GameBoss::IsTransitioning(); ++i)
+        GameBoss::Update(player);
     Check(GameBoss::GetPhase() == 3, "the empty bar of the hull starts phase 3");
     Settle(player, 60);
     GameBoss::SimPod pods[2];
@@ -184,7 +196,11 @@ static void TestShell()
     std::printf("phase 3: the shell of the core\n");
     std::srand(13);
     Player player = MakePlayer();
-    if (!ToPhase(3, player)) { Check(false, "reached phase 3"); return; }
+    if (!ToPhase(3, player))
+    {
+        Check(false, "reached phase 3");
+        return;
+    }
     // wait for a moment that is not an overload
     for (int i = 0; i < 600; ++i)
     {
@@ -197,7 +213,8 @@ static void TestShell()
     float cx = 0.0f, cy = 0.0f;
     GameBoss::GetHullForSim(cx, cy);
     const float before = GameBoss::GetHudInfo().segmentRate[2];
-    for (int n = 0; n < 30; ++n) ShootAt(cx - 0.05f, cy);
+    for (int n = 0; n < 30; ++n)
+        ShootAt(cx - 0.05f, cy);
     Check(std::fabs(GameBoss::GetHudInfo().segmentRate[2] - before) < 0.0001f, "a shot on the closed shell does nothing");
     KillDrone(0);
     Check(!GameBoss::IsCoreExposedForSim() || GameBoss::GetHudInfo().overload, "one drone down: still closed");
@@ -217,7 +234,8 @@ static void TestShell()
     Check(GameBoss::IsCoreExposedForSim(), "both drones down: the shell opens");
     const float open0 = GameBoss::GetHudInfo().segmentRate[2];
     GameBoss::GetHullForSim(cx, cy);
-    for (int n = 0; n < 30; ++n) ShootAt(cx - 0.05f, cy);
+    for (int n = 0; n < 30; ++n)
+        ShootAt(cx - 0.05f, cy);
     Check(GameBoss::GetHudInfo().segmentRate[2] < open0 - 0.02f, "... and the core can be hurt");
     const int respawn0 = GameBoss::GetDroneRespawnForSim(0), respawn1 = GameBoss::GetDroneRespawnForSim(1);
     std::printf("  (the drones are back in %d / %d frames)\n", respawn0, respawn1);
@@ -251,7 +269,8 @@ static void TestShell()
     KillDrone(0);
     KillDrone(1);
     GameBoss::GetHullForSim(cx, cy);
-    for (int n = 0; n < 400 && GameBoss::GetHudInfo().segmentRate[2] > 0.22f; ++n) ShootAt(cx - 0.05f, cy);
+    for (int n = 0; n < 400 && GameBoss::GetHudInfo().segmentRate[2] > 0.22f; ++n)
+        ShootAt(cx - 0.05f, cy);
     Settle(player, 5);
     GameBoss::SimPod pods[2];
     GameBoss::GetPodsForSim(pods);

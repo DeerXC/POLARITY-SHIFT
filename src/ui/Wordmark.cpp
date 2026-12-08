@@ -10,8 +10,8 @@ namespace
 {
 #include "ui/WordmarkGlyphs.h"
 
-constexpr float LEAN = 0.16f;  // the top of a letter is pushed to the right by LEAN x the cap height
-constexpr float GAP = 0.085f;  // between two letters (in cap heights)
+constexpr float LEAN = 0.16f; // the top of a letter is pushed to the right by LEAN x the cap height
+constexpr float GAP = 0.085f; // between two letters (in cap heights)
 constexpr float SPACE = 0.42f;
 
 const Glyph* Find(char c)
@@ -55,7 +55,8 @@ void Wordmark::DrawEmblem(float cx, float cy, float r, float alpha, bool framed)
     auto poly = [&](const float (*pts)[2], int n, UiKit::Color c)
     {
         Renderer2DVertex v[4];
-        for (int i = 0; i < n; ++i) v[i] = Renderer2DVertex{UiKit::NX(cx + pts[i][0] * r), UiKit::NY(cy + pts[i][1] * r), c.r, c.g, c.b, c.a};
+        for (int i = 0; i < n; ++i)
+            v[i] = Renderer2DVertex{UiKit::NX(cx + pts[i][0] * r), UiKit::NY(cy + pts[i][1] * r), c.r, c.g, c.b, c.a};
         Renderer2D_DrawPolygon(v, n);
     };
     if (framed)
@@ -202,11 +203,10 @@ void Wordmark::DrawBadge(float xRight, float yBottom, float unit, float alpha)
     const float w2 = WordWidth("SHIFT", unit * 0.78f);
     const float w1 = WordWidth("POLARITY", unit);
     const float gap = unit * 0.45f;
-    const float emblemR = unit * 0.66f;                      // the whole emblem (with its frame) stands in front of the words
+    const float emblemR = unit * 0.66f; // the whole emblem (with its frame) stands in front of the words
     const float x0 = xRight - (w1 + gap + w2 + unit * 0.4f);
     const float y0 = yBottom - unit;
     DrawEmblem(x0 - emblemR - unit * 0.55f, y0 + unit * 0.5f, emblemR, alpha, true);
     DrawWord("POLARITY", x0, y0, unit, white, red, unit * 0.07f, alpha, false);
     DrawWord("SHIFT", x0 + w1 + gap, y0 + unit * 0.22f, unit * 0.78f, white, blue, unit * 0.06f, alpha, false);
 }
-

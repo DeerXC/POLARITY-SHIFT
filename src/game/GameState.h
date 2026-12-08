@@ -16,7 +16,7 @@ constexpr int COMBO_RANK_EFFECT_DURATION = 42;
 constexpr int BOSS_PHASE_CHANGE_DURATION = 75;
 
 constexpr int MAX_ENERGY = Balance::ENERGY_MAX;
-constexpr float ENERGY_PER_ABSORB = Balance::ABSORB_ENERGY;           // before the chain and the modules
+constexpr float ENERGY_PER_ABSORB = Balance::ABSORB_ENERGY; // before the chain and the modules
 constexpr float ENERGY_PER_ABSORB_BOSS = Balance::ABSORB_ENERGY_BOSS;
 constexpr int ENERGY_FLASH_DURATION = 12;
 

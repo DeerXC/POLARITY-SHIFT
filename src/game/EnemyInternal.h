@@ -19,7 +19,6 @@ inline constexpr int NEEDLE_LOCK_FRAMES = 12;
 inline constexpr float RIVAL_ORBIT_X = 0.10f; // the orbit of the half ring move: radii in normalized units
 inline constexpr float RIVAL_ORBIT_Y = 0.24f;
 
-
 struct MuzzleVisual
 {
     float x = 0.0f;
@@ -28,7 +27,6 @@ struct MuzzleVisual
     Polarity polarity = Polarity::Blue;
     int timer = 0;
 };
-
 
 // the rail of the elite sniper: shown (it does not move), then on for RAIL_FIRE steps. Kept here, not as a bullet: Combat asks GameEnemy::RailHits.
 struct Rail
@@ -49,4 +47,4 @@ void VisualColor(Polarity p, float& r, float& g, float& b);
 bool IsRivalPhaseTwo(const Enemy& enemy);
 int RivalTier(const Enemy& enemy);
 int RivalWarningFrames(EnemyAttackType type, int tier);
-}  // namespace EnemyInternal
+} // namespace EnemyInternal

@@ -26,7 +26,7 @@ using namespace EnemyInternal;
 
 namespace EnemyInternal
 {
-int g_VisualFrame = 0;  // the clock of the drawing (a step of the screen, not of the world)
+int g_VisualFrame = 0; // the clock of the drawing (a step of the screen, not of the world)
 }
 
 namespace
@@ -74,8 +74,7 @@ void DrawMuzzleVisuals()
         {
             const float a = v.angle + 0.42f * static_cast<float>(side);
             const float len = 0.026f + 0.045f * life;
-            GameVfx::Draw(Sprite::Spark, v.x + std::cos(a) * len * 0.5f, v.y + std::sin(a) * len * 0.5f / ASPECT, len, 0.012f, a, r, g, b,
-                          life * 0.85f);
+            GameVfx::Draw(Sprite::Spark, v.x + std::cos(a) * len * 0.5f, v.y + std::sin(a) * len * 0.5f / ASPECT, len, 0.012f, a, r, g, b, life * 0.85f);
         }
         // a small shock ring that opens up
         GameVfx::DrawRound(Sprite::Ring, v.x, v.y, 0.018f + 0.070f * grow, r, g, b, life * 0.45f);
@@ -145,8 +144,8 @@ void DrawEliteMarks(const Enemy& enemy)
     if (!enemy.shield) return;
     const float t = static_cast<float>(enemy.age);
     const float flash = enemy.hitFlashTimer > 0 ? static_cast<float>(enemy.hitFlashTimer) / 4.0f : 0.0f; // 1 on the frame of a hit, 0 at rest
-    const float radius = enemy.halfWidth * 1.35f * (1.0f + 0.012f * std::sin(t * 0.06f)); // (it breathes a little)
-    constexpr float CR = 0.70f, CG = 0.86f, CB = 1.0f; // the cold white of the shield
+    const float radius = enemy.halfWidth * 1.35f * (1.0f + 0.012f * std::sin(t * 0.06f));                // (it breathes a little)
+    constexpr float CR = 0.70f, CG = 0.86f, CB = 1.0f;                                                   // the cold white of the shield
     float vx[6], vy[6];
     for (int i = 0; i < 6; i++)
     {
@@ -162,8 +161,7 @@ void DrawEliteMarks(const Enemy& enemy)
     {
         const bool facing = (i == 2 || i == 3);
         const float boost = facing ? flash : 0.0f;
-        GameVfx::DrawBar(vx[i], vy[i], vx[(i + 1) % 6], vy[(i + 1) % 6], 0.0022f + 0.0035f * boost, CR + (1.0f - CR) * boost, CG + (1.0f - CG) * boost, CB,
-                         0.30f + 0.60f * boost);
+        GameVfx::DrawBar(vx[i], vy[i], vx[(i + 1) % 6], vy[(i + 1) % 6], 0.0022f + 0.0035f * boost, CR + (1.0f - CR) * boost, CG + (1.0f - CG) * boost, CB, 0.30f + 0.60f * boost);
     }
     // the running light: one bright stretch of 1.6 sides that circles the hexagon (every shield starts at its own place)
     {
@@ -178,13 +176,14 @@ void DrawEliteMarks(const Enemy& enemy)
                 if (s1 <= s0) continue;
                 const float f0 = s0 - static_cast<float>(i), f1 = s1 - static_cast<float>(i);
                 const int j = (i + 1) % 6;
-                GameVfx::DrawBar(vx[i] + (vx[j] - vx[i]) * f0, vy[i] + (vy[j] - vy[i]) * f0, vx[i] + (vx[j] - vx[i]) * f1, vy[i] + (vy[j] - vy[i]) * f1, 0.0040f, 0.90f, 0.96f, 1.0f,
-                                 0.85f);
+                GameVfx::DrawBar(vx[i] + (vx[j] - vx[i]) * f0, vy[i] + (vy[j] - vy[i]) * f0, vx[i] + (vx[j] - vx[i]) * f1, vy[i] + (vy[j] - vy[i]) * f1, 0.0040f, 0.90f, 0.96f,
+                                 1.0f, 0.85f);
             }
         }
     }
     // the corners: hard diamonds
-    for (int i = 0; i < 6; i++) GameVfx::DrawDiamond(vx[i], vy[i], 0.0070f, 0.0f, 0.85f, 0.94f, 1.0f, 0.75f);
+    for (int i = 0; i < 6; i++)
+        GameVfx::DrawDiamond(vx[i], vy[i], 0.0070f, 0.0f, 0.85f, 0.94f, 1.0f, 0.75f);
     // a shot held off: a second hexagon spreads out of the first and fades
     if (flash > 0.0f)
     {
@@ -271,12 +270,11 @@ struct EnemyVisualSpec
 
 const EnemyVisualSpec& GetVisualSpec(EnemyType type)
 {
-    static const EnemyVisualSpec specs[7] = {
-        // (the nozzles of the enemy art v2: tools/toon/enemies2.py)
-        {0.40f, 0.50f, 1, 0.975f, {0.50f, 0.50f}, 0.060f, 0.028f}, {0.30f, 0.50f, 1, 0.97f, {0.50f, 0.50f}, 0.058f, 0.028f},
-        {0.50f, 0.50f, 2, 0.98f, {0.30f, 0.70f}, 0.074f, 0.032f}, {0.45f, 0.50f, 2, 0.98f, {0.36f, 0.64f}, 0.064f, 0.028f},
-        {0.50f, 0.50f, 2, 0.915f, {0.36f, 0.64f}, 0.066f, 0.030f}, {0.35f, 0.50f, 2, 0.99f, {0.40f, 0.60f}, 0.056f, 0.024f},
-        {0.50f, 0.50f, 2, 0.95f, {0.41f, 0.59f}, 0.064f, 0.026f}};
+    static const EnemyVisualSpec specs[7] = {// (the nozzles of the enemy art v2: tools/toon/enemies2.py)
+                                             {0.40f, 0.50f, 1, 0.975f, {0.50f, 0.50f}, 0.060f, 0.028f}, {0.30f, 0.50f, 1, 0.97f, {0.50f, 0.50f}, 0.058f, 0.028f},
+                                             {0.50f, 0.50f, 2, 0.98f, {0.30f, 0.70f}, 0.074f, 0.032f},  {0.45f, 0.50f, 2, 0.98f, {0.36f, 0.64f}, 0.064f, 0.028f},
+                                             {0.50f, 0.50f, 2, 0.915f, {0.36f, 0.64f}, 0.066f, 0.030f}, {0.35f, 0.50f, 2, 0.99f, {0.40f, 0.60f}, 0.056f, 0.024f},
+                                             {0.50f, 0.50f, 2, 0.95f, {0.41f, 0.59f}, 0.064f, 0.026f}};
 
     int index = static_cast<int>(type);
     if (index < 0 || index > 6)
@@ -434,7 +432,8 @@ void DrawEnemyGhosts(const Enemy& enemy, int texture, const EnemyArt::Pose& pose
     float strength = 0.0f;
 
     const bool trailing = (enemy.type == EnemyType::Charger && enemy.state == EnemyState::Charging)
-                          || (enemy.type == EnemyType::Rival && enemy.state == EnemyState::Attack && enemy.pendingAttackType == EnemyAttackType::Dash); // the trail of the charger, and of the rival's dash
+                          // the trail of the charger, and of the rival's dash
+                          || (enemy.type == EnemyType::Rival && enemy.state == EnemyState::Attack && enemy.pendingAttackType == EnemyAttackType::Dash);
     if (trailing)
     {
         stepX = -enemy.vx * 1.4f;
@@ -487,9 +486,8 @@ void DrawEnemyGhosts(const Enemy& enemy, int texture, const EnemyArt::Pose& pose
     {
         const float fade = 0.30f - 0.08f * static_cast<float>(k - 1);
 
-        Renderer2D_DrawTextureEx(texture, pose.x + stepX * static_cast<float>(k), pose.y + stepY * static_cast<float>(k),
-                                 halfWidth * 2.0f, halfHeight * 2.0f, pose.rot, r * 1.5f, g * 1.5f, b * 1.5f, fade * strength, 0.0f,
-                                 0.0f, 1.0f, 1.0f);
+        Renderer2D_DrawTextureEx(texture, pose.x + stepX * static_cast<float>(k), pose.y + stepY * static_cast<float>(k), halfWidth * 2.0f, halfHeight * 2.0f, pose.rot, r * 1.5f,
+                                 g * 1.5f, b * 1.5f, fade * strength, 0.0f, 0.0f, 1.0f, 1.0f);
     }
 
     Renderer2D_SetBlendMode(previous);
@@ -500,14 +498,11 @@ void DrawEnemyCore(const Enemy& enemy, float x, float y, float halfWidth, float 
     float r, g, b;
     DisplayColor(enemy, charge, r, g, b); // (neutral at rest, its colour when it winds up / fires)
 
-    const float pulse =
-        0.5f
-        + 0.5f * std::sin(static_cast<float>(g_VisualFrame) * 0.09f + enemy.baseY * 7.0f + static_cast<float>(enemy.groupId));
+    const float pulse = 0.5f + 0.5f * std::sin(static_cast<float>(g_VisualFrame) * 0.09f + enemy.baseY * 7.0f + static_cast<float>(enemy.groupId));
 
     const float unit = ClampFloat(halfWidth, 0.04f, 0.14f);
 
-    GameVfx::DrawRound(Sprite::Glow, x, y, unit * (0.60f + 0.35f * charge), r, g, b,
-                       (0.20f + 0.10f * pulse + 0.40f * charge) * alpha);
+    GameVfx::DrawRound(Sprite::Glow, x, y, unit * (0.60f + 0.35f * charge), r, g, b, (0.20f + 0.10f * pulse + 0.40f * charge) * alpha);
 
     GameVfx::DrawRound(Sprite::Glow, x, y, unit * (0.30f + 0.14f * charge), r, g, b, (0.80f + 0.20f * charge) * alpha);
 
@@ -540,8 +535,7 @@ void DrawEnemyBody(const Enemy& enemy, float velocityX, float velocityY)
     }
 
     const float alpha = enemy.state == EnemyState::Evade ? 0.82f : 1.0f;
-    const float flashRate =
-        enemy.hitFlashTimer > 0 ? ClampFloat(static_cast<float>(enemy.hitFlashTimer) / 4.0f, 0.0f, 1.0f) : 0.0f;
+    const float flashRate = enemy.hitFlashTimer > 0 ? ClampFloat(static_cast<float>(enemy.hitFlashTimer) / 4.0f, 0.0f, 1.0f) : 0.0f;
 
     const float visualX = enemy.x + flashRate * 0.006f;
     const int texture = GetEnemyTextureId(enemy.type);
@@ -569,8 +563,7 @@ void DrawEnemyBody(const Enemy& enemy, float velocityX, float velocityY)
     DrawEnemyEngine(enemy, spec, pose, alpha, thrust, charge);
     DrawEnemyGhosts(enemy, texture, pose, hw, hh);
 
-    Renderer2D_DrawTextureEx(texture, pose.x, pose.y, hw * 2.0f, hh * 2.0f, pose.rot, 1.0f, 1.0f, 1.0f, alpha, 0.0f, 0.0f, 1.0f,
-                             1.0f);
+    Renderer2D_DrawTextureEx(texture, pose.x, pose.y, hw * 2.0f, hh * 2.0f, pose.rot, 1.0f, 1.0f, 1.0f, alpha, 0.0f, 0.0f, 1.0f, 1.0f);
 
     if (flashRate > 0.0f)
     {
@@ -618,8 +611,7 @@ void DrawChargeVisual(const Enemy& enemy, float p, bool ringAttack)
         const float angle = 1.5707963f * static_cast<float>(i) + 0.55f;
         const float distance = (0.075f * (1.0f - p) + 0.012f) * scale;
 
-        GameVfx::Draw(Sprite::Spark, x + std::cos(angle) * distance, y + std::sin(angle) * distance / ASPECT, 0.030f * scale,
-                      0.012f, angle + PI, r, g, b, 0.15f + 0.75f * p);
+        GameVfx::Draw(Sprite::Spark, x + std::cos(angle) * distance, y + std::sin(angle) * distance / ASPECT, 0.030f * scale, 0.012f, angle + PI, r, g, b, 0.15f + 0.75f * p);
     }
 }
 
@@ -643,8 +635,7 @@ void DrawAimLine(float startX, float startY, float targetX, float targetY, float
     GameVfx::DrawLine(startX, startY, endX, endY, thickness * 3.2f, r, g, b, 0.05f + 0.10f * p);
     GameVfx::DrawLine(startX, startY, endX, endY, thickness, r, g, b, alpha);
 
-    GameVfx::DrawLine(startX, startY, startX + (endX - startX) * 0.28f, startY + (endY - startY) * 0.28f, thickness * 1.4f, r, g,
-                      b, alpha * 1.1f);
+    GameVfx::DrawLine(startX, startY, startX + (endX - startX) * 0.28f, startY + (endY - startY) * 0.28f, thickness * 1.4f, r, g, b, alpha * 1.1f);
 }
 
 void DrawTargetReticle(float x, float y, float p, float r, float g, float b)
@@ -754,7 +745,8 @@ void DrawOrbitPreview(const Enemy& enemy, float p, float r, float g, float b)
     for (int i = 0; i < DOTS; ++i)
     {
         const float a = PI * 2.0f * static_cast<float>(i) / static_cast<float>(DOTS) + static_cast<float>(g_VisualFrame) * 0.03f * (enemy.polarity == Polarity::Red ? 1.0f : -1.0f);
-        GameVfx::DrawRound(Sprite::Glow, cx + std::cos(a) * RIVAL_ORBIT_X, cy + std::sin(a) * RIVAL_ORBIT_Y, 0.012f, r, g, b, (0.10f + 0.30f * p) * (0.5f + 0.5f * std::sin(a * 2.0f + static_cast<float>(g_VisualFrame) * 0.1f)));
+        GameVfx::DrawRound(Sprite::Glow, cx + std::cos(a) * RIVAL_ORBIT_X, cy + std::sin(a) * RIVAL_ORBIT_Y, 0.012f, r, g, b,
+                           (0.10f + 0.30f * p) * (0.5f + 0.5f * std::sin(a * 2.0f + static_cast<float>(g_VisualFrame) * 0.1f)));
     }
 }
 
@@ -868,8 +860,10 @@ void DrawRivalFx(const Enemy& enemy)
             const float offset = 0.045f * life;
             const Renderer2DBlendMode previous = Renderer2D_GetBlendMode();
             Renderer2D_SetBlendMode(Renderer2DBlendMode::Additive);
-            Renderer2D_DrawTextureEx(texture, enemy.x + nx * offset, enemy.y + ny * offset / ASPECT, width, height, 0.0f, 1.00f, 0.30f, 0.22f, 0.34f * life, 0.0f, 0.0f, 1.0f, 1.0f);
-            Renderer2D_DrawTextureEx(texture, enemy.x - nx * offset, enemy.y - ny * offset / ASPECT, width, height, 0.0f, 0.25f, 0.62f, 1.00f, 0.34f * life, 0.0f, 0.0f, 1.0f, 1.0f);
+            Renderer2D_DrawTextureEx(texture, enemy.x + nx * offset, enemy.y + ny * offset / ASPECT, width, height, 0.0f, 1.00f, 0.30f, 0.22f, 0.34f * life, 0.0f, 0.0f, 1.0f,
+                                     1.0f);
+            Renderer2D_DrawTextureEx(texture, enemy.x - nx * offset, enemy.y - ny * offset / ASPECT, width, height, 0.0f, 0.25f, 0.62f, 1.00f, 0.34f * life, 0.0f, 0.0f, 1.0f,
+                                     1.0f);
             Renderer2D_SetBlendMode(previous);
         }
     }
@@ -895,8 +889,8 @@ void DrawRivalFx(const Enemy& enemy)
             const float angle = PI * 2.0f * static_cast<float>(i) / 10.0f + 0.2f;
             const float d0 = 0.05f + 0.26f * k;
             const float d1 = d0 + 0.05f + 0.10f * life;
-            GameVfx::DrawLine(enemy.x + std::cos(angle) * d0, enemy.y + std::sin(angle) * d0 / ASPECT, enemy.x + std::cos(angle) * d1,
-                              enemy.y + std::sin(angle) * d1 / ASPECT, 0.006f, 1.0f, 1.0f, 1.0f, 0.80f * life);
+            GameVfx::DrawLine(enemy.x + std::cos(angle) * d0, enemy.y + std::sin(angle) * d0 / ASPECT, enemy.x + std::cos(angle) * d1, enemy.y + std::sin(angle) * d1 / ASPECT,
+                              0.006f, 1.0f, 1.0f, 1.0f, 0.80f * life);
         }
     }
 }

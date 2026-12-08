@@ -25,4 +25,7 @@ typedef unsigned long long ULONGLONG;
 #define VK_RIGHT 0x27
 #define VK_DOWN 0x28
 #define VK_F3 0x72
-inline ULONGLONG GetTickCount64() { return 0; }
+inline ULONGLONG GetTickCount64()
+{
+    return 0;
+}

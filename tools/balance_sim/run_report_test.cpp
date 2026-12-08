@@ -70,7 +70,8 @@ int main()
             const Mod::DamageSource other(Mod::DAMAGE_OTHER);
             Mod::DamageEnemy(e, 3.0f);
         }
-        Check(Near(Mod::ReportTotalDamage() - before, 3.0f, 0.05f) && Near(Mod::g_Stat[ID(Mod::Id::Echo)].damage, echo, 0.001f), "damage that is nobody's (a tactic) is in the total and on no module");
+        Check(Near(Mod::ReportTotalDamage() - before, 3.0f, 0.05f) && Near(Mod::g_Stat[ID(Mod::Id::Echo)].damage, echo, 0.001f),
+              "damage that is nobody's (a tactic) is in the total and on no module");
 
         // the multipliers: what would be missing without the module
         Fresh();
@@ -86,7 +87,8 @@ int main()
         Mod::Grant(Mod::Id::Focus);
         Mod::g_LastFocusMul = 1.2f; // OnShotHit sets it for the shot that is booked next
         Mod::NoteDealt(10.0f, 0.0f, false, false);
-        Check(Near(Mod::g_Stat[ID(Mod::Id::Focus)].damage, 10.0f * (1.0f - 1.0f / 1.2f), 0.02f) && Mod::g_LastFocusMul == 1.0f, "FOCUS: a shot that was 20 % up books 1.67 of 10, and the bonus belongs to that shot only");
+        Check(Near(Mod::g_Stat[ID(Mod::Id::Focus)].damage, 10.0f * (1.0f - 1.0f / 1.2f), 0.02f) && Mod::g_LastFocusMul == 1.0f,
+              "FOCUS: a shot that was 20 % up books 1.67 of 10, and the bonus belongs to that shot only");
 
         Fresh();
         Mod::Grant(Mod::Id::Breach);
@@ -95,7 +97,8 @@ int main()
         Mod::g_Level[ID(Mod::Id::Breach)] = 2;
         Mod::g_Stat[ID(Mod::Id::Breach)] = Mod::ModuleStat{};
         Mod::NoteDealt(10.0f, 0.0f, true, false);
-        Check(Near(Mod::g_Stat[ID(Mod::Id::Breach)].damage, 10.0f * (1.0f - 1.0f / (1.0f + Balance::BREACH_LEVEL2_BONUS)), 0.02f), "... level 2: and the 20 % more that it does on an elite, a rival or the boss");
+        Check(Near(Mod::g_Stat[ID(Mod::Id::Breach)].damage, 10.0f * (1.0f - 1.0f / (1.0f + Balance::BREACH_LEVEL2_BONUS)), 0.02f),
+              "... level 2: and the 20 % more that it does on an elite, a rival or the boss");
 
         Fresh();
         Mod::Grant(Mod::Id::Twin);
@@ -127,7 +130,8 @@ int main()
         Mod::Grant(Mod::Id::Siphon);
         GameState::energy = 0;
         Mod::OnAbsorb(6.0f, ID(Mod::Id::Siphon));
-        Check(Mod::g_Stat[ID(Mod::Id::Siphon)].energy > 4.0f && Mod::g_Stat[ID(Mod::Id::Siphon)].count == 1, "SIPHON: a bullet that only the wide net took books its energy and counts");
+        Check(Mod::g_Stat[ID(Mod::Id::Siphon)].energy > 4.0f && Mod::g_Stat[ID(Mod::Id::Siphon)].count == 1,
+              "SIPHON: a bullet that only the wide net took books its energy and counts");
         GameState::energy = Mod::EnergyMax();
         const float before = Mod::g_Stat[ID(Mod::Id::Siphon)].energy;
         Mod::OnAbsorb(6.0f, ID(Mod::Id::Siphon));
@@ -139,7 +143,8 @@ int main()
         GameState::energy = 0;
         Mod::OnAbsorb(6.0f);
         const float bonus = Balance::BACKWATER_ABSORB_BONUS;
-        Check(Mod::g_Stat[ID(Mod::Id::Backwater)].energy > 0.5f && Mod::g_Stat[ID(Mod::Id::Backwater)].energy <= 6.0f * bonus + 0.01f, "BACKWATER: under half of the HP it books the 20 % of the energy that it added");
+        Check(Mod::g_Stat[ID(Mod::Id::Backwater)].energy > 0.5f && Mod::g_Stat[ID(Mod::Id::Backwater)].energy <= 6.0f * bonus + 0.01f,
+              "BACKWATER: under half of the HP it books the 20 % of the energy that it added");
 
         Fresh();
         Mod::Grant(Mod::Id::Pulse);
@@ -153,7 +158,8 @@ int main()
         }
         GameState::energy = 0;
         Mod::FirePulse();
-        Check(Mod::g_Stat[ID(Mod::Id::Pulse)].count == 5 && Mod::g_Stat[ID(Mod::Id::Pulse)].energy >= 9.0f && Mod::g_Stat[ID(Mod::Id::Pulse)].energy <= 10.5f, "PULSE: five bullets turned, 2 energy each");
+        Check(Mod::g_Stat[ID(Mod::Id::Pulse)].count == 5 && Mod::g_Stat[ID(Mod::Id::Pulse)].energy >= 9.0f && Mod::g_Stat[ID(Mod::Id::Pulse)].energy <= 10.5f,
+              "PULSE: five bullets turned, 2 energy each");
 
         Fresh();
         Mod::Grant(Mod::Id::Aegis);
@@ -175,7 +181,8 @@ int main()
         Mod::Grant(Mod::Id::BackupCore);
         GameState::playerHp = 0;
         Check(Mod::TryBackupCore(), "BACKUP CORE revives");
-        Check(Near(Mod::g_Stat[ID(Mod::Id::BackupCore)].hp, static_cast<float>(GameState::playerHp), 0.5f) && Mod::g_Stat[ID(Mod::Id::BackupCore)].count == 1, "... and books the HP it gave, once");
+        Check(Near(Mod::g_Stat[ID(Mod::Id::BackupCore)].hp, static_cast<float>(GameState::playerHp), 0.5f) && Mod::g_Stat[ID(Mod::Id::BackupCore)].count == 1,
+              "... and books the HP it gave, once");
 
         Fresh();
         Mod::Grant(Mod::Id::Siphon);
@@ -183,7 +190,8 @@ int main()
         Mod::g_Level[ID(Mod::Id::Echo)] = 2;
         Check(Mod::ModuleReportCount() == 2, "the report has a row for every module of the run");
         const Mod::ModuleReportRow first = Mod::ModuleReportAt(0), second = Mod::ModuleReportAt(1);
-        Check(first.module == ID(Mod::Id::Siphon) && second.module == ID(Mod::Id::Echo) && first.level == 1 && second.level == 2, "... in the order they were picked, with their levels");
+        Check(first.module == ID(Mod::Id::Siphon) && second.module == ID(Mod::Id::Echo) && first.level == 1 && second.level == 2,
+              "... in the order they were picked, with their levels");
     }
 
     std::printf("3. PULSE goes off when the ship switches colour\n");
@@ -221,7 +229,8 @@ int main()
             Mod::Tick();
             ++steps;
         }
-        Check(steps == Balance::PULSE_SWITCH_GRACE, "a ship that never switches gets the shockwave anyway after PULSE_SWITCH_GRACE steps (a card that waits for ever is a dead card)");
+        Check(steps == Balance::PULSE_SWITCH_GRACE,
+              "a ship that never switches gets the shockwave anyway after PULSE_SWITCH_GRACE steps (a card that waits for ever is a dead card)");
     }
 
     std::printf("4. the pick screen leads to a synergy\n");
@@ -239,7 +248,9 @@ int main()
             for (int i = 0; i < Mod::g_ChoiceCount; ++i)
                 has |= (Mod::g_Choice[i] == ID(Mod::Id::Ember) && !Mod::g_ChoiceUpgrade[i]);
             withPartner += has ? 1 : 0;
-            if (Mod::g_ChoiceCount == 3 && !Mod::g_ChoiceUpgrade[0] && !Mod::g_ChoiceUpgrade[1] && !Mod::g_ChoiceUpgrade[2] && Mod::INFO[Mod::g_Choice[0]].verb == Mod::INFO[Mod::g_Choice[1]].verb && Mod::INFO[Mod::g_Choice[1]].verb == Mod::INFO[Mod::g_Choice[2]].verb) ++threeSame;
+            if (Mod::g_ChoiceCount == 3 && !Mod::g_ChoiceUpgrade[0] && !Mod::g_ChoiceUpgrade[1] && !Mod::g_ChoiceUpgrade[2]
+                && Mod::INFO[Mod::g_Choice[0]].verb == Mod::INFO[Mod::g_Choice[1]].verb && Mod::INFO[Mod::g_Choice[1]].verb == Mod::INFO[Mod::g_Choice[2]].verb)
+                ++threeSame;
         }
         const float rate = static_cast<float>(withPartner) / static_cast<float>(trials);
         std::printf("     (EMBER is on offer in %.0f %% of the picks after ECHO; by chance it would be 3 of 14 = 21 %%)\n", rate * 100.0f);
@@ -284,7 +295,8 @@ int main()
         Check(!Mod::RouteLocked(Mod::ROUTE_CALIBRATE), "CALIBRATION is never locked (the supply run was, when the ship was whole)");
         const int rerolls = Mod::RerollsLeft();
         Mod::ConfirmBranch(1);
-        Check(Mod::g_Branch == 2 && Mod::g_CalibrateOn && Mod::RerollsLeft() == rerolls + Balance::CALIBRATE_REROLLS, "CALIBRATION: one more reroll, and the picks lead from now on");
+        Check(Mod::g_Branch == 2 && Mod::g_CalibrateOn && Mod::RerollsLeft() == rerolls + Balance::CALIBRATE_REROLLS,
+              "CALIBRATION: one more reroll, and the picks lead from now on");
         Fresh();
         Mod::OpenBranch(1);
         Mod::ConfirmBranch(0);
@@ -328,7 +340,8 @@ int main()
             return kinds;
         };
         owned();
-        Check(Mod::g_RouteCount == 3 && Mod::g_RouteKind[0] == Mod::ROUTE_MODULE && Mod::g_RouteKind[1] == Mod::ROUTE_FORGE && Mod::g_RouteKind[2] == Mod::ROUTE_WAGER, "after wave 3: NEW MODULE, FORGE, WAGER");
+        Check(Mod::g_RouteCount == 3 && Mod::g_RouteKind[0] == Mod::ROUTE_MODULE && Mod::g_RouteKind[1] == Mod::ROUTE_FORGE && Mod::g_RouteKind[2] == Mod::ROUTE_WAGER,
+              "after wave 3: NEW MODULE, FORGE, WAGER");
         Mod::ConfirmBranch(0);
         const std::string module = play();
         Check(module == "M", "NEW MODULE: one pick, a module");
@@ -336,7 +349,8 @@ int main()
         owned();
         Mod::ConfirmBranch(1);
         const std::string forge = play();
-        Check(forge == "UU" && Mod::g_Level[ID(Mod::Id::Echo)] + Mod::g_Level[ID(Mod::Id::Siphon)] + Mod::g_Level[ID(Mod::Id::Mend)] == 3 + 2, "FORGE: two upgrades (two of the three modules are level 2), no new module");
+        Check(forge == "UU" && Mod::g_Level[ID(Mod::Id::Echo)] + Mod::g_Level[ID(Mod::Id::Siphon)] + Mod::g_Level[ID(Mod::Id::Mend)] == 3 + 2,
+              "FORGE: two upgrades (two of the three modules are level 2), no new module");
 
         owned();
         const int hp = GameState::playerHp;

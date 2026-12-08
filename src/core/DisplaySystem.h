@@ -22,8 +22,6 @@ bool Apply(DisplayMode displayMode, int resolutionIndex);
 // WM_ACTIVATE: in full screen the game and its black borders go on top of the task bar while the game is active.
 void OnActivate(bool active);
 
-
-
 // The sizes the Settings page offers: windowed = the windows that fit on the screen, full screen = the native size and the supersamples up to twice as wide.
 int FirstResolutionIndex(DisplayMode mode);
 int LastResolutionIndex(DisplayMode mode);
@@ -39,4 +37,3 @@ bool IsSupersampled(DisplayMode mode, int resolutionIndex);
 void OnDisplayChange();
 
 }
-

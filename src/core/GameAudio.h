@@ -28,18 +28,18 @@ enum class GameSound
     PolaritySwitchRed,  // ... TO red
     AbsorbBlue,         // the chain climbs a pentatonic scale while it repeats quickly; a chime on the 3rd and 5th
     AbsorbRed,
-    AbsorbChime,        // played by the engine on top of the 3rd and 5th absorb of a chain
+    AbsorbChime, // played by the engine on top of the 3rd and 5th absorb of a chain
     EnergyFull,
     PlayerDamage,
     PlayerDeath,
-    SpecialShot,        // the breach beam
-    Heal,               // the ship is repaired
-    AegisBlock,         // the shield took a white bullet
-    BackupRevive,       // the backup core brings the ship back
-    EchoArc,            // the arc of ECHO
+    SpecialShot,  // the breach beam
+    Heal,         // the ship is repaired
+    AegisBlock,   // the shield took a white bullet
+    BackupRevive, // the backup core brings the ship back
+    EchoArc,      // the arc of ECHO
     TacticDecoy,
     TacticDash,
-    LowHpPulse,         // the heartbeat of a nearly lost ship: played by the engine itself (see SetFightState)
+    LowHpPulse, // the heartbeat of a nearly lost ship: played by the engine itself (see SetFightState)
     // ---- enemies (the hit of a shot takes the colour of the shot; the elites have a material: armour, glass, blades)
     EnemyHitBlue,
     EnemyHitRed,
@@ -49,11 +49,11 @@ enum class GameSound
     EnemyHitClash,
     EnemyExplosion,
     EliteExplosion,
-    SniperLock,     // the sniper takes aim: the cue (two pings of a cold sine)
+    SniperLock, // the sniper takes aim: the cue (two pings of a cold sine)
     SniperFire,
     ChargerWarning, // the charger locks its lane: the cue (a growl that rises)
     ChargerDash,
-    RivalTwin,      // the second rival of the duel (wave 5) joins: a low horn and a glass note that meet (it was the whine of the boss cannon: far too sharp)
+    RivalTwin, // the second rival of the duel (wave 5) joins: a low horn and a glass note that meet (it was the whine of the boss cannon: far too sharp)
     // ---- the boss
     BossWarning,
     BossPhase,
@@ -75,8 +75,8 @@ enum class GameSound
     OverloadAlarm, // the boss charges an overload: the alarm
     OverloadBreak, // ... and the player breaks it
     // ---- the flow of a run
-    WaveClear,     // a wave is cleared: a stinger that lands on a beat of the music
-    CutInWave,     // the blue card of a new wave
+    WaveClear, // a wave is cleared: a stinger that lands on a beat of the music
+    CutInWave, // the blue card of a new wave
     Count
 };
 
@@ -124,10 +124,10 @@ void Stop(GameSound sound); // music fades out, effects stop at once
 void StopAll();             // at once
 void SetPaused(bool paused);
 void SetPickScreen(bool open); // the card / route screen is open: only the foundation of the music plays, a little muffled
-// 1..3: the boss has changed phase. The boss has ONE theme in three tempos (BossBgm, BossPhase2Bgm, BossBerserkBgm): the engine switches to the
-// track of the new phase at once, and every track starts with a hit, so the music lands on the flash of the transformation. Called by
-// GameBoss::BeginTransition. (Without it the engine counts the "boss phase" sounds, which is less exact.)
-    void SetBossPhase(int phase);
+                               // 1..3: the boss has changed phase. The boss has ONE theme in three tempos (BossBgm, BossPhase2Bgm, BossBerserkBgm): the engine switches to the
+                               // track of the new phase at once, and every track starts with a hit, so the music lands on the flash of the transformation. Called by
+                               // GameBoss::BeginTransition. (Without it the engine counts the "boss phase" sounds, which is less exact.)
+void SetBossPhase(int phase);
 void OnWindowActivate(bool active); // WM_ACTIVATE: the audio stops at once when the window is deactivated (Update() also notices it)
 void SetBgmEnabled(bool enabled);
 void SetSeEnabled(bool enabled);
@@ -139,7 +139,7 @@ struct FightState
 {
     bool active = false;
     bool alive = true;
-    float hpRate = 1.0f;       // 0..1
+    float hpRate = 1.0f; // 0..1
     bool bossFight = false;
     bool overload = false;     // an overload of the boss is charging
     float overloadRate = 0.0f; // 0..1: how far
@@ -151,7 +151,3 @@ void SetSeVolume(float volume);
 float GetBgmVolume();
 float GetSeVolume();
 }
-
-
-
-

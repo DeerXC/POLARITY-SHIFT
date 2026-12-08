@@ -12,14 +12,12 @@
 #include <string>
 #include <vector>
 
-
 using Microsoft::WRL::ComPtr;
 
 namespace
 {
 // ---- the shaders (Shader Model 5). One source, one entry point per pass.
 // The shaders are in shaders/postfx.hlsli, compiled at build time into postfx_*.cso (next to the program, like the 2D shaders).
-
 
 struct Params
 {
@@ -56,14 +54,14 @@ constexpr DXGI_FORMAT GRADED_TEXTURE = DXGI_FORMAT_R8G8B8A8_TYPELESS;
 constexpr DXGI_FORMAT GRADED_WRITE = DXGI_FORMAT_R8G8B8A8_UNORM;
 constexpr DXGI_FORMAT GRADED_READ = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
 
-bool g_Ready = false;    // everything was created: the passes run
-bool g_Failed = false;   // something failed once: never try again
+bool g_Ready = false;  // everything was created: the passes run
+bool g_Failed = false; // something failed once: never try again
 bool g_InScene = false;
 Target g_Scene;
 Target g_Bloom[BLOOM_LEVELS];
-Target g_Graded;                  // (only when the picture is scaled down) the picture after the grade, at the render size
-Target g_Temp;                    // (only then) the width done, the height not: game width x render height, float, linear light
-bool g_ResampleAvailable = false; // the two resample shaders were found: a render size larger than the screen can be used
+Target g_Graded;                                // (only when the picture is scaled down) the picture after the grade, at the render size
+Target g_Temp;                                  // (only then) the width done, the height not: game width x render height, float, linear light
+bool g_ResampleAvailable = false;               // the two resample shaders were found: a render size larger than the screen can be used
 float g_Resample[4] = {1.0f, 1.0f, 0.0f, 0.0f}; // what the resample passes read (see postfx.hlsli, g_Resample)
 ComPtr<ID3D11VertexShader> g_VS;
 ComPtr<ID3D11PixelShader> g_PSPrefilter, g_PSDown, g_PSUp, g_PSComposite, g_PSFill, g_PSResampleH, g_PSResampleV;
@@ -251,8 +249,8 @@ void UploadParams(ID3D11DeviceContext* context, const Target& source)
 }
 
 // one full-screen pass: read `source` (and `second`), write `target` (nullptr: the back buffer)
-void Pass(ID3D11DeviceContext* context, ID3D11PixelShader* shader, const Target& source, ID3D11ShaderResourceView* second, ID3D11RenderTargetView* target,
-          int width, int height, bool additive, int left = 0, int top = 0)
+void Pass(ID3D11DeviceContext* context, ID3D11PixelShader* shader, const Target& source, ID3D11ShaderResourceView* second, ID3D11RenderTargetView* target, int width, int height,
+          bool additive, int left = 0, int top = 0)
 {
     ID3D11ShaderResourceView* none[2] = {nullptr, nullptr};
     context->PSSetShaderResources(0, 2, none); // (a texture cannot be read while it is written)
@@ -294,9 +292,8 @@ bool PostFx::Initialize()
         Fail("postfx_vs.cso", hr);
         return false;
     }
-    if (!MakePixelShader("postfx_prefilter.cso", g_PSPrefilter) || !MakePixelShader("postfx_down.cso", g_PSDown)
-        || !MakePixelShader("postfx_up.cso", g_PSUp) || !MakePixelShader("postfx_composite.cso", g_PSComposite)
-        || !MakePixelShader("postfx_fill.cso", g_PSFill))
+    if (!MakePixelShader("postfx_prefilter.cso", g_PSPrefilter) || !MakePixelShader("postfx_down.cso", g_PSDown) || !MakePixelShader("postfx_up.cso", g_PSUp)
+        || !MakePixelShader("postfx_composite.cso", g_PSComposite) || !MakePixelShader("postfx_fill.cso", g_PSFill))
     {
         return false;
     }
@@ -305,8 +302,7 @@ bool PostFx::Initialize()
     {
         const std::vector<char> h = LoadShaderFile("postfx_resample_h.cso");
         const std::vector<char> v = LoadShaderFile("postfx_resample_v.cso");
-        g_ResampleAvailable = !h.empty() && !v.empty()
-                              && SUCCEEDED(device->CreatePixelShader(h.data(), h.size(), nullptr, g_PSResampleH.GetAddressOf()))
+        g_ResampleAvailable = !h.empty() && !v.empty() && SUCCEEDED(device->CreatePixelShader(h.data(), h.size(), nullptr, g_PSResampleH.GetAddressOf()))
                               && SUCCEEDED(device->CreatePixelShader(v.data(), v.size(), nullptr, g_PSResampleV.GetAddressOf()));
     }
 
@@ -373,7 +369,8 @@ void PostFx::Finalize()
     g_Scene = Target{};
     g_Graded = Target{};
     g_Temp = Target{};
-    for (Target& t : g_Bloom) t = Target{};
+    for (Target& t : g_Bloom)
+        t = Target{};
     g_VS.Reset();
     g_PSPrefilter.Reset();
     g_PSDown.Reset();
@@ -502,9 +499,3 @@ void PostFx::Kick(float aberration)
     aberration *= static_cast<float>(GameSettings::Get().flashPercent) / 100.0f; // (settings: FLASHES)
     if (aberration > g_Kick) g_Kick = aberration;
 }
-
-
-
-
-
-

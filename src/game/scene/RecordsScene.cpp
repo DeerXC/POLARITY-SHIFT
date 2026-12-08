@@ -40,8 +40,8 @@ constexpr int ROWS_PER_PAGE = 6;
 
 int g_Selected = -1; // index of the highlighted run, -1 = nothing is highlighted (a menu only highlights what is pointed at)
 int g_Page = 0;
-int g_View = -1;     // >= 0: the run that is open (its details fill the page); -1 = the list
-int g_ViewT = 0;     // frames since a run was opened (the parts build up)
+int g_View = -1; // >= 0: the run that is open (its details fill the page); -1 = the list
+int g_ViewT = 0; // frames since a run was opened (the parts build up)
 
 float NormX(float px)
 {
@@ -99,7 +99,8 @@ std::string ResultText(const RunRecord& r)
 std::string WhereText(const RunRecord& r)
 {
     if (r.result == 1) return std::string();
-    return (r.bossPhase > 0 || r.wave > Balance::WAVE_COUNT) ? Loc::Fmt("BOSS PHASE {0}", (std::max)(1, r.bossPhase)) : Loc::Fmt("WAVE {0}", r.wave); // (old records: the boss was "wave 5" and always had a phase)
+    // (old records: the boss was "wave 5" and always had a phase)
+    return (r.bossPhase > 0 || r.wave > Balance::WAVE_COUNT) ? Loc::Fmt("BOSS PHASE {0}", (std::max)(1, r.bossPhase)) : Loc::Fmt("WAVE {0}", r.wave);
 }
 
 std::string ModeName(int mode)
@@ -124,14 +125,12 @@ Color ResultColor(const RunRecord& r, bool onLight)
 void DrawStat(const char* labelKey, const std::string& value, int index, Color valueColor, bool important)
 {
     const float top = STAT_Y + STAT_STEP * static_cast<float>(index);
-    GameMenuUi::DrawRow(NormX(STAT_X), NormY(top), NormX(STAT_X + STAT_W), NormY(top + STAT_H),
-                        important ? GameMenuUi::RowStyle::Important : GameMenuUi::RowStyle::Normal, true);
+    GameMenuUi::DrawRow(NormX(STAT_X), NormY(top), NormX(STAT_X + STAT_W), NormY(top + STAT_H), important ? GameMenuUi::RowStyle::Important : GameMenuUi::RowStyle::Normal, true);
     const float a = RowA(top);
     const float s = RowS(top);
     const float cy = top + STAT_H * 0.5f;
     const std::string label = Loc::T(labelKey);
-    Mod::Txt(label, STAT_X + 40.0f + s, cy, UiKit::FitFontPx(label, 14.0f, 170.0f, 9.0f), Mod::Alpha(important ? Mod::WHITE : Mod::DIM, a),
-             TextAlignment::Left, 190.0f);
+    Mod::Txt(label, STAT_X + 40.0f + s, cy, UiKit::FitFontPx(label, 14.0f, 170.0f, 9.0f), Mod::Alpha(important ? Mod::WHITE : Mod::DIM, a), TextAlignment::Left, 190.0f);
     // the value heavy, with a small hard offset in the colour of the polarity (THE SEAM)
     GameMenuUi::DrawHeavyText(value, STAT_X + STAT_W - 14.5f + s, cy + 1.6f, 22.0f, GameMenuUi::Accent(0.6f * a), TextAlignment::Right, 150.0f);
     GameMenuUi::DrawHeavyText(value, STAT_X + STAT_W - 16.0f + s, cy, 22.0f, Mod::Alpha(valueColor, a), TextAlignment::Right, 150.0f);
@@ -143,8 +142,7 @@ void DrawRunRow(int rowOnPage, int index)
     const RunRecord& r = GameSave::GetRunRecord(index);
     const float top = LIST_Y + LIST_STEP * static_cast<float>(rowOnPage);
     const bool selected = g_Selected == index;
-    GameMenuUi::DrawRow(NormX(LIST_X), NormY(top), NormX(LIST_X + LIST_W), NormY(top + LIST_H),
-                        selected ? GameMenuUi::RowStyle::Selected : GameMenuUi::RowStyle::Normal, true);
+    GameMenuUi::DrawRow(NormX(LIST_X), NormY(top), NormX(LIST_X + LIST_W), NormY(top + LIST_H), selected ? GameMenuUi::RowStyle::Selected : GameMenuUi::RowStyle::Normal, true);
     const bool lit = GameMenuUi::SelectionAmount(NormX(LIST_X), NormY(top)) > 0.5f;
     const float a = RowA(top);
     const float s = RowS(top);
@@ -163,8 +161,8 @@ void DrawRunRow(int rowOnPage, int index)
 
     const float rightX = LIST_X + LIST_W - 16.0f + s;
     const std::string score = std::to_string(r.score);
-    GameMenuUi::DrawHeavyText(score, rightX, cy - 9.0f, UiKit::FitFontPx(score, 19.0f, 112.0f, 11.0f), Mod::Alpha(lit ? Mod::GOLD_ON_LIGHT : Mod::GOLD, a),
-                              TextAlignment::Right, 112.0f);
+    GameMenuUi::DrawHeavyText(score, rightX, cy - 9.0f, UiKit::FitFontPx(score, 19.0f, 112.0f, 11.0f), Mod::Alpha(lit ? Mod::GOLD_ON_LIGHT : Mod::GOLD, a), TextAlignment::Right,
+                              112.0f);
     // (the time and the rest are in the run itself: ENTER / click)
     Mod::Txt(Loc::T("OPEN"), rightX, cy + 11.0f, 11.0f, Mod::Alpha(sub, a * (lit ? 0.9f : 0.0f)), TextAlignment::Right, 112.0f);
     (void)ink;
@@ -223,7 +221,8 @@ void DrawTrend(int runs)
     const float headA = RowA(Y);
     GameMenuUi::SectionTitle(Loc::T("RECENT RUNS"), STAT_X + RowS(Y), Y, STAT_W, headA);
     int top = 1;
-    for (int k = 0; k < n; ++k) top = (std::max)(top, GameSave::GetRunRecord(k).score);
+    for (int k = 0; k < n; ++k)
+        top = (std::max)(top, GameSave::GetRunRecord(k).score);
     for (int k = 0; k < n; ++k)
     {
         const RunRecord& r = GameSave::GetRunRecord(n - 1 - k);
@@ -258,7 +257,8 @@ void DrawView(const RunRecord& r, int index, int runs)
                   {"HITS TAKEN", std::to_string(r.hits), r.hits == 0 ? Mod::GOLD : Mod::WHITE, false},
                   {"SHARDS", r.shards > 0 ? "+" + std::to_string(r.shards) : std::string("-"), r.shards > 0 ? Mod::GOLD : Mod::DIM, false},
                   {"MODULES", std::to_string(static_cast<int>(Meta::ModulesFromCsv(r.modules).size())), Mod::WHITE, false}};
-    for (int i = 0; i < 6; ++i) DrawStat(stats[i].key, stats[i].value, i, stats[i].color, stats[i].important);
+    for (int i = 0; i < 6; ++i)
+        DrawStat(stats[i].key, stats[i].value, i, stats[i].color, stats[i].important);
     // which run of how many, with the arrows that go to the neighbours
     {
         const float y = STAT_Y + STAT_STEP * 6.0f + 18.0f;
@@ -275,8 +275,8 @@ void DrawView(const RunRecord& r, int index, int runs)
     GameMenuUi::DrawHeavyText(result, x0 + (1.0f - a1) * 40.0f, 188.0f, 34.0f, Mod::Alpha(ResultColor(r, false), a1), TextAlignment::Left, w);
     if (!where.empty()) Mod::Txt(where, x0 + (1.0f - a1) * 40.0f + 2.0f, 220.0f, 16.0f, Mod::Alpha(Mod::WHITE, 0.9f * a1), TextAlignment::Left, w);
     const float a2 = in(3.0f);
-    Mod::Txt(ModeName(r.mode) + "   /   " + FormatDate(r.time, true), x0 + (1.0f - a2) * 40.0f + 2.0f, where.empty() ? 222.0f : 244.0f, 13.0f,
-             Mod::Alpha(ModeColor(r.mode), a2), TextAlignment::Left, w);
+    Mod::Txt(ModeName(r.mode) + "   /   " + FormatDate(r.time, true), x0 + (1.0f - a2) * 40.0f + 2.0f, where.empty() ? 222.0f : 244.0f, 13.0f, Mod::Alpha(ModeColor(r.mode), a2),
+             TextAlignment::Left, w);
     const float a3 = in(5.0f);
     const std::string score = std::to_string(r.score);
     GameMenuUi::DrawHeavyText(score, x0 + w - 8.0f + 3.0f, 196.0f + 3.0f, 44.0f, GameMenuUi::Accent(0.55f * a3), TextAlignment::Right, w);
@@ -327,11 +327,13 @@ void DrawKeyHints(int mode) // 0 list, 1 list without runs, 2 one run
     };
     if (mode == 2)
     {
-        for (const Hint& h : viewHints) one(h);
+        for (const Hint& h : viewHints)
+            one(h);
     }
     else
     {
-        for (int i = mode == 1 ? 2 : 0; i < 3; ++i) one(hints[i]);
+        for (int i = mode == 1 ? 2 : 0; i < 3; ++i)
+            one(hints[i]);
     }
 }
 }

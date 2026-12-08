@@ -20,12 +20,12 @@ struct Look
     float saturation = 1.06f;
     float contrast = 1.05f;
     float exposure = 1.0f;
-    float bloom = 0.55f;      // how much of the blurred light is added (was 0.85: the flat red / cyan fields of the title and the white of the logo glowed)
-    float threshold = 0.86f;  // brightness from which a pixel glows (was 0.72: flat #E8141C and #10B0F0 are above that, 0.86 lets only real light through)
+    float bloom = 0.55f;     // how much of the blurred light is added (was 0.85: the flat red / cyan fields of the title and the white of the logo glowed)
+    float threshold = 0.86f; // brightness from which a pixel glows (was 0.72: flat #E8141C and #10B0F0 are above that, 0.86 lets only real light through)
     float vignette = 0.32f;
-    float aberration = 0.0f;  // (the style: the picture is sharp; the colour fringe only flashes up on a hit or a cut-in, see Kick)
+    float aberration = 0.0f; // (the style: the picture is sharp; the colour fringe only flashes up on a hit or a cut-in, see Kick)
     float grain = 0.015f;
-    float danger = 0.0f;      // 0..1: the red edge
+    float danger = 0.0f; // 0..1: the red edge
 };
 
 bool Initialize(); // after DirectXSystem and Renderer2D
@@ -42,7 +42,3 @@ void SetLook(const Look& look); // the look of this frame (the play scene sets i
 void Kick(float aberration);
 Look DefaultLook();
 }
-
-
-
-

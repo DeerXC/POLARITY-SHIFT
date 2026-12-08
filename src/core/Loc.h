@@ -24,5 +24,3 @@ const std::string& GetLanguageName(); // native name shown on the title screen
 bool IsTutorialDone();
 void SetTutorialDone();
 }
-
-

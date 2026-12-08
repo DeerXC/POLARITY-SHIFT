@@ -52,4 +52,3 @@ constexpr Rect RECTS[] = {
     {494.0f, 70.0f, 6.0f, 20.0f, 0.0f},  // Tick
 };
 }
-

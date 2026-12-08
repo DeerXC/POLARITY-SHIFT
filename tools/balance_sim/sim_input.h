@@ -4,8 +4,16 @@ namespace SimInput
 {
 extern bool down[256];
 extern bool prev[256];
-inline void Clear() { for (int i = 0; i < 256; ++i) down[i] = false; }
-inline void EndFrame() { for (int i = 0; i < 256; ++i) prev[i] = down[i]; }
+inline void Clear()
+{
+    for (int i = 0; i < 256; ++i)
+        down[i] = false;
+}
+inline void EndFrame()
+{
+    for (int i = 0; i < 256; ++i)
+        prev[i] = down[i];
+}
 }
 
 // the sounds that the game logic asked for (stubs.cpp counts them): a test looks at WHAT was played, not at how it sounds
@@ -18,8 +26,12 @@ extern int total;
 void Note(GameSound s);
 inline void Reset()
 {
-    for (int i = 0; i < MAX; ++i) count[i] = 0;
+    for (int i = 0; i < MAX; ++i)
+        count[i] = 0;
     total = 0;
 }
-inline int Count(GameSound s) { return count[static_cast<int>(s)]; }
+inline int Count(GameSound s)
+{
+    return count[static_cast<int>(s)];
+}
 }

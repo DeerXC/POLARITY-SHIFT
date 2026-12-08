@@ -36,4 +36,3 @@ float DrawLogo(float x, float y, float unit, float a1, float a2, float slide1, f
 // The small badge for the corner of a card: both words on one line, a little hairline between them.
 void DrawBadge(float xRight, float yBottom, float unit, float alpha);
 }
-

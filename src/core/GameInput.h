@@ -61,8 +61,8 @@ bool MouseMoved();
 
 // ---- device state ---------------------------------------------------------------------------------------------------------
 bool IsWindowActive();
-Device LastDevice();        // the device that was used last (key press / cursor move / pad input)
-bool UsingGamepad();        // the last input came from the gamepad: prompts show X / Y / A ... instead of C / V / SPACE
+Device LastDevice(); // the device that was used last (key press / cursor move / pad input)
+bool UsingGamepad(); // the last input came from the gamepad: prompts show X / Y / A ... instead of C / V / SPACE
 bool GamepadConnected();
 // Left stick as an analog move vector (dead zone removed, length <= 1, y up). False while the stick rests.
 bool GetStickMove(float& x, float& y);
@@ -80,6 +80,3 @@ std::string PromptLabel(const std::string& keyboardLabel);
 // that the player has bound to the polarity and the beam. Texts for the mouse or the pad are not touched (they do not contain those letters as words).
 std::string RebindText(const std::string& text);
 }
-
-
-

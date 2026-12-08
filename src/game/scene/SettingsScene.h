@@ -61,6 +61,3 @@ void LoadSavedDisplaySettings();
 // Volume rows (BgmVolume / SeVolume), direction -1 / +1.
 void AdjustVolume(Item item, int direction);
 }
-
-
-

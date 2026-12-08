@@ -22,7 +22,7 @@ constexpr float PAUSE_MENU_RIGHT = 0.40f;
 constexpr float PAUSE_MENU_HEIGHT = 0.120f;
 constexpr float PAUSE_MENU_Y[PAUSE_MENU_ITEM_COUNT] = {0.20f, 0.05f, -0.15f, -0.30f};
 bool g_IsPaused = false;
-int g_SelectedPauseMenuItem = -1;  // -1: nothing highlighted
+int g_SelectedPauseMenuItem = -1; // -1: nothing highlighted
 bool g_IsPauseSettingsOpen = false;
 bool IsPointInsidePauseMenuItem(float mouseX, float mouseY, int itemIndex)
 {
@@ -103,8 +103,7 @@ void DrawRunInfo()
     if (a <= 0.0f) return;
     const float r = 1200.0f;
     GameMenuUi::SeamRule(r - 260.0f, 520.0f, 260.0f, a, a);
-    UiKit::Text(Loc::Fmt("WAVE {0}", GameWave::GetCurrentWave()), r, 540.0f, 12.0f, UiKit::Rgba(0.80f, 0.82f, 0.88f, 0.85f * a), TextAlignment::Right,
-                300.0f, false);
+    UiKit::Text(Loc::Fmt("WAVE {0}", GameWave::GetCurrentWave()), r, 540.0f, 12.0f, UiKit::Rgba(0.80f, 0.82f, 0.88f, 0.85f * a), TextAlignment::Right, 300.0f, false);
     GameMenuUi::DrawHeavyText(std::to_string(GameState::score), r + 2.0f, 576.0f + 1.6f, 36.0f, GameMenuUi::Accent(0.9f * a), TextAlignment::Right, 500.0f);
     GameMenuUi::DrawHeavyText(std::to_string(GameState::score), r, 576.0f, 36.0f, GameMenuUi::Ivory(a), TextAlignment::Right, 500.0f);
     const int maxHp = Mod::MaxHp() > 0 ? Mod::MaxHp() : 1;
@@ -112,8 +111,7 @@ void DrawRunInfo()
     const float hp = static_cast<float>(hpNow) / static_cast<float>(maxHp);
     UiKit::Fill(r - 260.0f, 612.0f, 260.0f, 1.0f, UiKit::Rgba(1.0f, 1.0f, 1.0f, 0.25f * a));
     UiKit::Fill(r - 260.0f, 608.0f, 260.0f * hp, 4.0f, hp < 0.3f ? UiKit::Rgba(1.0f, 0.25f, 0.20f, a) : GameMenuUi::Ivory(0.9f * a));
-    UiKit::Text(Loc::T("HP") + std::string("  ") + std::to_string(hpNow), r, 628.0f, 11.0f, UiKit::Rgba(0.75f, 0.76f, 0.80f, 0.8f * a),
-                TextAlignment::Right, 200.0f, false);
+    UiKit::Text(Loc::T("HP") + std::string("  ") + std::to_string(hpNow), r, 628.0f, 11.0f, UiKit::Rgba(0.75f, 0.76f, 0.80f, 0.8f * a), TextAlignment::Right, 200.0f, false);
 }
 
 void DrawPauseMenu()
@@ -206,7 +204,7 @@ void PauseMenu::Open()
     g_IsPaused = true;
     g_SelectedPauseMenuItem = -1;
     GameMenuUi::SetBackdropPolarity(GameState::player.polarity == Polarity::Red, true); // (the seam of the pause: the colour of the ship)
-    SettingsScene::CloseEmbedded(); // (opened again by the window being switched while the settings were open)
+    SettingsScene::CloseEmbedded();                                                     // (opened again by the window being switched while the settings were open)
     g_IsPauseSettingsOpen = false;
     GameMenuUi::StartEntrance(); // the rows of the menu come in one after the other
 }
@@ -217,5 +215,3 @@ void PauseMenu::Reset()
     SettingsScene::CloseEmbedded();
     g_IsPauseSettingsOpen = false;
 }
-
-

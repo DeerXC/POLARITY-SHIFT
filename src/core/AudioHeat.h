@@ -8,9 +8,9 @@
 // kept a little above those lines.
 namespace AudioLogic
 {
-constexpr float HEAT_FLOOR_WAVE = 0.40f;                       // a wave: level 1 all through
-constexpr float HEAT_FLOOR_BOSS[3] = {0.52f, 0.70f, 0.84f};    // boss phase 1, 2, 3 (phase 2 and 3: level 2)
-constexpr float HEAT_FLOOR_OVERLOAD = 0.84f;                   // the charge of an overload: the peak
+constexpr float HEAT_FLOOR_WAVE = 0.40f;                    // a wave: level 1 all through
+constexpr float HEAT_FLOOR_BOSS[3] = {0.52f, 0.70f, 0.84f}; // boss phase 1, 2, 3 (phase 2 and 3: level 2)
+constexpr float HEAT_FLOOR_OVERLOAD = 0.84f;                // the charge of an overload: the peak
 
 inline float HeatFloorFor(bool fightActive, bool alive, bool bossFight, int bossStage, bool overloadCharging)
 {

@@ -67,25 +67,22 @@ void DrawRunResult()
         const char* key;
         int value;
     };
-    const Row rows[6] = {{"WAVES CLEARED", g_Result.waves}, {"REACHED THE BOSS", g_Result.boss},
-                         {"BOSS PHASES", g_Result.phases},  {"BOSS DEFEATED", g_Result.clear},
-                         {"ABSORBS", g_Result.absorbs},     {"CHALLENGE BONUS", g_Result.bonus}};
+    const Row rows[6] = {{"WAVES CLEARED", g_Result.waves}, {"REACHED THE BOSS", g_Result.boss}, {"BOSS PHASES", g_Result.phases},
+                         {"BOSS DEFEATED", g_Result.clear}, {"ABSORBS", g_Result.absorbs},       {"CHALLENGE BONUS", g_Result.bonus}};
     int rowCount = 0;
     for (const Row& row : rows)
         if (row.value > 0) ++rowCount;
     const bool unlockedLevel = g_Result.unlockedLevel >= 0;
     int missing = 0;
     const int target = Meta::NextTarget(missing);
-    const float h =
-        58.0f + static_cast<float>(rowCount) * 22.0f + 30.0f + (unlockedLevel ? 32.0f : 0.0f) + (target >= 0 ? 104.0f : 40.0f);
+    const float h = 58.0f + static_cast<float>(rowCount) * 22.0f + 30.0f + (unlockedLevel ? 32.0f : 0.0f) + (target >= 0 ? 104.0f : 40.0f);
     const float y = 236.0f;
     GameMenuUi::Panel(x + 8.0f, y + 7.0f, w, h, 0.0f, UiKit::Rgba(0.0f, 0.0f, 0.0f, 0.55f), UiKit::Rgba(0.0f, 0.0f, 0.0f, 0.0f));
     GameMenuUi::Panel(x, y, w, h, 0.0f, UiKit::Rgba(0.016f, 0.020f, 0.034f, 0.93f), UiKit::Rgba(1.0f, 1.0f, 1.0f, 0.20f));
     UiKit::Fill(x, y, 96.0f, 4.0f, GOLD);
     DrawIcon(ICON_SHARD, x + pad, y + 14.0f, 26.0f, GOLD);
     const std::string title = Loc::Fmt("+{0} SHARDS", g_Result.total);
-    Txt(title, x + pad + 34.0f, y + 28.0f, UiKit::FitFontPx(title, 20.0f, innerW - 34.0f, 12.0f), GOLD, TextAlignment::Left,
-        innerW - 34.0f);
+    Txt(title, x + pad + 34.0f, y + 28.0f, UiKit::FitFontPx(title, 20.0f, innerW - 34.0f, 12.0f), GOLD, TextAlignment::Left, innerW - 34.0f);
     float rowY = y + 62.0f;
     for (const Row& row : rows)
     {
@@ -116,8 +113,7 @@ void DrawRunResult()
     const HangarEntry entry = EntryOf(target); // (a tactic or a talent: the modules are free)
     DrawIcon(entry.icon, x + pad, rowY - 13.0f, 26.0f, entry.tint);
     const std::string name = Loc::T(entry.name);
-    Txt(name, x + pad + 34.0f, rowY, UiKit::FitFontPx(name, 16.0f, innerW - 34.0f, 10.0f), WHITE, TextAlignment::Left,
-        innerW - 34.0f);
+    Txt(name, x + pad + 34.0f, rowY, UiKit::FitFontPx(name, 16.0f, innerW - 34.0f, 10.0f), WHITE, TextAlignment::Left, innerW - 34.0f);
     rowY += 26.0f;
     // progress bar: a hairline track and a square fill
     const float price = static_cast<float>(Meta::Price(target));
@@ -125,8 +121,7 @@ void DrawRunResult()
     UiKit::Fill(x + pad, rowY - 3.0f, innerW, 6.0f, UiKit::Rgba(1.0f, 1.0f, 1.0f, 0.11f));
     if (rate > 0.01f)
     {
-        UiKit::Fill(x + pad, rowY - 3.0f, (std::max)(6.0f, innerW * rate), 6.0f,
-                    missing == 0 ? GOLD : UiKit::Rgba(0.55f, 0.86f, 1.0f, 1.0f));
+        UiKit::Fill(x + pad, rowY - 3.0f, (std::max)(6.0f, innerW * rate), 6.0f, missing == 0 ? GOLD : UiKit::Rgba(0.55f, 0.86f, 1.0f, 1.0f));
     }
     rowY += 22.0f;
     const std::string hint = (missing == 0) ? Loc::T("READY: H ON TITLE") : Loc::Fmt("{0} MORE SHARDS", missing);
@@ -218,7 +213,8 @@ void DrawDefeatProgress(float reveal, float dx)
         Txt(Loc::T("WAVES"), x0, 418.0f, 10.0f, Alpha(DIM, 0.85f * a), TextAlignment::Left, 120.0f);
         UiKit::Fill(x0, PROG_BAR_Y, wavesW, PROG_BAR_H, track);
         UiKit::Fill(x0, PROG_BAR_Y, wavesW * wavesFill, PROG_BAR_H, fill);
-        for (int i = 1; i < Balance::WAVE_COUNT; ++i) UiKit::Fill(x0 + wavesW * static_cast<float>(i) / static_cast<float>(Balance::WAVE_COUNT) - 1.0f, PROG_BAR_Y, 2.0f, PROG_BAR_H, cut);
+        for (int i = 1; i < Balance::WAVE_COUNT; ++i)
+            UiKit::Fill(x0 + wavesW * static_cast<float>(i) / static_cast<float>(Balance::WAVE_COUNT) - 1.0f, PROG_BAR_Y, 2.0f, PROG_BAR_H, cut);
     }
     Txt(Loc::T("BOSS"), bossX, 418.0f, 10.0f, Alpha(DIM, 0.85f * a), TextAlignment::Left, 120.0f);
     UiKit::Fill(bossX, PROG_BAR_Y, bossW, PROG_BAR_H, track);
@@ -278,12 +274,14 @@ void DrawModuleReport(float x, float y, float w, float h, float reveal)
     }
     // the totals, on the right of the title: the numbers that the bars are shares of
     {
-        const std::string totals = Loc::FmtText("DAMAGE {0}   ENERGY {1}", std::to_string(static_cast<int>(ReportTotalDamage())), std::to_string(static_cast<int>(ReportTotalEnergy())));
+        const std::string totals = Loc::FmtText("DAMAGE {0}   ENERGY {1}", std::to_string(static_cast<int>(ReportTotalDamage())),
+                                                std::to_string(static_cast<int>(ReportTotalEnergy())));
         Txt(totals, x + w, y + 8.0f, UiKit::FitFontPx(totals, 11.0f, w * 0.40f, 8.0f), Alpha(DIM, 0.75f * a), TextAlignment::Right, w * 0.42f);
     }
     UiKit::Fill(x, y + 22.0f, w, 1.0f, Alpha(UiKit::Rgba(1.0f, 1.0f, 1.0f, 0.20f), a));
     int synergies = 0;
-    for (int c = 0; c < Meta::COMBO_COUNT; ++c) synergies += ComboOn(c) ? 1 : 0;
+    for (int c = 0; c < Meta::COMBO_COUNT; ++c)
+        synergies += ComboOn(c) ? 1 : 0;
     const float footerH = synergies > 0 ? 26.0f : 0.0f;
     const float rowH = (std::max)(20.0f, (std::min)(34.0f, (h - 30.0f - footerH) / static_cast<float>(n)));
     const float totalDamage = (std::max)(1.0f, ReportTotalDamage());
@@ -361,12 +359,10 @@ void DrawGameOverSummary(float reveal)
     const float x = 84.0f;
     const float dx = -(1.0f - reveal) * 120.0f;
     // where the run ended: a red strip
-    const std::string reached =
-        g_DeathInBoss ? Loc::Fmt("REACHED BOSS PHASE {0}", g_DeathBossPhase) : Loc::Fmt("REACHED WAVE {0}", g_DeathWave);
+    const std::string reached = g_DeathInBoss ? Loc::Fmt("REACHED BOSS PHASE {0}", g_DeathBossPhase) : Loc::Fmt("REACHED WAVE {0}", g_DeathWave);
     GameMenuUi::Plate(x - 14.0f + dx, 230.0f, 520.0f, 44.0f, Alpha(SIGNAL_RED, reveal));
 
-    Txt(reached, x + 18.0f + dx, 252.0f, UiKit::FitFontPx(reached, 22.0f, 470.0f, 12.0f), Alpha(UiKit::Rgba(0.98f, 0.97f, 0.94f, 1.0f), reveal),
-        TextAlignment::Left, 480.0f);
+    Txt(reached, x + 18.0f + dx, 252.0f, UiKit::FitFontPx(reached, 22.0f, 470.0f, 12.0f), Alpha(UiKit::Rgba(0.98f, 0.97f, 0.94f, 1.0f), reveal), TextAlignment::Left, 480.0f);
     // challenge level / practice tag next to the strip
     if (g_PracticePhase > 0 || g_RunLevel > 0)
     {
@@ -398,8 +394,7 @@ void DrawModeSelector()
     GameMenuUi::PlateLine(x, top, w, h, Alpha(tint, 0.55f));
     const float pulse = 0.65f + 0.35f * std::sin(static_cast<float>(GameBackground::GetFrame()) * 0.15f);
     UiKit::ImageRotated(UiAtlas::Id::Chevron, x + 22.0f, MODE_CY, 20.0f, 20.0f, 0.0f, Alpha(WHITE, 0.55f + 0.35f * pulse));
-    UiKit::ImageRotated(UiAtlas::Id::Chevron, x + w - 22.0f, MODE_CY, 20.0f, 20.0f, 3.1415926f,
-                        Alpha(WHITE, 0.55f + 0.35f * pulse));
+    UiKit::ImageRotated(UiAtlas::Id::Chevron, x + w - 22.0f, MODE_CY, 20.0f, 20.0f, 3.1415926f, Alpha(WHITE, 0.55f + 0.35f * pulse));
     const std::string label = ModeLabel(mode);
     Txt(label, x + w * 0.5f, MODE_CY, UiKit::FitFontPx(label, 16.0f, w - 90.0f, 10.0f), tint, TextAlignment::Center, w - 70.0f);
     // one diamond per mode
@@ -420,8 +415,7 @@ void DrawModeSelector()
     else if (Meta::ModeLevel(mode) > 0)
     {
         const int level = Meta::ModeLevel(mode);
-        line1 = Loc::Fmt("BULLETS +{0}%  SHARDS +{1}%", static_cast<int>(std::lround(LEVEL_BULLET_STEP * 100.0f)) * level,
-                         Meta::CHALLENGE_BONUS_PERCENT * level);
+        line1 = Loc::Fmt("BULLETS +{0}%  SHARDS +{1}%", static_cast<int>(std::lround(LEVEL_BULLET_STEP * 100.0f)) * level, Meta::CHALLENGE_BONUS_PERCENT * level);
         line2 = Loc::T("MORE ELITES");
         if (level >= Meta::CHALLENGE_MAX) line2 += "  /  " + Loc::T("MAX HP -20");
     }
@@ -438,8 +432,7 @@ void DrawModeSelector()
     }
     if (Meta::ModeIsPractice(mode))
     {
-        Txt(Loc::T("USES YOUR LAST MODULES"), x + w * 0.5f, lineY, UiKit::FitFontPx(Loc::T("USES YOUR LAST MODULES"), 12.0f, w, 9.0f),
-            DIM, TextAlignment::Center, w + 20.0f);
+        Txt(Loc::T("USES YOUR LAST MODULES"), x + w * 0.5f, lineY, UiKit::FitFontPx(Loc::T("USES YOUR LAST MODULES"), 12.0f, w, 9.0f), DIM, TextAlignment::Center, w + 20.0f);
     }
 }
 
@@ -476,7 +469,10 @@ constexpr float DETAIL_X = 730.0f, DETAIL_W = 420.0f, DETAIL_H = 340.0f;
 constexpr float DEMO_H = 84.0f; // the looping demo of a module / a tactic / a synergy, in the detail panel
 // the synergy cells under it: two columns
 constexpr float SYN_CELL_W = 206.0f, SYN_CELL_H = 28.0f, SYN_GAP = 8.0f, SYN_PITCH = 33.0f;
-float SynergyTop() { return HANGAR_Y + DETAIL_H + 22.0f; }
+float SynergyTop()
+{
+    return HANGAR_Y + DETAIL_H + 22.0f;
+}
 void SynergyCellXY(int shown, float& x, float& y)
 {
     x = DETAIL_X + static_cast<float>(shown % 2) * (SYN_CELL_W + SYN_GAP);
@@ -496,7 +492,8 @@ int FoundCombo(int shown)
 int FoundCount()
 {
     int n = 0;
-    for (int i = 0; i < Meta::COMBO_COUNT; ++i) n += Meta::ComboFound(i) ? 1 : 0;
+    for (int i = 0; i < Meta::COMBO_COUNT; ++i)
+        n += Meta::ComboFound(i) ? 1 : 0;
     return n;
 }
 
@@ -542,7 +539,8 @@ void DrawHangarTile(int row, int col)
     }
     const float iconSize = HANGAR_TILE * 0.64f;
     DrawIcon(entry.icon, x + (HANGAR_TILE - iconSize) * 0.5f, y + 4.0f, iconSize, unlocked ? tint : Alpha(tint, 0.30f));
-    if (synergyOn && !inSynergy) GameMenuUi::Panel(x, y, HANGAR_TILE, HANGAR_TILE, 0.0f, UiKit::Rgba(0.0f, 0.0f, 0.0f, 0.62f), UiKit::Rgba(0.0f, 0.0f, 0.0f, 0.0f)); // (falls back)
+    // (falls back)
+    if (synergyOn && !inSynergy) GameMenuUi::Panel(x, y, HANGAR_TILE, HANGAR_TILE, 0.0f, UiKit::Rgba(0.0f, 0.0f, 0.0f, 0.62f), UiKit::Rgba(0.0f, 0.0f, 0.0f, 0.0f));
     const float rowY = y + HANGAR_TILE - 11.0f;
     if (id >= HANGAR_TALENT) // three pips: the levels that were bought are lit
     {
@@ -561,9 +559,8 @@ void DrawHangarTile(int row, int col)
     const float groupW = 13.0f + 4.0f + priceW;
     const float gx = x + (HANGAR_TILE - groupW) * 0.5f;
     DrawIcon(ICON_LOCK, gx, rowY - 6.5f, 13.0f, selected ? UiKit::Rgba(0.27f, 0.29f, 0.36f, 1.0f) : UiKit::Rgba(0.80f, 0.84f, 0.92f, 0.9f));
-    Txt(price, gx + 17.0f, rowY, 12.0f,
-        Meta::CanAfford(id) ? (selected ? GOLD_ON_LIGHT : GOLD) : (selected ? UiKit::Rgba(0.27f, 0.29f, 0.36f, 1.0f) : DIM),
-        TextAlignment::Left, priceW + 10.0f);
+    Txt(price, gx + 17.0f, rowY, 12.0f, Meta::CanAfford(id) ? (selected ? GOLD_ON_LIGHT : GOLD) : (selected ? UiKit::Rgba(0.27f, 0.29f, 0.36f, 1.0f) : DIM), TextAlignment::Left,
+        priceW + 10.0f);
 }
 
 // A synergy in the detail panel: the two modules, its name, what it does, and the demo - a short loop that shows it.
@@ -651,7 +648,8 @@ void DrawHangarDetails()
     else if (id >= COUNT && !unlocked)
         status = Loc::T("LOCKED");
     const float chipW = Chip(tx, y + 62.0f, 20.0f, Loc::T(entry.typeKey), 11.0f, tint, 130.0f);
-    if (!status.empty()) Chip(tx + chipW + 8.0f, y + 62.0f, 20.0f, status, 11.0f, (isTalent || equipped) ? GameMenuUi::Accent(1.0f) : UiKit::Rgba(0.80f, 0.84f, 0.92f, 1.0f), 150.0f);
+    if (!status.empty())
+        Chip(tx + chipW + 8.0f, y + 62.0f, 20.0f, status, 11.0f, (isTalent || equipped) ? GameMenuUi::Accent(1.0f) : UiKit::Rgba(0.80f, 0.84f, 0.92f, 1.0f), 150.0f);
     UiKit::Fill(x + 20.0f, y + 100.0f, w - 40.0f, 1.0f, UiKit::Rgba(1.0f, 1.0f, 1.0f, 0.16f));
     // the effects (a long text wraps; the next row moves down by what the row used)
     float rowY = y + 122.0f;
@@ -805,8 +803,10 @@ void DrawHangarResonance(float top)
         std::string two, three;
     };
     const Row rows[3] = {
-        {Verb::Absorb, "ABSORB", Loc::Fmt("RES ABSORB 2", static_cast<int>(std::lround(Balance::RES_ABSORB_RANGE * 100.0f))), Loc::Fmt("RES ABSORB 3", Balance::RES_ABSORB_ARC_EVERY)},
-        {Verb::Break, "BREAK", Loc::Fmt("RES BREAK 2", Balance::RES_BREAK_ENERGY_CUT), Loc::Fmt("RES BREAK 3", static_cast<int>(std::lround(static_cast<float>(Balance::RES_BREAK_BLAST_HITS))))},
+        {Verb::Absorb, "ABSORB", Loc::Fmt("RES ABSORB 2", static_cast<int>(std::lround(Balance::RES_ABSORB_RANGE * 100.0f))),
+         Loc::Fmt("RES ABSORB 3", Balance::RES_ABSORB_ARC_EVERY)},
+        {Verb::Break, "BREAK", Loc::Fmt("RES BREAK 2", Balance::RES_BREAK_ENERGY_CUT),
+         Loc::Fmt("RES BREAK 3", static_cast<int>(std::lround(static_cast<float>(Balance::RES_BREAK_BLAST_HITS))))},
         {Verb::Survive, "SURVIVE", Loc::Fmt("RES SURVIVE 2", Balance::RES_SURVIVE_HP), Loc::Fmt("RES SURVIVE 3", Balance::RES_SURVIVE_PHASE_HEAL)},
     };
     // the bonus of two modules is the short one, the bonus of three the long one: the columns are not equal (210 | 266 px)
@@ -935,13 +935,3 @@ bool DrawTitleOverlay()
     return true;
 }
 }
-
-
-
-
-
-
-
-
-
-

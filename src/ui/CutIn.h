@@ -46,5 +46,3 @@ void Draw();
 void Reset();
 bool Active();
 }
-
-

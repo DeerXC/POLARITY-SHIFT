@@ -22,12 +22,12 @@ namespace D = DemoKit;
 constexpr int STEP_MOVE = 0, STEP_SWITCH = 1, STEP_ABSORB = 2, STEP_BEAM = 3, STEP_DODGE = 4, STEP_DONE = 5;
 constexpr int STEP_COUNT = 5;
 constexpr float SHIP_SPEED = 3.4f;
-constexpr float MOVE_GOAL = 240.0f;   // px of flying
+constexpr float MOVE_GOAL = 240.0f; // px of flying
 constexpr int SWITCH_GOAL = 2;
 constexpr int ABSORB_GOAL = 6;
 constexpr int DODGE_GOAL = 4;
-constexpr float ABSORB_R = 26.0f;     // the whole ship absorbs bullets of its colour
-constexpr float HURT_R = 9.0f;        // only its core can be hurt
+constexpr float ABSORB_R = 26.0f; // the whole ship absorbs bullets of its colour
+constexpr float HURT_R = 9.0f;    // only its core can be hurt
 constexpr int BEAM_FRAMES = 46;
 constexpr int BULLET_MAX = 24;
 
@@ -75,7 +75,8 @@ float Clamp(float v, float lo, float hi)
 
 void ClearBullets()
 {
-    for (Bullet& b : g_Bullets) b.active = false;
+    for (Bullet& b : g_Bullets)
+        b.active = false;
 }
 
 void Spawn(int kind, float aimY, float speed)
@@ -116,8 +117,10 @@ void GoTo(int step)
         g_Dodged = 0;
         g_Energy = 0.0f;
     }
-    if (step != STEP_DONE) GameAudio::Play(GameSound::MenuApply);
-    else GameAudio::Play(GameSound::EnergyFull);
+    if (step != STEP_DONE)
+        GameAudio::Play(GameSound::MenuApply);
+    else
+        GameAudio::Play(GameSound::EnergyFull);
 }
 
 // the move: the keys, the pad, the cursor - the same as in the game (the stage is small: the cursor works inside it)
@@ -339,7 +342,8 @@ void Update()
         if (g_Dodged >= DODGE_GOAL) GoTo(STEP_DONE);
         break;
     }
-    default: break;
+    default:
+        break;
     }
 }
 
@@ -398,7 +402,8 @@ void Draw(float alpha, float slide)
 
     // ---- the ship: the ring of its absorb box, the core that can be hurt
     D::Ring(g_ShipX, g_ShipY, ABSORB_R, 1.2f, D::Fade(shipTint, (0.30f + (g_AbsorbFlash > 0 ? 0.6f : 0.0f)) * alpha));
-    if (g_AbsorbFlash > 0) D::Ring(g_ShipX, g_ShipY, ABSORB_R + 14.0f - static_cast<float>(g_AbsorbFlash), 1.6f, D::Fade(shipTint, 0.8f * alpha * static_cast<float>(g_AbsorbFlash) / 12.0f));
+    if (g_AbsorbFlash > 0)
+        D::Ring(g_ShipX, g_ShipY, ABSORB_R + 14.0f - static_cast<float>(g_AbsorbFlash), 1.6f, D::Fade(shipTint, 0.8f * alpha * static_cast<float>(g_AbsorbFlash) / 12.0f));
     D::Ship(g_ShipX, g_ShipY, shipTint, alpha * ((g_HitFlash / 4) % 2 == 1 ? 0.35f : 1.0f), 1.5f);
     D::Disc(g_ShipX - 2.0f, g_ShipY, 2.6f, D::Fade(D::WHITE, 0.9f * alpha)); // the core
 
@@ -443,7 +448,7 @@ void Draw(float alpha, float slide)
     const float flash = g_StepDoneFlash > 0 ? static_cast<float>(g_StepDoneFlash) / 24.0f : 0.0f;
     const UiKit::Color tc = g_RefuseFlash > 0 ? UiKit::Rgba(1.0f, 0.55f, 0.48f, alpha) : UiKit::Rgba(0.97f + 0.03f * flash, 0.98f, 1.0f, alpha);
     GameMenuUi::DrawHeavyText(title, X + W * 0.5f + slide, ty, UiKit::FitFontPx(title, 17.0f, W - 20.0f, 11.0f), tc, TextAlignment::Center, W);
-    UiKit::Text(sub, X + W * 0.5f + slide, ty + 22.0f, UiKit::FitFontPx(sub, 12.5f, W - 20.0f, 9.0f), UiKit::Rgba(0.66f, 0.74f, 0.88f, 0.95f * alpha), TextAlignment::Center, W, false);
+    UiKit::Text(sub, X + W * 0.5f + slide, ty + 22.0f, UiKit::FitFontPx(sub, 12.5f, W - 20.0f, 9.0f), UiKit::Rgba(0.66f, 0.74f, 0.88f, 0.95f * alpha), TextAlignment::Center, W,
+                false);
 }
 }
-

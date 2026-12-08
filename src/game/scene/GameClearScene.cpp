@@ -85,8 +85,8 @@ int HoveredItem()
 {
     for (int i = 0; i < 2; ++i)
     {
-        if (GameMenuUi::IsMouseInsideRect(GameMenuUi::RESULT_MENU_LEFT, GAME_CLEAR_MENU_Y[i] + GameMenuUi::RESULT_MENU_HEIGHT * 0.5f,
-                                          GameMenuUi::RESULT_MENU_RIGHT, GAME_CLEAR_MENU_Y[i] - GameMenuUi::RESULT_MENU_HEIGHT * 0.5f))
+        if (GameMenuUi::IsMouseInsideRect(GameMenuUi::RESULT_MENU_LEFT, GAME_CLEAR_MENU_Y[i] + GameMenuUi::RESULT_MENU_HEIGHT * 0.5f, GameMenuUi::RESULT_MENU_RIGHT,
+                                          GAME_CLEAR_MENU_Y[i] - GameMenuUi::RESULT_MENU_HEIGHT * 0.5f))
         {
             return i;
         }
@@ -108,8 +108,7 @@ void DrawStat(const std::string& label, const std::string& value, float x, float
     GameMenuUi::PlateLine(x + dx, y, w, h, GameMenuUi::Ivory(0.30f * reveal));
     GameMenuUi::Slab(x + dx + 22.0f, y + h * 0.5f, 4.0f, h * 0.55f, 1.0f, GameMenuUi::Signal(reveal));
     UiKit::Text(label, x + dx + 42.0f, y + h * 0.5f, 15.0f, UiKit::Rgba(0.66f, 0.72f, 0.84f, reveal), TextAlignment::Left, 240.0f, false);
-    UiKit::Text(value, x + dx + w - 34.0f, y + h * 0.5f, 34.0f, UiKit::Rgba(valueColor.r, valueColor.g, valueColor.b, reveal),
-                TextAlignment::Right, 260.0f, false);
+    UiKit::Text(value, x + dx + w - 34.0f, y + h * 0.5f, 34.0f, UiKit::Rgba(valueColor.r, valueColor.g, valueColor.b, reveal), TextAlignment::Right, 260.0f, false);
 }
 }
 
@@ -187,8 +186,7 @@ void GameClearScene::Draw()
     // the rank: heavy, in its colour, on a hard black offset
     GameMenuUi::DrawHeavyText(std::string(1, clearRank), rx + rw * 0.5f + 6.0f, ry + rh * 0.55f + 4.8f, 176.0f, UiKit::Rgba(0.0f, 0.0f, 0.0f, 0.85f * rankReveal),
                               TextAlignment::Center, rw);
-    GameMenuUi::DrawHeavyText(std::string(1, clearRank), rx + rw * 0.5f, ry + rh * 0.55f, 176.0f, UiKit::Rgba(rankRed, rankGreen, rankBlue, rankReveal),
-                              TextAlignment::Center, rw);
+    GameMenuUi::DrawHeavyText(std::string(1, clearRank), rx + rw * 0.5f, ry + rh * 0.55f, 176.0f, UiKit::Rgba(rankRed, rankGreen, rankBlue, rankReveal), TextAlignment::Center, rw);
 
     // result list
     const float count = GameMenuUi::EaseOut(static_cast<float>(timer - 22) / 40.0f);
@@ -220,7 +218,3 @@ void GameClearScene::ResetSelection()
     g_SelectedGameClearMenuItem = -1;
     GameMenuUi::SetBackdropPolarity(false);
 }
-
-
-
-

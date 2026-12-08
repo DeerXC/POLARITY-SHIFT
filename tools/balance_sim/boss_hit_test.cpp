@@ -51,7 +51,8 @@ static int Shoot(float y, Polarity pol)
 static void Freeze(Player& player)
 {
     // a few updates so that the boss has come to its place
-    for (int i = 0; i < 4; ++i) GameBoss::Update(player);
+    for (int i = 0; i < 4; ++i)
+        GameBoss::Update(player);
 }
 
 static bool Row(int phase, const char* what)
@@ -76,16 +77,19 @@ int main()
     Player player = MakePlayer();
     GameBoss::Initialize();
     GameBoss::Start();
-    for (int i = 0; i < 2000 && !(GameBoss::IsBattleStarted() && !GameBoss::IsTransitioning()); ++i) GameBoss::Update(player);
+    for (int i = 0; i < 2000 && !(GameBoss::IsBattleStarted() && !GameBoss::IsTransitioning()); ++i)
+        GameBoss::Update(player);
     Freeze(player);
     bool ok = true;
     ok &= Row(1, "AWAKENING");
     GameBoss::TakeDamage(9999);
-    for (int i = 0; i < 2000 && !(GameBoss::GetPhase() == 2 && !GameBoss::IsTransitioning()); ++i) GameBoss::Update(player);
+    for (int i = 0; i < 2000 && !(GameBoss::GetPhase() == 2 && !GameBoss::IsTransitioning()); ++i)
+        GameBoss::Update(player);
     Freeze(player);
     ok &= Row(2, "SPLIT (the hull and its drones)");
     GameBoss::TakeDamage(9999); // the hull: its bar is what ends the phase
-    for (int i = 0; i < 2000 && !(GameBoss::GetPhase() == 3 && !GameBoss::IsTransitioning()); ++i) GameBoss::Update(player);
+    for (int i = 0; i < 2000 && !(GameBoss::GetPhase() == 3 && !GameBoss::IsTransitioning()); ++i)
+        GameBoss::Update(player);
     Freeze(player);
     GameBoss::TakeDamage(9999); // phase 3: the shell of the core opens when both drones are down (the damage of a module goes to a drone while it is closed)
     GameBoss::TakeDamage(9999);

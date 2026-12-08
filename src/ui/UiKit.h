@@ -53,8 +53,7 @@ void Panel9(UiAtlas::Id id, float x, float y, float w, float h, float cornerPx, 
 void Fill(float x, float y, float w, float h, Color c);
 
 // Text. y is the vertical centre of the line, x depends on the alignment.
-void Text(const std::string& text, float x, float y, float fontPx, Color c, TextAlignment align = TextAlignment::Left,
-          float boxWidth = 0.0f, bool shadow = true);
+void Text(const std::string& text, float x, float y, float fontPx, Color c, TextAlignment align = TextAlignment::Left, float boxWidth = 0.0f, bool shadow = true);
 
 // Width of a UTF-8 string in virtual pixels, as heavy text: measured by DirectWrite with the real fonts (TextRenderer::MeasureWidth);
 // an estimate when the text system is not running (tools).
@@ -66,4 +65,3 @@ float FitFontPx(const std::string& text, float desiredPx, float maxWidth, float 
 // Keycap with a label inside. Returns the width that was used.
 float KeyCap(const std::string& label, float x, float y, float height, Color tint);
 }
-

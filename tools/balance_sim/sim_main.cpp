@@ -38,16 +38,16 @@ namespace
 struct Skill
 {
     const char* name;
-    int period;        // frames between two decisions
-    int latency;       // frames between a decision and the keys
-    float noise;       // how far the bot misjudges where things are (normalized units)
-    float errorRate;   // chance that a decision is a wrong one
-    int horizon;       // how many frames ahead it looks
-    float focus;       // (unused: there is no precision mode any more)
-    int switchDelay;   // frames between seeing that the colour is wrong and pressing the key
-    float absorbSeek;  // how much it likes to stand where a bullet of its colour comes
-    int specialDelay;  // frames between a full bar and the key
-    float breakRate;   // chance that a run is played for the overload: the bar is kept for the moment the boss charges its finisher, then fired at the weak point
+    int period;       // frames between two decisions
+    int latency;      // frames between a decision and the keys
+    float noise;      // how far the bot misjudges where things are (normalized units)
+    float errorRate;  // chance that a decision is a wrong one
+    int horizon;      // how many frames ahead it looks
+    float focus;      // (unused: there is no precision mode any more)
+    int switchDelay;  // frames between seeing that the colour is wrong and pressing the key
+    float absorbSeek; // how much it likes to stand where a bullet of its colour comes
+    int specialDelay; // frames between a full bar and the key
+    float breakRate;  // chance that a run is played for the overload: the bar is kept for the moment the boss charges its finisher, then fired at the weak point
 };
 const Skill SKILLS[3] = {{"novice", 7, 9, 0.025f, 0.08f, 12, 0.10f, 20, 0.06f, 90, 0.0f},
                          {"average", 4, 6, 0.012f, 0.03f, 16, 0.50f, 12, 0.10f, 40, 0.55f},
@@ -90,8 +90,8 @@ struct Bot
     int lastSwitch = -1000;
     int fullSince = -1;
     int pickWait = 0;
-    bool holdMode = false;  // this run plays for the overload (see Skill::breakRate)
-    int windowMax = 0;      // frames the overload charge that is on has lasted in total (0 = none is charging)
+    bool holdMode = false; // this run plays for the overload (see Skill::breakRate)
+    int windowMax = 0;     // frames the overload charge that is on has lasted in total (0 = none is charging)
     std::vector<Obj> objs;
     std::vector<GameBoss::SimLane> lanes;
     float nx = 0.0f, ny = 0.0f;
@@ -168,7 +168,10 @@ struct Bot
         }
     }
 
-    bool Hostile(const Obj& o, int colour) const { return o.colour == 2 || o.colour != colour; }
+    bool Hostile(const Obj& o, int colour) const
+    {
+        return o.colour == 2 || o.colour != colour;
+    }
 
     // how bad a plan is: the sum, over the frames of the horizon, of the hits that it would take (a near hit weighs more)
     float Risk(const Move& m, int colour, float& absorbed) const
@@ -304,7 +307,7 @@ struct Bot
                     const float endX = GameState::player.x + static_cast<float>(dx) * sx * 6.0f;
                     float cost = risk * 10.0f - absorbed * sk.absorbSeek * 4.0f + (m.focus ? 0.6f : 0.0f);
                     if (haveTarget) cost += 0.9f * std::fabs(endY - ty);
-                    cost += 4.0f * (std::max)(0.0f, endX + 0.30f);          // it does not leave the left side
+                    cost += 4.0f * (std::max)(0.0f, endX + 0.30f); // it does not leave the left side
                     cost += 3.0f * (std::max)(0.0f, -0.80f - endX);
                     cost += (dx == 0 && dy == 0) ? 0.0f : 0.05f;
                     all.push_back({m, cost});
@@ -322,7 +325,8 @@ struct Bot
         {
             float a;
 
-            std::fprintf(stderr, "f=%d objs=%zu stayRisk=%.2f best=(%d,%d,%d) cost=%.2f target=%d (%.2f,%.2f) ship(%.2f,%.2f)\n", frame, objs.size(), Risk(Move{0, 0, false}, colour, a), best.dx, best.dy, best.focus, bestCost, haveTarget, tx, ty, GameState::player.x, GameState::player.y);
+            std::fprintf(stderr, "f=%d objs=%zu stayRisk=%.2f best=(%d,%d,%d) cost=%.2f target=%d (%.2f,%.2f) ship(%.2f,%.2f)\n", frame, objs.size(),
+                         Risk(Move{0, 0, false}, colour, a), best.dx, best.dy, best.focus, bestCost, haveTarget, tx, ty, GameState::player.x, GameState::player.y);
         }
     }
 
@@ -386,14 +390,19 @@ struct Bot
         // (with TWIN half a bar fires a half beam: the bot fires it as soon as it can, except when it keeps the bar for an overload)
         const bool twin = Mod::g_Owned[static_cast<int>(Mod::Id::Twin)];
         const bool full = GameState::energy >= Mod::EnergyMax() || (twin && !holdMode && GameState::energy >= Mod::EnergyMax() / 2);
-        if (!full) fullSince = -1;
-        else if (fullSince < 0) fullSince = frame;
+        if (!full)
+            fullSince = -1;
+        else if (fullSince < 0)
+            fullSince = frame;
         int windowLeft = 0;
         bool charging = GameBoss::GetInterruptWindowForSim(windowLeft);
-        if (!charging) windowMax = 0;
-        else if (windowMax == 0) windowMax = windowLeft;
+        if (!charging)
+            windowMax = 0;
+        else if (windowMax == 0)
+            windowMax = windowLeft;
         bool rivalOnField = false;
-        for (int i = 0; i < GameState::ENEMY_MAX && !rivalOnField; ++i) rivalOnField = GameState::enemies[i].active && GameState::enemies[i].type == EnemyType::Rival;
+        for (int i = 0; i < GameState::ENEMY_MAX && !rivalOnField; ++i)
+            rivalOnField = GameState::enemies[i].active && GameState::enemies[i].type == EnemyType::Rival;
         if (full && !GameSpecialShot::IsActive())
         {
             const bool fight = GameBoss::IsBattleStarted() || rivalOnField;
@@ -432,11 +441,11 @@ struct Result
     int bossFrames = 0;  // frames from the warning of the boss to the end of the run
     int overloads = 0;   // overloads the boss charged / how many of them were broken
     int breaks = 0;
-    int phaseAt[4] = {};  // boss frame at which phase 2 and 3 began (index = phase)
-    int hitsAtP3 = -1;    // the hits of the run when phase 3 began
-    int p3Open = 0;       // frames of phase 3 with the shell of the core open
-    int hpBoss = -1;     // HP of the ship when the boss appeared
-    int waveStart[8] = {}; // the frame at which wave 1 .. 5 and the boss began (index = wave number)
+    int phaseAt[4] = {};                              // boss frame at which phase 2 and 3 began (index = phase)
+    int hitsAtP3 = -1;                                // the hits of the run when phase 3 began
+    int p3Open = 0;                                   // frames of phase 3 with the shell of the core open
+    int hpBoss = -1;                                  // HP of the ship when the boss appeared
+    int waveStart[8] = {};                            // the frame at which wave 1 .. 5 and the boss began (index = wave number)
     int hitsAt[8] = {-1, -1, -1, -1, -1, -1, -1, -1}; // the hits of the run when wave 1 .. 5 and the boss began
 };
 
@@ -500,7 +509,8 @@ void PlayStep(bool& dead, bool& cleared)
         if (hitStop > GameState::hitStop) GameState::hitStop = hitStop;
         int d = 0;
         float s = 0.0f;
-        while (GameBoss::ConsumeShake(d, s)) ScreenShake::Start(d, s);
+        while (GameBoss::ConsumeShake(d, s))
+            ScreenShake::Start(d, s);
         GameState::energy += GameBoss::ConsumeEnergyReward();
         if (GameState::energy > Mod::EnergyMax()) GameState::energy = Mod::EnergyMax();
     }
@@ -547,7 +557,8 @@ void StartRun(const std::vector<int>& mods)
     GameState::ResetRun();
     ScreenShake::Reset();
     Mod::Reset();
-    for (int id : mods) Mod::Grant(static_cast<Mod::Id>(id));
+    for (int id : mods)
+        Mod::Grant(static_cast<Mod::Id>(id));
 }
 
 Result RunOne(const Skill& skill, bool draft, bool withBoss, const std::vector<int>& mods, int maxFrames)
@@ -578,7 +589,9 @@ Result RunOne(const Skill& skill, bool draft, bool withBoss, const std::vector<i
                     {
                         const Enemy& e = GameState::enemies[i];
                         if (e.active && e.type == EnemyType::Rival)
-                            std::fprintf(stderr, "RIVALHIT move=%d state=%d dmg=%d rival(%.2f,%.2f)->(%.2f,%.2f) ship(%.2f,%.2f) timer=%d\n", static_cast<int>(e.pendingAttackType), static_cast<int>(e.state), hpBefore - (std::max)(0, GameState::playerHp), e.x, e.y, e.targetX, e.targetY, GameState::player.x, GameState::player.y, e.stateTimer);
+                            std::fprintf(stderr, "RIVALHIT move=%d state=%d dmg=%d rival(%.2f,%.2f)->(%.2f,%.2f) ship(%.2f,%.2f) timer=%d\n", static_cast<int>(e.pendingAttackType),
+                                         static_cast<int>(e.state), hpBefore - (std::max)(0, GameState::playerHp), e.x, e.y, e.targetX, e.targetY, GameState::player.x,
+                                         GameState::player.y, e.stateTimer);
                     }
                 }
             }
@@ -593,14 +606,23 @@ Result RunOne(const Skill& skill, bool draft, bool withBoss, const std::vector<i
                 const EnemyBullet& b = GameState::enemyBullets[i];
                 if (!b.active) continue;
                 const float d = std::fabs(b.x - GameState::player.x) + std::fabs(b.y - GameState::player.y);
-                if (d < dBullet) { dBullet = d; bPol = b.polarity == Polarity::Red; bNeutral = b.neutral; }
+                if (d < dBullet)
+                {
+                    dBullet = d;
+                    bPol = b.polarity == Polarity::Red;
+                    bNeutral = b.neutral;
+                }
             }
             for (int i = 0; i < GameState::ENEMY_MAX; ++i)
             {
                 const Enemy& e = GameState::enemies[i];
                 if (!e.active) continue;
                 const float d = std::fabs(e.x - GameState::player.x) + std::fabs(e.y - GameState::player.y);
-                if (d < dEnemy) { dEnemy = d; eType = static_cast<int>(e.type); }
+                if (d < dEnemy)
+                {
+                    dEnemy = d;
+                    eType = static_cast<int>(e.type);
+                }
             }
             std::fprintf(stderr, "atk=%d bossphase=%d ", GameBoss::GetAttackForSim(), GameBoss::IsActive() ? GameBoss::GetPhase() : 0);
             if (GameBoss::GetAttackForSim() == 9 || GameBoss::GetAttackForSim() == 8) // (the overload beam, the rail strike)
@@ -608,11 +630,13 @@ Result RunOne(const Skill& skill, bool draft, bool withBoss, const std::vector<i
                 GameBoss::SimLane ls[8];
                 const int ln = GameBoss::GetLanesForSim(ls, 8);
                 std::fprintf(stderr, "[ship y=%.3f focus=%d lanes:", GameState::player.y, bot.current.focus);
-                for (int i = 0; i < ln; ++i) std::fprintf(stderr, " (y=%.3f half=%.3f in=%d)", ls[i].y, ls[i].halfHeight, ls[i].framesUntil);
+                for (int i = 0; i < ln; ++i)
+                    std::fprintf(stderr, " (y=%.3f half=%.3f in=%d)", ls[i].y, ls[i].halfHeight, ls[i].framesUntil);
                 std::fprintf(stderr, "] ");
             }
-            std::fprintf(stderr, "f=%d hp %d->%d wave %d ship(%.2f,%.2f) pol=%d | nearest bullet d=%.3f pol=%d neutral=%d | nearest enemy d=%.3f type=%d | move(%d,%d,f%d)\n", f, hpBefore, GameState::playerHp,
-                         GameWave::GetCurrentWave(), GameState::player.x, GameState::player.y, GameState::player.polarity == Polarity::Red, dBullet, bPol, bNeutral, dEnemy, eType, bot.current.dx, bot.current.dy, bot.current.focus);
+            std::fprintf(stderr, "f=%d hp %d->%d wave %d ship(%.2f,%.2f) pol=%d | nearest bullet d=%.3f pol=%d neutral=%d | nearest enemy d=%.3f type=%d | move(%d,%d,f%d)\n", f,
+                         hpBefore, GameState::playerHp, GameWave::GetCurrentWave(), GameState::player.x, GameState::player.y, GameState::player.polarity == Polarity::Red, dBullet,
+                         bPol, bNeutral, dEnemy, eType, bot.current.dx, bot.current.dy, bot.current.focus);
         }
         SimInput::EndFrame();
         r.frames = f + 1;
@@ -660,13 +684,20 @@ int main(int argc, char** argv)
     {
         const std::string a = argv[i];
         auto next = [&]() { return i + 1 < argc ? std::string(argv[++i]) : std::string(); };
-        if (a == "--runs") runs = std::atoi(next().c_str());
-        else if (a == "--seed") seed = static_cast<unsigned>(std::atoi(next().c_str()));
-        else if (a == "--skill") skillName = next();
-        else if (a == "--unlock") unlock = next();
-        else if (a == "--talents") talents = next(); // none (default: a new player has none) | all
-        else if (a == "--draft") draft = next() != "none";
-        else if (a == "--boss") withBoss = next() != "0";
+        if (a == "--runs")
+            runs = std::atoi(next().c_str());
+        else if (a == "--seed")
+            seed = static_cast<unsigned>(std::atoi(next().c_str()));
+        else if (a == "--skill")
+            skillName = next();
+        else if (a == "--unlock")
+            unlock = next();
+        else if (a == "--talents")
+            talents = next(); // none (default: a new player has none) | all
+        else if (a == "--draft")
+            draft = next() != "none";
+        else if (a == "--boss")
+            withBoss = next() != "0";
         else if (a == "--mods")
         {
             std::string list = next();
@@ -694,19 +725,23 @@ int main(int argc, char** argv)
         std::srand(seed * 100003u + static_cast<unsigned>(n));
         g_Rng.seed(seed * 7919u + static_cast<unsigned>(n) * 31u + 13u);
         const Result r = RunOne(SKILLS[skillIndex], draft, withBoss, mods, 60 * 60 * 9);
-        if (const char* statsPath = std::getenv("SIM_STATS_FILE")) // what the modules did in this run (the report of the game over page): one line per module, and one for the run
+        // what the modules did in this run (the report of the game over page): one line per module, and one for the run
+        if (const char* statsPath = std::getenv("SIM_STATS_FILE"))
         {
             std::ofstream stats(statsPath, std::ios::app);
-            stats << "run," << seed << ',' << n << ',' << r.result << ',' << r.wave << ',' << r.bossPhase << ',' << r.frames << ',' << Mod::g_Branch << ',' << Mod::ReportTotalDamage() << ',' << Mod::ReportTotalEnergy() << ',' << Mod::g_OrderCount << ',' << Mod::g_RunHits << '\n';
+            stats << "run," << seed << ',' << n << ',' << r.result << ',' << r.wave << ',' << r.bossPhase << ',' << r.frames << ',' << Mod::g_Branch << ','
+                  << Mod::ReportTotalDamage() << ',' << Mod::ReportTotalEnergy() << ',' << Mod::g_OrderCount << ',' << Mod::g_RunHits << '\n';
             for (int i = 0; i < Mod::ModuleReportCount(); ++i)
             {
                 const Mod::ModuleReportRow row = Mod::ModuleReportAt(i);
-                stats << "mod," << seed << ',' << n << ',' << r.result << ',' << row.module << ',' << row.level << ',' << row.damage << ',' << row.energy << ',' << row.hp << ',' << row.count << '\n';
+                stats << "mod," << seed << ',' << n << ',' << r.result << ',' << row.module << ',' << row.level << ',' << row.damage << ',' << row.energy << ',' << row.hp << ','
+                      << row.count << '\n';
             }
         }
-        std::printf("%u,%s,%d,%d,%d,%d,%d,%d,%d,%u,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\n", seed, SKILLS[skillIndex].name, r.result, r.wave, r.bossPhase, r.frames, r.hp, r.hits, r.absorbs, r.mask, r.rivalFrames, r.rivalDamage, r.bossFrames, r.overloads, r.breaks, r.hpBoss, r.waveStart[2], r.waveStart[3], r.waveStart[4], r.waveStart[5], r.waveStart[6], r.phaseAt[2], r.phaseAt[3], r.hitsAtP3 >= 0 ? r.hits - r.hitsAtP3 : -1, r.p3Open, r.hitsAt[1], r.hitsAt[2], r.hitsAt[3], r.hitsAt[4], r.hitsAt[5], r.hitsAt[6], static_cast<int>(Mod::g_StatKillEnergy), static_cast<int>(Mod::g_StatAbsorbEnergy));
+        std::printf("%u,%s,%d,%d,%d,%d,%d,%d,%d,%u,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\n", seed, SKILLS[skillIndex].name, r.result, r.wave,
+                    r.bossPhase, r.frames, r.hp, r.hits, r.absorbs, r.mask, r.rivalFrames, r.rivalDamage, r.bossFrames, r.overloads, r.breaks, r.hpBoss, r.waveStart[2],
+                    r.waveStart[3], r.waveStart[4], r.waveStart[5], r.waveStart[6], r.phaseAt[2], r.phaseAt[3], r.hitsAtP3 >= 0 ? r.hits - r.hitsAtP3 : -1, r.p3Open, r.hitsAt[1],
+                    r.hitsAt[2], r.hitsAt[3], r.hitsAt[4], r.hitsAt[5], r.hitsAt[6], static_cast<int>(Mod::g_StatKillEnergy), static_cast<int>(Mod::g_StatAbsorbEnergy));
     }
     return 0;
 }
-
-

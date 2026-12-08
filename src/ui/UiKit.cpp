@@ -20,8 +20,7 @@ struct Uv
 
 Uv RectUv(const UiAtlas::Rect& r, float insetPx = 0.5f)
 {
-    return Uv{(r.x + insetPx) / UiAtlas::SIZE, (r.y + insetPx) / UiAtlas::SIZE, (r.x + r.w - insetPx) / UiAtlas::SIZE,
-              (r.y + r.h - insetPx) / UiAtlas::SIZE};
+    return Uv{(r.x + insetPx) / UiAtlas::SIZE, (r.y + insetPx) / UiAtlas::SIZE, (r.x + r.w - insetPx) / UiAtlas::SIZE, (r.y + r.h - insetPx) / UiAtlas::SIZE};
 }
 
 const UiAtlas::Rect& RectOf(UiAtlas::Id id)
@@ -31,8 +30,7 @@ const UiAtlas::Rect& RectOf(UiAtlas::Id id)
 
 void Draw(int tex, float x, float y, float w, float h, const Uv& uv, UiKit::Color c)
 {
-    Renderer2D_DrawTexture(tex, UiKit::NX(x), UiKit::NY(y), UiKit::NX(x + w), UiKit::NY(y + h), c.r, c.g, c.b, c.a, uv.u0, uv.v0,
-                           uv.u1, uv.v1);
+    Renderer2D_DrawTexture(tex, UiKit::NX(x), UiKit::NY(y), UiKit::NX(x + w), UiKit::NY(y + h), c.r, c.g, c.b, c.a, uv.u0, uv.v0, uv.u1, uv.v1);
 }
 
 struct BlendScope
@@ -94,8 +92,7 @@ void ImageRotated(UiAtlas::Id id, float cx, float cy, float w, float h, float ro
     BlendScope scope(additive);
     const Uv uv = RectUv(RectOf(id));
     // DrawTextureEx works in normalized units and rotates in pixel space.
-    Renderer2D_DrawTextureEx(tex, NX(cx), NY(cy), w / (VIRTUAL_W * 0.5f), h / (VIRTUAL_H * 0.5f), rotation, c.r, c.g, c.b, c.a,
-                             uv.u0, uv.v0, uv.u1, uv.v1);
+    Renderer2D_DrawTextureEx(tex, NX(cx), NY(cy), w / (VIRTUAL_W * 0.5f), h / (VIRTUAL_H * 0.5f), rotation, c.r, c.g, c.b, c.a, uv.u0, uv.v0, uv.u1, uv.v1);
 }
 
 void Panel9(UiAtlas::Id id, float x, float y, float w, float h, float cornerPx, Color c)
@@ -165,11 +162,16 @@ float TextWidth(const std::string& text, float fontPx)
     {
         unsigned cp = 0;
         i += static_cast<size_t>(NextCodePoint(text, i, cp));
-        if (cp >= 0x2E80) width += 0.96f;
-        else if (cp == ' ') width += 0.26f;
-        else if (cp >= '0' && cp <= '9') width += 0.58f;
-        else if ((cp >= 'A' && cp <= 'Z') || (cp >= 'a' && cp <= 'z')) width += 0.64f;
-        else width += 0.40f;
+        if (cp >= 0x2E80)
+            width += 0.96f;
+        else if (cp == ' ')
+            width += 0.26f;
+        else if (cp >= '0' && cp <= '9')
+            width += 0.58f;
+        else if ((cp >= 'A' && cp <= 'Z') || (cp >= 'a' && cp <= 'z'))
+            width += 0.64f;
+        else
+            width += 0.40f;
     }
     return width * fontPx;
 }
@@ -190,9 +192,7 @@ float KeyCap(const std::string& keyLabel, float x, float y, float height, Color 
     const float width = wide ? std::max(height * 1.6f, TextWidth(label, font) + height * 0.7f) : height;
     const UiAtlas::Id id = wide ? UiAtlas::Id::KeyCapWide : UiAtlas::Id::KeyCap;
     Image(id, x, y, width, height, tint);
-    Text(label, x + width * 0.5f, y + height * 0.5f, font, Color{1.0f, 1.0f, 1.0f, tint.a}, TextAlignment::Center, width + 20.0f,
-         false);
+    Text(label, x + width * 0.5f, y + height * 0.5f, font, Color{1.0f, 1.0f, 1.0f, tint.a}, TextAlignment::Center, width + 20.0f, false);
     return width;
 }
 }
-

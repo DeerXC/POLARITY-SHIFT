@@ -44,8 +44,8 @@ void ApplyGameCursor()
 // (DirectXSystem::Initialize also picks the high performance adapter by itself.)
 extern "C"
 {
-__declspec(dllexport) DWORD NvOptimusEnablement = 0x00000001;
-__declspec(dllexport) int AmdPowerXpressRequestHighPerformance = 1;
+    __declspec(dllexport) DWORD NvOptimusEnablement = 0x00000001;
+    __declspec(dllexport) int AmdPowerXpressRequestHighPerformance = 1;
 }
 
 LRESULT CALLBACK WndProc(HWND windowHandle, UINT message, WPARAM wParam, LPARAM lParam);
@@ -68,8 +68,7 @@ int APIENTRY WinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE /*previousInsta
 
     windowClass.hIcon = static_cast<HICON>(LoadImageA(instance, MAKEINTRESOURCEA(IDI_APP), IMAGE_ICON, 32, 32, LR_DEFAULTCOLOR));
 
-    windowClass.hIconSm =
-        static_cast<HICON>(LoadImageA(instance, MAKEINTRESOURCEA(IDI_APP), IMAGE_ICON, 16, 16, LR_DEFAULTCOLOR));
+    windowClass.hIconSm = static_cast<HICON>(LoadImageA(instance, MAKEINTRESOURCEA(IDI_APP), IMAGE_ICON, 16, 16, LR_DEFAULTCOLOR));
 
     if (RegisterClassExA(&windowClass) == 0)
     {
@@ -97,8 +96,7 @@ int APIENTRY WinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE /*previousInsta
 
     const int windowHeight = windowRect.bottom - windowRect.top;
 
-    HWND windowHandle = CreateWindowA(WINDOW_CLASS, WINDOW_TITLE, windowStyle, CW_USEDEFAULT, CW_USEDEFAULT, windowWidth,
-                                      windowHeight, nullptr, nullptr, instance, nullptr);
+    HWND windowHandle = CreateWindowA(WINDOW_CLASS, WINDOW_TITLE, windowStyle, CW_USEDEFAULT, CW_USEDEFAULT, windowWidth, windowHeight, nullptr, nullptr, instance, nullptr);
 
     if (windowHandle == nullptr)
     {
@@ -320,6 +318,3 @@ LRESULT CALLBACK WndProc(HWND windowHandle, UINT message, WPARAM wParam, LPARAM 
 
     return DefWindowProcA(windowHandle, message, wParam, lParam);
 }
-
-
-

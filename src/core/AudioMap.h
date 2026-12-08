@@ -182,5 +182,3 @@ inline int GridMaxWaitSteps(GameSound s)
     return s == GameSound::WaveClear ? 20 : 0;
 }
 }
-
-

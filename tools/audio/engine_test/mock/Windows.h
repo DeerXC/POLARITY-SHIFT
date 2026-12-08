@@ -3,9 +3,21 @@
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
-typedef int HRESULT; typedef void* HWND; typedef unsigned int DWORD; typedef int BOOL; typedef unsigned long long ULONGLONG;
-typedef unsigned int UINT; typedef unsigned int UINT32; typedef unsigned long long UINT64; typedef int LONG; typedef unsigned short WORD; typedef unsigned char BYTE;
-typedef short SHORT; typedef int INT32; typedef unsigned int ULONG; typedef const wchar_t* LPCWSTR;
+typedef int HRESULT;
+typedef void* HWND;
+typedef unsigned int DWORD;
+typedef int BOOL;
+typedef unsigned long long ULONGLONG;
+typedef unsigned int UINT;
+typedef unsigned int UINT32;
+typedef unsigned long long UINT64;
+typedef int LONG;
+typedef unsigned short WORD;
+typedef unsigned char BYTE;
+typedef short SHORT;
+typedef int INT32;
+typedef unsigned int ULONG;
+typedef const wchar_t* LPCWSTR;
 #define TRUE 1
 #define FALSE 0
 #define S_OK 0
@@ -16,20 +28,58 @@ typedef short SHORT; typedef int INT32; typedef unsigned int ULONG; typedef cons
 #define CopyMemory(d, s, n) std::memcpy((d), (s), (n))
 #define STDMETHODCALLTYPE
 #define __declspec(x)
-struct GUID { unsigned long a; unsigned short b, c; unsigned char d[8]; };
-typedef GUID CLSID; typedef const GUID& REFCLSID;
+struct GUID
+{
+    unsigned long a;
+    unsigned short b, c;
+    unsigned char d[8];
+};
+typedef GUID CLSID;
+typedef const GUID& REFCLSID;
 static const GUID GUID_NULL_ = {0, 0, 0, {0, 0, 0, 0, 0, 0, 0, 0}};
 #define __uuidof(x) GUID_NULL_
 #define WAVE_FORMAT_PCM 1
 #pragma pack(push, 1)
-struct WAVEFORMATEX { WORD wFormatTag; WORD nChannels; DWORD nSamplesPerSec; DWORD nAvgBytesPerSec; WORD nBlockAlign; WORD wBitsPerSample; WORD cbSize; };
+struct WAVEFORMATEX
+{
+    WORD wFormatTag;
+    WORD nChannels;
+    DWORD nSamplesPerSec;
+    DWORD nAvgBytesPerSec;
+    WORD nBlockAlign;
+    WORD wBitsPerSample;
+    WORD cbSize;
+};
 #pragma pack(pop)
-struct IUnknown { virtual ULONG AddRef() { return 1; } virtual ULONG Release() { return 0; } virtual ~IUnknown() {} };
+struct IUnknown
+{
+    virtual ULONG AddRef()
+    {
+        return 1;
+    }
+    virtual ULONG Release()
+    {
+        return 0;
+    }
+    virtual ~IUnknown() {}
+};
 #include <cstdio>
-inline void OutputDebugStringA(const char* s) { std::fprintf(stderr, "[debug] %s", s); }
-inline HWND GetForegroundWindow() { return nullptr; }
-inline DWORD GetWindowThreadProcessId(HWND, DWORD*) { return 0; }
-inline DWORD GetCurrentProcessId() { return 0; }
+inline void OutputDebugStringA(const char* s)
+{
+    std::fprintf(stderr, "[debug] %s", s);
+}
+inline HWND GetForegroundWindow()
+{
+    return nullptr;
+}
+inline DWORD GetWindowThreadProcessId(HWND, DWORD*)
+{
+    return 0;
+}
+inline DWORD GetCurrentProcessId()
+{
+    return 0;
+}
 #define VK_LBUTTON 0x01
 #define VK_RBUTTON 0x02
 #define VK_CANCEL 0x03
@@ -81,12 +131,39 @@ inline DWORD GetCurrentProcessId() { return 0; }
 #define VK_OEM_6 0xDD
 #define VK_OEM_7 0xDE
 #define MAPVK_VK_TO_VSC 0
-inline int GetKeyNameTextA(LONG, char*, int) { return 0; }
-inline UINT MapVirtualKeyA(UINT, UINT) { return 0; }
-struct POINT { LONG x, y; }; struct RECT { LONG left, top, right, bottom; };
-inline ULONGLONG GetTickCount64() { return 0; }
-inline short GetAsyncKeyState(int) { return 0; }
-inline BOOL GetCursorPos(POINT*) { return 0; }
-inline BOOL ScreenToClient(HWND, POINT*) { return 0; }
-inline BOOL GetClientRect(HWND, RECT*) { return 0; }
-
+inline int GetKeyNameTextA(LONG, char*, int)
+{
+    return 0;
+}
+inline UINT MapVirtualKeyA(UINT, UINT)
+{
+    return 0;
+}
+struct POINT
+{
+    LONG x, y;
+};
+struct RECT
+{
+    LONG left, top, right, bottom;
+};
+inline ULONGLONG GetTickCount64()
+{
+    return 0;
+}
+inline short GetAsyncKeyState(int)
+{
+    return 0;
+}
+inline BOOL GetCursorPos(POINT*)
+{
+    return 0;
+}
+inline BOOL ScreenToClient(HWND, POINT*)
+{
+    return 0;
+}
+inline BOOL GetClientRect(HWND, RECT*)
+{
+    return 0;
+}

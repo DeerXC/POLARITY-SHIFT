@@ -2,8 +2,7 @@
 
 #include <cmath>
 
-bool Collision::CheckAABB(float ax, float ay, float aHalfWidth, float aHalfHeight, float bx, float by, float bHalfWidth,
-                          float bHalfHeight)
+bool Collision::CheckAABB(float ax, float ay, float aHalfWidth, float aHalfHeight, float bx, float by, float bHalfWidth, float bHalfHeight)
 {
     const float distanceX = std::fabs(ax - bx);
 
@@ -15,4 +14,3 @@ bool Collision::CheckAABB(float ax, float ay, float aHalfWidth, float aHalfHeigh
 
     return distanceX <= limitX && distanceY <= limitY;
 }
-

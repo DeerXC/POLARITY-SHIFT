@@ -33,10 +33,10 @@ struct Monitor
 };
 
 const Monitor MONITORS[] = {
-    {"1280x720 (16:9)", 1280, 720},       {"1366x768 (laptop)", 1366, 768},  {"1440x900 (16:10)", 1440, 900},   {"1600x900 (16:9)", 1600, 900},
-    {"1680x1050 (16:10)", 1680, 1050},    {"1920x1080 (16:9)", 1920, 1080},  {"1920x1200 (16:10)", 1920, 1200}, {"2560x1080 (21:9)", 2560, 1080},
-    {"2560x1440 (16:9, 2K)", 2560, 1440}, {"2560x1600 (16:10)", 2560, 1600}, {"3440x1440 (21:9)", 3440, 1440},  {"3840x1600 (24:10)", 3840, 1600},
-    {"3840x2160 (16:9, 4K)", 3840, 2160}, {"5120x1440 (32:9)", 5120, 1440},   {"1280x1024 (5:4)", 1280, 1024},   {"1024x768 (4:3)", 1024, 768},
+    {"1280x720 (16:9)", 1280, 720},           {"1366x768 (laptop)", 1366, 768},       {"1440x900 (16:10)", 1440, 900},      {"1600x900 (16:9)", 1600, 900},
+    {"1680x1050 (16:10)", 1680, 1050},        {"1920x1080 (16:9)", 1920, 1080},       {"1920x1200 (16:10)", 1920, 1200},    {"2560x1080 (21:9)", 2560, 1080},
+    {"2560x1440 (16:9, 2K)", 2560, 1440},     {"2560x1600 (16:10)", 2560, 1600},      {"3440x1440 (21:9)", 3440, 1440},     {"3840x1600 (24:10)", 3840, 1600},
+    {"3840x2160 (16:9, 4K)", 3840, 2160},     {"5120x1440 (32:9)", 5120, 1440},       {"1280x1024 (5:4)", 1280, 1024},      {"1024x768 (4:3)", 1024, 768},
     {"2880x1800 (16:10 laptop)", 2880, 1800}, {"3000x2000 (3:2 laptop)", 3000, 2000}, {"1080x1920 (portrait)", 1080, 1920},
 };
 } // namespace
@@ -64,7 +64,8 @@ int main()
         }
         std::printf("     (%d shapes, the worst departure from 16:9 is %d / 16 of a pixel)\n", count, worstAspect);
         Check(bad == 0, "inside the buffer, centred, as large as it can be, 16:9 to the pixel");
-        const DisplayMath::Rect a = DisplayMath::GameRect(1920, 1080), b = DisplayMath::GameRect(1920, 1200), c = DisplayMath::GameRect(3440, 1440), d = DisplayMath::GameRect(1366, 768);
+        const DisplayMath::Rect a = DisplayMath::GameRect(1920, 1080), b = DisplayMath::GameRect(1920, 1200), c = DisplayMath::GameRect(3440, 1440),
+                                d = DisplayMath::GameRect(1366, 768);
         Check(a.x == 0 && a.y == 0 && a.w == 1920 && a.h == 1080, "1920 x 1080: the whole screen");
         Check(b.x == 0 && b.y == 60 && b.w == 1920 && b.h == 1080, "1920 x 1200 (16:10): 1920 x 1080 with 60 px above and below");
         Check(c.x == 440 && c.y == 0 && c.w == 2560 && c.h == 1440, "3440 x 1440 (21:9): 2560 x 1440 with 440 px at each side");
@@ -102,7 +103,8 @@ int main()
                 if (i == first && m.w * 9 == m.h * 16 && resample) ++bad1to1; // the native size of a 16:9 screen is drawn 1 : 1
             }
         }
-        std::printf("     (%d offers on %d monitors; the biggest scale-down is %.2f, at most %d pixels are read for one)\n", offers, static_cast<int>(sizeof(MONITORS) / sizeof(MONITORS[0])), worstRatio, worstTaps);
+        std::printf("     (%d offers on %d monitors; the biggest scale-down is %.2f, at most %d pixels are read for one)\n", offers,
+                    static_cast<int>(sizeof(MONITORS) / sizeof(MONITORS[0])), worstRatio, worstTaps);
         Check(badNative == 0, "the first size offered is at least as wide as the picture on the screen (a smaller one would be a blurry enlargement)");
         Check(badAspect == 0, "every picture that is drawn is 16:9 to the pixel");
         Check(badRatio == 0, "no picture is smaller than the game rectangle, and none needs more than a 2 : 1 scale-down");
@@ -120,13 +122,15 @@ int main()
         Check(DisplayMath::NativeIndex(WIDTHS, 5, nfw) == 3, "a 1440p screen is offered 2560 and 3840 (native and a supersample)");
         int lw = 0, lh = 0;
         DisplayMath::FullscreenFit(1366, 768, lw, lh);
-        Check(DisplayMath::NativeIndex(WIDTHS, 5, lw) == 1 && DisplayMath::LastIndex(WIDTHS, 5, lw) == 3, "a 1366 x 768 laptop is offered 1600, 1920 and 2560 (not 4K: more than twice its picture)");
+        Check(DisplayMath::NativeIndex(WIDTHS, 5, lw) == 1 && DisplayMath::LastIndex(WIDTHS, 5, lw) == 3,
+              "a 1366 x 768 laptop is offered 1600, 1920 and 2560 (not 4K: more than twice its picture)");
         int lw2 = 0, lh2 = 0;
         DisplayMath::FullscreenFit(1920, 1080, lw2, lh2);
         Check(DisplayMath::LastIndex(WIDTHS, 5, lw2) == 4, "a 1080p screen is offered 1920, 2560 and 3840 (4K is exactly twice)");
         int u2k = 0, u2h = 0;
         DisplayMath::FullscreenFit(3440, 1440, u2k, u2h);
-        Check(u2k == 2560 && u2h == 1440 && DisplayMath::NativeIndex(WIDTHS, 5, u2k) == 3, "a 21:9 screen of 1440 lines is offered the same sizes as a 16:9 one (the picture is the middle of it)");
+        Check(u2k == 2560 && u2h == 1440 && DisplayMath::NativeIndex(WIDTHS, 5, u2k) == 3,
+              "a 21:9 screen of 1440 lines is offered the same sizes as a 16:9 one (the picture is the middle of it)");
     }
 
     std::printf("3. the mouse: the game rectangle is the game\n");
@@ -159,7 +163,8 @@ int main()
         // a smooth signal keeps its place: the output pixel j is the signal at (j + 0.5) * ratio
         const int n = 3840;
         std::vector<float> wave(n);
-        for (int i = 0; i < n; ++i) wave[i] = 0.5f + 0.4f * std::sin(2.0f * 3.14159265f * (static_cast<float>(i) + 0.5f) / 480.0f);
+        for (int i = 0; i < n; ++i)
+            wave[i] = 0.5f + 0.4f * std::sin(2.0f * 3.14159265f * (static_cast<float>(i) + 0.5f) / 480.0f);
         float place = 0.0f;
         for (float ratio : {1.5f, 2.0f, 1.2f})
             for (int dst = 40; dst < static_cast<int>(n / ratio) - 40; dst += 5)
@@ -172,7 +177,8 @@ int main()
 
         // a thin bright line on black: how much of its energy survives the scale-down, at every phase of the pixel grid. (Energy = the sum of the output times the ratio.) The plain
         // bilinear filter of the desktop is measured next to it.
-        auto bilinearAt = [](const std::vector<float>& src, float ratio, int dst) {
+        auto bilinearAt = [](const std::vector<float>& src, float ratio, int dst)
+        {
             const float c = (static_cast<float>(dst) + 0.5f) * ratio - 0.5f;
             const int i0 = static_cast<int>(std::floor(c));
             const float f = c - static_cast<float>(i0);
@@ -194,13 +200,16 @@ int main()
             lanczosWorst = std::max(lanczosWorst, std::fabs(sumL * ratio - 1.0f));
             bilinearWorst = std::max(bilinearWorst, std::fabs(sumB * ratio - 1.0f));
         }
-        std::printf("     (a line one pixel wide scaled by 1.5, 12 phases: the energy is off by at most %.0f %% with this filter, %.0f %% with the plain bilinear one)\n", lanczosWorst * 100.0f, bilinearWorst * 100.0f);
+        std::printf("     (a line one pixel wide scaled by 1.5, 12 phases: the energy is off by at most %.0f %% with this filter, %.0f %% with the plain bilinear one)\n",
+                    lanczosWorst * 100.0f, bilinearWorst * 100.0f);
         Check(lanczosWorst < 0.16f && lanczosWorst < bilinearWorst, "a thin line keeps its energy within 16 %, and better than with the plain filter");
 
         // the edge: a step from 0 to 1 scaled by 1.5, at every phase of the grid. The width of the transition (10 % to 90 %), in output pixels, should be small and the SAME for every phase.
-        auto edgeWidth = [&](bool lanczos, int phase) {
+        auto edgeWidth = [&](bool lanczos, int phase)
+        {
             std::vector<float> step(600, 0.0f);
-            for (int i = 300 + phase; i < 600; ++i) step[i] = 1.0f;
+            for (int i = 300 + phase; i < 600; ++i)
+                step[i] = 1.0f;
             const float ratio = 1.5f;
             std::vector<float> out;
             for (int dst = 100; dst < 350; ++dst)
@@ -220,7 +229,8 @@ int main()
                 out.push_back(v);
             }
             // position where the curve crosses 0.1 and 0.9 (linear interpolation between pixels)
-            auto crossing = [&](float level) {
+            auto crossing = [&](float level)
+            {
                 for (size_t k = 1; k < out.size(); ++k)
                     if (out[k - 1] < level && out[k] >= level) return static_cast<float>(k - 1) + (level - out[k - 1]) / (out[k] - out[k - 1]);
                 return 0.0f;
@@ -235,14 +245,16 @@ int main()
             bMin = std::min(bMin, edgeWidth(false, phase));
             bMax = std::max(bMax, edgeWidth(false, phase));
         }
-        std::printf("     (an edge scaled by 1.5, 10-90 %% width over the phases of the grid: this filter %.2f .. %.2f px, the plain bilinear filter %.2f .. %.2f px)\n", lMin, lMax, bMin, bMax);
+        std::printf("     (an edge scaled by 1.5, 10-90 %% width over the phases of the grid: this filter %.2f .. %.2f px, the plain bilinear filter %.2f .. %.2f px)\n", lMin,
+                    lMax, bMin, bMax);
         Check(lMax < 1.6f && lMin > 0.7f, "an edge stays within 0.7 .. 1.6 output pixels wide at every phase (it is not smeared over a second pixel)");
 
         // never below 0 (a dark sky next to a bright bullet must not get a negative lobe that wraps to something else)
         std::vector<float> spike(400, 0.0f);
         spike[200] = 1.0f;
         float lowest = 1.0f;
-        for (int dst = 0; dst < 260; ++dst) lowest = std::min(lowest, DisplayMath::ResampleAxis(spike.data(), 400, 1.5f, dst));
+        for (int dst = 0; dst < 260; ++dst)
+            lowest = std::min(lowest, DisplayMath::ResampleAxis(spike.data(), 400, 1.5f, dst));
         Check(lowest >= 0.0f, "the output is never negative");
 
         int taps = 0;

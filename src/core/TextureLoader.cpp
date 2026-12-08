@@ -53,8 +53,7 @@ HRESULT Decode(const wchar_t* fileName, std::vector<unsigned char>& pixels, UINT
 }
 }
 
-HRESULT TextureLoader::LoadFromFile(ID3D11Device* device, ID3D11DeviceContext* context, const wchar_t* fileName, ID3D11ShaderResourceView** view,
-                                    Info* info)
+HRESULT TextureLoader::LoadFromFile(ID3D11Device* device, ID3D11DeviceContext* context, const wchar_t* fileName, ID3D11ShaderResourceView** view, Info* info)
 {
     if (view == nullptr) return E_POINTER;
     *view = nullptr;

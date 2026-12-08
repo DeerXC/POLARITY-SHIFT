@@ -55,6 +55,3 @@ void SetGlobalAlpha(float alpha);
 // not ready. Cached per text and size.
 float MeasureWidth(const std::string& text, float size, bool bold, int layer = -1);
 }
-
-
-

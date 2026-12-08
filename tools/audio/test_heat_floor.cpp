@@ -6,22 +6,22 @@
 using namespace AudioLogic;
 
 static int g_Failed = 0;
-#define CHECK(condition) \
-    do \
-    { \
-        if (!(condition)) \
-        { \
-            std::printf("FAILED line %d: %s\n", __LINE__, #condition); \
-            ++g_Failed; \
-        } \
+#define CHECK(condition)                                                                                                                                                           \
+    do                                                                                                                                                                             \
+    {                                                                                                                                                                              \
+        if (!(condition))                                                                                                                                                          \
+        {                                                                                                                                                                          \
+            std::printf("FAILED line %d: %s\n", __LINE__, #condition);                                                                                                             \
+            ++g_Failed;                                                                                                                                                            \
+        }                                                                                                                                                                          \
     } while (0)
 
 int main()
 {
     // no fight, no floor
     CHECK(HeatFloorFor(false, true, false, 0, false) == 0.0f);
-    CHECK(HeatFloorFor(false, true, true, 2, true) == 0.0f);   // the card screen / a menu during a boss fight
-    CHECK(HeatFloorFor(true, false, true, 2, true) == 0.0f);   // the ship is dead
+    CHECK(HeatFloorFor(false, true, true, 2, true) == 0.0f); // the card screen / a menu during a boss fight
+    CHECK(HeatFloorFor(true, false, true, 2, true) == 0.0f); // the ship is dead
     // a wave: level 1 (above the line where the Director goes up, 0.30, and the cooling of one step)
     CHECK(HeatFloorFor(true, true, false, 0, false) == HEAT_FLOOR_WAVE);
     CHECK(HEAT_FLOOR_WAVE * 0.9965f > 0.30f);

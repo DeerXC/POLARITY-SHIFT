@@ -13,12 +13,12 @@ using Clock = std::chrono::steady_clock;
 
 constexpr float SCREEN_W = 1280.0f;
 constexpr float SCREEN_H = 720.0f;
-constexpr float TILT = 0.60f;          // the angle of the red / blue cut (radians)
-constexpr float TOTAL_FRAMES = 30.0f;  // the whole change (the shapes of GameMenuUi need 29 frames to settle)
-constexpr float GHOST_FRAMES = 9.0f;   // the old picture lives this long
-constexpr float GHOST_SLIDE = 90.0f;   // ... and slides this far (px)
-constexpr float IMPACT_AT = 11.0f;     // frame at which the cut flashes
-constexpr float TEXT_FROM = 8.0f;      // the text of the new screen fades in between these two frames
+constexpr float TILT = 0.60f;         // the angle of the red / blue cut (radians)
+constexpr float TOTAL_FRAMES = 30.0f; // the whole change (the shapes of GameMenuUi need 29 frames to settle)
+constexpr float GHOST_FRAMES = 9.0f;  // the old picture lives this long
+constexpr float GHOST_SLIDE = 90.0f;  // ... and slides this far (px)
+constexpr float IMPACT_AT = 11.0f;    // frame at which the cut flashes
+constexpr float TEXT_FROM = 8.0f;     // the text of the new screen fades in between these two frames
 constexpr float TEXT_TO = 19.0f;
 
 Clock::time_point g_Start{};
@@ -27,7 +27,10 @@ bool g_Forward = true;
 bool g_UsesSnapshot = false;
 bool g_ImpactDone = false;
 
-float Clamp01(float v) { return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v); }
+float Clamp01(float v)
+{
+    return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v);
+}
 float Smooth(float t)
 {
     t = Clamp01(t);
@@ -113,4 +116,3 @@ void SceneFx::Draw()
     Renderer2D_DrawPolygonTextured(RENDERER2D_EXTERNAL_TEXTURE_ID, vertices, 4);
     Renderer2D_SetBlendMode(previous);
 }
-

@@ -45,12 +45,14 @@ static bool ToPhase(int phase, Player& player)
 {
     GameBoss::Initialize();
     GameBoss::Start();
-    for (int i = 0; i < 3000 && !(GameBoss::IsBattleStarted() && !GameBoss::IsTransitioning()); ++i) GameBoss::Update(player);
+    for (int i = 0; i < 3000 && !(GameBoss::IsBattleStarted() && !GameBoss::IsTransitioning()); ++i)
+        GameBoss::Update(player);
     // phase 1 -> 2: one blow; phase 2 -> 3: one blow on the hull (the drones do not stand in the way of its bar)
     for (int k = 0; k < 6 && GameBoss::GetPhase() < phase; ++k)
     {
         GameBoss::TakeDamage(9999);
-        for (int i = 0; i < 3000 && GameBoss::IsTransitioning(); ++i) GameBoss::Update(player);
+        for (int i = 0; i < 3000 && GameBoss::IsTransitioning(); ++i)
+            GameBoss::Update(player);
     }
     return GameBoss::GetPhase() == phase;
 }
@@ -205,12 +207,21 @@ static void TestRam(int phase)
             else
                 player.y = outY;
             GameBoss::Update(player);
-            if (GameBoss::CheckPlayerCollision(player, false) == BossBulletHitResult::Damaged && std::strncmp(GameBoss::GetLastHitSource(), "boss_body", 9) == 0) ++hits; // (the body, not the fan after the impact)
+            // (the body, not the fan after the impact)
+            if (GameBoss::CheckPlayerCollision(player, false) == BossBulletHitResult::Damaged && std::strncmp(GameBoss::GetLastHitSource(), "boss_body", 9) == 0) ++hits;
         }
         if (stayIn)
         {
-            if (slanted) { ++leanIn; if (hits > 0) ++leanInHit; }
-            else { ++straightIn; if (hits > 0) ++straightInHit; }
+            if (slanted)
+            {
+                ++leanIn;
+                if (hits > 0) ++leanInHit;
+            }
+            else
+            {
+                ++straightIn;
+                if (hits > 0) ++straightInHit;
+            }
         }
         else
         {
@@ -218,7 +229,8 @@ static void TestRam(int phase)
             outHits += hits;
         }
     }
-    std::printf("  (%d rams: leaning, ship in the lane %d / hit %d; straight, ship in the lane %d / hit %d; leaning, ship out of the lane %d, hits there %d)\n", seenRams, leanIn, leanInHit, straightIn, straightInHit, leanOut, outHits);
+    std::printf("  (%d rams: leaning, ship in the lane %d / hit %d; straight, ship in the lane %d / hit %d; leaning, ship out of the lane %d, hits there %d)\n", seenRams, leanIn,
+                leanInHit, straightIn, straightInHit, leanOut, outHits);
     Check(seenRams > 6, "a ram is part of the phase");
     Check(leanIn > 0 && leanOut > 0, "a ram leans (its lane has a slope) in some of the cases");
     Check(outHits == 0, "a ship that stays out of the lane is never hit by the ram");
@@ -241,7 +253,11 @@ static void TestBeamAngle()
     {
         std::srand(300 + attempt);
         Player player = MakePlayer();
-        if (!ToPhase(1, player)) { Check(false, "reached phase 1"); return; }
+        if (!ToPhase(1, player))
+        {
+            Check(false, "reached phase 1");
+            return;
+        }
         player.x = -0.85f;
         bool fired = false;
         for (int i = 0; i < 60 * 60 && !fired; ++i)
@@ -288,7 +304,11 @@ static void TestHullAlone()
     std::printf("the hull of phase 2 moves and fights\n");
     std::srand(77);
     Player player = MakePlayer();
-    if (!ToPhase(2, player)) { Check(false, "reached phase 2"); return; }
+    if (!ToPhase(2, player))
+    {
+        Check(false, "reached phase 2");
+        return;
+    }
     bool ram = false, sweep = false, overload = false, spiral = false, broke = false;
     float minY = 9.0f, maxY = -9.0f;
     for (int i = 0; i < 60 * 150; ++i)
@@ -327,7 +347,11 @@ static void TestOverloadRules(int phase)
     std::printf("overload rules, phase %d\n", phase);
     std::srand(500 + phase);
     Player player = MakePlayer();
-    if (!ToPhase(phase, player)) { Check(false, "reached the phase"); return; }
+    if (!ToPhase(phase, player))
+    {
+        Check(false, "reached the phase");
+        return;
+    }
     int lastId = 0, attacks = 0, cycles = 0, badCycles = 0, rewards = 0, longest = 0;
     float maxMove = 0.0f, startY = 0.0f, bestMove = 0.0f;
     bool inOverload = false;
@@ -373,7 +397,8 @@ static void TestOverloadRules(int phase)
         lastId = id;
     }
     bestMove = std::fmax(bestMove, maxMove);
-    std::printf("  (%d overloads; the longest round %d attacks; rounds under 4 attacks: %d; energy from the boss during a charge: %d; the hull moved up to %.3f during a charge)\n", cycles, longest, badCycles, rewards, bestMove);
+    std::printf("  (%d overloads; the longest round %d attacks; rounds under 4 attacks: %d; energy from the boss during a charge: %d; the hull moved up to %.3f during a charge)\n",
+                cycles, longest, badCycles, rewards, bestMove);
     Check(cycles >= 3, "overloads come");
     Check(badCycles == 0, "an overload never comes before a round of four attacks is over");
     Check(rewards == 0, "the boss spills no energy when it charges an overload");
@@ -407,10 +432,10 @@ static void TestOverloadRules(int phase)
             }
         }
         std::printf("  (the overload beam took %d HP of %d; source %s)\n", dmgBeam, Mod::MaxHp(), srcBeam);
-        Check(dmgBeam == static_cast<int>(std::lround(0.30f * static_cast<float>(Mod::MaxHp()))), "the overload beam that goes off takes 30 % of the maximum HP (no more in phase 3)");
+        Check(dmgBeam == static_cast<int>(std::lround(0.30f * static_cast<float>(Mod::MaxHp()))),
+              "the overload beam that goes off takes 30 % of the maximum HP (no more in phase 3)");
         Check(std::strcmp(srcBeam, "boss_beam_overload_beam") == 0, "... and the run log calls it by its name (AEGIS stops this kind)");
     }
-
 }
 
 int main()

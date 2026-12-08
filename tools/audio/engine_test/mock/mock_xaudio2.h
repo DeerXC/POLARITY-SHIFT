@@ -7,7 +7,12 @@
 
 namespace MockXAudio2
 {
-enum class Kind { Source, Submix, Master };
+enum class Kind
+{
+    Source,
+    Submix,
+    Master
+};
 
 struct Send
 {
@@ -43,12 +48,12 @@ struct VoiceImpl
     unsigned bytes = 0;
     unsigned frames = 0;
     unsigned loopBegin = 0, loopLength = 0, loopCount = 0;
-    double position = 0.0;   // in frames of the file
-    double played = 0.0;     // what GetState reports
+    double position = 0.0; // in frames of the file
+    double played = 0.0;   // what GetState reports
     std::vector<Send> sends;
     float filterFrequency = 1.0f;
     IXAPO* limiter = nullptr;
-    std::vector<float> in;   // the sum of what is sent to this voice in the step
+    std::vector<float> in; // the sum of what is sent to this voice in the step
     float peakIn = 0.0f;
     float lastReverbSend = -1.0f;
     int lastDest = -1;
@@ -59,13 +64,12 @@ struct VoiceImpl
 constexpr int STEP_FRAMES = 800; // 48000 / 60
 
 extern std::vector<VoiceImpl*> g_Voices;
-extern std::vector<float> g_Output;       // the final stereo mix, 48000 Hz, interleaved
+extern std::vector<float> g_Output; // the final stereo mix, 48000 Hz, interleaved
 extern std::vector<SubmitLog> g_Submits;
 extern long long g_Step;
-extern float g_LimiterLowest;             // the lowest gain of the limiter since the last read
+extern float g_LimiterLowest; // the lowest gain of the limiter since the last read
 
 void Reset();
-void Advance(int steps);                  // 1/60 s each: mixes and appends to g_Output
+void Advance(int steps); // 1/60 s each: mixes and appends to g_Output
 VoiceImpl* Impl(IXAudio2Voice* v);
 }
-

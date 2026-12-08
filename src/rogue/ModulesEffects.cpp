@@ -28,7 +28,8 @@ namespace Mod
 void OnEnemyKilled(const Enemy& enemy)
 {
     ++g_WaveKilled;
-    if (g_Branch == 1 && enemy.groupId >= 7000 && enemy.groupId < 7100) ++g_DirectorElitesDown; // an extra elite of the elite fleet (ModulesDirector: group 7000 + wave * 10 + n)
+    // an extra elite of the elite fleet (ModulesDirector: group 7000 + wave * 10 + n)
+    if (g_Branch == 1 && enemy.groupId >= 7000 && enemy.groupId < 7100) ++g_DirectorElitesDown;
     int energy = Balance::KILL_ENERGY_BIG;
     if (enemy.elite || enemy.type == EnemyType::Rival)
         energy = Balance::KILL_ENERGY_ELITE;
@@ -127,7 +128,8 @@ void FireEchoArc(float ox, float oy, float hits, bool jumps)
         {
             if (!GameState::enemies[i].active) continue;
             bool done = false;
-            for (int k = 0; k < n; ++k) done |= (hitSlots[k] == i);
+            for (int k = 0; k < n; ++k)
+                done |= (hitSlots[k] == i);
             if (done) continue;
             const float dx = GameState::enemies[i].x - fx;
             const float dy = (GameState::enemies[i].y - fy) * ASPECT_Y;
@@ -196,7 +198,7 @@ void OnAbsorb(float baseEnergy, int source)
     }
     if (GameState::energy >= EnergyMax()) g_EnergyFrac = 0.0f;
 
-    if (Has(Id::Aegis) && g_AegisTimer > 0) --g_AegisTimer; // the shield comes back with the absorbed bullets
+    if (Has(Id::Aegis) && g_AegisTimer > 0) --g_AegisTimer;                            // the shield comes back with the absorbed bullets
     if (Has(Id::Overflow) && wasFull && g_OverflowStore < Balance::OVERFLOW_STORE_MAX) // a full bar stores the bullet for the next beam
     {
         ++g_OverflowStore;
@@ -319,8 +321,7 @@ void DamageBand(float startX, float endX, float centerY, float halfHeight, float
         Enemy& enemy = GameState::enemies[i];
         if (!enemy.active) continue;
         const bool overlapsX = endX >= enemy.x - enemy.halfWidth && startX <= enemy.x + enemy.halfWidth;
-        const bool overlapsY =
-            centerY + halfHeight >= enemy.y - enemy.halfHeight && centerY - halfHeight <= enemy.y + enemy.halfHeight;
+        const bool overlapsY = centerY + halfHeight >= enemy.y - enemy.halfHeight && centerY - halfHeight <= enemy.y + enemy.halfHeight;
         if (overlapsX && overlapsY) DamageEnemy(enemy, damage);
     }
     GameBoss::CheckSpecialShotHit(startX, endX, centerY, halfHeight, (std::max)(1, static_cast<int>(std::lround(damage)))); // (the score of the boss: UpdateBossScore)
@@ -352,7 +353,7 @@ void FirePulse()
                             + GameBoss::AbsorbSamePolarityInZone(px, py, radius, radius / ASPECT_Y, Polarity::Blue);
     refund += bossBullets * 2;
     turned += bossBullets;
-    GameBoss::ConsumeAbsorbBonus(); // (the shockwave gives its own refund, not the bonus of the homing bolts)
+    GameBoss::ConsumeAbsorbBonus();                                                                  // (the shockwave gives its own refund, not the bonus of the homing bolts)
     const int refundCap = ComboOn(Meta::ComboGravity) ? PULSE_REFUND_CAP * 3 / 2 : PULSE_REFUND_CAP; // synergy: gravity well - the wider net may give half as much more
     if (refund > refundCap) refund = refundCap;
     if (refund > 0) GainEnergy(refund, static_cast<int>(Id::Pulse));
@@ -443,7 +444,7 @@ void FireChargeBeam(float charge)
     const float hits = Balance::CHARGE_HITS_MIN + (Balance::CHARGE_HITS_MAX - Balance::CHARGE_HITS_MIN) * charge;
     const float startX = GameState::player.x + GameState::player.halfWidth;
     {
-        const DamageSource other(DAMAGE_OTHER); // (a tactic, not a module)
+        const DamageSource other(DAMAGE_OTHER);                     // (a tactic, not a module)
         DamageBand(startX, 1.15f, GameState::player.y, half, hits); // (a full charge is high enough to break an overload of the boss)
     }
     g_TacticFlash = 16;
@@ -711,16 +712,14 @@ void UpdateZones()
     const float scale = SiphonScale();
     if (scale > 1.0f) // the bolts of the boss in the bigger absorb box (the enemy bullets: Combat)
     {
-        AbsorbBossBullets(GameBoss::AbsorbSamePolarityInZone(GameState::player.x, GameState::player.y, GameState::player.halfWidth * scale,
-                                                             GameState::player.halfHeight * scale, GameState::player.polarity),
+        AbsorbBossBullets(GameBoss::AbsorbSamePolarityInZone(GameState::player.x, GameState::player.y, GameState::player.halfWidth * scale, GameState::player.halfHeight * scale,
+                                                             GameState::player.polarity),
                           GameState::player.x, GameState::player.y, GameState::player.polarity);
     }
 }
 
 // the special shot has just been fired
-void OnSpecialActivated()
-{
-}
+void OnSpecialActivated() {}
 
 // after the special shot update / damage step: the band of EMBER, AFTERGLOW, and the burst of three break modules
 void UpdateSpecial()
@@ -740,7 +739,8 @@ void UpdateSpecial()
             g_AfterglowTimer = static_cast<int>(std::lround(static_cast<float>(Balance::AFTERGLOW_FRAMES) * Gain(Id::Afterglow)));
             CreditCount(static_cast<int>(Id::Afterglow));
         }
-        if (Has(Id::Afterglow) && Has(Id::Momentum) && ComboOn(Meta::ComboCombo)) // synergy: combo - the end of the beam fills the stacks (they hold while the afterglow lasts)
+        // synergy: combo - the end of the beam fills the stacks (they hold while the afterglow lasts)
+        if (Has(Id::Afterglow) && Has(Id::Momentum) && ComboOn(Meta::ComboCombo))
         {
             g_Momentum = static_cast<float>(Balance::MOMENTUM_MAX_STACKS);
             g_MomentumIdle = 0;
@@ -784,8 +784,7 @@ void UpdateSpecial()
                 DamageBand(g_EmberStartX, g_EmberEndX, g_EmberY, g_EmberHalf, Gain(Id::Ember));
             }
             // synergy: thunderstorm - the fire calls lightning, an arc from the middle of the band every second tick (0.5 s)
-            if (Has(Id::Echo) && ComboOn(Meta::ComboStorm) && (g_EmberTick / EMBER_TICK) % 2 == 0)
-                FireEchoArc((g_EmberStartX + g_EmberEndX) * 0.5f, g_EmberY);
+            if (Has(Id::Echo) && ComboOn(Meta::ComboStorm) && (g_EmberTick / EMBER_TICK) % 2 == 0) FireEchoArc((g_EmberStartX + g_EmberEndX) * 0.5f, g_EmberY);
         }
         // the fire burns the bullets that fly into it into energy (both colours; the white ones burn without energy)
         for (int i = 0; i < GameState::ENEMY_BULLET_MAX; ++i)
@@ -858,13 +857,3 @@ bool TryBackupCore()
     return true;
 }
 }
-
-
-
-
-
-
-
-
-
-

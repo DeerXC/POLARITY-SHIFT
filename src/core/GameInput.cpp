@@ -33,9 +33,13 @@ bool g_ActionDown[GameSettings::ACTION_COUNT]{};
 bool g_PreviousActionDown[GameSettings::ACTION_COUNT]{};
 
 // ---- gamepad ----------------------------------------------------------------------------------------------------------
-float StickDeadZone() { return static_cast<float>(GameSettings::Get().deadZonePercent) / 100.0f; } // radial dead zone of the analog move (settings: STICK DEAD ZONE)
-constexpr float STICK_PRESS = 0.55f;      // the stick presses an arrow key (menus) beyond this
-constexpr BYTE TRIGGER_PRESS = 90;        // 0..255
+// radial dead zone of the analog move (settings: STICK DEAD ZONE)
+float StickDeadZone()
+{
+    return static_cast<float>(GameSettings::Get().deadZonePercent) / 100.0f;
+}
+constexpr float STICK_PRESS = 0.55f; // the stick presses an arrow key (menus) beyond this
+constexpr BYTE TRIGGER_PRESS = 90;   // 0..255
 bool g_PadConnected = false;
 int g_PadIndex = -1;
 int g_PadScan = 60; // update steps until the next search for a pad (searching an empty slot is slow, so it is not done every step)
@@ -48,7 +52,7 @@ float g_StickRawY = 0.0f;
 bool g_LeftTrigger = false;
 bool g_RightTrigger = false;
 bool g_PadActivity = false;
-unsigned g_PadMask = 0;         // bit n = the PadButton n is down (the bindable buttons of the pad, the triggers included)
+unsigned g_PadMask = 0; // bit n = the PadButton n is down (the bindable buttons of the pad, the triggers included)
 unsigned g_PreviousPadMask = 0;
 // ---- rumble: a pulse that fades out (strength 0..1, frames at 60 Hz), scaled by the setting VIBRATION
 float g_RumbleStrength = 0.0f;
@@ -122,8 +126,7 @@ void UpdateMousePosition()
     const float normalizedY = static_cast<float>(localY) / static_cast<float>(gameH);
     g_MouseX = normalizedX * 2.0f - 1.0f;
     g_MouseY = 1.0f - normalizedY * 2.0f;
-    g_MouseMoved = g_IsMouseInsideWindow
-                   && (std::fabs(g_MouseX - g_PreviousMouseX) > 0.002f || std::fabs(g_MouseY - g_PreviousMouseY) > 0.002f);
+    g_MouseMoved = g_IsMouseInsideWindow && (std::fabs(g_MouseX - g_PreviousMouseX) > 0.002f || std::fabs(g_MouseY - g_PreviousMouseY) > 0.002f);
     // how far the cursor has been moved lately (it fades away): a hand resting on the mouse does not take the ship, a sweep does
     g_MouseTravel *= 0.92f;
     if (g_MouseMoved)
@@ -281,20 +284,20 @@ void ApplyGamepadKeys()
         press(VK_BACK);     // menu: back
         press(VK_XBUTTON1); // game: tactic
     }
-    if (b & (XINPUT_GAMEPAD_X | XINPUT_GAMEPAD_LEFT_SHOULDER)) press('C'); // switch colour
+    if (b & (XINPUT_GAMEPAD_X | XINPUT_GAMEPAD_LEFT_SHOULDER)) press('C');  // switch colour
     if (b & (XINPUT_GAMEPAD_Y | XINPUT_GAMEPAD_RIGHT_SHOULDER)) press('V'); // special
-    if (g_LeftTrigger || (b & XINPUT_GAMEPAD_LEFT_THUMB)) press(VK_SHIFT);   // tactic
-    if (b & XINPUT_GAMEPAD_START) press(VK_ESCAPE);                          // pause / back
-    if (b & XINPUT_GAMEPAD_BACK) press('H');                                 // hangar
-    if (b & XINPUT_GAMEPAD_RIGHT_THUMB) press('R');                          // reroll (module pick screen)
+    if (g_LeftTrigger || (b & XINPUT_GAMEPAD_LEFT_THUMB)) press(VK_SHIFT);  // tactic
+    if (b & XINPUT_GAMEPAD_START) press(VK_ESCAPE);                         // pause / back
+    if (b & XINPUT_GAMEPAD_BACK) press('H');                                // hangar
+    if (b & XINPUT_GAMEPAD_RIGHT_THUMB) press('R');                         // reroll (module pick screen)
 }
 
 bool MovementKeyDown()
 {
     using GameSettings::Action;
     const GameSettings::Values& v = GameSettings::Get();
-    return g_RealKeys[VK_LEFT] || g_RealKeys[VK_RIGHT] || g_RealKeys[VK_UP] || g_RealKeys[VK_DOWN] || g_RealKeys['A'] || g_RealKeys['D'] || g_RealKeys['W']
-           || g_RealKeys['S'] || g_RealKeys[v.keys[static_cast<int>(Action::MoveUp)]] || g_RealKeys[v.keys[static_cast<int>(Action::MoveDown)]]
+    return g_RealKeys[VK_LEFT] || g_RealKeys[VK_RIGHT] || g_RealKeys[VK_UP] || g_RealKeys[VK_DOWN] || g_RealKeys['A'] || g_RealKeys['D'] || g_RealKeys['W'] || g_RealKeys['S']
+           || g_RealKeys[v.keys[static_cast<int>(Action::MoveUp)]] || g_RealKeys[v.keys[static_cast<int>(Action::MoveDown)]]
            || g_RealKeys[v.keys[static_cast<int>(Action::MoveLeft)]] || g_RealKeys[v.keys[static_cast<int>(Action::MoveRight)]];
 }
 
@@ -329,7 +332,8 @@ void UpdateActions()
     const GameSettings::Values& v = GameSettings::Get();
     auto real = [](int key) { return IsValidKey(key) && g_RealKeys[key]; };
     const WORD b = g_PadButtons;
-    for (int i = 0; i < GameSettings::ACTION_COUNT; ++i) g_PreviousActionDown[i] = g_ActionDown[i];
+    for (int i = 0; i < GameSettings::ACTION_COUNT; ++i)
+        g_PreviousActionDown[i] = g_ActionDown[i];
     auto set = [](Action a, bool down) { g_ActionDown[static_cast<int>(a)] = down; };
     auto key = [&](Action a) { return real(v.keys[static_cast<int>(a)]); };
     set(Action::MoveUp, key(Action::MoveUp) || (b & XINPUT_GAMEPAD_DPAD_UP) != 0);
@@ -582,7 +586,7 @@ bool GameInput::IsPointerCaptured()
 
 std::string GameInput::RebindText(const std::string& text)
 {
-    const std::string c = PromptLabel("C");  // the bound key, or the bound pad button while the pad is in use
+    const std::string c = PromptLabel("C"); // the bound key, or the bound pad button while the pad is in use
     const std::string vv = PromptLabel("V");
     if (c == "C" && vv == "V") return text;
     std::string out;
@@ -591,8 +595,10 @@ std::string GameInput::RebindText(const std::string& text)
         const char ch = text[i];
         const bool before = i == 0 || text[i - 1] == ' ' || static_cast<unsigned char>(text[i - 1]) >= 0x80;
         const bool after = i + 1 >= text.size() || text[i + 1] == ' ' || static_cast<unsigned char>(text[i + 1]) >= 0x80 || text[i + 1] == ',' || text[i + 1] == '.';
-        if ((ch == 'C' || ch == 'V') && before && after) out += ch == 'C' ? c : vv;
-        else out += ch;
+        if ((ch == 'C' || ch == 'V') && before && after)
+            out += ch == 'C' ? c : vv;
+        else
+            out += ch;
     }
     return out;
 }
@@ -646,4 +652,3 @@ std::string GameInput::PromptLabel(const std::string& keyboardLabel)
     if (keyboardLabel == "R") return "R3";
     return keyboardLabel;
 }
-

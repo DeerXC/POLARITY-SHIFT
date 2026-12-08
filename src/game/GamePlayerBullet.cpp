@@ -81,7 +81,6 @@ void GamePlayerBullet::Draw()
 {
     for (int i = 0; i < MAX_COUNT; i++)
     {
-
         const Bullet& bullet = g_PlayerBullets[i];
         if (!bullet.active)
         {
@@ -120,5 +119,3 @@ int GamePlayerBullet::GetBulletCount()
 {
     return MAX_COUNT;
 }
-
-

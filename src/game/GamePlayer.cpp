@@ -204,8 +204,8 @@ void DrawMuzzleFlash(const Player& player, float r, float g, float b, float alph
     for (int side = -1; side <= 1; side += 2)
     {
         const float a = 0.55f * static_cast<float>(side);
-        GameVfx::Draw(Sprite::Spark, x + std::cos(a) * 0.022f * (2.0f - life), y + std::sin(a) * 0.022f * (2.0f - life) / ASPECT,
-                      0.030f * life + 0.008f, 0.014f, a, r, g, b, 0.85f * life * alpha);
+        GameVfx::Draw(Sprite::Spark, x + std::cos(a) * 0.022f * (2.0f - life), y + std::sin(a) * 0.022f * (2.0f - life) / ASPECT, 0.030f * life + 0.008f, 0.014f, a, r, g, b,
+                      0.85f * life * alpha);
     }
 }
 
@@ -247,8 +247,7 @@ void DrawSwitch(const Player& player, float r, float g, float b, float alpha)
         const float angle = 6.2831853f * static_cast<float>(i) / SPARK_COUNT + 0.39f;
         const float distance = 0.05f + eased * 0.13f;
 
-        GameVfx::Draw(Sprite::Spark, x + std::cos(angle) * distance, y + std::sin(angle) * distance / ASPECT,
-                      0.06f * remain + 0.01f, 0.018f, angle, r, g, b, remain * alpha);
+        GameVfx::Draw(Sprite::Spark, x + std::cos(angle) * distance, y + std::sin(angle) * distance / ASPECT, 0.06f * remain + 0.01f, 0.018f, angle, r, g, b, remain * alpha);
     }
 }
 
@@ -269,9 +268,8 @@ void DrawSwitchLock(const Player& player, float alpha)
         const float a0 = 6.2831853f * static_cast<float>(i) / static_cast<float>(SEGMENTS) - 1.5707963f;
         const float a1 = 6.2831853f * (static_cast<float>(i) + 0.62f) / static_cast<float>(SEGMENTS) - 1.5707963f;
 
-        GameVfx::DrawLine(player.x + std::cos(a0) * RADIUS, player.y + std::sin(a0) * RADIUS / ASPECT,
-                          player.x + std::cos(a1) * RADIUS, player.y + std::sin(a1) * RADIUS / ASPECT, 0.0034f, 1.0f, 1.0f, 1.0f,
-                          0.70f * alpha);
+        GameVfx::DrawLine(player.x + std::cos(a0) * RADIUS, player.y + std::sin(a0) * RADIUS / ASPECT, player.x + std::cos(a1) * RADIUS, player.y + std::sin(a1) * RADIUS / ASPECT,
+                          0.0034f, 1.0f, 1.0f, 1.0f, 0.70f * alpha);
     }
 }
 
@@ -282,8 +280,7 @@ void DrawFocusMarker(const Player& player, bool isRed, float alpha)
     AssetManager::BulletUv(isRed ? AssetManager::MarkerRed : AssetManager::MarkerBlue, u0, v0, u1, v1);
 
     Renderer2D_SetBlendMode(Renderer2DBlendMode::Alpha);
-    Renderer2D_DrawTextureEx(AssetManager::Get(AssetManager::Tex::Bullets), player.x, player.y, 0.047f, 0.047f / ASPECT, 0.0f,
-                             1.0f, 1.0f, 1.0f, 0.85f * alpha, u0, v0, u1, v1);
+    Renderer2D_DrawTextureEx(AssetManager::Get(AssetManager::Tex::Bullets), player.x, player.y, 0.047f, 0.047f / ASPECT, 0.0f, 1.0f, 1.0f, 1.0f, 0.85f * alpha, u0, v0, u1, v1);
 }
 
 void DrawDeath(const Player& player, int deathTimer)
@@ -310,12 +307,10 @@ void DrawDeath(const Player& player, int deathTimer)
         if (texture >= 0)
         {
             Renderer2D_SetBlendMode(Renderer2DBlendMode::Alpha);
-            Renderer2D_DrawTextureEx(texture, x, y, DRAW_HALF_WIDTH * 2.0f, DRAW_HALF_WIDTH * 2.0f / ASPECT, g_Tilt, 1.0f, 1.0f,
-                                     1.0f, 1.0f - flash, 0.0f, 0.0f, 1.0f, 1.0f);
+            Renderer2D_DrawTextureEx(texture, x, y, DRAW_HALF_WIDTH * 2.0f, DRAW_HALF_WIDTH * 2.0f / ASPECT, g_Tilt, 1.0f, 1.0f, 1.0f, 1.0f - flash, 0.0f, 0.0f, 1.0f, 1.0f);
 
             Renderer2D_SetBlendMode(Renderer2DBlendMode::Additive);
-            Renderer2D_DrawTextureEx(texture, x, y, DRAW_HALF_WIDTH * 2.0f, DRAW_HALF_WIDTH * 2.0f / ASPECT, g_Tilt, 1.0f, 1.0f,
-                                     1.0f, flash, 0.0f, 0.0f, 1.0f, 1.0f);
+            Renderer2D_DrawTextureEx(texture, x, y, DRAW_HALF_WIDTH * 2.0f, DRAW_HALF_WIDTH * 2.0f / ASPECT, g_Tilt, 1.0f, 1.0f, 1.0f, flash, 0.0f, 0.0f, 1.0f, 1.0f);
             Renderer2D_SetBlendMode(Renderer2DBlendMode::Alpha);
         }
     }
@@ -348,8 +343,8 @@ void DrawDeath(const Player& player, int deathTimer)
         const float length = 0.10f * life * speed + 0.01f;
         const bool white = i % 3 == 0;
 
-        GameVfx::Draw(Sprite::Spark, x + std::cos(angle) * distance, y + std::sin(angle) * distance / ASPECT, length, 0.022f,
-                      angle, white ? 1.0f : r, white ? 1.0f : g, white ? 1.0f : b, life);
+        GameVfx::Draw(Sprite::Spark, x + std::cos(angle) * distance, y + std::sin(angle) * distance / ASPECT, length, 0.022f, angle, white ? 1.0f : r, white ? 1.0f : g,
+                      white ? 1.0f : b, life);
     }
 
     constexpr int EMBER_COUNT = 10;
@@ -359,9 +354,8 @@ void DrawDeath(const Player& player, int deathTimer)
         const float angle = 6.2831853f * random;
         const float distance = EaseOut(progress) * (0.10f + random * 0.20f);
 
-        GameVfx::DrawRound(Sprite::Glow, x + std::cos(angle) * distance,
-                           y + std::sin(angle) * distance / ASPECT - progress * progress * 0.08f, 0.030f * life + 0.006f, 1.0f,
-                           0.60f, 0.25f, life);
+        GameVfx::DrawRound(Sprite::Glow, x + std::cos(angle) * distance, y + std::sin(angle) * distance / ASPECT - progress * progress * 0.08f, 0.030f * life + 0.006f, 1.0f, 0.60f,
+                           0.25f, life);
     }
 }
 }
@@ -450,7 +444,7 @@ void GamePlayer::Update(Player& player, int& shotCoolTime)
         player.y = 0.0f;
         g_MoveInputX = 2.0f * (1.0f - progress);
         g_Tilt *= 0.9f;
-            return;
+        return;
     }
     if (g_Hold)
     {
@@ -523,15 +517,14 @@ void GamePlayer::Draw(const Player& actualPlayer, int playerHp, int playerDeathT
 
     if (texture >= 0)
     {
-        Renderer2D_DrawTextureEx(texture, player.x, player.y, DRAW_HALF_WIDTH * 2.0f, drawHalfHeight * 2.0f, g_Tilt, 1.0f, 1.0f,
-                                 1.0f, alpha, 0.0f, 0.0f, 1.0f, 1.0f);
+        Renderer2D_DrawTextureEx(texture, player.x, player.y, DRAW_HALF_WIDTH * 2.0f, drawHalfHeight * 2.0f, g_Tilt, 1.0f, 1.0f, 1.0f, alpha, 0.0f, 0.0f, 1.0f, 1.0f);
 
         if (g_PolarityFlashTimer > 0)
         {
             const float wash = static_cast<float>(g_PolarityFlashTimer) / SWITCH_DURATION;
             Renderer2D_SetBlendMode(Renderer2DBlendMode::Additive);
-            Renderer2D_DrawTextureEx(texture, player.x, player.y, DRAW_HALF_WIDTH * 2.0f, drawHalfHeight * 2.0f, g_Tilt, r, g, b,
-                                     wash * wash * 0.8f * alpha, 0.0f, 0.0f, 1.0f, 1.0f);
+            Renderer2D_DrawTextureEx(texture, player.x, player.y, DRAW_HALF_WIDTH * 2.0f, drawHalfHeight * 2.0f, g_Tilt, r, g, b, wash * wash * 0.8f * alpha, 0.0f, 0.0f, 1.0f,
+                                     1.0f);
             Renderer2D_SetBlendMode(Renderer2DBlendMode::Alpha);
         }
     }
@@ -607,8 +600,8 @@ void GamePlayer::DrawUnder(const Player& actualPlayer, int playerHp, int invinci
     if (texture >= 0)
     {
         Renderer2D_SetBlendMode(Renderer2DBlendMode::Additive);
-        Renderer2D_DrawTextureEx(texture, player.x, player.y, DRAW_HALF_WIDTH * 2.0f * 1.10f,
-                                 DRAW_HALF_WIDTH / ASPECT * 2.0f * 1.10f, g_Tilt, r, g, b, 0.34f * alpha, 0.0f, 0.0f, 1.0f, 1.0f);
+        Renderer2D_DrawTextureEx(texture, player.x, player.y, DRAW_HALF_WIDTH * 2.0f * 1.10f, DRAW_HALF_WIDTH / ASPECT * 2.0f * 1.10f, g_Tilt, r, g, b, 0.34f * alpha, 0.0f, 0.0f,
+                                 1.0f, 1.0f);
     }
 
     // the polarity ring: a hairline of the colour of the ship, hard-edged (it used to be a soft glow). It is a solid line on purpose: the dashed
@@ -619,17 +612,9 @@ void GamePlayer::DrawUnder(const Player& actualPlayer, int playerHp, int invinci
         for (int i = 0; i < SEG; i++)
         {
             const float a0 = 6.2831853f * static_cast<float>(i) / SEG, a1 = 6.2831853f * static_cast<float>(i + 1) / SEG;
-            GameVfx::DrawBar(player.x + std::cos(a0) * R, player.y + std::sin(a0) * R / ASPECT, player.x + std::cos(a1) * R, player.y + std::sin(a1) * R / ASPECT, 0.0016f, r, g,
-                             b, 0.26f * alpha);
+            GameVfx::DrawBar(player.x + std::cos(a0) * R, player.y + std::sin(a0) * R / ASPECT, player.x + std::cos(a1) * R, player.y + std::sin(a1) * R / ASPECT, 0.0016f, r, g, b,
+                             0.26f * alpha);
         }
     }
     Renderer2D_SetBlendMode(previous);
 }
-
-
-
-
-
-
-
-

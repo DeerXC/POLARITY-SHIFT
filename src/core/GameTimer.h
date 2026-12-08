@@ -24,11 +24,11 @@ struct FrameStats
 //     drawn = previous + (current - previous) * RenderAlpha()
 // "Advanced" tells whether the last step really moved the world (false during the pause menu, hit stop and slow motion: nothing moves, so
 // nothing is interpolated).
-float RenderAlpha();                              // 0..1: how far the time has come between the last step and the next one
-void SetWorldAdvanced(bool advanced);             // Game_Update clears it, PlayScene sets it when the world takes a step
-void SetBackgroundAdvanced(bool advanced);        // the same for the scrolling background (GameBackground::Update)
-float Blend(float previous, float current);       // a position of the world (ship, bullets, enemies, boss)
-float BackgroundAlpha();                          // 0..1, or 1 when the background did not move in the last step
+float RenderAlpha();                        // 0..1: how far the time has come between the last step and the next one
+void SetWorldAdvanced(bool advanced);       // Game_Update clears it, PlayScene sets it when the world takes a step
+void SetBackgroundAdvanced(bool advanced);  // the same for the scrolling background (GameBackground::Update)
+float Blend(float previous, float current); // a position of the world (ship, bullets, enemies, boss)
+float BackgroundAlpha();                    // 0..1, or 1 when the background did not move in the last step
 
 // The frame rate cap of the settings (GameSettings: fpsCap): waits until a frame has lasted 1 / cap seconds - a sleep for the first part, a short spin for the
 // last 1.5 ms, so the frames are even. Call it once per loop, after Present. Does nothing with no cap.
@@ -39,4 +39,3 @@ void StatsBeforePresent();
 void StatsFrameEnd();
 FrameStats GetStats(); // refreshed twice a second
 }
-
