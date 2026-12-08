@@ -16,6 +16,8 @@ SRC      := $(ROOT)/src
 SIM      := balance_sim
 BUILD    := build
 INCLUDES := -I $(SIM)/native -I $(SRC) -I $(SIM)
+# POLARITY_HEADLESS: the code that would call the real Windows API takes its portable path, so a Windows compiler (MinGW) builds the tests like g++ on Linux
+INCLUDES += -DPOLARITY_HEADLESS
 
 # the game logic that every simulation test links (the drawing of the boss and of the enemies is in it: its stand-ins draw nothing)
 LOGIC := boss/GameBoss.cpp boss/BossDraw.cpp boss/BossMask.cpp \

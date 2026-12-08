@@ -8,7 +8,7 @@
 #include <sstream>
 #include <vector>
 
-#ifdef _WIN32
+#if defined(_WIN32) && !defined(POLARITY_HEADLESS) // the tests (tools/Makefile) build headless even on Windows
 #include <Windows.h>
 #else
 #include <unistd.h>
@@ -287,7 +287,7 @@ int GetInt(const char* key)
 
 std::string WorkingDirectory()
 {
-#ifdef _WIN32
+#if defined(_WIN32) && !defined(POLARITY_HEADLESS) // the tests (tools/Makefile) build headless even on Windows
     char buffer[MAX_PATH]{};
     const DWORD length = GetCurrentDirectoryA(MAX_PATH, buffer);
     return length > 0 && length < MAX_PATH ? std::string(buffer) : std::string("?");

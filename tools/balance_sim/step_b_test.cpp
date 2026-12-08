@@ -316,6 +316,53 @@ static int RivalCount()
     return n;
 }
 
+// the two rivals fight for 150 s (nothing damages them, the bullets are cleared): what they did
+struct DuelStats
+{
+    int overlap = 0, bothDash = 0, frames = 0;
+    std::set<int> moves;
+    int mines[2] = {0, 0}, dashes[2] = {0, 0}; // [rivalRole]: 0 the first one, 1 the twin
+};
+
+static void RunDuel(Player& player, DuelStats& d)
+{
+    int lastMove[2] = {-1, -1};
+    for (int i = 0; i < 60 * 150; ++i)
+    {
+        player.y = 0.85f;
+        for (int k = 0; k < GameState::ENEMY_BULLET_MAX; ++k) GameState::enemyBullets[k].active = false;
+        Step(player);
+        Enemy* a = nullptr;
+        Enemy* b = nullptr;
+        for (auto& e : GameState::enemies)
+            if (e.active && e.type == EnemyType::Rival) (a ? b : a) = &e;
+        if (!a || !b) break;
+        a->hp = a->maxHp; // (nothing damages them here)
+        b->hp = b->maxHp;
+        ++d.frames;
+        if (std::fabs(a->x - b->x) < a->halfWidth + b->halfWidth && std::fabs(a->y - b->y) < a->halfHeight + b->halfHeight) ++d.overlap;
+        const bool da = (a->state == EnemyState::AttackWarning || a->state == EnemyState::Attack) && a->pendingAttackType == EnemyAttackType::Dash;
+        const bool db = (b->state == EnemyState::AttackWarning || b->state == EnemyState::Attack) && b->pendingAttackType == EnemyAttackType::Dash;
+        if (da && db) ++d.bothDash;
+        for (Enemy* e : {a, b})
+        {
+            if (e->state != EnemyState::AttackWarning) continue;
+            const int type = static_cast<int>(e->pendingAttackType);
+            d.moves.insert(type);
+            const int role = e->rivalRole;
+            if (lastMove[role] != type + 1000 * (e->warningTimer > 0 ? 0 : 1))
+            {
+                if (e->warningTimer >= 20 && lastMove[role] != type)
+                {
+                    if (e->pendingAttackType == EnemyAttackType::Mine) ++d.mines[role];
+                    if (e->pendingAttackType == EnemyAttackType::Dash) ++d.dashes[role];
+                }
+                lastMove[role] = type;
+            }
+        }
+    }
+}
+
 static void TestRivalTwin()
 {
     std::printf("rival twin\n");
@@ -353,44 +400,12 @@ static void TestRivalTwin()
     Check(otherColourAtArrival, "the twin arrives in the other colour");
     const int loneLife = Balance::ENEMY_HP[static_cast<int>(EnemyType::Rival)] * Balance::HP_UNIT;
     Check(wing->maxHp == first->maxHp && first->maxHp >= loneLife * 108 / 100 && first->maxHp <= loneLife * 112 / 100, "both have 110 % of the life of a lone rival");
-    int overlap = 0, bothDash = 0, frames = 0;
-    std::set<int> moves;
-    int mines[2] = {0, 0}, dashes[2] = {0, 0};
-    int lastMove[2] = {-1, -1};
-    for (int i = 0; i < 60 * 150; ++i)
-    {
-        player.y = 0.85f;
-        for (int k = 0; k < GameState::ENEMY_BULLET_MAX; ++k) GameState::enemyBullets[k].active = false;
-        Step(player);
-        Enemy* a = nullptr;
-        Enemy* b = nullptr;
-        for (auto& e : GameState::enemies)
-            if (e.active && e.type == EnemyType::Rival) (a ? b : a) = &e;
-        if (!a || !b) break;
-        a->hp = a->maxHp; // (nothing damages them here)
-        b->hp = b->maxHp;
-        ++frames;
-        if (std::fabs(a->x - b->x) < a->halfWidth + b->halfWidth && std::fabs(a->y - b->y) < a->halfHeight + b->halfHeight) ++overlap;
-        const bool da = (a->state == EnemyState::AttackWarning || a->state == EnemyState::Attack) && a->pendingAttackType == EnemyAttackType::Dash;
-        const bool db = (b->state == EnemyState::AttackWarning || b->state == EnemyState::Attack) && b->pendingAttackType == EnemyAttackType::Dash;
-        if (da && db) ++bothDash;
-        for (Enemy* e : {a, b})
-        {
-            if (e->state != EnemyState::AttackWarning) continue;
-            const int type = static_cast<int>(e->pendingAttackType);
-            moves.insert(type);
-            const int role = e->rivalRole;
-            if (lastMove[role] != type + 1000 * (e->warningTimer > 0 ? 0 : 1))
-            {
-                if (e->warningTimer >= 20 && lastMove[role] != type)
-                {
-                    if (e->pendingAttackType == EnemyAttackType::Mine) ++mines[role];
-                    if (e->pendingAttackType == EnemyAttackType::Dash) ++dashes[role];
-                }
-                lastMove[role] = type;
-            }
-        }
-    }
+    DuelStats d;
+    RunDuel(player, d);
+    const int overlap = d.overlap, bothDash = d.bothDash, frames = d.frames;
+    const std::set<int>& moves = d.moves;
+    const int* mines = d.mines;
+    const int* dashes = d.dashes;
     std::printf("  (%d steps with both rivals; overlap in %d; mines first/twin %d/%d, dashes first/twin %d/%d; %d kinds of move seen)\n", frames, overlap, mines[0], mines[1], dashes[0], dashes[1], static_cast<int>(moves.size()));
     Check(frames > 6000, "the two rivals keep fighting");
     Check(overlap * 50 < frames, "the two rivals keep apart (overlap in under 2 % of the steps)");
@@ -399,7 +414,6 @@ static void TestRivalTwin()
     Check(moves.count(static_cast<int>(EnemyAttackType::Dash)) && moves.count(static_cast<int>(EnemyAttackType::Needles)) && moves.count(static_cast<int>(EnemyAttackType::HalfRing))
               && moves.count(static_cast<int>(EnemyAttackType::Ring)) && moves.count(static_cast<int>(EnemyAttackType::Fan)),
           "... and the charger, the sniper, the half rings, the heavy ring and the fan: all the moves of the elites");
-    Check(mines[0] >= mines[1] && dashes[1] >= dashes[0], "the first one keeps its distance (mines), the twin closes in (dashes)");
     Enemy* w = nullptr;
     for (auto& e : GameState::enemies)
         if (e.active && e.type == EnemyType::Rival && e.rivalRole == 1) w = &e;
@@ -410,6 +424,30 @@ static void TestRivalTwin()
     }
     for (int i = 0; i < 120; ++i) Step(player);
     Check(RivalCount() == 1, "when one rival falls the other one is alone");
+}
+
+// The roles of the two rivals are weights of a random choice, not rules: in one duel of 150 s the first one can dash as often as the twin (about one seed in ten), and the
+// sequence of std::rand() is not the same with every C library (glibc, the Windows CRT of the game). So the roles are judged on the sum of 16 duels with fixed seeds.
+static void TestRivalRoles()
+{
+    std::printf("rival roles (16 duels)\n");
+    DuelStats sum;
+    for (unsigned seed = 1; seed <= 16; ++seed)
+    {
+        Reset();
+        std::srand(seed);
+        GameEnemy::SetTwinEnabled(true);
+        Player player = MakePlayer(0.0f);
+        GameEnemy::Spawn(GameState::enemies, GameState::ENEMY_MAX, EnemyType::Rival, Polarity::Red, 0.0f, 1);
+        for (int i = 0; i < 600 && RivalCount() < 2; ++i) Step(player);
+        if (RivalCount() < 2) continue;
+        RunDuel(player, sum);
+    }
+    std::printf("  (%d steps; mines first/twin %d/%d, dashes first/twin %d/%d)\n", sum.frames, sum.mines[0], sum.mines[1], sum.dashes[0], sum.dashes[1]);
+    Check(sum.frames > 16 * 6000, "every duel is fought");
+    Check(sum.mines[0] > sum.mines[1] * 3 / 2, "the first one keeps its distance: it lays clearly more mines than the twin");
+    Check(sum.dashes[1] > sum.dashes[0] * 11 / 10, "the twin closes in: it dashes clearly more often than the first one");
+    GameEnemy::SetTwinEnabled(false);
 }
 
 // the rings are arcs that are centred on the ship: most of the bullets of a ring fly towards it (a full ring wasted half of them)
@@ -574,6 +612,7 @@ static void TestModulesAndTactics()
         if (e.hp < e.maxHp) ++hit;
     }
     Check(hit == 3, "ECHO: one arc hits three enemies (the nearest and two jumps)");
+    Check(after < before, "ECHO: the arc takes hit points off the enemies it hits");
     // OVERFLOW: a full bar stores the absorbed bullets, the next full beam is longer and harder
     fresh();
     Mod::Grant(Mod::Id::Overflow);
@@ -723,6 +762,7 @@ int main()
     TestMine();
     TestElites();
     TestRivalTwin();
+    TestRivalRoles();
     TestAimedRings();
     TestAbsorbEnergy();
     TestSurviveModules();

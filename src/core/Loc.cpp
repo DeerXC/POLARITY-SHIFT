@@ -7,7 +7,7 @@
 #include <sstream>
 #include <vector>
 
-#ifdef _WIN32
+#if defined(_WIN32) && !defined(POLARITY_HEADLESS) // the tests (tools/Makefile) build headless even on Windows
 #include <Windows.h>
 #endif
 
@@ -46,7 +46,7 @@ void SaveConfig()
 
 int DetectSystemLanguage()
 {
-#ifdef _WIN32
+#if defined(_WIN32) && !defined(POLARITY_HEADLESS) // the tests (tools/Makefile) build headless even on Windows
     const LANGID id = GetUserDefaultUILanguage();
     switch (PRIMARYLANGID(id))
     {
