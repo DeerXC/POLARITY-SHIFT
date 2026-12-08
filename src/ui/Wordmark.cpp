@@ -44,8 +44,8 @@ void DrawGlyph(const Glyph& g, float x, float y, float unit, UiKit::Color c, flo
 void Wordmark::DrawEmblem(float cx, float cy, float r, float alpha, bool framed)
 {
     if (alpha <= 0.002f || r < 1.0f) return;
-    // keep in step with tools/make_icon.py
-    constexpr float FR = 1.00f, FT = 0.085f, HR = 0.74f, SH = 0.30f, GAP = 0.060f, CUT = 0.050f, CORE = 0.15f;
+    // keep in step with tools/make_icon.py (SPLIT is GAP there; the letter GAP of this file is another number)
+    constexpr float FR = 1.00f, FT = 0.085f, HR = 0.74f, SH = 0.30f, SPLIT = 0.060f, CUT = 0.050f, CORE = 0.15f;
     const UiKit::Color ivory{0.93f, 0.94f, 0.98f, alpha};
     const UiKit::Color ink{0.012f, 0.012f, 0.022f, alpha};
     const UiKit::Color red{1.00f, 0.18f, 0.16f, alpha};
@@ -74,7 +74,7 @@ void Wordmark::DrawEmblem(float cx, float cy, float r, float alpha, bool framed)
     // the halves: a triangle each; first their ink outlines (a triangle grown from its centroid), then the colours
     for (int side = -1; side <= 1; side += 2)
     {
-        const float g = GAP * 0.5f;
+        const float g = SPLIT * 0.5f;
         const float x0 = side < 0 ? -g : g, x1 = side < 0 ? -HR : HR;
         const float dy = side < 0 ? -SH : SH;
         const float base[3][2] = {{x0, -HR}, {x1, 0.0f}, {x0, HR}};

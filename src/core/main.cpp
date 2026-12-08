@@ -50,7 +50,7 @@ __declspec(dllexport) int AmdPowerXpressRequestHighPerformance = 1;
 
 LRESULT CALLBACK WndProc(HWND windowHandle, UINT message, WPARAM wParam, LPARAM lParam);
 
-int APIENTRY WinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE previousInstance, _In_ LPSTR commandLine, _In_ int showCommand)
+int APIENTRY WinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE /*previousInstance*/, _In_ LPSTR /*commandLine*/, _In_ int showCommand)
 {
     SetProcessDPIAware();
 
