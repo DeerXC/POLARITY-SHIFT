@@ -44,6 +44,8 @@ C++20、Direct3D 11、XAudio2 でゼロから作った 2D 横スクロールシ�
 1. `GE_06.slnx` を開きます。
 2. **x64 / Release** を選び、`F5` を押します。
 
+コンパイラがない場合：`main` への push はすべて [GitHub Actions](https://github.com/DeerXC/POLARITY-SHIFT/actions/workflows/ci.yml) でビルドされます。最新の成功した実行から **POLARITY-SHIFT-win64** アーティファクトをダウンロードし（GitHub へのサインインが必要）、展開して `x64/Release/GE_06.exe` を起動してください。
+
 ビルドでシェーダーのコンパイルと `assets/` のコピーが行われます。ビルドと実行に Python は要りません。生成済みの音は `assets/` に入っています。セーブ（`save.dat`、`history.dat`、`meta.sav`）と `config.ini` は exe の隣に書き込まれます。
 
 ## テストとツール

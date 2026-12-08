@@ -44,6 +44,8 @@ Requirements: Windows 10 / 11 (x64), Visual Studio 2026 with *Desktop developmen
 1. Open `GE_06.slnx`.
 2. Select **x64 / Release** and press `F5`.
 
+No compiler? Every push to `main` is built by [GitHub Actions](https://github.com/DeerXC/POLARITY-SHIFT/actions/workflows/ci.yml): open the latest successful run and download the **POLARITY-SHIFT-win64** artifact (sign-in to GitHub required), unzip it and run `x64/Release/GE_06.exe`.
+
 The build compiles the shaders and copies `assets/` next to the program. Python is not needed to build or play: the generated audio is already in `assets/`. Saves (`save.dat`, `history.dat`, `meta.sav`) and `config.ini` are written next to the exe.
 
 ## Tests and tools

@@ -44,6 +44,8 @@
 1. 打开 `GE_06.slnx`。
 2. 选择 **x64 / Release**，按 `F5`。
 
+没有编译器？每次推送到 `main` 都会由 [GitHub Actions](https://github.com/DeerXC/POLARITY-SHIFT/actions/workflows/ci.yml) 构建：打开最近一次成功的运行，下载 **POLARITY-SHIFT-win64** 构件（需登录 GitHub），解压后运行 `x64/Release/GE_06.exe`。
+
 构建会编译着色器，并把 `assets/` 复制到程序旁边。构建和运行都不需要 Python：生成好的音频已经在 `assets/` 里。存档（`save.dat`、`history.dat`、`meta.sav`）和 `config.ini` 写在 exe 旁边。
 
 ## 测试与工具
