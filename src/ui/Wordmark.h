@@ -9,7 +9,7 @@
 // Block letters of one stroke weight with hard 45 degree cuts, leaning like the panels of the menus (the top is pushed to the right). The O of POLARITY
 // holds the seam diamond (half red, half blue, a white core): the symbol of the game is part of its name. POLARITY has a hard red offset, SHIFT a hard blue
 // one, and a solid white block runs from the end of SHIFT to the end of POLARITY - the logic of the covers of Persona 3 Reload, in our own shapes.
-// Tool: tools/make_wordmark.py makes the letters (src/ui/WordmarkGlyphs.inl).
+// Tool: tools/make_wordmark.py makes the letters (src/ui/WordmarkGlyphs.h).
 //
 // All positions are virtual 1280 x 720 pixels (y down), `unit` is the cap height in pixels.
 namespace Wordmark
