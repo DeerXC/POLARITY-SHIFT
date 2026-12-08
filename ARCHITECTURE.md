@@ -117,7 +117,7 @@ The game logic runs at a fixed 60 Hz step; rendering interpolates between the la
 | tool | what it does |
 |---|---|
 | `balance_sim` (`sim_main`) | runs the real game logic with a bot: thousands of runs per minute, CSV of damage / energy / clear times per wave and module. With `SIM_STATS_FILE=stats.csv` it also writes what every module did in every run (the numbers of the game over page) |
-| `balance_sim/modvalue.py`, `boss_hits.py`, `variant.py` | analysis on top of the simulator: the clear rate of every single-module build; the HP lost per boss attack; apply a list of constant changes to a copy of the project, build it and measure the three skills of the bot |
+| `balance_sim/modvalue.py`, `boss_hits.py`, `variant.py` | analysis on top of the simulator: what each module is worth on its own (paired seeds, 95 % intervals); the HP lost per boss attack; apply a list of constant changes to a copy of the project, build it and measure the three skills of the bot |
 | `boss_hit_test`, `boss_p2_test`, `boss_score_test` | the real boss, frozen or driven: every phase can be hurt by plain shots; the drones of phase 2; the score that the boss pays by its bar |
 | `step_b_test`, `pick_test`, `upgrade_test`, `module_fx_test` | the waves, the elites and the twin rivals; the module picks; the module upgrades; the state behind the module effects |
 | `run_report_test` | the books of the modules (damage, energy, HP: what each one did and what it only made bigger), PULSE on a switch of colour, the cards that lead to a synergy, every route and reward sequence |
@@ -153,4 +153,4 @@ The source images of the sprites (the models and their renders) are not in this 
 
 - The process is DPI aware for the system, not per monitor: a window dragged to a screen with another scaling is stretched by Windows.
 - The sizes of the windowed mode start at 1280 x 720: on a screen with a work area under about 760 lines (a 1366 x 768 laptop) that window does not fit; use full screen there.
-- The simulator's bot fires the beam only on a full bar, so it never shows what TWIN is worth, and it dodges white bullets so well that DEFLECT does nothing in six runs of ten: those two cards are judged by the numbers of the report in play, not by the bot.
+- The simulator's bot fires TWIN's half beam by a fixed rule and dodges white bullets so well that DEFLECT is worth little to it: those two cards are judged by the numbers of the report in play as much as by the bot (`tools/balance_sim/README.md`: what the bots do not do).
