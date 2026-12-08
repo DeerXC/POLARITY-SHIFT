@@ -156,11 +156,12 @@ float4 PSComposite(VSOut i) : SV_TARGET
 // code and the test of it.
 float Lanczos2(float x)
 {
+    // one exit: FXC at /Od reports an early return of a function as "potentially uninitialized" (X4000)
     x = abs(x);
-    if (x < 1.0e-4) return 1.0;
-    if (x >= 2.0) return 0.0;
-    float px = 3.14159265 * x;
-    return 2.0 * sin(px) * sin(px * 0.5) / (px * px);
+    float px = 3.14159265 * max(x, 1.0e-4);
+    float w = 2.0 * sin(px) * sin(px * 0.5) / (px * px);
+    w = x < 1.0e-4 ? 1.0 : w;
+    return x >= 2.0 ? 0.0 : w;
 }
 
 // one pixel of an axis: `axisPixel` is the index of the destination pixel along the axis (inside the game rectangle), `across` the pixel along the other axis

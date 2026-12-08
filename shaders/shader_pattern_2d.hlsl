@@ -57,9 +57,8 @@ float4 Halftone(float2 p, float px)
     const float2 centre = g_Axes.xy + g_Axes.zw * (col * spacing + shift) + g_Normal.xy * rowOut;
     const float k = saturate(1.0 - rowOut / reach);
     const float radius = g_Color2.a * k * k;
-    if (radius < 0.7) return 0.0;
     const float l1 = abs(p.x - centre.x) + abs(p.y - centre.y); // a diamond: the points within radius in L1
-    const float a = g_Color.a * saturate((radius - l1) / px + 0.5);
+    const float a = radius < 0.7 ? 0.0 : g_Color.a * saturate((radius - l1) / px + 0.5); // one exit (FXC X4000 at /Od)
     return float4(g_Color.rgb * a, a);
 }
 
