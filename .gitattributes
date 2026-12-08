@@ -12,6 +12,8 @@
 *.md text eol=lf
 *.yml text eol=lf
 Makefile text eol=lf
+.clang-format text eol=lf
+.clang-format-ignore text eol=lf
 
 # the game reads these texts byte for byte
 assets/lang/*.txt text eol=lf

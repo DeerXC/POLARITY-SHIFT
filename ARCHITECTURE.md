@@ -147,6 +147,7 @@ The source images of the sprites (the models and their renders) are not in this 
 - Coordinates: the world is normalized (-1..1, y up, `ASPECT = 9 / 16`); UI is virtual 1280 × 720 px (y down) mapped by `UiKit`.
 - Private state lives in an anonymous namespace in the `.cpp`; headers expose functions only. The one exception is what the logic and the drawing of the boss and of the enemies share (`BossInternal.h`, `EnemyInternal.h`).
 - Balance numbers and the switches of the game (for example `CHALLENGES_ENABLED`, `PRACTICE_SCORES`) live in `rogue/Balance.h`; asset paths in `core/AssetManager.cpp`; texts in `assets/lang/*.txt`.
+- Format: `clang-format` 22.1.3 with the `.clang-format` of the repository (Allman braces, 4 spaces, 180 columns); `.clang-format-ignore` lists `src/third_party` and the generated headers. CI checks it. Visual Studio formats with the same file (Ctrl+K, Ctrl+D).
 
 ## Known issues
 
