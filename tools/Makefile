@@ -27,14 +27,13 @@ LOGIC := boss/GameBoss.cpp boss/BossDraw.cpp boss/BossMask.cpp \
          rogue/Meta.cpp rogue/Modules.cpp rogue/ModulesData.cpp rogue/ModulesDirector.cpp rogue/ModulesEffects.cpp rogue/ModulesPick.cpp rogue/ModulesStats.cpp
 LOGIC_OBJ := $(addprefix $(BUILD)/obj/,$(LOGIC:.cpp=.o)) $(BUILD)/obj/stubs.o
 
-SIM_TESTS := abandon_test boss_hit_test boss_p2_test boss_score_test module_fx_test pick_test step_b_test upgrade_test run_report_test
+SIM_TESTS := abandon_test boss_break_test boss_hit_test boss_p2_test boss_score_test module_fx_test pick_test step_b_test upgrade_test run_report_test
 # display_test needs no game logic at all (src/core/DisplayMath.h is plain C++); save_test links the real GameSave
 TESTS     := $(SIM_TESTS) save_test display_test
 # Not in `make test`:
-#   boss_break_test  4 checks about the ram lane that leans fail (a ship out of the lane is still hit): they fail on the version before the refactor too. `make known-failing`.
 #   layout_check     measures the texts with the real font (DirectWrite): Windows only, it is built by the Visual Studio solution of the game.
 
-.PHONY: all test sim audio-test known-failing clean
+.PHONY: all test sim audio-test clean
 all: test
 
 test: $(addprefix run-,$(TESTS)) audio-test
@@ -53,7 +52,7 @@ $(BUILD)/obj/test_%.o: $(SIM)/%.cpp
 	$(CXX) $(CXXFLAGS) $(INCLUDES) -c $< -o $@
 
 # ---- the simulation tests: the logic, the stand-ins and the test itself
-$(addprefix $(BUILD)/,$(SIM_TESTS) boss_break_test): $(BUILD)/%: $(BUILD)/obj/test_%.o $(LOGIC_OBJ)
+$(addprefix $(BUILD)/,$(SIM_TESTS)): $(BUILD)/%: $(BUILD)/obj/test_%.o $(LOGIC_OBJ)
 	$(CXX) $^ -o $@
 
 $(BUILD)/sim: $(BUILD)/obj/test_sim_main.o $(LOGIC_OBJ)
@@ -72,8 +71,6 @@ run-%: $(BUILD)/%
 	@mkdir -p $(BUILD)/run/$*
 	@echo "== $*"
 	@cd $(BUILD)/run/$* && $(CURDIR)/$(BUILD)/$*  > output.txt 2>&1; code=$$?; tail -n 3 output.txt; exit $$code
-
-known-failing: run-boss_break_test
 
 sim: $(BUILD)/sim
 	@mkdir -p $(BUILD)/run/sim

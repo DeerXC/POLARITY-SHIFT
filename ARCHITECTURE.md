@@ -150,7 +150,6 @@ The source images of the sprites (the models and their renders) are not in this 
 
 ## Known issues
 
-- `boss_break_test`: four checks about the ram lane that leans fail, as they did before the code was split in two. It is kept out of `make test` (`make -C tools known-failing` runs it).
 - The process is DPI aware for the system, not per monitor: a window dragged to a screen with another scaling is stretched by Windows.
 - The sizes of the windowed mode start at 1280 x 720: on a screen with a work area under about 760 lines (a 1366 x 768 laptop) that window does not fit; use full screen there.
 - The simulator's bot fires the beam only on a full bar, so it never shows what TWIN is worth, and it dodges white bullets so well that DEFLECT does nothing in six runs of ten: those two cards are judged by the numbers of the report in play, not by the bot.

@@ -191,6 +191,10 @@ static void TestRam(int phase)
         }
         const float slope = GameBoss::GetLaneSlopeForSim();
         const bool slanted = std::fabs(slope) > 0.05f;
+        // the side away from the lane is chosen once, when the lane is locked: after the hold the lane is no longer reported (the hull goes home along it),
+        // and a ship that was sent to a fixed edge then could be moved into the hull on its way back
+        const int locked = GameBoss::GetLanesForSim(lanes, 8);
+        const float outY = (locked >= 1 && lanes[0].y > 0.0f) ? -0.85f : 0.85f;
         int hits = 0;
         for (int i = 0; i < 300 && GameBoss::GetAttackForSim() == RAM; ++i)
         {
@@ -199,7 +203,7 @@ static void TestRam(int phase)
             if (stayIn)
                 player.y = m >= 1 ? lanes[0].y : 0.0f;
             else
-                player.y = (m >= 1 && lanes[0].y > 0.0f) ? -0.85f : 0.85f;
+                player.y = outY;
             GameBoss::Update(player);
             if (GameBoss::CheckPlayerCollision(player, false) == BossBulletHitResult::Damaged && std::strncmp(GameBoss::GetLastHitSource(), "boss_body", 9) == 0) ++hits; // (the body, not the fan after the impact)
         }
@@ -223,6 +227,12 @@ static void TestRam(int phase)
 }
 
 // ---- the beam is a line from the boss through the lane at the column of the ship: it has an angle, and a ship that leaves it sideways is out of it
+// a hit by the beam itself (boss_beam_*): the bullets of other attacks that happen to be on the screen are not what these checks are about
+static bool BeamHits(const Player& player)
+{
+    return GameBoss::CheckPlayerCollision(player, false) == BossBulletHitResult::Damaged && std::strncmp(GameBoss::GetLastHitSource(), "boss_beam", 9) == 0;
+}
+
 static void TestBeamAngle()
 {
     std::printf("beam angle\n");
@@ -255,16 +265,16 @@ static void TestBeamAngle()
         const float lane = lanes[0].y;
         player.x = -0.85f;
         player.y = lane;
-        if (GameBoss::CheckPlayerCollision(player, false) == BossBulletHitResult::Damaged) onLine = true;
+        if (BeamHits(player)) onLine = true;
         player.y = lane + 0.45f;
-        if (GameBoss::CheckPlayerCollision(player, false) == BossBulletHitResult::Damaged) offLine = false;
+        if (BeamHits(player)) offLine = false;
         player.y = lane - 0.45f;
-        if (GameBoss::CheckPlayerCollision(player, false) == BossBulletHitResult::Damaged) offLine = false;
+        if (BeamHits(player)) offLine = false;
         if (std::fabs(slope) * 0.9f > 0.25f) // the same height, a long way along the beam towards the boss: the beam is somewhere else there
         {
             player.x = 0.05f;
             player.y = lane;
-            if (GameBoss::CheckPlayerCollision(player, false) != BossBulletHitResult::Damaged) sideways = true;
+            if (!BeamHits(player)) sideways = true;
         }
     }
     Check(onLine, "a ship on the line of the beam is hit");
@@ -318,7 +328,7 @@ static void TestOverloadRules(int phase)
     std::srand(500 + phase);
     Player player = MakePlayer();
     if (!ToPhase(phase, player)) { Check(false, "reached the phase"); return; }
-    int lastId = 0, attacks = 0, cycles = 0, badCycles = 0, rewards = 0;
+    int lastId = 0, attacks = 0, cycles = 0, badCycles = 0, rewards = 0, longest = 0;
     float maxMove = 0.0f, startY = 0.0f, bestMove = 0.0f;
     bool inOverload = false;
     int dmgBeam = 0;
@@ -335,8 +345,12 @@ static void TestOverloadRules(int phase)
         {
             if (id == OVERLOAD)
             {
-                // an overload begins: the attacks since the last one were a round (the first overload of the test has no round before it: it is not counted)
-                if (cycles > 0 && attacks != 4) ++badCycles;
+                // an overload begins: the attacks since the last one were a round (the first overload of the test has no round before it: it is not counted).
+                // A round is OVERLOAD_EVERY (4) attacks. The overload is never early; it may come later when it is due right after a heavy attack, too soon after a
+                // beam or while the drone laser is on (GameBoss.cpp: ChooseNextAttack, OverloadAllowed): in phase 3 these add up (a rail shot, two attacks of spacing,
+                // a heavy one: 7). That it keeps coming at all is the check `cycles >= 3`.
+                if (cycles > 0 && attacks < 4) ++badCycles;
+                if (cycles > 0) longest = std::max(longest, attacks);
                 if (cycles > 0 || attacks > 0) ++cycles;
                 attacks = 0;
                 bestMove = std::fmax(bestMove, maxMove);
@@ -359,9 +373,9 @@ static void TestOverloadRules(int phase)
         lastId = id;
     }
     bestMove = std::fmax(bestMove, maxMove);
-    std::printf("  (%d overloads; rounds that were not four attacks: %d; energy from the boss during a charge: %d; the hull moved up to %.3f during a charge)\n", cycles, badCycles, rewards, bestMove);
+    std::printf("  (%d overloads; the longest round %d attacks; rounds under 4 attacks: %d; energy from the boss during a charge: %d; the hull moved up to %.3f during a charge)\n", cycles, longest, badCycles, rewards, bestMove);
     Check(cycles >= 3, "overloads come");
-    Check(badCycles == 0, "every overload comes after a round of exactly four attacks");
+    Check(badCycles == 0, "an overload never comes before a round of four attacks is over");
     Check(rewards == 0, "the boss spills no energy when it charges an overload");
     if (phase == 1) Check(bestMove > 0.02f, "the boss does not hang in the air while it charges (the weak point moves)");
 
