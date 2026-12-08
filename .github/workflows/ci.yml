@@ -30,3 +30,35 @@ jobs:
         run: python tools/audio/build_sfx.py --check
       - name: "Music - every score is analysed"
         run: python tools/audio/build_bgm.py --check
+
+  windows-build:
+    name: "Game build (MSVC, x64 Release)"
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - name: "Build (warnings are errors)"
+        shell: pwsh
+        run: |
+          # The project asks for the v145 toolset (Visual Studio 2026). A runner image that only has an older Visual Studio builds with its newest toolset instead.
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
+          $toolsets = @(Get-ChildItem "$vs\MSBuild\Microsoft\VC\*\Platforms\x64\PlatformToolsets\*" -Directory | Select-Object -ExpandProperty Name)
+          $env:_CL_ = '/WX'   # appended to every cl.exe command line: C++ warnings are errors
+          $msbuildArgs = @('GE_06.vcxproj', '-p:Configuration=Release', '-p:Platform=x64', '-m', '-nologo', '-v:m')
+          if ($toolsets -notcontains 'v145') {
+            $fallback = @($toolsets | Where-Object { $_ -match '^v1\d\d$' } | Sort-Object -Descending)[0]
+            Write-Host "v145 is not installed on this runner; building with $fallback"
+            $msbuildArgs += "-p:PlatformToolset=$fallback"
+          }
+          msbuild @msbuildArgs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: "Upload the playable build"
+        uses: actions/upload-artifact@v4
+        with:
+          name: POLARITY-SHIFT-win64
+          path: |
+            x64/Release/GE_06.exe
+            x64/Release/*.cso
+            x64/Release/assets/
+            LICENSE
+          if-no-files-found: error
