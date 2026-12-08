@@ -6,6 +6,16 @@ on:
   pull_request:
 
 jobs:
+  format:
+    name: "Code format (clang-format)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: "Install clang-format (the version the code was formatted with)"
+        run: pip install clang-format==22.1.3
+      - name: "Every C++ file matches .clang-format (.clang-format-ignore lists the files it leaves alone)"
+        run: git ls-files 'src/*.cpp' 'src/*.h' 'tools/*.cpp' 'tools/*.h' | xargs clang-format --dry-run -Werror --style=file
+
   logic-tests:
     name: "Game logic tests (g++)"
     runs-on: ubuntu-latest
