@@ -121,10 +121,10 @@ void Poised(const D::Scene& s)
     D::Ship(sx, cy, D::BLUE, s.a);
     if (t >= 40.0f)
     {
-        const float len = 120.0f * 1.24f * Ease(Seg01(t, 40.0f, 52.0f));
+        const float len = 120.0f * 1.48f * Ease(Seg01(t, 40.0f, 52.0f));
         const float fade = 1.0f - Seg01(t, 130.0f, 160.0f);
         D::Beam(sx + 12.0f, cy, len, 4.0f, D::WHITE, D::GOLD, s.a * fade);
-        D::Num("+24%", sx + 12.0f + len + 22.0f, cy, 13.0f, D::GOLD, s.a * fade * Seg01(t, 52.0f, 60.0f));
+        D::Num("+48%", sx + 12.0f + len + 22.0f, cy, 13.0f, D::GOLD, s.a * fade * Seg01(t, 52.0f, 60.0f));
         D::Num("3", s.x + 14.0f + 13.0f * 6.0f + 6.0f, s.y + 30.0f, 12.0f, D::GOLD, s.a * Seg01(t, 58.0f, 66.0f), false);
     }
 }
@@ -178,11 +178,11 @@ void WeakpointLock(const D::Scene& s)
         D::Shot(x, sy, D::GOLD, s.a);
     }
     D::Pips(s.x + 14.0f, s.bottom() - 10.0f, 10, stacks, 13.0f, 3.6f, locked ? D::GOLD : D::WHITE, s.a);
-    D::Num("+" + std::to_string(static_cast<int>(stacks * 4.0f) + (locked ? 25 : 0)) + "%", s.x + 160.0f, s.bottom() - 10.0f, 13.0f, locked ? D::GOLD : D::DIM, s.a, false);
+    D::Num("+" + std::to_string(static_cast<int>(stacks * 6.0f) + (locked ? 25 : 0)) + "%", s.x + 160.0f, s.bottom() - 10.0f, 13.0f, locked ? D::GOLD : D::DIM, s.a, false);
     if (t >= 120.0f && t < 160.0f) D::Num("5", ex + 34.0f, tyB, 14.0f, D::GOLD, s.a * (1.0f - Seg01(t, 140.0f, 160.0f)));
 }
 
-// UNYIELDING (BACKWATER + MEND): under half of the HP MEND needs no wait and repairs 50 % faster. Top: MEND alone (waits 5 s, 1 HP per 1.5 s); bottom: with the synergy.
+// UNYIELDING (BACKWATER + MEND): under half of the HP MEND needs no wait and repairs 50 % faster. Top: MEND alone (waits 3 s, 1 HP per second); bottom: with the synergy.
 void Unyielding(const D::Scene& s)
 {
     const float t = s.t;
@@ -207,7 +207,7 @@ void Unyielding(const D::Scene& s)
         }
     }
     D::Num("+50%", s.right() - 30.0f, rows[1], 13.0f, D::GOLD, s.a);
-    D::Num("5 S", s.right() - 30.0f, rows[0], 11.0f, D::DIM, s.a);
+    D::Num("3 S", s.right() - 30.0f, rows[0], 11.0f, D::DIM, s.a);
 }
 
 // REVENGE (BACKUP CORE + DEFLECT): the revive keeps half a bar of energy, and its blast turns the white bullets into energy as well.

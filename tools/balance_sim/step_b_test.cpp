@@ -646,7 +646,9 @@ static void TestModulesAndTactics()
         Mod::OnAbsorb(6.0f);
     int energy = GameState::energy;
     Check(Mod::BeginBeam(energy) && energy == 0, "a full bar fires a full beam");
-    Check(std::fabs(Mod::SpecialDamageMul() - 1.48f) < 0.01f && std::fabs(Mod::BeamDurationScale() - 1.48f) < 0.01f, "OVERFLOW: 12 stored bullets make it 48 % longer and harder");
+    const float overflowMul = 1.0f + Balance::OVERFLOW_BOOST_PER_BULLET * static_cast<float>(Balance::OVERFLOW_STORE_MAX); // 20 absorbs: the store is full
+    Check(std::fabs(Mod::SpecialDamageMul() - overflowMul) < 0.01f && std::fabs(Mod::BeamDurationScale() - overflowMul) < 0.01f,
+          "OVERFLOW: a full store makes it longer and harder by the stored bullets");
     // TWIN: with half a bar a half beam; without TWIN nothing
     fresh();
     energy = Mod::EnergyMax() / 2;
@@ -667,7 +669,7 @@ static void TestModulesAndTactics()
     float m = 1.0f;
     for (int i = 0; i < 12; ++i)
         m = Mod::OnShotHit(3);
-    Check(std::fabs(m - 1.4f) < 0.001f, "FOCUS: ten hits on one target: +40 %");
+    Check(std::fabs(m - (1.0f + Balance::FOCUS_STEP * static_cast<float>(Balance::FOCUS_MAX_STACKS))) < 0.001f, "FOCUS: ten hits on one target: the most stacks");
     Check(std::fabs(Mod::OnShotHit(4) - 1.0f) < 0.001f, "... another target starts again");
     // BACKWATER: under half of the HP the beam needs less
     fresh();

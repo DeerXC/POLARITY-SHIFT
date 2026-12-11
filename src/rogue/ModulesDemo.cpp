@@ -106,14 +106,14 @@ void SceneOverflow(const D::Scene& s)
     }
     D::Pips(s.x + 14.0f, s.y + 26.0f, 6, t < 112.0f ? static_cast<float>(stored) : 0.0f, 12.0f, 3.4f, D::GOLD, s.a);
     D::Ship(sx, sy, D::BLUE, s.a);
-    // the plain beam is 150 px long (the tick); with six stored bullets it is 150 * 1.24
-    const float plain = 150.0f, len = plain * 1.24f;
+    // the plain beam is 150 px long (the tick); with six stored bullets it is 150 * 1.48
+    const float plain = 150.0f, len = plain * 1.48f;
     const float k = Ease(Seg01(t, 112.0f, 124.0f)) * (1.0f - Seg01(t, 152.0f, 170.0f));
     if (t >= 112.0f)
     {
         D::Line(sx + 12.0f + plain, sy - 11.0f, sx + 12.0f + plain, sy + 11.0f, 1.2f, A(D::WHITE, s, 0.55f));
         D::Beam(sx + 12.0f, sy, len * Ease(Seg01(t, 112.0f, 124.0f)), 4.5f, D::WHITE, D::GOLD, s.a * (1.0f - Seg01(t, 152.0f, 170.0f)));
-        D::Num("+24%", sx + 12.0f + len - 18.0f, sy - 19.0f, 13.0f, D::GOLD, s.a * k);
+        D::Num("+48%", sx + 12.0f + len - 18.0f, sy - 19.0f, 13.0f, D::GOLD, s.a * k);
     }
 }
 
@@ -229,7 +229,7 @@ void SceneBreach(const D::Scene& s)
     D::Num(breach ? "100%" : "75%", ex, s.y + 12.0f, 14.0f, breach ? D::GOLD : D::DIM, s.a);
 }
 
-// TWIN: A HALF BAR FIRES A HALF BEAM (COSTS HALF A BAR, 75% DAMAGE). The bar is at half; the half beam takes it to zero and is half as long, three quarters as hard.
+// TWIN: A HALF BAR FIRES A HALF BEAM (COSTS HALF A BAR, 130% DAMAGE). The bar is at half; the half beam takes it to zero and is half as long, harder per tick.
 void SceneTwin(const D::Scene& s)
 {
     const float sx = s.x + 34.0f, cy = s.cy() + 8.0f, t = s.t;
@@ -248,7 +248,7 @@ void SceneTwin(const D::Scene& s)
     if (t >= 26.0f)
     {
         D::Beam(sx + 12.0f, cy, 120.0f * Ease(Seg01(t, 26.0f, 36.0f)), 3.0f, D::WHITE, D::GOLD, s.a * (1.0f - Seg01(t, 96.0f, 116.0f)));
-        D::Num("75%", sx + 12.0f + 120.0f + 22.0f, cy, 13.0f, D::GOLD, s.a * Seg01(t, 40.0f, 50.0f) * (1.0f - Seg01(t, 96.0f, 116.0f)));
+        D::Num("130%", sx + 12.0f + 120.0f + 22.0f, cy, 13.0f, D::GOLD, s.a * Seg01(t, 40.0f, 50.0f) * (1.0f - Seg01(t, 96.0f, 116.0f)));
     }
 }
 
@@ -280,7 +280,7 @@ void SceneAfterglow(const D::Scene& s)
     }
 }
 
-// FOCUS: HITS ON ONE TARGET +4% EACH, UP TO +40%, RESET ON A NEW TARGET. The brackets close in on one enemy while the stacks rise; when the ship turns to the other target they start again.
+// FOCUS: HITS ON ONE TARGET +6% EACH, UP TO +60%, RESET ON A NEW TARGET. The brackets close in on one enemy while the stacks rise; when the ship turns to the other target they start again.
 void SceneFocus(const D::Scene& s)
 {
     const float cy = s.cy(), t = s.t, ex = s.x + 270.0f;
@@ -304,7 +304,7 @@ void SceneFocus(const D::Scene& s)
         D::Shot(x, sy, D::GOLD, s.a);
     }
     D::Pips(s.x + 14.0f, s.bottom() - 11.0f, 10, stacks, 11.0f, 3.2f, D::GOLD, s.a);
-    D::Num("+" + Pct(stacks * 4.0f) + "%", s.x + 134.0f, s.bottom() - 11.0f, 13.0f, stacks >= 10.0f ? D::GOLD : D::DIM, s.a, false);
+    D::Num("+" + Pct(stacks * 6.0f) + "%", s.x + 134.0f, s.bottom() - 11.0f, 13.0f, stacks >= 10.0f ? D::GOLD : D::DIM, s.a, false);
 }
 
 // ---------------------------------------------------------------- survive --------------------------------------------------------------------------------------------------------------
@@ -340,13 +340,13 @@ void SceneBackupCore(const D::Scene& s)
     if (dead > 0.0f) D::Cross(cx, cy, 8.0f, 2.4f, A(D::RED, s, dead));
 }
 
-// PULSE: EVERY 6 S A SHOCKWAVE: BULLETS TO ENERGY. A ring of the 6 s timer closes around the ship, then the shockwave runs out and turns the bullets around the ship into energy.
+// PULSE: EVERY 4 S A SHOCKWAVE: BULLETS TO ENERGY. A ring of the 4 s timer closes around the ship, then the shockwave runs out and turns the bullets around the ship into energy.
 void ScenePulse(const D::Scene& s)
 {
     const float cx = s.x + 84.0f, cy = s.cy(), t = s.t;
     const float timer = t < 100.0f ? Seg01(t, 0.0f, 100.0f) : Seg01(t, 150.0f, 200.0f) * 0.5f;
     D::Arc(cx, cy, 25.0f, 2.2f, 0.0f, std::max(0.001f, timer), A(D::GOLD, s, 0.9f));
-    D::Num("6 S", s.x + 150.0f, s.y + 16.0f, 13.0f, D::DIM, s.a);
+    D::Num("4 S", s.x + 150.0f, s.y + 16.0f, 13.0f, D::DIM, s.a);
     const float wave = Seg01(t, 100.0f, 150.0f);
     const float R = 24.0f + wave * 70.0f;
     if (wave > 0.0f && wave < 1.0f) D::Ring(cx, cy, R, 2.4f, A(D::WHITE, s, 1.0f - wave));
@@ -366,7 +366,7 @@ void ScenePulse(const D::Scene& s)
     D::Ship(cx, cy, t < 100.0f ? D::BLUE : D::RED, s.a); // (the switch of colour releases the shockwave)
 }
 
-// AEGIS: BLOCKS ONE WHITE BULLET OR BEAM; RECHARGES EVERY 40 ABSORBS. The shield takes the white bullet and breaks; absorbed bullets charge it again (the five pips stand for the 40).
+// AEGIS: BLOCKS ONE WHITE BULLET OR BEAM; RECHARGES EVERY 25 ABSORBS. The shield takes the white bullet and breaks; absorbed bullets charge it again (the five pips stand for the 40).
 void SceneAegis(const D::Scene& s)
 {
     const float sx = s.x + 72.0f, cy = s.cy(), t = s.t;
@@ -395,10 +395,10 @@ void SceneAegis(const D::Scene& s)
         if (t >= D::FlightHitTime(s, f, 3.2f)) ++charged;
     }
     if (t < 152.0f && t >= 46.0f) D::Pips(s.x + 14.0f, s.bottom() - 11.0f, 5, static_cast<float>(charged), 12.0f, 3.4f, D::BLUE, s.a);
-    D::Num("40", s.x + 82.0f, s.bottom() - 11.0f, 12.0f, D::DIM, s.a, false);
+    D::Num("25", s.x + 82.0f, s.bottom() - 11.0f, 12.0f, D::DIM, s.a, false);
 }
 
-// MEND: 5 S WITHOUT A HIT: 1 HP EVERY 1.5 S. A hit takes HP away; the 5 s ring closes without another hit, then the bar repairs itself a point at a time.
+// MEND: 3 S WITHOUT A HIT: 1 HP EVERY 1 S. A hit takes HP away; the 3 s ring closes without another hit, then the bar repairs itself a point at a time.
 void SceneMend(const D::Scene& s)
 {
     const float cy = s.cy(), t = s.t;
@@ -414,7 +414,7 @@ void SceneMend(const D::Scene& s)
     const float cx = s.right() - 46.0f;
     D::Ring(cx, cy, 16.0f, 1.0f, A(D::WHITE, s, 0.25f));
     if (t >= 20.0f) D::Arc(cx, cy, 16.0f, 2.4f, 0.0f, std::max(0.001f, Seg01(t, 20.0f, 110.0f)), A(D::GOLD, s, 0.95f));
-    D::Num("5 S", cx, cy, 11.0f, D::DIM, s.a);
+    D::Num("3 S", cx, cy, 11.0f, D::DIM, s.a);
     if (t >= 110.0f)
     {
         const float k = std::fmod(t - 110.0f, 14.0f) / 14.0f;
@@ -422,7 +422,7 @@ void SceneMend(const D::Scene& s)
     }
 }
 
-// BACKWATER: UNDER HALF HP ABSORB ENERGY +20%, THE BEAM NEEDS 15 LESS, LONGER INVINCIBILITY. HP under the half mark: the screen edge glows, the energy bar fills 20% faster and the beam is ready at 85.
+// BACKWATER: UNDER HALF HP ABSORB ENERGY +50%, THE BEAM NEEDS 30 LESS, LONGER INVINCIBILITY. HP under the half mark: the screen edge glows, the energy bar fills 50% faster and the beam is ready at 70.
 void SceneBackwater(const D::Scene& s)
 {
     const float t = s.t;
@@ -432,15 +432,15 @@ void SceneBackwater(const D::Scene& s)
     D::Bar(s.x + 16.0f, s.y + 14.0f, 170.0f, 8.0f, 0.38f, D::RED, s.a);
     D::Line(s.x + 16.0f + 85.0f, s.y + 10.0f, s.x + 16.0f + 85.0f, s.y + 26.0f, 1.4f, A(D::WHITE, s, 0.7f));
     const float rows[2] = {s.y + 46.0f, s.y + 64.0f};
-    const float plain = Seg01(t, 10.0f, 130.0f), fast = Seg01(t, 10.0f, 130.0f / 1.2f);
+    const float plain = Seg01(t, 10.0f, 130.0f), fast = Seg01(t, 10.0f, 130.0f / 1.5f);
     D::Bar(s.x + 16.0f, rows[0] - 3.0f, 250.0f, 6.0f, plain, D::BLUE, s.a);
     D::Bar(s.x + 16.0f, rows[1] - 3.0f, 250.0f, 6.0f, fast, D::GOLD, s.a);
-    D::Line(s.x + 16.0f + 250.0f * 0.85f, rows[1] - 7.0f, s.x + 16.0f + 250.0f * 0.85f, rows[1] + 7.0f, 1.4f, A(D::WHITE, s, 0.7f));
+    D::Line(s.x + 16.0f + 250.0f * 0.70f, rows[1] - 7.0f, s.x + 16.0f + 250.0f * 0.70f, rows[1] + 7.0f, 1.4f, A(D::WHITE, s, 0.7f));
     D::Line(s.x + 16.0f + 250.0f, rows[0] - 7.0f, s.x + 16.0f + 250.0f, rows[0] + 7.0f, 1.4f, A(D::WHITE, s, 0.7f));
-    D::Num("85", s.x + 16.0f + 250.0f * 0.85f, rows[1] - 12.0f, 11.0f, fast >= 0.85f ? D::GOLD : D::DIM, s.a);
+    D::Num("70", s.x + 16.0f + 250.0f * 0.70f, rows[1] - 12.0f, 11.0f, fast >= 0.70f ? D::GOLD : D::DIM, s.a);
     D::Num("100", s.x + 16.0f + 250.0f, rows[0] - 12.0f, 11.0f, D::DIM, s.a);
-    D::Num("+20%", s.x + 300.0f, rows[1], 13.0f, D::GOLD, s.a);
-    D::Num("-15", s.x + 300.0f, rows[0], 13.0f, D::DIM, s.a);
+    D::Num("+50%", s.x + 300.0f, rows[1], 13.0f, D::GOLD, s.a);
+    D::Num("-30", s.x + 300.0f, rows[0], 13.0f, D::DIM, s.a);
 }
 
 // ---------------------------------------------------------------- tactics --------------------------------------------------------------------------------------------------------------

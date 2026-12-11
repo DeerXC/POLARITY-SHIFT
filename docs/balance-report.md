@@ -46,3 +46,22 @@ Baseline (no module): average bot 3.27 / 9 (dies around wave 4), expert bot 5.22
 
 A first look used the runs with random picks and compared "clear rate when the module was owned". That table put MEND and BACKWATER near the top. It was
 wrong: a long run owns more modules, so every module that tends to be picked late looks good. The controlled measurement above puts BACKWATER near the bottom.
+
+## December 11: the weak cards made stronger
+
+The cards at the bottom of the table did too little to be worth a pick. Their numbers were raised (`src/rogue/Balance.h`), the card texts and the demos
+follow them, and the table was measured again the same way (average bot, 1000 paired runs per build). ECHO and BACKUP CORE were left alone.
+
+| module | change | Δ progress before | Δ progress after |
+|---|---|---|---|
+| MEND | waits 3 s instead of 5, 1 HP every second instead of every 1.5 s | +0.19 | **+0.56** |
+| PULSE | ready every 4 s instead of 6, goes off by itself 1 s after that | +0.19 | **+0.39** |
+| AEGIS | recharges every 25 absorbs instead of 40 | +0.12 | **+0.31** |
+| BACKWATER | under half HP: absorb energy +50% (was +20%), beam needs 30 less (was 15), invincibility +50% (was +25%) | +0.13 | **+0.30** |
+| FOCUS | +6% a hit, up to +60% (was +4%, +40%) | +0.24 | **+0.29** |
+| OVERFLOW | +8% a stored bullet (was +4%), up to 15 stored (was 12): up to +120% | +0.05 | +0.16 |
+| TWIN | the half beam hits for 130% (was 90%) | +0.05 | +0.16 |
+| SIPHON | absorb range +120% (was +90%) | +0.09 | +0.11 |
+
+OVERFLOW, TWIN and SIPHON stay low for the bot, which fires the half beam by a fixed rule and does not steer its net (`tools/balance_sim/README.md`);
+they were not pushed further on the bot's word alone, so that they do not overshoot for a person.
