@@ -251,7 +251,10 @@ void DisplayColor(const Enemy& enemy, float charge, float& r, float& g, float& b
         heat = std::max(heat, 1.0f - static_cast<float>(enemy.shotTimer) / 12.0f);
     heat = std::min(1.0f, std::max(0.0f, heat));
     heat = heat * heat * (3.0f - 2.0f * heat);
-    constexpr float NR = 0.30f, NG = 0.36f, NB = 0.46f; // the idle light (dim: an enemy must never outshine the bullets)
+    // at rest the light keeps a share of the colour of the next shot, so the colour of every enemy reads at a glance (still dim: an enemy must never outshine the bullets)
+    constexpr float IDLE_TINT = 0.45f;
+    heat = IDLE_TINT + (1.0f - IDLE_TINT) * heat;
+    constexpr float NR = 0.30f, NG = 0.36f, NB = 0.46f; // the neutral part of the idle light
     r = NR + (r - NR) * heat;
     g = NG + (g - NG) * heat;
     b = NB + (b - NB) * heat;
