@@ -142,7 +142,7 @@ void FireEchoArc(float ox, float oy, float hits, bool jumps)
         if (bestIndex < 0) break;
         Enemy& enemy = GameState::enemies[bestIndex];
         // ECHO's arc has the colour of the ship: full damage on an enemy of the other colour, ECHO_SAME_COLOUR on one of the ship's colour (the arc of the resonance is plain)
-        const float colour = (jumps && enemy.polarity == GameState::player.polarity) ? Balance::ECHO_SAME_COLOUR : 1.0f;
+        const float colour = (jumps && enemy.polarity == GameState::player.polarity) ? 1.0f - (1.0f - Balance::ECHO_SAME_COLOUR) * CostK(Id::Echo) : 1.0f; // (level 2: no drawback)
         const float damage = hits * colour * (n == 0 ? 1.0f : Balance::ECHO_JUMP_FALLOFF[n - 1]);
         const float ex = enemy.x, ey = enemy.y;
         const bool burning = ComboOn(Meta::ComboStorm) && InEmber(ex, ey);
@@ -397,11 +397,12 @@ void NoteHit(int amount)
     GameState::combo = static_cast<int>(g_Streak);
     if (Has(Id::Pulse)) g_PulseCooldown = (std::max)(0, g_PulseCooldown - Balance::PULSE_HIT_CUT); // a hit brings the next shockwave sooner
     // OVERFLOW: the stored bullets circle the ship; a hit scatters them (the store is a bet: fire the beam, or keep it and stay clean)
-    if (Has(Id::Overflow) && g_OverflowStore > 0)
+    if (Has(Id::Overflow) && g_OverflowStore > 0 && CostK(Id::Overflow) > 0.0f) // (level 2: no drawback - the store is safe)
     {
-        g_OverflowScattered = g_OverflowStore;
+        const int lost = static_cast<int>(std::ceil(static_cast<float>(g_OverflowStore) * CostK(Id::Overflow)));
+        g_OverflowScattered = lost;
         g_OverflowScatter = OVERFLOW_SCATTER_FRAMES;
-        g_OverflowStore = 0;
+        g_OverflowStore -= lost;
     }
 }
 

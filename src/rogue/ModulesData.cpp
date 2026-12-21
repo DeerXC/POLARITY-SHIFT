@@ -72,17 +72,17 @@ int ClampLevel(int level)
 constexpr float LEVEL_K[COUNT] = {
     0.5f, // Siphon      the absorb range (the area grows with its square)
     1.0f, // Echo        (level 2: one more jump)
-    1.0f, // Overflow    what a stored bullet adds to the beam
+    0.4f, // Overflow    what a stored bullet adds to the beam (level 2 also keeps the store safe: at 1.0 the upgrade was worth 1.5 new cards)
     0.6f, // Momentum    fire rate at the most stacks
-    0.5f, // Deflect     the energy of a grazed bullet
+    1.0f, // Deflect     the energy of a grazed bullet (0.5 was an upgrade worth a tenth of a new card)
     0.6f, // Ember       how long and how hard the flames burn
     0.6f, // Breach      the resistance of the boss that it takes away
     0.5f, // Twin        the damage of the half beam
-    0.6f, // Afterglow   how long it lasts
+    1.0f, // Afterglow   how long it lasts (0.6: a fifth of a new card)
     0.7f, // Focus       the damage at the most stacks
     0.6f, // BackupCore  the HP of the revive
-    0.6f, // Pulse       how often the shockwave comes
-    1.0f, // Aegis       how fast the shield comes back
+    0.9f, // Pulse       how often the shockwave comes (0.6: a fifth of a new card)
+    0.5f, // Aegis       how fast the shield comes back (1.0: the upgrade was worth more than a new card)
     1.0f, // Mend        healing
     1.0f  // Backwater   what a point of HP costs
 };
@@ -103,6 +103,24 @@ int EchoTargetsAt(int level)
 {
     return 3 + (ClampLevel(level) - 1); // the first enemy and two jumps; level 2: three jumps
 }
+
+const char* const LEVEL2_EXTRA[COUNT] = {
+    nullptr,                                  // Siphon
+    "FULL DAMAGE ON YOUR OWN COLOR TOO",      // Echo (its drawback goes, like every one at level 2)
+    "A HIT NO LONGER SCATTERS THE STORE",     // Overflow
+    nullptr,                                  // Momentum
+    "EVERY WHITE BULLET CLOSE BY, WIDER NET", // Deflect
+    nullptr,                                  // Ember
+    nullptr,                                  // Breach
+    nullptr,                                  // Twin
+    nullptr,                                  // Afterglow
+    nullptr,                                  // Focus
+    nullptr,                                  // BackupCore
+    nullptr,                                  // Pulse
+    nullptr,                                  // Aegis
+    nullptr,                                  // Mend
+    nullptr,                                  // Backwater
+};
 
 const Headline HEADLINE[COUNT] = {
     {"ABSORB RANGE", StatFmt::PlusPercent, false},             // Siphon

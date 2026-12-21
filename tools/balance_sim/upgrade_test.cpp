@@ -57,9 +57,16 @@ int main()
         {
             Fresh(Mod::Id::Siphon, level);
             GameState::player.polarity = Polarity::Red; // (the talent DUAL adds to the range while blue: none here)
-            ok &= Near((Mod::SiphonScale() - 1.0f) * 100.0f, Mod::HeadlineValue(Mod::Id::Siphon, level), 0.05f);
+            // (level 2 counts as two absorb modules: the resonance adds its range on top of the headline)
+            const float resonance = level >= 2 ? Balance::RES_ABSORB_RANGE * 100.0f : 0.0f;
+            ok &= Near((Mod::SiphonScale() - 1.0f) * 100.0f, Mod::HeadlineValue(Mod::Id::Siphon, level) + resonance, 0.05f);
         }
         Check(ok, "SIPHON: the range of the net");
+        // a module at level 2 counts as two of its type for the resonance
+        Fresh(Mod::Id::Ember, 1);
+        const bool oneIsNot = !Mod::Resonant(Mod::Verb::Break);
+        Fresh(Mod::Id::Ember, 2);
+        Check(oneIsNot && Mod::Resonant(Mod::Verb::Break) && !Mod::Resonant(Mod::Verb::Break, 3), "a module at level 2 counts as two of its type for the resonance (not three)");
         ok = true;
         for (int level = 1; level <= 2; ++level)
         {

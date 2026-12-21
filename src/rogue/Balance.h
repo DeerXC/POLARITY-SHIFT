@@ -113,6 +113,7 @@ constexpr int MOMENTUM_HOLD_FRAMES = 240; // ... they start to fade after this l
 // kept by absorbing, and fade after MOMENTUM_HOLD_FRAMES without an absorb.)
 // DEFLECT: white bullets this much outside the box of the ship count as grazing it (the box itself was so small that it did nothing in six runs of ten)
 constexpr float DEFLECT_NET = 1.5f;
+constexpr float DEFLECT_NET_LEVEL2 = 1.9f; // DEFLECT level 2: the net for white bullets is this much wider, and it takes every one of them
 constexpr float DEFLECT_CHANCE = 0.85f;    // DEFLECT: a white bullet that grazes the ship is absorbed with this chance ...
 constexpr float DEFLECT_ENERGY_MUL = 3.0f; // ... and a bullet that was absorbed that way gives this many times the energy
 // break

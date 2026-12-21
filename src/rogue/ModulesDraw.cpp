@@ -871,6 +871,8 @@ void DrawCard(int slot, int count)
     if (upgrade)
     {
         badgeX += Chip(badgeX, y + 54.0f, 22.0f, Loc::T("UPGRADE"), 11.0f, Alpha(ink.gold, alpha), badgeEnd - badgeX) + 6.0f;
+        // a module at level 2 counts as two of its type for the resonance (Mod::VerbCount)
+        if (badgeEnd - badgeX > 60.0f) badgeX += Chip(badgeX, y + 54.0f, 22.0f, Loc::T("RESONANCE x2"), 11.0f, Alpha(ink.gold, alpha), badgeEnd - badgeX) + 6.0f;
     }
     const int combo = upgrade ? -1 : Meta::ComboCompletedBy(g_Owned, module);
     if (combo >= 0)
@@ -934,7 +936,11 @@ void DrawCard(int slot, int count)
         UiKit::ImageRotated(UiAtlas::Id::Chevron, valueLeft + beforeW + gap * 0.5f, valueY, 20.0f, 20.0f, 3.1415926f, Alpha(ink.gold, alpha));
         Txt(after, valueLeft + beforeW + gap, valueY, 28.0f, Alpha(ink.gainText, alpha), TextAlignment::Left, afterW + 30.0f);
         UiKit::Fill(valueLeft + beforeW + gap, valueY + 19.0f, afterW, 2.0f, Alpha(ink.gainIcon, alpha));
-        if (info.cost != nullptr)
+        if (LEVEL2_EXTRA[module] != nullptr) // what level 2 does besides the number (for ECHO and OVERFLOW it is losing the drawback, said in their own words)
+        {
+            DrawEffectRowText(ICON_PLUS, Alpha(ink.gainIcon, alpha), Loc::T(LEVEL2_EXTRA[module]), Alpha(ink.gainText, alpha), x + 24.0f, y + 392.0f, rowMaxW, 13.0f);
+        }
+        else if (info.cost != nullptr)
         {
             // (level 2 has no drawback at all: Balance::LEVEL_COST)
             DrawEffectRowText(ICON_PLUS, Alpha(ink.gainIcon, alpha), Loc::T("NO DRAWBACK"), Alpha(ink.gainText, alpha), x + 24.0f, y + 392.0f, rowMaxW, 13.0f);

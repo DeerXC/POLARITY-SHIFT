@@ -65,3 +65,40 @@ follow them, and the table was measured again the same way (average bot, 1000 pa
 
 OVERFLOW, TWIN and SIPHON stay low for the bot, which fires the half beam by a fixed rule and does not steer its net (`tools/balance_sim/README.md`);
 they were not pushed further on the bot's word alone, so that they do not overshoot for a person.
+
+## December 22: four cards that ask something of the player
+
+Four cards were numbers the player did not feel. Each now has a rule that changes how it is played, and its numbers were tuned with paired seeds
+(`tools/balance_sim/modvalue.py`, 800–1000 runs per build) until it sat among the other cards for both bots.
+
+| module | now | average before → after | expert after |
+|---|---|---|---|
+| ECHO | the arc has the colour of the ship: half damage on enemies of the ship's own colour | +0.83 → **+0.61** | +1.80 |
+| MEND | a hit leaves 25% of it on the HP bar for 2 s; every absorb in that window wins 1 HP of it back | +0.51 → **+0.53** | +1.85 |
+| BACKWATER | under half HP the energy bar pays for half of every hit, 6 energy a point | +0.30 → **+0.50** | +1.52 (was +0.44) |
+| OVERFLOW | the stored bullets circle the ship and a hit scatters them; +18% a stored bullet (was +8%) | +0.13 → **+0.38** | +1.96 |
+
+For scale, the expert bot gives BACKUP CORE +2.01, AEGIS +2.10 and EMBER +1.11.
+
+The first try at each was far off, which is why every rule was measured before it was kept: MEND at 60% of a hit, 3 s and 3 HP an absorb was +3.28,
+BACKWATER paying for the whole hit at 2 energy a point (with its old +50% absorb energy) was +5.39. The average bot absorbs nearly all the time, so
+any rule that pays per absorb is worth far more to it than its text suggests.
+
+## December 22: an upgrade is worth a pick again
+
+The pick screen offers an upgrade of an owned module in place of a new card. Measured with paired seeds (every module A: the build A, A at level 2,
+and A with each other module B; average bot, 300 runs per build), an upgrade was worth a median **36%** of a new card, and for SIPHON, ECHO, DEFLECT,
+TWIN, AFTERGLOW, PULSE and BACKWATER less than a quarter: a number got bigger, nothing else changed. The upgrade card was never the right pick.
+
+What changed:
+
+- **A module at level 2 counts as two of its type for the resonance** (`Mod::VerbCount`). An upgrade now moves the build on the way a new card of the same
+  type does; the upgrade card says so (RESONANCE x2).
+- **Level 2 does something new where a number was not enough**, and the card says it under the number (`LEVEL2_EXTRA`): ECHO hits the ship's own colour
+  for full damage, OVERFLOW's store is no longer scattered by a hit (both are the rule that level 2 has no drawback), DEFLECT takes every white bullet
+  that comes close in a wider net.
+- **The level factors were evened out** (`LEVEL_K`): DEFLECT and AFTERGLOW 1.0 (were 0.5, 0.6), PULSE 0.9 (0.6); OVERFLOW 0.4 and AEGIS 0.5 (were 1.0:
+  their upgrades were worth more than a new card).
+
+Result: the median upgrade is worth about half of a new card or more, most strong modules 70–90%. SIPHON's upgrade is still worth nothing to the bot,
+which does not steer its net; SIPHON is the next card to redesign. DEFLECT's is low (+0.15), as the bot undervalues DEFLECT in general.

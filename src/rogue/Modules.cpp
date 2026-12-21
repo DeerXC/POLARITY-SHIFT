@@ -225,9 +225,14 @@ bool Has(Id id)
     return g_Owned[static_cast<int>(id)];
 }
 
+// how many modules of a type the ship has for the resonance: a module at level 2 counts as two. (An upgrade used to be a bigger number and nothing else, worth about a third
+// of a new card in the simulator, so the upgrade card was never taken: now it moves the build on like a new card of the same type does.)
 int VerbCount(Verb verb)
 {
-    return Meta::VerbCount(g_Owned, verb);
+    int n = 0;
+    for (int i = 0; i < COUNT; ++i)
+        if (g_Owned[i] && INFO[i].verb == verb) n += g_Level[i] >= 2 ? 2 : 1;
+    return n;
 }
 
 // resonance: two and three modules of one type each add something (Balance::RES_*)
@@ -395,12 +400,14 @@ int AegisAbsorbsNeeded()
 
 float DeflectNetScale()
 {
-    return Has(Id::Deflect) ? Balance::DEFLECT_NET : 1.0f;
+    if (!Has(Id::Deflect)) return 1.0f;
+    return Level(Id::Deflect) >= 2 ? Balance::DEFLECT_NET_LEVEL2 : Balance::DEFLECT_NET;
 }
 
 float DeflectChance()
 {
-    return Has(Id::Deflect) ? Balance::DEFLECT_CHANCE : 0.0f;
+    if (!Has(Id::Deflect)) return 0.0f;
+    return Level(Id::Deflect) >= 2 ? 1.0f : Balance::DEFLECT_CHANCE; // (level 2: every white bullet that comes close)
 }
 
 float DeflectEnergyMul()

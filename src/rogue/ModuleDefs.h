@@ -117,5 +117,7 @@ struct Headline
     bool lowerIsBetter; // the shield recharge: fewer seconds is the gain
 };
 extern const Headline HEADLINE[COUNT];
+// what level 2 does besides the headline number, when it does more (Loc keys; nullptr: nothing more). The upgrade card shows it under the number.
+extern const char* const LEVEL2_EXTRA[COUNT];
 float HeadlineValue(Id id, int level);
 }
