@@ -41,3 +41,6 @@ Thumbs.db
 desktop.ini
 # backups left by patch tools
 *.bak
+
+# the demo package (tools: see docs)
+dist/
