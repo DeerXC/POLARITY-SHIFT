@@ -188,6 +188,8 @@ extern int g_OverflowScatter;   // ... a hit scattered them: frames left of the 
 extern int g_OverflowScattered; // ... and how many there were
 extern float g_BeamDamageScale; // the beam that is on: what a tick of it does (TWIN, OVERFLOW)
 extern bool g_BeamIsHalf;       // ... it is a half beam (TWIN)
+extern bool g_BeamHalfRed;      // ... of the red half (else the blue one)
+extern float g_BeamTwinBonus;   // ... the two-colour beam of TWIN: this much more damage (0 = none)
 extern int g_AfterglowTimer;    // AFTERGLOW: frames left
 extern int g_FocusTarget;       // FOCUS: the target that is being hit (an enemy slot, 1000 + the part of the boss), -1 = none
 extern int g_FocusStacks;
@@ -216,6 +218,8 @@ extern int g_EchoCounter;
 extern int g_IdleAbsorbFrames;
 extern int g_SoundCooldown;
 extern Zone g_Decoy;
+extern int g_SiphonHold;        // SIPHON: steps since the last colour switch (the net grows with them)
+float SiphonGrowth();           // ... 0..1
 extern Polarity g_PrevPolarity; // the colour of the ship a step ago (the charge of the tactic CHARGE is halved by a switch)
 extern EchoArc g_Arcs[6];
 extern int g_PulseTimer;
@@ -328,7 +332,13 @@ void WriteLogRow(const char* event, const char* note);
 void EndRun(bool cleared, bool abandoned);
 void Grant(Id id);
 void ApplyPractice();
-void GainEnergy(int amount, int source = -1); // source: the module that put it there (the run report)
+void GainEnergy(int amount, int source = -1, int colour = -1); // source: the module that put it there (the run report); colour: a Polarity, or -1 (TWIN)
+extern int g_TwinRed, g_TwinBlue;                              // TWIN: the two halves of the bar (their sum is GameState::energy)
+extern float g_TwinSpill;
+extern int g_TwinBothTimer;
+int TwinCap(bool red); // ... what a half holds
+void TwinSync();       // ... puts the halves right after the bar was changed without a colour
+bool TwinHalfFull(bool red);
 float ScaleAbsorbEnergy(float base);
 void FireEchoArc(float ox, float oy, float hits = -1.0f, bool jumps = true); // hits < 0: the damage of ECHO; jumps: ECHO jumps to more enemies
 int AegisAbsorbsNeeded();

@@ -87,7 +87,7 @@ void UpdateUi()
         if (length < 0.055f)
         {
             m.active = false;
-            GainEnergy(m.value > 0 ? m.value : 1);
+            GainEnergy(m.value > 0 ? m.value : 1, -1, static_cast<int>(m.polarity)); // (a mote has the colour of the enemy it came from: TWIN)
             continue;
         }
         m.x += dx / length * m.speed;

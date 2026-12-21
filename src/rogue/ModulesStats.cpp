@@ -84,6 +84,7 @@ void NoteDealt(float shots, float reduction, bool beam)
         CreditDamage(static_cast<int>(Id::Breach), shots * credit);
     }
     if (beam && g_BeamIsHalf && Has(Id::Twin)) CreditDamage(static_cast<int>(Id::Twin), shots); // a half beam would not have been fired at all
+    if (beam && g_BeamTwinBonus > 0.0f && Has(Id::Twin)) CreditDamage(static_cast<int>(Id::Twin), shots * g_BeamTwinBonus / (1.0f + g_BeamTwinBonus)); // the two-colour beam
     if (beam && g_BeamBoost > 0.0f && Has(Id::Overflow)) CreditDamage(static_cast<int>(Id::Overflow), shots * g_BeamBoost / (1.0f + g_BeamBoost));
 }
 
@@ -127,7 +128,7 @@ const char* ModuleReportCountLabel(int module)
     case Id::Breach:
         return "HITS THROUGH SHIELDS";
     case Id::Twin:
-        return "HALF BEAMS";
+        return "OTHER-COLOR ABSORBS";
     case Id::Afterglow:
         return "AFTERGLOWS";
     case Id::Focus:

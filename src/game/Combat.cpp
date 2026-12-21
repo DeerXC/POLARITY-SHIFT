@@ -394,7 +394,9 @@ void CheckPlayerEnemyBulletCollision()
 
         // a white (neutral) bullet is never the colour of the ship: it cannot be absorbed ...
         // (a deflected bullet stays absorbable until it is in the ship)
-        bool isSamePolarity = (!enemyBullet.neutral && GameState::player.polarity == enemyBullet.polarity) || enemyBullet.deflected;
+        // (TWIN: while the two-colour beam fires, the ship is both colours and absorbs either)
+        const bool byTwin = !enemyBullet.neutral && GameState::player.polarity != enemyBullet.polarity && Mod::TwinBothColours();
+        bool isSamePolarity = (!enemyBullet.neutral && GameState::player.polarity == enemyBullet.polarity) || byTwin || enemyBullet.deflected;
         // ... unless it grazes a ship that has DEFLECT: the first time it touches the net of the ship (a little wider than the box that absorbs) it is rolled once
         if (!isSamePolarity && enemyBullet.neutral && !enemyBullet.grazed && Mod::DeflectChance() > 0.0f
             && Collision::CheckAABB(GameState::player.x, GameState::player.y, GameState::player.halfWidth * Mod::DeflectNetScale(),
@@ -439,7 +441,8 @@ void CheckPlayerEnemyBulletCollision()
 
             // (the run report: a bullet that only the wide net of SIPHON caught, a white bullet that DEFLECT turned)
             Mod::OnAbsorb(GameState::ENERGY_PER_ABSORB * enemyBullet.energyMul,
-                          enemyBullet.neutral ? static_cast<int>(Mod::Id::Deflect) : (bySiphon ? static_cast<int>(Mod::Id::Siphon) : -1));
+                          enemyBullet.neutral ? static_cast<int>(Mod::Id::Deflect)
+                                              : (byTwin ? static_cast<int>(Mod::Id::Twin) : (bySiphon ? static_cast<int>(Mod::Id::Siphon) : -1)));
 
             continue;
         }

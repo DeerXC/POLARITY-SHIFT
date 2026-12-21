@@ -62,12 +62,99 @@ void OnEnemyKilled(const Enemy& enemy)
     }
 }
 
-void GainEnergy(int amount, int source)
+// ---------------------------------------------------------------- TWIN: the two halves of the bar
+// GameState::energy stays the whole bar (what the rest of the game reads); g_TwinRed + g_TwinBlue is the same amount, split by colour. Whatever changes the bar without a
+// colour (the beam, BACKWATER, a revive, the talent CHARGE) is put right by TwinSync: what went missing comes from the fuller half, what came without a colour goes to the
+// emptier one.
+int g_TwinRed = 0, g_TwinBlue = 0;
+float g_TwinSpill = 0.0f; // the fraction of a spilled point that is not in the bar yet
+int g_TwinBothTimer = 0;  // the two-colour beam: steps left in which the ship absorbs both colours
+
+int TwinCap(bool red)
+{
+    const int full = EnergyMax();
+    return red ? full / 2 : full - full / 2;
+}
+
+void TwinSync()
+{
+    if (!Has(Id::Twin)) return;
+    g_TwinRed = (std::min)(g_TwinRed, TwinCap(true));
+    g_TwinBlue = (std::min)(g_TwinBlue, TwinCap(false));
+    const int diff = GameState::energy - (g_TwinRed + g_TwinBlue);
+    const bool redFuller = g_TwinRed >= g_TwinBlue;
+    if (diff < 0) // taken without a colour: the fuller half pays first
+    {
+        int need = -diff;
+        int& first = redFuller ? g_TwinRed : g_TwinBlue;
+        int& second = redFuller ? g_TwinBlue : g_TwinRed;
+        const int a = (std::min)(need, first);
+        first -= a;
+        need -= a;
+        second -= (std::min)(need, second);
+    }
+    else if (diff > 0) // given without a colour: the emptier half first
+    {
+        int left = diff;
+        int& first = redFuller ? g_TwinBlue : g_TwinRed;
+        int& second = redFuller ? g_TwinRed : g_TwinBlue;
+        const int a = (std::min)(left, TwinCap(!redFuller) - first);
+        first += a;
+        left -= a;
+        second += (std::min)(left, TwinCap(redFuller) - second);
+    }
+    GameState::energy = g_TwinRed + g_TwinBlue;
+}
+
+bool TwinHalfFull(bool red)
+{
+    TwinSync();
+    return Has(Id::Twin) && (red ? g_TwinRed >= TwinCap(true) : g_TwinBlue >= TwinCap(false));
+}
+
+bool TwinBothColours()
+{
+    return g_TwinBothTimer > 0;
+}
+
+bool TwinHalves(float& red, float& blue)
+{
+    red = blue = 0.0f;
+    if (!Has(Id::Twin)) return false;
+    TwinSync();
+    red = static_cast<float>(g_TwinRed) / static_cast<float>((std::max)(1, TwinCap(true)));
+    blue = static_cast<float>(g_TwinBlue) / static_cast<float>((std::max)(1, TwinCap(false)));
+    return true;
+}
+
+void GainEnergy(int amount, int source, int colour)
 {
     const int maxEnergy = EnergyMax();
     const int previous = GameState::energy;
-    GameState::energy += amount;
-    if (GameState::energy > maxEnergy) GameState::energy = maxEnergy;
+    if (Has(Id::Twin) && colour >= 0) // TWIN: a coloured gain fills its own half only
+    {
+        TwinSync();
+        const bool red = colour == static_cast<int>(Polarity::Red);
+        int& half = red ? g_TwinRed : g_TwinBlue;
+        int& other = red ? g_TwinBlue : g_TwinRed;
+        const int put = (std::min)(TwinCap(red) - half, amount);
+        half += put;
+        g_TwinSpill += static_cast<float>(amount - put) * Balance::TWIN_SPILL; // what the full half cannot take goes to the other one, at a loss
+        const int spill = (std::min)(static_cast<int>(g_TwinSpill), TwinCap(!red) - other);
+        if (spill > 0)
+        {
+            other += spill;
+            g_TwinSpill -= static_cast<float>(spill);
+        }
+        if (other >= TwinCap(!red)) g_TwinSpill = 0.0f;
+        GameState::energy = g_TwinRed + g_TwinBlue;
+    }
+    else
+    {
+        GameState::energy += amount;
+        if (GameState::energy > maxEnergy) GameState::energy = maxEnergy;
+        TwinSync();
+    }
     if (GameState::energy > previous)
     {
         g_StatTotalEnergy += static_cast<float>(GameState::energy - previous);
@@ -84,6 +171,7 @@ void GainEnergy(int amount, int source)
 float ScaleAbsorbEnergy(float base)
 {
     float scale = Balance::ChainScale(g_ChainHeat) * (1.0f + Balance::BOON_CELLS_ENERGY * static_cast<float>(g_Boons[static_cast<int>(Boon::Cells)]));
+    if (Has(Id::Siphon)) scale *= 1.0f + Balance::SIPHON_ENERGY_BONUS * SiphonGrowth(); // SIPHON: a grown net drinks deeper
     return base * scale;
 }
 
@@ -190,7 +278,7 @@ void OnAbsorb(float baseEnergy, int source)
     if (whole > 0)
     {
         g_EnergyFrac -= static_cast<float>(whole);
-        GainEnergy(whole);
+        GainEnergy(whole, -1, static_cast<int>(GameState::player.polarity)); // (an absorbed bullet has the colour of the ship)
     }
     if (GameState::energy >= EnergyMax()) g_EnergyFrac = 0.0f;
 
@@ -241,7 +329,7 @@ void OnAbsorbBonus(float baseEnergy)
     if (whole > 0)
     {
         g_EnergyFrac -= static_cast<float>(whole);
-        GainEnergy(whole);
+        GainEnergy(whole, -1, static_cast<int>(GameState::player.polarity));
     }
     if (GameState::energy >= EnergyMax()) g_EnergyFrac = 0.0f;
 }
@@ -413,24 +501,42 @@ float g_BeamDurationScale = 1.0f;
 bool BeginBeam(int& energy)
 {
     const int full = EnergyMax();
-    const int half = full * Balance::TWIN_COST_PERCENT / 100;
+    const bool twin = Has(Id::Twin);
+    if (twin)
+    {
+        GameState::energy = energy; // (the bar is GameState::energy in the game; a test may hand in its own)
+        TwinSync();
+    }
     const bool isFull = energy >= full;
-    const bool isHalf = !isFull && Has(Id::Twin) && energy >= half;
+    // TWIN: a full half fires a half beam of its colour (the half of the ship's colour first, when both could)
+    const bool shipRed = GameState::player.polarity == Polarity::Red;
+    const bool redHalf = twin && g_TwinRed >= TwinCap(true), blueHalf = twin && g_TwinBlue >= TwinCap(false);
+    const bool isHalf = !isFull && (redHalf || blueHalf);
     if (!isFull && !isHalf) return false;
     g_BeamIsHalf = isHalf;
     g_BeamBoost = 0.0f;
-    if (isHalf) CreditCount(static_cast<int>(Id::Twin));
+    g_BeamTwinBonus = 0.0f;
     float damage = 1.0f;
     float length = ShotDurationScale();
     if (isHalf)
     {
         damage = Balance::TWIN_DAMAGE;
         length *= 0.5f;
-        energy -= half;
+        const bool spendRed = redHalf && (shipRed || !blueHalf);
+        g_BeamHalfRed = spendRed;
+        (spendRed ? g_TwinRed : g_TwinBlue) = 0;
+        energy = g_TwinRed + g_TwinBlue;
     }
     else
     {
+        if (twin) // both halves full: the two-colour beam
+        {
+            damage *= 1.0f + Balance::TWIN_FULL_BONUS;
+            g_BeamTwinBonus = Balance::TWIN_FULL_BONUS;
+            g_TwinBothTimer = Balance::TWIN_BOTH_FRAMES;
+        }
         energy = 0;
+        g_TwinRed = g_TwinBlue = 0;
     }
     if (Has(Id::Overflow) && g_OverflowStore > 0 && (isFull || ComboOn(Meta::ComboPoised)))
     {
@@ -561,11 +667,17 @@ void UpdateTactic()
 void AfterPlayerUpdate()
 {
     UpdateTactic();
+    TwinSync(); // (TWIN: the bar may have been changed by the scene: a boss reward, a refill)
+    if (g_TwinBothTimer > 0) --g_TwinBothTimer;
     if (Has(Id::Pulse) && GameState::playerHp > 0 && g_PulseCooldown <= 0 && GameState::player.polarity != g_PrevPolarity)
     {
         FirePulse(); // the switch of colour releases the shockwave that is ready
         g_PulseCooldown = PulsePeriod();
     }
+    if (GameState::player.polarity != g_PrevPolarity)
+        g_SiphonHold = 0; // SIPHON: the switch drops the net
+    else if (g_SiphonHold < Balance::SIPHON_GROW_FRAMES)
+        ++g_SiphonHold;
     g_PrevPolarity = GameState::player.polarity;
 
     const float bonus = FireRateBonus();
@@ -774,6 +886,7 @@ void UpdateSpecial()
         g_BeamDamageScale = 1.0f;
         g_BeamIsHalf = false;
         g_BeamBoost = 0.0f;
+        g_BeamTwinBonus = 0.0f;
     }
     g_PrevSpecialActive = active;
 

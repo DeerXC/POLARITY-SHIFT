@@ -2662,7 +2662,7 @@ BossBulletHitResult GameBoss::CheckPlayerCollision(const Player& player, bool pl
     {
         if (!b.active) continue;
         // same colour: absorbed by the whole ship box. Other colour (and a white needle): only the small hurt box hurts.
-        const bool same = !b.white && (player.polarity == b.polarity);
+        const bool same = !b.white && (player.polarity == b.polarity || Mod::TwinBothColours()); // (TWIN: the two-colour beam absorbs either colour)
         const float boxHalfWidth = same ? player.halfWidth : GamePlayer::GetHurtHalfWidth(player);
 
         const float boxHalfHeight = same ? player.halfHeight : GamePlayer::GetHurtHalfHeight(player);

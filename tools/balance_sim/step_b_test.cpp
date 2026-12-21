@@ -679,14 +679,45 @@ static void TestModulesAndTactics()
           "OVERFLOW: a hit scatters the whole store (and shows it)");
     energy = GameState::energy;
     Check(Mod::BeginBeam(energy) && std::fabs(Mod::SpecialDamageMul() - 1.0f) < 0.01f, "... the next beam is a plain one");
-    // TWIN: with half a bar a half beam; without TWIN nothing
+    // TWIN: the bar is a red and a blue half
     fresh();
     energy = Mod::EnergyMax() / 2;
     Check(!Mod::BeginBeam(energy), "without TWIN half a bar fires nothing");
     Mod::Grant(Mod::Id::Twin);
-    energy = Mod::EnergyMax() * 3 / 4;
-    Check(Mod::BeginBeam(energy) && energy == Mod::EnergyMax() / 4 && std::fabs(Mod::BeamDurationScale() - 0.5f) < 0.01f,
-          "TWIN: three quarters of a bar fire a half beam that costs half a bar");
+    GameState::energy = 0;
+    Mod::GainEnergy(Mod::EnergyMax(), -1, static_cast<int>(Polarity::Red));
+    Check(Mod::g_TwinRed == Mod::TwinCap(true) && Mod::g_TwinBlue == static_cast<int>(static_cast<float>(Mod::TwinCap(true)) * Balance::TWIN_SPILL)
+              && GameState::energy == Mod::g_TwinRed + Mod::g_TwinBlue,
+          "TWIN: red energy fills the red half; what it cannot take spills into the blue half at TWIN_SPILL");
+    const int blueBefore = Mod::g_TwinBlue;
+    energy = GameState::energy;
+    Check(Mod::BeginBeam(energy) && Mod::g_BeamIsHalf && Mod::g_BeamHalfRed && Mod::g_TwinRed == 0 && Mod::g_TwinBlue == blueBefore && energy == blueBefore
+              && std::fabs(Mod::BeamDurationScale() - 0.5f) < 0.01f && !Mod::TwinBothColours(),
+          "... a full half fires a half beam and spends only its own half");
+    Mod::GainEnergy(Mod::EnergyMax(), -1, static_cast<int>(Polarity::Blue));
+    Mod::GainEnergy(Mod::EnergyMax(), -1, static_cast<int>(Polarity::Red));
+    energy = GameState::energy;
+    Check(energy == Mod::EnergyMax() && Mod::BeginBeam(energy) && !Mod::g_BeamIsHalf && std::fabs(Mod::SpecialDamageMul() - (1.0f + Balance::TWIN_FULL_BONUS)) < 0.01f
+              && Mod::TwinBothColours() && energy == 0 && Mod::g_TwinRed == 0 && Mod::g_TwinBlue == 0,
+          "... both halves full: the two-colour beam, harder, and the ship absorbs both colours");
+    for (int i = 0; i < Balance::TWIN_BOTH_FRAMES; ++i)
+        Mod::AfterPlayerUpdate();
+    Check(!Mod::TwinBothColours(), "... for TWIN_BOTH_FRAMES steps");
+    GameState::energy = 30; // (the bar changed without a colour: the halves follow)
+    Mod::TwinSync();
+    Check(Mod::g_TwinRed + Mod::g_TwinBlue == 30, "... a change of the bar without a colour is split into the halves");
+    // SIPHON: the net grows while the ship keeps its colour, a switch drops it
+    fresh();
+    Mod::Grant(Mod::Id::Siphon);
+    Check(std::fabs(Mod::SiphonScale() - 1.0f) < 0.001f, "SIPHON: right after a switch the net is the normal box");
+    for (int i = 0; i < Balance::SIPHON_GROW_FRAMES + 5; ++i)
+        Mod::AfterPlayerUpdate();
+    Check(std::fabs(Mod::SiphonScale() - Balance::SIPHON_RANGE) < 0.001f
+              && std::fabs(Mod::ScaleAbsorbEnergy(10.0f) / Balance::ChainScale(Mod::g_ChainHeat) - 10.0f * (1.0f + Balance::SIPHON_ENERGY_BONUS)) < 0.01f,
+          "... after SIPHON_GROW_FRAMES in one colour: the widest net, and more energy per absorb");
+    GameState::player.polarity = GameState::player.polarity == Polarity::Red ? Polarity::Blue : Polarity::Red;
+    Mod::AfterPlayerUpdate();
+    Check(std::fabs(Mod::SiphonScale() - 1.0f) < 0.001f, "... a colour switch drops it");
     // AFTERGLOW: after the beam the shots hit harder for a while
     fresh();
     Mod::Grant(Mod::Id::Afterglow);

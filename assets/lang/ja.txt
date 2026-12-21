@@ -215,7 +215,9 @@ DASH	フェイズダッシュ
 CHARGE SHOT	チャージショット
 
 # ---- modules: effects and costs
-ABSORB RANGE +120%	吸収範囲 +120%
+KEEP YOUR COLOR: THE NET GROWS	色を保つと吸収ネットが広がる
+UP TO +120% RANGE AND +80% ENERGY	最大で範囲 +120%、エネルギー +80%
+A COLOR SWITCH RESETS IT	色を切り替えるとリセット
 EVERY 4 ABSORBS: AN ARC	4 回吸収ごとにアークを放つ
 THE ARC JUMPS TO 2 MORE ENEMIES	アークがさらに 2 体へ連鎖
 HALF DAMAGE ON YOUR OWN COLOR	同じ色の敵にはダメージ半減
@@ -237,8 +239,9 @@ RECHARGES EVERY 32 ABSORBS	32 回吸収ごとに再充填
 AFTER A HIT: 25% OF IT CAN BE WON BACK	被弾後：ダメージの 25% を取り戻せる
 FOR 2 S, EACH ABSORB REPAIRS 1 HP	2 秒間、吸収するたびに HP 1 回復
 WHITE BULLETS THAT COME CLOSE: 85% ABSORBED	近づいた白弾を 85% 吸収
-HALF BAR: A HALF BEAM	エネルギー半分でハーフビーム
-IT COSTS HALF A BAR, 130% DAMAGE	消費はゲージ半分、威力 130%
+A FULL HALF: A HALF BEAM	片方が満タン：ハーフビーム
+BOTH FULL: BEAM +25%, ABSORB BOTH COLORS 3 S	両方満タン：ビーム +25%、3 秒間 両色を吸収
+EACH COLOR FILLS ITS OWN HALF	各色は自分の半分だけを満たす
 AFTER THE BEAM: FIRE RATE +40%	貫通ビームの後：連射速度 +40%
 AND SHOT DAMAGE +40% FOR 4 S	ショットの威力 +40%（4 秒間）
 HITS ON ONE TARGET: +6% EACH	同じ敵に当て続けると 1 発ごとに +6%
@@ -503,7 +506,7 @@ STACKS	最大スタック
 GRAZED AND TAKEN	グレイズ吸収
 BULLETS BURNT	焼いた弾
 HITS THROUGH SHIELDS	盾を貫通
-HALF BEAMS	ハーフビーム
+OTHER-COLOR ABSORBS	吸収した異色の弾
 AFTERGLOWS	余韻の回数
 FULL FOCUS	フルフォーカス
 REVIVES	復活

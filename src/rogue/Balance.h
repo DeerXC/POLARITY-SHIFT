@@ -91,8 +91,12 @@ inline float ChainScale(float heat)
 
 // ---- the modules (they have no levels: a module is what its card says, the elites pay boons instead, see BOON_*)
 // absorb
-// (was 1.60 + a pull: the pull is gone, the net is bigger)             // SIPHON: the absorb box (the area of the net grows with the SQUARE of this)
-constexpr float SIPHON_RANGE = 2.20f;
+// SIPHON: a steady net. While the ship keeps its colour the absorb box grows from 1 to SIPHON_RANGE in SIPHON_GROW_FRAMES; a colour switch drops it to 1 again. (It was
+// SIPHON_RANGE all the time: a passive number with nothing to play. A net that grows with SWITCHES would be farmed by switching all the time; one that grows by NOT
+// switching is a choice - a wide net of one colour, while the other colour still hurts.)
+constexpr float SIPHON_RANGE = 2.20f;                         // the absorb box at its widest (the area of the net grows with the SQUARE of this)
+constexpr int SIPHON_GROW_FRAMES = 120;                       // ... reached after this many steps in one colour (2.5 s)
+constexpr float SIPHON_ENERGY_BONUS = 0.80f;                  // ... and a bullet absorbed by the grown net gives this much more energy (in step with the growth)
 constexpr int ECHO_EVERY = 4;                                 // ECHO: an arc every this many absorbs ...
 constexpr int ECHO_DAMAGE_FIRST = 2;                          // ... that hits the nearest enemy for this many base shots ...
 constexpr float ECHO_JUMP_FALLOFF[3] = {0.70f, 0.50f, 0.35f}; // ... and jumps to the next ones for this much of it
@@ -118,10 +122,14 @@ constexpr float DEFLECT_ENERGY_MUL = 3.0f; // ... and a bullet that was absorbed
 // break
 constexpr float BOSS_RESIST = 0.25f; // the boss takes this much less in phase 1 and 2 (not while it is staggered, never in phase 3) ...
 // BREACH ignores every damage reduction (the shields of the elites, the resistance of the boss)
-// TWIN: a half beam lasts half as long and hits this hard (a tick of it): at 0.75 two half beams were worth a quarter less than a full one, a card that was only ever worse ...
-constexpr float TWIN_DAMAGE = 1.30f;
-constexpr int TWIN_COST_PERCENT = 50;    // ... and costs this much of the bar
-constexpr int AFTERGLOW_FRAMES = 240;    // AFTERGLOW: after the beam, for this long ...
+// TWIN: the bar is two halves, red and blue. Absorbing a colour (or a mote of a killed enemy of that colour) fills its half, and a half holds no more than half a bar.
+// A full half fires a half beam of that colour on its own; both halves full fire a two-colour beam that hits harder. (It was: half a bar fires a half beam - a way to
+// spend the bar in two parts, which had nothing to do with the two colours of the game, and the bot found it worth nothing.)
+constexpr float TWIN_DAMAGE = 1.30f;     // a half beam lasts half as long and hits this hard (a tick of it) ...
+constexpr float TWIN_FULL_BONUS = 0.25f; // ... and the two-colour beam (both halves full) hits this much harder than a plain one
+constexpr int TWIN_BOTH_FRAMES = 180;    // the two-colour beam: for this many steps from its start the ship is both colours and absorbs either
+constexpr float TWIN_SPILL = 0.75f;   // energy of a colour whose half is full spills into the other half at this rate (at 0 a ship that kept one colour lost a third of its energy)
+constexpr int AFTERGLOW_FRAMES = 240; // AFTERGLOW: after the beam, for this long ...
 constexpr float AFTERGLOW_BONUS = 0.40f; // ... the gun fires this much faster and each shot does this much more
 constexpr float FOCUS_STEP = 0.06f;      // FOCUS: every hit on the same target in a row adds this much damage ...
 constexpr int FOCUS_MAX_STACKS = 10;     // ... up to this many times ...

@@ -100,3 +100,25 @@ every card. The upgrades were removed instead:
   purpose: it is the reward for a risk the player took, not the build.
 - **The wave-3 rewards** are NEW MODULE (one module), RESUPPLY (50% of the max HP repaired and a boon) and WAGER (30% of the max HP for two modules).
   `tools/balance_sim/boon_test.cpp` checks every boon, `run_report_test.cpp` every sequence of picks.
+
+## December 22: TWIN and SIPHON play with the two colours
+
+Both cards were near zero (TWIN +0.05 / +0.16, SIPHON +0.09 / +0.11): numbers with nothing to play. Both now ask something about the colour switch, the core of the game.
+
+- **SIPHON, the steady net.** The absorb box grows from 1 to 2.2 times in 2 s while the ship keeps its colour, and a grown net gives up to +80% energy per
+  absorb; a colour switch drops it (`SIPHON_GROW_FRAMES`, `SIPHON_ENERGY_BONUS`). A net that grew with switches would be farmed by switching all the time; this one
+  grows by not switching, while the other colour still hurts. Range alone was worth almost nothing (a wider net only catches bullets that never hurt), so the
+  pay-off is the energy: +0.10 with range only, +0.39 with the energy.
+- **TWIN, the two-colour bar.** The bar is a red and a blue half; each colour (an absorb, a mote of a killed enemy) fills its own half, and what a full half
+  cannot take spills into the other at 75% (`TWIN_SPILL`; at 0 a bot that kept one colour lost a third of its energy and TWIN was −0.20). A full half fires a
+  half beam; both full fire a two-colour beam, +25%, and for 3 s the ship absorbs both colours (`TWIN_BOTH_FRAMES`). Beam damage alone could not carry the card
+  (even +100% on the full beam was only +0.37): the survival of the both-colour window is what makes it worth a pick. The bot waits for the two-colour beam
+  when the other half is at least half full.
+
+| module | average bot | expert bot |
+|---|---|---|
+| SIPHON | +0.39 ± 0.06 | +0.87 ± 0.14 |
+| TWIN | +0.50 ± 0.07 | +0.90 ± 0.13 |
+
+Both are now in the band of the other cards for the average bot (OVERFLOW +0.43, ECHO +0.65) and below the strong ones for the expert, which neither steers
+its net nor dives into the other colour during the window - a person can do both.

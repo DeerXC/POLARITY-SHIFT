@@ -302,7 +302,21 @@ void DrawCluster(const HudState& s, float alpha)
         const float ey = y + 30.0f, ew = 220.0f;
         Color c = ready ? Mix(GOLD, Rgba(1.0f, 0.93f, 0.70f, 1.0f), pulse) : Mix(PolarityColor(s.polarity), INKL, 0.35f);
         if (g_EnergyFlash > 0) c = Mix(c, WHITE, static_cast<float>(g_EnergyFlash) / 14.0f);
-        ThinBar(x, ey, ew, 2.0f, Clamp01(g_EnergyShown / static_cast<float>(std::max(1, s.maxEnergy))), 0.0f, c, ready ? alpha : a);
+        float twinRed = 0.0f, twinBlue = 0.0f;
+        if (Mod::TwinHalves(twinRed, twinBlue) && !ready)
+        {
+            // TWIN: the bar is two halves, red from the left and blue from the right; a full half glows (it fires a half beam)
+            const float hw = ew * 0.5f - 3.0f;
+            const Color red = PolarityColor(Polarity::Red), blue = PolarityColor(Polarity::Blue);
+            ThinBar(x, ey - (twinRed >= 1.0f ? 1.0f : 0.0f), hw, twinRed >= 1.0f ? 4.0f : 2.0f, twinRed, 0.0f,
+                    twinRed >= 1.0f ? Mix(red, WHITE, pulse * 0.4f) : Mix(red, INKL, 0.30f), twinRed >= 1.0f ? alpha : a);
+            ThinBar(x + ew - hw, ey - (twinBlue >= 1.0f ? 1.0f : 0.0f), hw, twinBlue >= 1.0f ? 4.0f : 2.0f, twinBlue, 0.0f,
+                    twinBlue >= 1.0f ? Mix(blue, WHITE, pulse * 0.4f) : Mix(blue, INKL, 0.30f), twinBlue >= 1.0f ? alpha : a);
+        }
+        else
+        {
+            ThinBar(x, ey, ew, 2.0f, Clamp01(g_EnergyShown / static_cast<float>(std::max(1, s.maxEnergy))), 0.0f, c, ready ? alpha : a);
+        }
         Ticks(x, ey + 4.0f, ew, 10, a);
         // OVERFLOW: the bullets that a full bar has stored for the next beam: small gold diamonds under the bar (they used to hang under the ship)
         {

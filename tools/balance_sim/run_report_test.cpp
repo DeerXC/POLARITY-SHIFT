@@ -103,6 +103,10 @@ int main()
         Mod::g_BeamIsHalf = true;
         Mod::NoteDealt(6.0f, 0.0f, true);
         Check(Near(Mod::g_Stat[ID(Mod::Id::Twin)].damage, 6.0f, 0.001f), "TWIN: the damage of a half beam is all its own (it would not have been fired)");
+        Mod::g_BeamIsHalf = false;
+        Mod::g_BeamTwinBonus = 0.25f;
+        Mod::NoteDealt(10.0f, 0.0f, true);
+        Check(Near(Mod::g_Stat[ID(Mod::Id::Twin)].damage, 6.0f + 2.0f, 0.001f), "... and of a two-colour beam the 25 % more (10 * 0.25 / 1.25 = 2)");
 
         Fresh();
         Mod::Grant(Mod::Id::Overflow);

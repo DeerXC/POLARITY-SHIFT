@@ -388,9 +388,12 @@ struct Bot
             lastSwitch = frame;
             switchAt = -1;
         }
-        // (with TWIN half a bar fires a half beam: the bot fires it as soon as it can, except when it keeps the bar for an overload)
-        const bool twin = Mod::g_Owned[static_cast<int>(Mod::Id::Twin)];
-        const bool full = GameState::energy >= Mod::EnergyMax() || (twin && !holdMode && GameState::energy >= Mod::EnergyMax() / 2);
+        // (with TWIN a full half of the bar - red or blue - fires a half beam: the bot fires it when the other half is still far from full, and waits for the two-colour beam
+        // when it is close; never when it keeps the bar for an overload)
+        float twinRed = 0.0f, twinBlue = 0.0f;
+        const bool twin = Mod::TwinHalves(twinRed, twinBlue);
+        const bool halfShot = twin && ((twinRed >= 1.0f && twinBlue < 0.5f) || (twinBlue >= 1.0f && twinRed < 0.5f));
+        const bool full = GameState::energy >= Mod::EnergyMax() || (!holdMode && halfShot);
         if (!full)
             fullSince = -1;
         else if (fullSince < 0)

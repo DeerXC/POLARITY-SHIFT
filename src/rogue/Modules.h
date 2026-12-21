@@ -29,10 +29,12 @@ float StreakProgress();                 // 0..1: how far the streak is from its 
 int LastClearHeal();                    // the HP that the last cleared wave repaired (0: none, or the ship was whole)
 int LastClearPercent();                 // the clear rate of the wave that was cleared last (the "CLEARED 85%" line)
 bool TryBackupCore();
-float SiphonScale();  // the absorb box of the ship (1 = plain): SIPHON, the resonance of absorb modules, the talent DUAL
-int EnergyMax();      // what the piercing beam needs
-int MaxHp();          // the maximum HP of this run (the challenge level lowers it)
-int OverflowStored(); // OVERFLOW: how many absorbed bullets wait for the next beam (the HUD shows them)
+float SiphonScale();                      // the absorb box of the ship (1 = plain): SIPHON, the resonance of absorb modules, the talent DUAL
+int EnergyMax();                          // what the piercing beam needs
+int MaxHp();                              // the maximum HP of this run (the challenge level lowers it)
+bool TwinBothColours();                   // TWIN: the two-colour beam is firing - the ship absorbs bullets of both colours
+bool TwinHalves(float& red, float& blue); // TWIN: how full the red and the blue half of the bar are (0..1); false without TWIN (the HUD)
+int OverflowStored();                     // OVERFLOW: how many absorbed bullets wait for the next beam (the HUD shows them)
 int OverflowStoredMax();
 float ChainRate();                    // 0..1: how much of its energy an absorbed bullet gives right now (the HUD shows it)
 float DamageMul();                    // what a shot of the ship does (1 = plain; AFTERGLOW raises it)

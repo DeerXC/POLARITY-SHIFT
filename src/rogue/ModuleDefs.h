@@ -7,14 +7,14 @@ namespace Mod
 // Every module is free: the pick screen deals them from the start. The shards buy the TACTICS and the TALENTS (below).
 enum class Id
 {
-    Siphon,     //  0 absorb : a much bigger absorb range
+    Siphon,     //  0 absorb : the absorb range (and energy) grows while the ship keeps its colour
     Echo,       //  1 absorb : every 4th absorb fires an arc that jumps to two more enemies
     Overflow,   //  2 absorb : with a full bar, absorbed bullets are stored: the next piercing beam is longer and harder
     Momentum,   //  3 absorb : every absorbed bullet raises the fire rate for a while
     Deflect,    //  4 absorb : a white bullet that grazes the ship is absorbed with a chance, for three times the energy
     Ember,      //  5 break  : the piercing beam leaves a band of fire that burns enemies and turns bullets into energy
     Breach,     //  6 break  : shots of the colour of an armoured enemy are not halved any more, the boss resists less
-    Twin,       //  7 break  : a half bar fires a half beam (it costs half a bar)
+    Twin,       //  7 break  : the bar is a red and a blue half; a full half fires a half beam, both full a two-colour beam
     Afterglow,  //  8 break  : after the piercing beam the gun fires faster and harder for a while
     Focus,      //  9 break  : hits on the same target in a row do more and more damage
     BackupCore, // 10 survive: one revive per run with half of the HP, and a blast over the whole screen

@@ -254,7 +254,8 @@ void DrawMendFx(float x, float y, float t)
 }
 
 // ---- what the modules look like on the ship (each one has a sign that can be read at a glance)
-// SIPHON     the net: a dotted ellipse of the colour of the ship that turns, as big as the absorb box
+// SIPHON     the net: a dotted ellipse of the colour of the ship that turns, as big as the absorb box (it grows, and brightens, while the ship keeps its colour)
+// TWIN       while the two-colour beam lets the ship absorb both colours: a fast ring of red and blue dashes
 // MOMENTUM   one chevron of light behind the ship per stack
 // AFTERGLOW  a gold glow and a gold ring around the ship while it lasts
 // FOCUS      gold brackets around the target that close in with the stacks (locked at full stacks)
@@ -280,7 +281,7 @@ void DrawModuleAuras()
         {
             const float a0 = t * 0.012f + 6.2831853f * static_cast<float>(i) / static_cast<float>(DASH);
             const float a1 = a0 + 6.2831853f / static_cast<float>(DASH) * 0.55f;
-            GameVfx::DrawBar(x + std::cos(a0) * hw, y + std::sin(a0) * hh, x + std::cos(a1) * hw, y + std::sin(a1) * hh, 0.0016f, pr, pg, pb, 0.30f);
+            GameVfx::DrawBar(x + std::cos(a0) * hw, y + std::sin(a0) * hh, x + std::cos(a1) * hw, y + std::sin(a1) * hh, 0.0016f, pr, pg, pb, 0.16f + 0.24f * SiphonGrowth());
         }
         for (int i = 0; i < 4; ++i)
         {
@@ -289,6 +290,20 @@ void DrawModuleAuras()
             const float ix = x + std::cos(a) * hw * 0.86f, iy = y + std::sin(a) * hh * 0.86f;
             GameVfx::DrawBar(ox, oy, ix, iy, 0.0030f, pr, pg, pb, 0.55f);
             GameVfx::DrawDiamond(ox, oy, 0.0055f, a, 1.0f, 1.0f, 1.0f, 0.60f);
+        }
+    }
+
+    if (TwinBothColours()) // TWIN: the two-colour beam - a ring of red and blue dashes that turns fast: the ship absorbs both colours
+    {
+        constexpr int DASH = 16;
+        const float r = 0.085f;
+        for (int i = 0; i < DASH; ++i)
+        {
+            const float a0 = t * 0.05f + 6.2831853f * static_cast<float>(i) / static_cast<float>(DASH);
+            const float a1 = a0 + 6.2831853f / static_cast<float>(DASH) * 0.6f;
+            float cr, cg, cb;
+            PolarityRgb(i % 2 == 0 ? Polarity::Red : Polarity::Blue, cr, cg, cb);
+            GameVfx::DrawBar(x + std::cos(a0) * r, y + std::sin(a0) * r / ASPECT_Y, x + std::cos(a1) * r, y + std::sin(a1) * r / ASPECT_Y, 0.0030f, cr, cg, cb, 0.70f);
         }
     }
 

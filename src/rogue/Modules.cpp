@@ -83,6 +83,7 @@ int g_EmberLife = EMBER_FRAMES;
 EchoArc g_Arcs[6]{};
 Zone g_Decoy{};
 Polarity g_PrevPolarity = Polarity::Blue;
+int g_SiphonHold = 0; // SIPHON: steps since the last colour switch (the net grows with them)
 float g_RateAcc = 0.0f;
 int g_SinceHurt = 0;
 float g_Streak = 0.0f;
@@ -100,6 +101,8 @@ int g_OverflowScatter = 0;
 int g_OverflowScattered = 0;
 float g_BeamDamageScale = 1.0f;
 bool g_BeamIsHalf = false;
+bool g_BeamHalfRed = false;
+float g_BeamTwinBonus = 0.0f;
 int g_AfterglowTimer = 0;
 int g_FocusTarget = -1;
 int g_FocusStacks = 0;
@@ -511,11 +514,18 @@ int EnergyMax()
     return value;
 }
 
+// SIPHON: how far the net has grown (0 just after a colour switch, 1 after Balance::SIPHON_GROW_FRAMES in one colour)
+float SiphonGrowth()
+{
+    const float f = static_cast<float>(g_SiphonHold) / static_cast<float>(Balance::SIPHON_GROW_FRAMES);
+    return f > 1.0f ? 1.0f : f;
+}
+
 // the absorb box of the ship: SIPHON, the resonance of two absorb modules and the talent DUAL (while blue)
 float SiphonScale()
 {
     float scale = 1.0f;
-    if (Has(Id::Siphon)) scale += (SIPHON_RANGE - 1.0f);
+    if (Has(Id::Siphon)) scale += (SIPHON_RANGE - 1.0f) * SiphonGrowth();
     if (Resonant(Verb::Absorb)) scale += Balance::RES_ABSORB_RANGE;
     if (GameState::player.polarity == Polarity::Blue) scale += TalentAt(Talent::Dual);
     return scale;
@@ -698,6 +708,7 @@ void Reset()
     g_CalibrateOn = false;
     StatsReset();
     g_PrevPolarity = GameState::player.polarity;
+    g_SiphonHold = 0;
     g_EchoCounter = 0;
     g_IdleAbsorbFrames = 0;
     g_SoundCooldown = 0;
@@ -726,6 +737,11 @@ void Reset()
     g_OverflowScattered = 0;
     g_BeamDamageScale = 1.0f;
     g_BeamIsHalf = false;
+    g_BeamHalfRed = false;
+    g_BeamTwinBonus = 0.0f;
+    g_TwinRed = g_TwinBlue = 0;
+    g_TwinSpill = 0.0f;
+    g_TwinBothTimer = 0;
     g_AfterglowTimer = 0;
     g_FocusTarget = -1;
     g_FocusStacks = 0;

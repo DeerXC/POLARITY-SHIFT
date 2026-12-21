@@ -36,24 +36,26 @@ float Reach(float cx, float r, float dy)
 }
 
 // ---------------------------------------------------------------- absorb ---------------------------------------------------------------------------------------------------------------
-// SIPHON: ABSORB RANGE +90%. The dashed ring is the normal reach; after 80 frames the ring grows to 1.9 times and takes the bullet that used to pass.
+// SIPHON: KEEP YOUR COLOUR, THE NET GROWS (UP TO +120% RANGE, +80% ENERGY); A SWITCH RESETS IT. The blue ship holds its colour: the ring grows and takes bullets further and
+// further out; at 150 it switches to red, the ring snaps back to the normal reach.
 void SceneSiphon(const D::Scene& s)
 {
     const float sx = s.x + 64.0f, cy = s.cy(), t = s.t;
-    const float r0 = 15.0f, r1 = r0 * 1.9f;
-    const float R = r0 + (r1 - r0) * Ease(Seg01(t, 80.0f, 98.0f));
-    const bool wide = t >= 80.0f;
+    const float r0 = 15.0f, r1 = r0 * 2.2f;
+    const bool switched = t >= 150.0f;
+    const float grow = switched ? 0.0f : Seg01(t, 10.0f, 130.0f);
+    const float R = r0 + (r1 - r0) * grow;
+    const D::Color ship = switched ? D::RED : D::BLUE;
     D::DashedRing(sx, cy, r0, 1.2f, A(D::WHITE, s, 0.5f), 10);
-    D::Ring(sx, cy, wide ? R : r0, wide ? 2.2f : 1.6f, A(D::BLUE, s, wide ? 0.95f : 0.55f));
-    D::Ship(sx, cy, D::BLUE, s.a);
+    D::Ring(sx, cy, R, 1.4f + 1.0f * grow, A(ship, s, 0.45f + 0.5f * grow));
+    D::Ship(sx, cy, ship, s.a);
     const float from = sx + 130.0f;
-    // the near bullet is taken, the far one passes - in the second half both are taken
-    D::Fly(s, D::Flight{4.0f, cy - 4.0f, D::BLUE, false, true, Reach(sx, r0, 4.0f), from}, sx, cy, 3.4f);
-    D::Fly(s, D::Flight{18.0f, cy + 24.0f, D::BLUE, false, false, 0.0f, from}, sx, cy, 3.4f);
-    D::Fly(s, D::Flight{104.0f, cy - 4.0f, D::BLUE, false, true, Reach(sx, r1, 4.0f), from}, sx, cy, 3.4f);
-    D::Fly(s, D::Flight{114.0f, cy + 24.0f, D::BLUE, false, true, Reach(sx, r1, 24.0f), from}, sx, cy, 3.4f);
-    D::Fly(s, D::Flight{124.0f, cy - 22.0f, D::BLUE, false, true, Reach(sx, r1, 22.0f), from}, sx, cy, 3.4f);
-    D::Num(wide ? "+90%" : "+0%", s.right() - 46.0f, s.y + 18.0f, 14.0f, wide ? D::GOLD : D::DIM, s.a);
+    // early: only a close bullet is taken; later, the grown net takes the far lanes too
+    D::Fly(s, D::Flight{0.0f, cy - 4.0f, D::BLUE, false, true, Reach(sx, r0, 4.0f), from}, sx, cy, 3.4f);
+    D::Fly(s, D::Flight{10.0f, cy + 24.0f, D::BLUE, false, false, 0.0f, from}, sx, cy, 3.4f);
+    D::Fly(s, D::Flight{92.0f, cy + 24.0f, D::BLUE, false, true, Reach(sx, r0 + (r1 - r0) * 0.95f, 24.0f), from}, sx, cy, 3.4f);
+    D::Fly(s, D::Flight{104.0f, cy - 26.0f, D::BLUE, false, true, Reach(sx, r1, 26.0f), from}, sx, cy, 3.4f);
+    D::Num(switched ? "+0%" : "+" + Pct(120.0f * grow) + "%", s.right() - 46.0f, s.y + 18.0f, 14.0f, grow >= 1.0f ? D::GOLD : D::DIM, s.a);
 }
 
 // ECHO: EVERY 4 ABSORBS AN ARC THAT JUMPS TO 2 MORE ENEMIES, HALF DAMAGE ON THE SHIP'S OWN COLOUR. Four bullets are taken, the fourth pip fires a blue arc: a red enemy takes 2,
@@ -235,26 +237,32 @@ void SceneBreach(const D::Scene& s)
     D::Num(breach ? "100%" : "75%", ex, s.y + 12.0f, 14.0f, breach ? D::GOLD : D::DIM, s.a);
 }
 
-// TWIN: A HALF BAR FIRES A HALF BEAM (COSTS HALF A BAR, 130% DAMAGE). The bar is at half; the half beam takes it to zero and is half as long, harder per tick.
+// TWIN: THE BAR IS A RED AND A BLUE HALF; BOTH FULL FIRE THE TWO-COLOUR BEAM, AND FOR 3 S THE SHIP ABSORBS BOTH COLOURS. The red ship fills the red half, switches to blue
+// and fills the blue half; the beam goes, and a red and a blue bullet are both taken by the (blue) ship.
 void SceneTwin(const D::Scene& s)
 {
     const float sx = s.x + 34.0f, cy = s.cy() + 8.0f, t = s.t;
-    const float fill = 0.5f * (1.0f - Seg01(t, 26.0f, 38.0f));
-    D::Bar(s.x + 12.0f, s.y + 12.0f, 90.0f, 6.0f, fill, D::GOLD, s.a);
-    D::Line(s.x + 57.0f, s.y + 8.0f, s.x + 57.0f, s.y + 22.0f, 1.2f, A(D::WHITE, s, 0.65f));
-    D::Num("1/2", s.x + 118.0f, s.y + 15.0f, 13.0f, D::GOLD, s.a);
-    D::Ship(sx, cy, D::BLUE, s.a);
-    // the full beam as a dashed outline for comparison
-    for (int i = 0; i < 12; ++i)
+    const bool blue = t >= 46.0f;
+    const bool fired = t >= 92.0f;
+    const float redFill = fired ? 0.0f : Seg01(t, 8.0f, 40.0f);
+    const float blueFill = fired ? 0.0f : Seg01(t, 54.0f, 86.0f);
+    D::Bar(s.x + 12.0f, s.y + 12.0f, 43.0f, 6.0f, redFill, D::RED, s.a);
+    D::Bar(s.x + 59.0f, s.y + 12.0f, 43.0f, 6.0f, blueFill, D::BLUE, s.a);
+    const bool both = fired && t < 92.0f + 90.0f; // (3 s in the game; shortened here)
+    D::Ship(sx, cy, both ? D::GOLD : (blue ? D::BLUE : D::RED), s.a);
+    const float from = sx + 150.0f;
+    for (int i = 0; i < 2; ++i)
     {
-        const float x = sx + 12.0f + 22.0f * static_cast<float>(i);
-        D::Line(x, cy - 7.0f, x + 12.0f, cy - 7.0f, 1.0f, A(D::WHITE, s, 0.28f));
-        D::Line(x, cy + 7.0f, x + 12.0f, cy + 7.0f, 1.0f, A(D::WHITE, s, 0.28f));
+        D::Fly(s, D::Flight{4.0f + 14.0f * static_cast<float>(i), cy + 22.0f, D::RED, false, true, sx + 14.0f, from}, sx, cy, 3.6f);
+        D::Fly(s, D::Flight{50.0f + 14.0f * static_cast<float>(i), cy + 22.0f, D::BLUE, false, true, sx + 14.0f, from}, sx, cy, 3.6f);
     }
-    if (t >= 26.0f)
+    if (fired)
     {
-        D::Beam(sx + 12.0f, cy, 120.0f * Ease(Seg01(t, 26.0f, 36.0f)), 3.0f, D::WHITE, D::GOLD, s.a * (1.0f - Seg01(t, 96.0f, 116.0f)));
-        D::Num("130%", sx + 12.0f + 120.0f + 22.0f, cy, 13.0f, D::GOLD, s.a * Seg01(t, 40.0f, 50.0f) * (1.0f - Seg01(t, 96.0f, 116.0f)));
+        D::Beam(sx + 12.0f, cy, 300.0f * Ease(Seg01(t, 92.0f, 102.0f)), 4.0f, D::WHITE, D::GOLD, s.a * (1.0f - Seg01(t, 150.0f, 170.0f)));
+        // while it fires the ship is both colours: a red and a blue bullet come in from below and are both taken
+        D::Fly(s, D::Flight{110.0f, cy - 22.0f, D::RED, false, true, sx + 14.0f, from}, sx, cy, 3.6f);
+        D::Fly(s, D::Flight{124.0f, cy - 22.0f, D::BLUE, false, true, sx + 14.0f, from}, sx, cy, 3.6f);
+        D::Num("3 S", s.x + 130.0f, s.y + 15.0f, 13.0f, both ? D::GOLD : D::DIM, s.a);
     }
 }
 
