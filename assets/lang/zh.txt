@@ -164,15 +164,14 @@ BOON	增益
 CHOOSE A BOON	选择一项增益
 YOU HAVE {0}	已有 {0} 个
 HULL	船体
-MAX HP +15	生命上限 +15
+MAX HP +8	生命上限 +8
 CELLS	电池
-ABSORB ENERGY +10%	吸收获得的能量 +10%
+ABSORB ENERGY +5%	吸收获得的能量 +5%
 LANCE	长枪
-PIERCING BEAM DAMAGE +15%	贯穿光束伤害 +15%
+PIERCING BEAM DAMAGE +8%	贯穿光束伤害 +8%
 REPAIR	维修
-REPAIR 40% OF MAX HP	修复生命上限的 40%
+REPAIR 20% OF MAX HP	修复生命上限的 20%
 SPARE PARTS	备件
-+2 REROLLS	刷新次数 +2
 RESUPPLY	补给
 REPAIR 50% OF MAX HP	修复生命上限的 50%
 AND A BOON: PICK ONE OF THREE	外加一项增益（三选一）

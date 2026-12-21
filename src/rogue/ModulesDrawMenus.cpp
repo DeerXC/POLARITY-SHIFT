@@ -672,8 +672,8 @@ void DrawHangarDetails()
             const bool on = k < level;
             GameMenuUi::DiamondFill(levelX, levelY, 20.0f, Alpha(tint, on ? 0.30f : 0.08f));
             GameMenuUi::DiamondOutline(levelX, levelY, 20.0f, 2.0f, Alpha(tint, on ? 0.95f : 0.35f));
-            Txt(std::to_string(k + 1), cx, cy, 15.0f, on ? WHITE : DIM, TextAlignment::Center, 40.0f);
-            Txt(Loc::Fmt("PRICE {0}", TALENT_PRICE[k]), cx, demoY + DEMO_H - 12.0f, 11.5f, on ? DIM : GOLD, TextAlignment::Center, 100.0f);
+            Txt(std::to_string(k + 1), levelX, levelY, 15.0f, on ? WHITE : DIM, TextAlignment::Center, 40.0f); // (each level at its own diamond)
+            Txt(Loc::Fmt("PRICE {0}", TALENT_PRICE[k]), levelX, demoY + DEMO_H - 12.0f, 11.5f, on ? DIM : GOLD, TextAlignment::Center, 100.0f);
         }
     }
     // the action line at the foot: price at the left, the key at the right, on one line

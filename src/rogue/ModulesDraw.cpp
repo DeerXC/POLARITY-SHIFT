@@ -281,7 +281,7 @@ void DrawModuleAuras()
         {
             const float a0 = t * 0.012f + 6.2831853f * static_cast<float>(i) / static_cast<float>(DASH);
             const float a1 = a0 + 6.2831853f / static_cast<float>(DASH) * 0.55f;
-            GameVfx::DrawBar(x + std::cos(a0) * hw, y + std::sin(a0) * hh, x + std::cos(a1) * hw, y + std::sin(a1) * hh, 0.0016f, pr, pg, pb, 0.16f + 0.24f * SiphonGrowth());
+            GameVfx::DrawBar(x + std::cos(a0) * hw, y + std::sin(a0) * hh, x + std::cos(a1) * hw, y + std::sin(a1) * hh, 0.0016f, pr, pg, pb, 0.18f + 0.12f * SiphonGrowth());
         }
         for (int i = 0; i < 4; ++i)
         {
@@ -293,29 +293,30 @@ void DrawModuleAuras()
         }
     }
 
-    if (TwinBothColours()) // TWIN: the two-colour beam - a ring of red and blue dashes that turns fast: the ship absorbs both colours
+    if (TwinBothColours()) // TWIN: the two-colour window - a thin ring, half red and half blue, that turns slowly and fades at the end: the ship absorbs both colours
     {
-        constexpr int DASH = 16;
-        const float r = 0.085f;
-        for (int i = 0; i < DASH; ++i)
+        constexpr int SEG = 24;
+        const float r = 0.075f;
+        const float fade = (std::min)(1.0f, static_cast<float>(g_TwinBothTimer) / 30.0f);
+        for (int i = 0; i < SEG; ++i)
         {
-            const float a0 = t * 0.05f + 6.2831853f * static_cast<float>(i) / static_cast<float>(DASH);
-            const float a1 = a0 + 6.2831853f / static_cast<float>(DASH) * 0.6f;
+            const float a0 = t * 0.010f + 6.2831853f * static_cast<float>(i) / static_cast<float>(SEG);
+            const float a1 = a0 + 6.2831853f / static_cast<float>(SEG) * 0.92f;
             float cr, cg, cb;
-            PolarityRgb(i % 2 == 0 ? Polarity::Red : Polarity::Blue, cr, cg, cb);
-            GameVfx::DrawBar(x + std::cos(a0) * r, y + std::sin(a0) * r / ASPECT_Y, x + std::cos(a1) * r, y + std::sin(a1) * r / ASPECT_Y, 0.0030f, cr, cg, cb, 0.70f);
+            PolarityRgb(i < SEG / 2 ? Polarity::Red : Polarity::Blue, cr, cg, cb);
+            GameVfx::DrawBar(x + std::cos(a0) * r, y + std::sin(a0) * r / ASPECT_Y, x + std::cos(a1) * r, y + std::sin(a1) * r / ASPECT_Y, 0.0018f, cr, cg, cb, 0.45f * fade);
         }
     }
 
     if (Has(Id::Overflow)) // the store: gold diamonds that circle the ship, one per stored bullet; a hit throws them off (they fly out and fade)
     {
         const int n = g_OverflowStore;
-        const float r = 0.105f;
+        const float r = 0.090f;
         for (int i = 0; i < n; ++i)
         {
-            const float a = t * 0.035f + 6.2831853f * static_cast<float>(i) / static_cast<float>(n);
+            const float a = t * 0.018f + 6.2831853f * static_cast<float>(i) / static_cast<float>(n);
             const float full = n >= Balance::OVERFLOW_STORE_MAX ? 1.0f : 0.0f;
-            GameVfx::DrawDiamond(x + std::cos(a) * r, y + std::sin(a) * r / ASPECT_Y, 0.0070f + 0.0015f * full, a, 1.0f, 0.82f, 0.36f, 0.70f + 0.20f * full);
+            GameVfx::DrawDiamond(x + std::cos(a) * r, y + std::sin(a) * r / ASPECT_Y, 0.0045f + 0.0010f * full, a, 1.0f, 0.82f, 0.36f, 0.45f + 0.20f * full);
         }
         if (g_OverflowScatter > 0)
         {
@@ -325,7 +326,7 @@ void DrawModuleAuras()
             {
                 const float a = 6.2831853f * static_cast<float>(i) / static_cast<float>(m) + 0.4f;
                 const float d = r + 0.22f * EaseOutPow(k, 2.0f);
-                GameVfx::DrawDiamond(x + std::cos(a) * d, y + std::sin(a) * d / ASPECT_Y, 0.0070f * (1.0f - 0.5f * k), a + k * 6.0f, 1.0f, 0.82f, 0.36f, 0.80f * (1.0f - k));
+                GameVfx::DrawDiamond(x + std::cos(a) * d, y + std::sin(a) * d / ASPECT_Y, 0.0045f * (1.0f - 0.5f * k), a + k * 6.0f, 1.0f, 0.82f, 0.36f, 0.60f * (1.0f - k));
             }
         }
     }

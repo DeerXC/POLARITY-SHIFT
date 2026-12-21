@@ -179,13 +179,13 @@ constexpr float CHARGE_HITS_MIN = 2.0f; // ... the beam hits for this many base 
 constexpr float CHARGE_HITS_MAX = 8.0f; // ... up to this many (a full one)
 constexpr int REROLLS_PER_RUN = 1;      // the pick screen can be dealt again this many times per run (R); the talent VETERAN adds to it
 
-// ---- the boons: what an elite that was shot down pays (a pick of three, Mod::Boon), and what the routes RESUPPLY and the elite fleet give. They add up.
+// ---- the boons: what an elite that was shot down pays (a pick of three, Mod::Boon), and what the routes RESUPPLY and the elite fleet give. They add up. (Halved after the first play test: a boon is the tip of a risk, not a second module.)
 // (They replace the upgrades of the modules: an upgrade was a bigger number, worth about a third of a new card, and the card was never taken.)
-constexpr int BOON_HULL_HP = 15;           // HULL: the maximum HP (and the ship is repaired as much)
-constexpr float BOON_CELLS_ENERGY = 0.10f; // CELLS: an absorbed bullet gives this much more energy
-constexpr float BOON_LANCE_DAMAGE = 0.15f; // LANCE: the piercing beam hits this much harder
-constexpr int BOON_REPAIR_PERCENT = 40;    // REPAIR: the ship is repaired by this share of its maximum HP (once)
-constexpr int BOON_SPARE_REROLLS = 2;      // SPARE PARTS: rerolls on the pick screen
+constexpr int BOON_HULL_HP = 8;            // HULL: the maximum HP (and the ship is repaired as much)
+constexpr float BOON_CELLS_ENERGY = 0.05f; // CELLS: an absorbed bullet gives this much more energy
+constexpr float BOON_LANCE_DAMAGE = 0.08f; // LANCE: the piercing beam hits this much harder
+constexpr int BOON_REPAIR_PERCENT = 20;    // REPAIR: the ship is repaired by this share of its maximum HP (once)
+constexpr int BOON_SPARE_REROLLS = 1;      // SPARE PARTS: rerolls on the pick screen
 constexpr int RESUPPLY_HEAL_PERCENT = 50;  // the route RESUPPLY (after wave 3): repairs this share of the maximum HP, then a boon pick
 
 // ---- the route nodes

@@ -60,9 +60,9 @@ float TalentValue(Talent talent, int level)
 }
 
 // ---- the boons (what a shot-down elite pays; ModulesInternal.h: Boon). The icons are those of the talents that do the same kind of thing.
-const BoonInfo BOONS[BOON_COUNT] = {{"HULL", "MAX HP +15", "hull", 24},
-                                    {"CELLS", "ABSORB ENERGY +10%", "cells", 26},
-                                    {"LANCE", "PIERCING BEAM DAMAGE +15%", "lance", 25},
-                                    {"REPAIR", "REPAIR 40% OF MAX HP", "repair", static_cast<int>(Id::Mend)},
-                                    {"SPARE PARTS", "+2 REROLLS", "spare", 28}};
+const BoonInfo BOONS[BOON_COUNT] = {{"HULL", "MAX HP +8", "hull", 24},
+                                    {"CELLS", "ABSORB ENERGY +5%", "cells", 26},
+                                    {"LANCE", "PIERCING BEAM DAMAGE +8%", "lance", 25},
+                                    {"REPAIR", "REPAIR 20% OF MAX HP", "repair", static_cast<int>(Id::Mend)},
+                                    {"SPARE PARTS", "+1 REROLL", "spare", 28}};
 }

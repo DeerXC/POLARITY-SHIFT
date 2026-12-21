@@ -95,9 +95,9 @@ every card. The upgrades were removed instead:
 - **A module's rule is no longer a drawback.** With the levels gone, nothing removes a cost any more, so ECHO's half damage on the ship's own colour and
   OVERFLOW's scattered store are shown as a plain rule line on the card (no red minus). AEGIS lost its MAX HP −10% and recharges after 32 absorbs instead
   of 25: +0.44 progress for the average bot and +2.08 for the expert (it was +0.31 / +2.10 with the cost; +0.56 / +2.39 without it at 25).
-- **An elite that is shot down pays a boon:** a pick of three of five run-wide boosts that add up (`Mod::Boon`, `Balance::BOON_*`): HULL (max HP +15),
-  CELLS (absorb energy +10%), LANCE (beam damage +15%), REPAIR (40% of the max HP), SPARE PARTS (+2 rerolls). A boon is small next to a module on
-  purpose: it is the reward for a risk the player took, not the build.
+- **An elite that is shot down pays a boon:** a pick of three of five run-wide boosts that add up (`Mod::Boon`, `Balance::BOON_*`): HULL (max HP +8),
+  CELLS (absorb energy +5%), LANCE (beam damage +8%), REPAIR (20% of the max HP), SPARE PARTS (+1 reroll). A boon is small next to a module on
+  purpose: it is the reward for a risk the player took, not the build. (The first values were twice these; in the first play test they felt too strong.)
 - **The wave-3 rewards** are NEW MODULE (one module), RESUPPLY (50% of the max HP repaired and a boon) and WAGER (30% of the max HP for two modules).
   `tools/balance_sim/boon_test.cpp` checks every boon, `run_report_test.cpp` every sequence of picks.
 
