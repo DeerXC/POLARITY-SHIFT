@@ -228,7 +228,7 @@ AND SHOT DAMAGE +40% FOR 4 S	ショットの威力 +40%（4 秒間）
 HITS ON ONE TARGET: +6% EACH	同じ敵に当て続けると 1 発ごとに +6%
 UP TO +60%, RESET ON A NEW TARGET	最大 +60%、狙いを変えるとリセット
 FULL FOCUS: ANOTHER +25% DAMAGE	フォーカス最大：さらに威力 +25%
-UNDER HALF HP: ABSORB ENERGY +50%	HP 半分以下：吸収エネルギー +50%
+UNDER HALF HP: ENERGY PAYS HALF OF A HIT	HP 半分以下：被弾の半分をエネルギーで肩代わり
 TACTIC KEY: DROP A DECOY	タクティクスキー：デコイを置く
 IT PULLS AND ABSORBS BULLETS OF YOUR COLOR	自機と同じ色の弾を引き寄せて吸収
 TACTIC KEY: DASH WHERE YOU MOVE	タクティクスキー：移動方向へダッシュ
@@ -243,7 +243,7 @@ ABSORB ENERGY -10%	吸収エネルギー -10%
 ENERGY LEAKS WHEN IDLE	3 秒吸収しないとエネルギーが漏れる
 20 ABSORBS = +1 HP	20 回吸収で HP +1
 ONCE PER WAVE	1 WAVE に 1 回
-BEAM NEEDS 30 LESS, LONGER INVINCIBILITY	貫通ビームの必要量 -30、無敵時間が延長
+6 ENERGY FOR EACH POINT OF HP	ダメージ 1 につきエネルギー 6
 A LONGER BEAM DEALS MORE DAMAGE	長いビームほど高威力
 MORE TIME TO GET AWAY AFTER A HIT	被弾後に逃げる時間が増える
 AND THEY GIVE TRIPLE ENERGY	しかもエネルギー 3 倍
@@ -266,7 +266,7 @@ AFTERGLOW LASTS	残光の持続
 DAMAGE AT FULL STACKS	最大スタック時の威力
 SHOCKWAVE EVERY	衝撃波の間隔
 SHARE OF A HIT WON BACK	取り戻せるダメージの割合
-ENERGY UNDER HALF HP	HP 半分以下の吸収エネルギー
+ENERGY FOR 1 HP	ダメージ 1 あたりのエネルギー
 
 # ---- synergies
 GRAVITY WELL	グラビティウェル
@@ -516,4 +516,4 @@ REVIVES	復活
 BULLETS TURNED	変換した弾
 HITS BLOCKED	防いだ攻撃
 REPAIRS	修復の回数
-TIMES UNDER HALF HP	HP 半分以下の回数
+HITS PAID WITH ENERGY	エネルギーで防いだ被弾

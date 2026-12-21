@@ -21,7 +21,7 @@ enum ComboId
     ComboPoised = 2,     // OVERFLOW + TWIN: the stored bullets make the half beam stronger too (it spends only half of them)
     ComboCombo = 3,      // MOMENTUM + AFTERGLOW: the end of the beam fills the stacks, and they do not fade while the afterglow lasts
     ComboLock = 4,       // FOCUS + BREACH: at full stacks +25 % damage; a new target keeps half of the stacks
-    ComboUnyielding = 5, // BACKWATER + MEND: under half of the HP MEND repairs 50 % faster, without the wait
+    ComboUnyielding = 5, // BACKWATER + MEND: under half of the HP the window of MEND lasts twice as long
     ComboRevenge = 6     // BACKUP CORE + DEFLECT: the revive keeps half a bar, and its blast turns the white bullets into energy too
 };
 

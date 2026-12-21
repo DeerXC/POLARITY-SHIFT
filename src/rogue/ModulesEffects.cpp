@@ -84,7 +84,6 @@ void GainEnergy(int amount, int source)
 float ScaleAbsorbEnergy(float base)
 {
     float scale = Balance::ChainScale(g_ChainHeat);
-    if (Has(Id::Backwater) && LowHp()) scale *= 1.0f + Balance::BACKWATER_ABSORB_BONUS * Gain(Id::Backwater);
     return base * scale;
 }
 
@@ -183,11 +182,6 @@ void OnAbsorb(float baseEnergy, int source)
         {
             CreditEnergy(source, gain); // SIPHON, DEFLECT, EMBER: the bullet that only they could take
             CreditCount(source);
-        }
-        if (Has(Id::Backwater) && LowHp())
-        {
-            const float bonus = Balance::BACKWATER_ABSORB_BONUS * Gain(Id::Backwater);
-            CreditEnergy(static_cast<int>(Id::Backwater), gain * bonus / (1.0f + bonus));
         }
     }
     g_EnergyFrac += gain;
@@ -658,15 +652,10 @@ void Tick()
         g_MendStartTimer = MEND_START_FRAMES;
         CreditCount(static_cast<int>(Id::Mend)); // (a repair that began)
     }
-    {
-        static bool previousLow = false; // BACKWATER: the ship fell under half of its HP
-        const bool low = Has(Id::Backwater) && LowHp();
-        if (low && !previousLow) CreditCount(static_cast<int>(Id::Backwater));
-        previousLow = low;
-    }
     g_MendWasOn = mendOn;
     if (g_MendStartTimer > 0) --g_MendStartTimer;
     if (g_MendTickFlash > 0) --g_MendTickFlash;
+    if (g_BackwaterFlash > 0) --g_BackwaterFlash;
     if (g_SoundCooldown > 0) --g_SoundCooldown;
     if (g_ToastTimer > 0) --g_ToastTimer;
     if (g_PulseTimer > 0) --g_PulseTimer;

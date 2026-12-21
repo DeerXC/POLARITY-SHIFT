@@ -143,7 +143,7 @@ const char* ModuleReportCountLabel(int module)
     case Id::Mend:
         return "REPAIRS";
     case Id::Backwater:
-        return "TIMES UNDER HALF HP";
+        return "HITS PAID WITH ENERGY";
     default:
         return "";
     }

@@ -439,25 +439,38 @@ void SceneMend(const D::Scene& s)
     D::Num("2 S", cx, cy + 10.0f, 11.0f, D::DIM, s.a);
 }
 
-// BACKWATER: UNDER HALF HP ABSORB ENERGY +50%, THE BEAM NEEDS 30 LESS, LONGER INVINCIBILITY. HP under the half mark: the screen edge glows, the energy bar fills 50% faster and the beam is ready at 70.
+// BACKWATER: UNDER HALF HP ENERGY PAYS HALF OF A HIT, 6 ENERGY FOR EACH POINT OF HP. HP under the half mark, the screen edge glows. Two hits of 10: the first is paid half
+// with energy (30 of it, a gold ring snaps around the ship) and half with HP; the second finds only 10 energy: it pays 1 point, the HP the other 9.
 void SceneBackwater(const D::Scene& s)
 {
     const float t = s.t;
     const float glow = 0.14f + 0.12f * std::sin(t * 0.14f);
     D::Box(s.x + 1.0f, s.y + 1.0f, s.w - 2.0f, 3.0f, A(D::RED, s, glow * 2.0f));
     D::Box(s.x + 1.0f, s.bottom() - 4.0f, s.w - 2.0f, 3.0f, A(D::RED, s, glow * 2.0f));
-    D::Bar(s.x + 16.0f, s.y + 14.0f, 170.0f, 8.0f, 0.38f, D::RED, s.a);
-    D::Line(s.x + 16.0f + 85.0f, s.y + 10.0f, s.x + 16.0f + 85.0f, s.y + 26.0f, 1.4f, A(D::WHITE, s, 0.7f));
-    const float rows[2] = {s.y + 46.0f, s.y + 64.0f};
-    const float plain = Seg01(t, 10.0f, 130.0f), fast = Seg01(t, 10.0f, 130.0f / 1.5f);
-    D::Bar(s.x + 16.0f, rows[0] - 3.0f, 250.0f, 6.0f, plain, D::BLUE, s.a);
-    D::Bar(s.x + 16.0f, rows[1] - 3.0f, 250.0f, 6.0f, fast, D::GOLD, s.a);
-    D::Line(s.x + 16.0f + 250.0f * 0.70f, rows[1] - 7.0f, s.x + 16.0f + 250.0f * 0.70f, rows[1] + 7.0f, 1.4f, A(D::WHITE, s, 0.7f));
-    D::Line(s.x + 16.0f + 250.0f, rows[0] - 7.0f, s.x + 16.0f + 250.0f, rows[0] + 7.0f, 1.4f, A(D::WHITE, s, 0.7f));
-    D::Num("70", s.x + 16.0f + 250.0f * 0.70f, rows[1] - 12.0f, 11.0f, fast >= 0.70f ? D::GOLD : D::DIM, s.a);
-    D::Num("100", s.x + 16.0f + 250.0f, rows[0] - 12.0f, 11.0f, D::DIM, s.a);
-    D::Num("+50%", s.x + 300.0f, rows[1], 13.0f, D::GOLD, s.a);
-    D::Num("-30", s.x + 300.0f, rows[0], 13.0f, D::DIM, s.a);
+    const float hit1 = 40.0f, hit2 = 110.0f;
+    // HP and energy, bars of 100: 40 HP, 40 energy; the first hit takes 5 HP and 30 energy, the second 9 HP and 6 energy
+    const float hp = t < hit1 ? 0.40f : (t < hit2 ? 0.35f : 0.26f);
+    const float energy = t < hit1 ? 0.40f : (t < hit2 ? 0.10f : 0.04f);
+    const float bx = s.x + 16.0f, bw = 200.0f;
+    D::Num("HP", bx - 2.0f, s.y + 18.0f, 9.0f, D::DIM, s.a);
+    D::Bar(bx + 14.0f, s.y + 14.0f, bw, 8.0f, hp, D::RED, s.a);
+    D::Line(bx + 14.0f + bw * 0.5f, s.y + 10.0f, bx + 14.0f + bw * 0.5f, s.y + 26.0f, 1.4f, A(D::WHITE, s, 0.7f));
+    D::Bar(bx + 14.0f, s.y + 32.0f, bw, 5.0f, energy, D::GOLD, s.a);
+    const float sx = s.x + 70.0f, sy = s.y + 70.0f;
+    D::Ship(sx, sy, D::BLUE, s.a);
+    for (int k = 0; k < 2; ++k)
+    {
+        const float at = k == 0 ? hit1 : hit2;
+        const float u = Seg01(t, at - 18.0f, at);
+        if (u > 0.0f && u < 1.0f) D::Bullet(sx + 140.0f * (1.0f - u), sy, D::RED, false, 1.0f, s.a);
+        const float f = 1.0f - Seg01(t, at, at + 22.0f);
+        if (t >= at && f > 0.0f)
+        {
+            D::Ring(sx, sy, 20.0f - 8.0f * (1.0f - f), k == 0 ? 2.4f : 1.2f, A(D::GOLD, s, f * (k == 0 ? 1.0f : 0.5f)));
+            D::Num(k == 0 ? "-30" : "-6", bx + 14.0f + bw + 26.0f, s.y + 34.0f, 11.0f, D::GOLD, s.a * f);
+            D::Num(k == 0 ? "-5" : "-9", bx + 14.0f + bw + 26.0f, s.y + 18.0f, 11.0f, D::RED, s.a * f);
+        }
+    }
 }
 
 // ---------------------------------------------------------------- tactics --------------------------------------------------------------------------------------------------------------

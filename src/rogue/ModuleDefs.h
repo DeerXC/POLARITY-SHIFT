@@ -21,7 +21,7 @@ enum class Id
     Pulse,      // 11 survive: a shockwave every few seconds turns the bullets around the ship into energy; bodies hit softer
     Aegis,      // 12 survive: a shield against white bullets and beams, recharged by absorbing
     Mend,       // 13 survive: repairs the ship after five seconds without a hit
-    Backwater,  // 14 survive: under half of the HP the ship is harder to kill and charges faster
+    Backwater,  // 14 survive: under half of the HP the energy bar pays for half of every hit
     Count
 };
 

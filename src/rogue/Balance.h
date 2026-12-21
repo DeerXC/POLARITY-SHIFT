@@ -141,9 +141,12 @@ constexpr int AEGIS_MAXHP_PERCENT = 10;     // the price: maximum HP
 constexpr float MEND_RALLY_SHARE = 0.25f;
 constexpr int MEND_RALLY_FRAMES = 120;
 constexpr int MEND_RALLY_PER_ABSORB = 1;
-constexpr float BACKWATER_INVINCIBLE = 0.50f;   // BACKWATER: under half of the HP the invincibility after a hit is this much longer ...
-constexpr int BACKWATER_ENERGY_CUT = 30;        // ... the beam needs this much less energy ...
-constexpr float BACKWATER_ABSORB_BONUS = 0.50f; // ... and an absorbed bullet gives this much more
+// BACKWATER: under half of the HP the energy bar pays for half of every hit, this much energy for every point of HP (when it runs dry the HP pays all of it) ...
+// (it made the beam cheaper, the grace time longer and absorbing worth more: numbers the player did not feel. Now the bar is armour under half HP, and every beam fired there
+// is paid with it. Tuned with paired seeds: 2 energy a point for the whole hit, with +50 % absorb energy, was +5.4 of 9 progress for the average bot - the ship that
+// absorbs all the time could not die.)
+constexpr float BACKWATER_ENERGY_PER_HP = 6.0f;
+constexpr float BACKWATER_PAID_SHARE = 0.50f; // ... for this share of the hit at most (the HP always takes the rest)
 // resonance: two / three modules of one type
 constexpr float RES_ABSORB_RANGE = 0.10f;    // absorb 2: the absorb range
 constexpr int RES_ABSORB_ARC_EVERY = 20;     // absorb 3: every this many absorbs an arc (ECHO's arc)

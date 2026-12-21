@@ -689,12 +689,25 @@ static void TestModulesAndTactics()
         m = Mod::OnShotHit(3);
     Check(std::fabs(m - (1.0f + Balance::FOCUS_STEP * static_cast<float>(Balance::FOCUS_MAX_STACKS))) < 0.001f, "FOCUS: ten hits on one target: the most stacks");
     Check(std::fabs(Mod::OnShotHit(4) - 1.0f) < 0.001f, "... another target starts again");
-    // BACKWATER: under half of the HP the beam needs less
-    fresh();
-    Mod::Grant(Mod::Id::Backwater);
-    const int needFull = Mod::EnergyMax();
-    GameState::playerHp = Mod::MaxHp() / 3;
-    Check(Mod::EnergyMax() == needFull - Balance::BACKWATER_ENERGY_CUT, "BACKWATER: under half of the HP the beam needs less");
+    // BACKWATER: under half of the HP the energy bar pays for half of a hit (BACKWATER_ENERGY_PER_HP a point), HP for the rest
+    {
+        fresh();
+        Mod::Grant(Mod::Id::Backwater);
+        GameState::playerHp = Mod::MaxHp() / 3;
+        GameState::energy = 0;
+        const int plain = Mod::ScaleDamageTaken(10, "bullet"); // (no energy: the whole hit, after the mercy)
+        GameState::energy = 100;
+        const int withBar = Mod::ScaleDamageTaken(10, "bullet");
+        const int spent = 100 - GameState::energy, paid = plain - withBar;
+        Check(plain > 0 && paid == static_cast<int>(std::lround(static_cast<float>(plain) * Balance::BACKWATER_PAID_SHARE))
+                  && spent == static_cast<int>(std::ceil(static_cast<float>(paid) * Balance::BACKWATER_ENERGY_PER_HP)),
+              "BACKWATER: under half of the HP a full bar pays for BACKWATER_PAID_SHARE of the hit, BACKWATER_ENERGY_PER_HP a point");
+        GameState::energy = static_cast<int>(2.0f * Balance::BACKWATER_ENERGY_PER_HP);
+        Check(Mod::ScaleDamageTaken(10, "bullet") == plain - 2 && GameState::energy == 0, "... a bar that runs dry pays for what it can, HP for the rest");
+        GameState::playerHp = Mod::MaxHp();
+        GameState::energy = 100;
+        Check(Mod::ScaleDamageTaken(10, "bullet") == 10 && GameState::energy == 100, "... above half of the HP it does nothing");
+    }
     // resonance: two break modules: the beam needs 10 less
     fresh();
     Mod::Grant(Mod::Id::Ember);

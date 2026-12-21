@@ -259,7 +259,7 @@ void DrawMendFx(float x, float y, float t)
 // AFTERGLOW  a gold glow and a gold ring around the ship while it lasts
 // FOCUS      gold brackets around the target that close in with the stacks (locked at full stacks)
 // MEND       a ring opens when the repair begins; a ring of dashes fills towards every repaired point; green crosses rise (DrawMendFx)
-// BACKWATER  a red flicker around the ship under half of the HP
+// BACKWATER  a red flicker around the ship under half of the HP; a gold ring that snaps shut when the energy pays for a hit
 void DrawModuleAuras()
 {
     if (GameState::playerHp <= 0) return;
@@ -356,6 +356,12 @@ void DrawModuleAuras()
     {
         const float flicker = 0.5f + 0.5f * std::sin(t * 0.55f) * std::sin(t * 0.21f);
         GameVfx::DrawRound(GameVfx::Sprite::Glow, x, y, 0.34f, 1.0f, 0.30f, 0.18f, 0.16f + 0.14f * flicker);
+    }
+    if (g_BackwaterFlash > 0) // the energy bar paid for a hit: a gold ring snaps shut around the ship (the armour), the energy is seen to go
+    {
+        const float k = 1.0f - static_cast<float>(g_BackwaterFlash) / 24.0f;
+        HardRing(x, y, 0.16f - 0.07f * EaseOutPow(k, 2.0f), 24, 0.85f, 0.0060f * (1.0f - k) + 0.0015f, t * 0.04f, 1.0f, 0.82f, 0.36f, 0.90f * (1.0f - k));
+        GameVfx::DrawRound(GameVfx::Sprite::Glow, x, y, 0.20f, 1.0f, 0.82f, 0.36f, 0.30f * (1.0f - k));
     }
 }
 

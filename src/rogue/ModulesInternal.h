@@ -162,6 +162,7 @@ extern float g_StatKillEnergy; // (the simulator: energy that kills dropped / th
 extern float g_StatAbsorbEnergy;
 extern float g_MendRally;       // MEND: the HP of the last hits that can still be won back by absorbing
 extern int g_MendRallyTimer;    // ... for this many more frames
+extern int g_BackwaterFlash;    // BACKWATER: the energy bar just paid for a hit (the ship shows it)
 extern int g_OverflowStore;     // OVERFLOW: absorbed bullets stored for the next beam
 extern float g_BeamDamageScale; // the beam that is on: what a tick of it does (TWIN, OVERFLOW)
 extern bool g_BeamIsHalf;       // ... it is a half beam (TWIN)

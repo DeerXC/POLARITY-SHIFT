@@ -20,7 +20,7 @@ const Info INFO[COUNT] = {{"SIPHON", "ABSORB RANGE +120%", nullptr, nullptr, "si
                           {"PULSE", "SWITCH COLOUR: A SHOCKWAVE, READY EVERY 4 S", "BULLETS TO ENERGY, BODY HITS -25%", nullptr, "pulse", Verb::Survive, 0},
                           {"AEGIS", "BLOCKS ONE HIT OF ANY KIND", "RECHARGES EVERY 25 ABSORBS", "MAX HP -10%", "aegis", Verb::Survive, 0},
                           {"MEND", "AFTER A HIT: 25% OF IT CAN BE WON BACK", "FOR 2 S, EACH ABSORB REPAIRS 1 HP", nullptr, "mend", Verb::Survive, 0},
-                          {"BACKWATER", "UNDER HALF HP: ABSORB ENERGY +50%", "BEAM NEEDS 30 LESS, LONGER INVINCIBILITY", nullptr, "backwater", Verb::Survive, 0}};
+                          {"BACKWATER", "UNDER HALF HP: ENERGY PAYS HALF OF A HIT", "6 ENERGY FOR EACH POINT OF HP", nullptr, "backwater", Verb::Survive, 0}};
 
 const char* const VERB_KEY[3] = {"ABSORB", "BREAK", "SURVIVE"};
 
@@ -84,7 +84,7 @@ constexpr float LEVEL_K[COUNT] = {
     0.6f, // Pulse       how often the shockwave comes
     1.0f, // Aegis       how fast the shield comes back
     1.0f, // Mend        healing
-    1.0f  // Backwater   the energy bonus
+    1.0f  // Backwater   what a point of HP costs
 };
 }
 
@@ -119,7 +119,7 @@ const Headline HEADLINE[COUNT] = {
     {"SHOCKWAVE EVERY", StatFmt::Seconds, true},               // Pulse
     {"ABSORBS TO RECHARGE", StatFmt::Count, true},             // Aegis
     {"SHARE OF A HIT WON BACK", StatFmt::Percent, false},      // Mend
-    {"ENERGY UNDER HALF HP", StatFmt::PlusPercent, false}      // Backwater
+    {"ENERGY FOR 1 HP", StatFmt::Decimal1, true}               // Backwater
 };
 
 // The headline number at a level. Every line is the formula that the effect itself uses (tools/balance_sim/upgrade_test.cpp compares the ones that can be asked of the real code).
@@ -157,7 +157,7 @@ float HeadlineValue(Id id, int level)
     case Id::Mend:
         return (std::min)(1.0f, Balance::MEND_RALLY_SHARE * g) * 100.0f;
     case Id::Backwater:
-        return Balance::BACKWATER_ABSORB_BONUS * 100.0f * g;
+        return Balance::BACKWATER_ENERGY_PER_HP / g;
     default:
         return 0.0f;
     }

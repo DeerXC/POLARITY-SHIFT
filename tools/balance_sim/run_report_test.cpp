@@ -1,7 +1,7 @@
 // run_report_test: what the modules did (the books of ModulesStats.cpp, shown on the game over and clear pages) and the rules of the picks (the cards that LEAD to a synergy, the
 // routes). The real Mod code, the real Combat.
 //   1. the books of damage: what a module deals itself, what it only makes bigger (AFTERGLOW, FOCUS, BREACH, TWIN, OVERFLOW), the damage that belongs to nobody
-//   2. the books of energy and HP: SIPHON / DEFLECT / PULSE / BACKWATER, AEGIS / MEND / BACKUP CORE
+//   2. the books of energy and HP: SIPHON / DEFLECT / PULSE, AEGIS / MEND / BACKWATER / BACKUP CORE
 //   3. PULSE goes off when the ship SWITCHES COLOUR (and by itself when it does not)
 //   4. the pick screen leads: a card that links to a module of the ship is on offer much more often than chance, and always after CALIBRATION
 //   5. the routes: every reward is one pick as a base; the forge makes two upgrades, the wager a module and an upgrade, an elite that was shot down adds an upgrade
@@ -141,10 +141,12 @@ int main()
         Mod::Grant(Mod::Id::Backwater);
         GameState::playerHp = Mod::MaxHp() / 4; // under half
         GameState::energy = 0;
-        Mod::OnAbsorb(6.0f);
-        const float bonus = Balance::BACKWATER_ABSORB_BONUS;
-        Check(Mod::g_Stat[ID(Mod::Id::Backwater)].energy > 0.5f && Mod::g_Stat[ID(Mod::Id::Backwater)].energy <= 6.0f * bonus + 0.01f,
-              "BACKWATER: under half of the HP it books the 20 % of the energy that it added");
+        const int plain = Mod::ScaleDamageTaken(20, "bullet"); // (no energy: nothing paid, nothing booked)
+        GameState::energy = 100;
+        const int taken = Mod::ScaleDamageTaken(20, "bullet");
+        Check(taken > 0 && taken < plain && Mod::g_Stat[ID(Mod::Id::Backwater)].count == 1
+                  && Near(Mod::g_Stat[ID(Mod::Id::Backwater)].hp, static_cast<float>(plain - taken), 0.01f),
+              "BACKWATER: under half of the HP it books the HP that the energy paid for, and the hit");
 
         Fresh();
         Mod::Grant(Mod::Id::Pulse);

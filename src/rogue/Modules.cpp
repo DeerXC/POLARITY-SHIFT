@@ -94,6 +94,7 @@ float g_StatKillEnergy = 0.0f;
 float g_StatAbsorbEnergy = 0.0f;
 float g_MendRally = 0.0f;
 int g_MendRallyTimer = 0;
+int g_BackwaterFlash = 0;
 int g_OverflowStore = 0;
 float g_BeamDamageScale = 1.0f;
 bool g_BeamIsHalf = false;
@@ -420,7 +421,6 @@ static bool IsBodyHit(const char* source)
 int InvincibleFrames()
 {
     float frames = static_cast<float>(Balance::INVINCIBLE_FRAMES) * (1.0f + TalentAt(Talent::Buffer));
-    if (Has(Id::Backwater) && LowHp()) frames *= 1.0f + Balance::BACKWATER_INVINCIBLE;
     return static_cast<int>(std::lround(frames));
 }
 
@@ -462,7 +462,23 @@ int ScaleDamageTaken(int amount, const char* source)
     const float hpFraction = static_cast<float>(GameState::playerHp) / static_cast<float>(MaxHp() > 0 ? MaxHp() : 1);
     const float mercy = 1.0f - Balance::MERCY_MAX * (1.0f - (hpFraction < 0.0f ? 0.0f : (hpFraction > 1.0f ? 1.0f : hpFraction)));
     amount = static_cast<int>(std::lround(static_cast<float>(amount) * mercy));
-    return amount < 1 ? 1 : amount;
+    if (amount < 1) amount = 1;
+    // BACKWATER: under half of the HP the energy bar pays for the hit (BACKWATER_ENERGY_PER_HP a point; level 2 makes it cheaper), HP only for what it cannot pay
+    if (Has(Id::Backwater) && LowHp() && GameState::energy > 0)
+    {
+        const float cost = Balance::BACKWATER_ENERGY_PER_HP / Gain(Id::Backwater);
+        const int share = static_cast<int>(std::lround(static_cast<float>(amount) * Balance::BACKWATER_PAID_SHARE));
+        const int paid = (std::min)(share, static_cast<int>(static_cast<float>(GameState::energy) / cost));
+        if (paid > 0)
+        {
+            GameState::energy = (std::max)(0, GameState::energy - static_cast<int>(std::ceil(static_cast<float>(paid) * cost)));
+            amount -= paid;
+            CreditHp(static_cast<int>(Id::Backwater), static_cast<float>(paid));
+            CreditCount(static_cast<int>(Id::Backwater));
+            g_BackwaterFlash = 24;
+        }
+    }
+    return amount;
 }
 
 // what a plain shot does to an enemy that still has its shield (an elite, the rival): BREACH and WEAKPOINT LOCK go through it
@@ -511,12 +527,11 @@ float ChainRate()
     return Balance::ChainScale(g_ChainHeat);
 }
 
-// what the piercing beam needs: the resonance of two break modules and BACKWATER (under half of the HP) make it cheaper
+// what the piercing beam needs: the resonance of two break modules makes it cheaper
 int EnergyMax()
 {
     int value = GameState::MAX_ENERGY;
     if (Resonant(Verb::Break)) value -= Balance::RES_BREAK_ENERGY_CUT;
-    if (Has(Id::Backwater) && LowHp()) value -= Balance::BACKWATER_ENERGY_CUT;
     return value;
 }
 
@@ -733,6 +748,7 @@ void Reset()
     g_StatAbsorbEnergy = 0.0f;
     g_MendRally = 0.0f;
     g_MendRallyTimer = 0;
+    g_BackwaterFlash = 0;
     g_OverflowStore = 0;
     g_BeamDamageScale = 1.0f;
     g_BeamIsHalf = false;
