@@ -13,7 +13,7 @@ constexpr int ICON_MINUS = 16; // 21..23 the tactics, 24..28 the talents (Tactic
 constexpr int ICON_LOCK = 17;
 constexpr int ICON_SHARD = 18;
 constexpr int ICON_ELITE = 19;  // the starburst (elite fleet)
-constexpr int ICON_FORGE = 20;  // the arrow (forge)
+constexpr int ICON_FORGE = 20;  // the arrow (calibration)
 constexpr int ICON_SUPPLY = 29; // the drop (supply run)
 constexpr int ICON_WAGER = static_cast<int>(Id::Pulse);
 constexpr int ICON_COLS = 8;
@@ -49,5 +49,5 @@ int HangarSynergyAt(float px, float py);
 int HangarSynergyStep(int current, int dRow, int dCol);
 int HangarSynergyFirst();
 float DrawGainRow(const char* key, float x, float y, float maxWidth, float px, bool onLight = false);
-float DrawCostRow(const char* key, float x, float y, float maxWidth, float px, bool onLight = false);
+float DrawNoteRow(const char* key, float x, float y, float maxWidth, float px, bool onLight = false); // a rule of a module: a small diamond, the text in the quiet ink
 }

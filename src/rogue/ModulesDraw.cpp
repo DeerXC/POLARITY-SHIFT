@@ -672,10 +672,6 @@ void DrawChips()
         const float alpha = spent ? 0.35f : 1.0f;
         const UiKit::Color tint = VerbColor(INFO[index].verb);
         DrawIcon(index, x, y, SIZE, Alpha(tint, alpha));
-        if (g_Level[index] >= 2) // the level of an upgraded module
-        {
-            Txt(g_Level[index] == 2 ? "II" : "III", x + SIZE + 2.0f, y - 5.0f, 11.0f, Alpha(GOLD, alpha), TextAlignment::Right, 30.0f);
-        }
         if (index == static_cast<int>(Id::Pulse)) // PULSE: the bar fills while the shockwave charges; full and blinking = it is ready, SWITCH COLOUR
         {
             const int period = (std::max)(1, PulsePeriod());
@@ -770,10 +766,11 @@ float DrawGainRow(const char* key, float x, float y, float maxWidth, float px, b
     return DrawEffectRow(ICON_PLUS, ink.gainIcon, key, ink.gainText, x, y, maxWidth, px);
 }
 
-float DrawCostRow(const char* key, float x, float y, float maxWidth, float px, bool onLight)
+float DrawNoteRow(const char* key, float x, float y, float maxWidth, float px, bool onLight)
 {
     const CardInk ink = InkFor(onLight);
-    return DrawEffectRow(ICON_MINUS, ink.costIcon, key, ink.costText, x, y, maxWidth, px);
+    GameMenuUi::DiamondFill(x + 9.0f, y, 4.0f, ink.sub);
+    return DrawEffectRowText(-1, ink.sub, Loc::T(key), ink.sub, x, y, maxWidth, px);
 }
 
 void DrawCardFrame(float x, float y, float w, float h, float sel, float alpha, UiKit::Color tint)
@@ -806,36 +803,28 @@ void DrawCardIcon(int iconCell, float cx, float cy, UiKit::Color tint, float sel
     DrawIcon(iconCell, cx - 36.0f, cy - 36.0f, 72.0f, Alpha(tint, alpha));
 }
 
-// a headline number as the upgrade card shows it: "+58%", "2.6 S", "32 HP", "0.34"
-std::string FormatStat(StatFmt fmt, float value)
+// a boon card (a shot-down elite, the route RESUPPLY): gold, the icon of the boon, its name and its one line; a boon that the ship has already says how many
+void DrawBoonCard(int slot, int count, float x, float y, float w, float sel, float alpha)
 {
-    char text[32];
-    switch (fmt)
-    {
-    case StatFmt::PlusPercent:
-        std::snprintf(text, sizeof text, "+%d%%", static_cast<int>(std::lround(value)));
-        break;
-    case StatFmt::Seconds:
-        std::snprintf(text, sizeof text, "%.1f S", static_cast<double>(value));
-        break;
-    case StatFmt::Count:
-        std::snprintf(text, sizeof text, "%d", static_cast<int>(std::lround(value)));
-        break;
-    case StatFmt::Hp:
-        std::snprintf(text, sizeof text, "%d HP", static_cast<int>(std::lround(value)));
-        break;
-    case StatFmt::Percent:
-        std::snprintf(text, sizeof text, "%d%%", static_cast<int>(std::lround(value)));
-        break;
-    case StatFmt::Decimal1:
-
-        std::snprintf(text, sizeof text, "%.1f", static_cast<double>(value));
-        break;
-    default:
-        std::snprintf(text, sizeof text, "%.2f", static_cast<double>(value));
-        break;
-    }
-    return text;
+    const BoonInfo& boon = BOONS[g_Choice[slot]];
+    const CardInk ink = InkFor(false);
+    DrawCardFrame(x, y, w, CARD_H, sel, alpha, GOLD);
+    UiKit::KeyCap(std::to_string(slot + 1), x + 18.0f, y + 18.0f, 26.0f, Alpha(UiKit::Rgba(0.85f, 0.92f, 1.0f, 0.85f), alpha));
+    const std::string kind = Loc::T("BOON");
+    const float kindW = UiKit::TextWidth(kind, 13.0f);
+    const float kindRight = x + w - 20.0f;
+    Txt(kind, kindRight, y + 28.0f, 13.0f, Alpha(ink.sub, alpha), TextAlignment::Right, kindW + 30.0f);
+    UiKit::Fill(kindRight - kindW, y + 38.0f, kindW, 2.0f, Alpha(GOLD, alpha));
+    const int owned = g_Boons[g_Choice[slot]];
+    if (owned > 0) Chip(x + 18.0f, y + 54.0f, 22.0f, Loc::Fmt("YOU HAVE {0}", owned), 11.0f, Alpha(ink.gold, alpha), w - 36.0f);
+    DrawCardIcon(boon.icon, x + w * 0.5f, y + 136.0f, GOLD, sel, alpha);
+    const std::string name = Loc::T(boon.name);
+    const float namePx = UiKit::FitFontPx(name, NAME_PX, w - 32.0f, 13.0f);
+    GameMenuUi::DrawHeavyText(name, x + w * 0.5f + 2.0f, y + 232.0f + 1.6f, namePx, GameMenuUi::Accent(0.55f * alpha), TextAlignment::Center, w - 24.0f);
+    GameMenuUi::DrawHeavyText(name, x + w * 0.5f, y + 232.0f, namePx, Alpha(ink.text, alpha), TextAlignment::Center, w - 24.0f);
+    UiKit::Fill(x + 24.0f, y + 258.0f, w - 48.0f, 1.0f, Alpha(ink.sub, 0.35f * alpha));
+    DrawEffectRow(ICON_PLUS, Alpha(ink.gainIcon, alpha), boon.gain, Alpha(ink.gainText, alpha), x + 24.0f, y + 286.0f, w - 48.0f, ROW_PX);
+    (void)count;
 }
 
 void DrawCard(int slot, int count)
@@ -847,13 +836,16 @@ void DrawCard(int slot, int count)
     const float sel = g_CardAnim[slot];
     y += (1.0f - rise) * 70.0f - 14.0f * sel;
     const float alpha = rise;
+    if (g_ChoiceBoon[slot])
+    {
+        DrawBoonCard(slot, count, x, y, w, sel, alpha);
+        return;
+    }
     const int module = g_Choice[slot];
     const Info& info = INFO[module];
     const bool lit = false; // (a selected card stays dark: the ink of a card on a light plate is not used any more)
     const CardInk ink = InkFor(lit);
-    const bool upgrade = g_ChoiceUpgrade[slot];
-    // an upgrade card is gold all over (the bar on top, the diamond round the icon): it is not a new module, it makes one that the ship has better
-    const UiKit::Color verbTint = upgrade ? GOLD : VerbColor(info.verb);
+    const UiKit::Color verbTint = VerbColor(info.verb);
     const UiKit::Color tint = lit ? UiKit::Rgba(verbTint.r * 0.50f, verbTint.g * 0.50f, verbTint.b * 0.50f, 1.0f) : verbTint;
     DrawCardFrame(x, y, w, h, sel, alpha, tint);
     // the key that picks the card, the type of the module
@@ -864,17 +856,11 @@ void DrawCard(int slot, int count)
     const float verbRight = x + w - 20.0f;
     Txt(verb, verbRight, y + 28.0f, verbPx, Alpha(ink.sub, alpha), TextAlignment::Right, verbW + 30.0f);
     UiKit::Fill(verbRight - verbW, y + 38.0f, verbW, 2.0f, Alpha(tint, alpha));
-    // what the card is to the build: an upgrade, a LINK (it completes a synergy with a module that the ship owns: the name of the synergy if it was found, the name of the partner
-    // if it was not - the effect stays a secret until it is taken), a resonance (one more module of a type that the ship has)
+    // what the card is to the build: a LINK (it completes a synergy with a module that the ship owns: the name of the synergy if it was found, the name of the partner if it was
+    // not - the effect stays a secret until it is taken), a resonance (one more module of a type that the ship has)
     float badgeX = x + 18.0f;
     const float badgeEnd = x + w - 18.0f;
-    if (upgrade)
-    {
-        badgeX += Chip(badgeX, y + 54.0f, 22.0f, Loc::T("UPGRADE"), 11.0f, Alpha(ink.gold, alpha), badgeEnd - badgeX) + 6.0f;
-        // a module at level 2 counts as two of its type for the resonance (Mod::VerbCount)
-        if (badgeEnd - badgeX > 60.0f) badgeX += Chip(badgeX, y + 54.0f, 22.0f, Loc::T("RESONANCE x2"), 11.0f, Alpha(ink.gold, alpha), badgeEnd - badgeX) + 6.0f;
-    }
-    const int combo = upgrade ? -1 : Meta::ComboCompletedBy(g_Owned, module);
+    const int combo = Meta::ComboCompletedBy(g_Owned, module);
     if (combo >= 0)
     {
         const Id partner = Meta::COMBOS[combo].a == static_cast<Id>(module) ? Meta::COMBOS[combo].b : Meta::COMBOS[combo].a;
@@ -882,16 +868,11 @@ void DrawCard(int slot, int count)
                                                           : Loc::FmtText("LINKS WITH {0}", Loc::T(INFO[static_cast<int>(partner)].name));
         badgeX += Chip(badgeX, y + 54.0f, 22.0f, label, 11.0f, Alpha(GOLD, alpha), badgeEnd - badgeX) + 6.0f;
     }
-    if (!upgrade && Meta::VerbCount(g_Owned, info.verb) >= 1 && badgeEnd - badgeX > 60.0f)
+    if (Meta::VerbCount(g_Owned, info.verb) >= 1 && badgeEnd - badgeX > 60.0f)
     {
         badgeX += Chip(badgeX, y + 54.0f, 22.0f, Loc::T("RESONANCE"), 11.0f, Alpha(ink.gold, alpha), badgeEnd - badgeX) + 6.0f;
     }
     DrawCardIcon(module, x + w * 0.5f, y + 136.0f, tint, sel, alpha);
-    if (upgrade)
-    {
-        // the level that the module reaches, as a gold plate on the corner of the icon: II or III
-        Chip(x + w * 0.5f + 30.0f, y + 78.0f, 24.0f, g_Level[module] + 1 == 2 ? "II" : "III", 13.0f, Alpha(ink.gold, alpha), 80.0f);
-    }
     const std::string name = Loc::T(info.name);
     {
         // the name in heavy letters with a hard offset in the colour of the polarity (THE SEAM)
@@ -900,61 +881,17 @@ void DrawCard(int slot, int count)
         GameMenuUi::DrawHeavyText(name, x + w * 0.5f, y + 232.0f, namePx, Alpha(ink.text, alpha), TextAlignment::Center, w - 24.0f);
     }
     UiKit::Fill(x + 24.0f, y + 258.0f, w - 48.0f, 1.0f, Alpha(ink.sub, 0.35f * alpha));
-    // + gain (up to two) / - cost
+    // + gain (up to two), then the rule of the module (a plain line)
     const float rowMaxW = w - 48.0f;
     float rowY = y + 286.0f;
-    if (upgrade)
-    {
-        // An upgrade says what it does in numbers, like the preview of an upgraded card in Slay the Spire: the level it gives (LEVEL 1 > LEVEL 2), then the one number of the module that
-        // changes, before and after (HEADLINE in ModulesData.cpp), and what it costs less. The costs of the module shrink with every level (CostAt), the line says by how much.
-        const int level = g_Level[module];
-        const int nextLevel = level + 1;
-        const float levelY = y + 284.0f;
-        const std::string from = Loc::Fmt("LEVEL {0}", level);
-        const std::string to = Loc::Fmt("LEVEL {0}", nextLevel);
-        const float fromW = UiKit::TextWidth(from, 15.0f);
-        const float toW = UiKit::TextWidth(to, 21.0f);
-        const float arrow = 38.0f;
-        const float left = x + w * 0.5f - (fromW + arrow + toW) * 0.5f;
-        Txt(from, left, levelY, 15.0f, Alpha(ink.sub, alpha), TextAlignment::Left, fromW + 24.0f);
-        UiKit::ImageRotated(UiAtlas::Id::Chevron, left + fromW + arrow * 0.5f, levelY, 20.0f, 20.0f, 3.1415926f, Alpha(ink.gold, alpha));
-        Txt(to, left + fromW + arrow, levelY, 21.0f, Alpha(ink.gold, alpha), TextAlignment::Left, toW + 24.0f);
-
-        UiKit::Fill(left + fromW + arrow, levelY + 15.0f, toW, 2.0f, Alpha(ink.gold, alpha));
-        const Id moduleId = static_cast<Id>(module);
-        const Headline& headline = HEADLINE[module];
-        const std::string label = Loc::T(headline.label);
-        Txt(label, x + w * 0.5f, y + 322.0f, UiKit::FitFontPx(label, 13.0f, rowMaxW, 9.0f), Alpha(ink.sub, alpha), TextAlignment::Center, w - 24.0f);
-        const std::string before = FormatStat(headline.fmt, HeadlineValue(moduleId, level));
-        const std::string after = FormatStat(headline.fmt, HeadlineValue(moduleId, nextLevel));
-        const float beforeW = UiKit::TextWidth(before, 17.0f);
-        const float afterW = UiKit::TextWidth(after, 28.0f);
-        const float gap = 40.0f;
-        const float valueLeft = x + w * 0.5f - (beforeW + gap + afterW) * 0.5f;
-        const float valueY = y + 356.0f;
-        Txt(before, valueLeft, valueY, 17.0f, Alpha(ink.sub, alpha), TextAlignment::Left, beforeW + 24.0f);
-        UiKit::ImageRotated(UiAtlas::Id::Chevron, valueLeft + beforeW + gap * 0.5f, valueY, 20.0f, 20.0f, 3.1415926f, Alpha(ink.gold, alpha));
-        Txt(after, valueLeft + beforeW + gap, valueY, 28.0f, Alpha(ink.gainText, alpha), TextAlignment::Left, afterW + 30.0f);
-        UiKit::Fill(valueLeft + beforeW + gap, valueY + 19.0f, afterW, 2.0f, Alpha(ink.gainIcon, alpha));
-        if (LEVEL2_EXTRA[module] != nullptr) // what level 2 does besides the number (for ECHO and OVERFLOW it is losing the drawback, said in their own words)
-        {
-            DrawEffectRowText(ICON_PLUS, Alpha(ink.gainIcon, alpha), Loc::T(LEVEL2_EXTRA[module]), Alpha(ink.gainText, alpha), x + 24.0f, y + 392.0f, rowMaxW, 13.0f);
-        }
-        else if (info.cost != nullptr)
-        {
-            // (level 2 has no drawback at all: Balance::LEVEL_COST)
-            DrawEffectRowText(ICON_PLUS, Alpha(ink.gainIcon, alpha), Loc::T("NO DRAWBACK"), Alpha(ink.gainText, alpha), x + 24.0f, y + 392.0f, rowMaxW, 13.0f);
-        }
-        return;
-    }
     rowY += DrawEffectRow(ICON_PLUS, Alpha(ink.gainIcon, alpha), info.gain, Alpha(ink.gainText, alpha), x + 24.0f, rowY, rowMaxW, ROW_PX);
     if (info.gain2 != nullptr)
     {
         rowY += DrawEffectRow(ICON_PLUS, Alpha(ink.gainIcon, alpha), info.gain2, Alpha(ink.gainText, alpha), x + 24.0f, rowY, rowMaxW, ROW_PX);
     }
-    if (info.cost != nullptr)
+    if (info.note != nullptr)
     {
-        DrawEffectRow(ICON_MINUS, Alpha(ink.costIcon, alpha), info.cost, Alpha(ink.costText, alpha), x + 24.0f, rowY, rowMaxW, ROW_PX);
+        DrawNoteRow(info.note, x + 24.0f, rowY, rowMaxW, ROW_PX);
     }
 }
 
@@ -972,11 +909,11 @@ struct RouteText
 
 const RouteText ROUTES[5] = {
 
-    {"ELITE FLEET", ICON_ELITE, "SHOOT DOWN THE EXTRA ELITE: A FREE UPGRADE", "IN WAVE 3 AND IN WAVE 4", "AN ELITE JOINS WAVES 3 AND 4", UiKit::Rgba(1.00f, 0.62f, 0.36f, 1.0f)},
-    {"CALIBRATION", ICON_SUPPLY, "EVERY PICK SHOWS A CARD THAT LINKS TO YOUR MODULES", "+1 REROLL", "NO ELITE UPGRADES", UiKit::Rgba(0.55f, 1.00f, 0.72f, 1.0f)},
+    {"ELITE FLEET", ICON_ELITE, "SHOOT DOWN THE EXTRA ELITE: A BOON", "IN WAVE 3 AND IN WAVE 4", "AN ELITE JOINS WAVES 3 AND 4", UiKit::Rgba(1.00f, 0.62f, 0.36f, 1.0f)},
+    {"CALIBRATION", ICON_FORGE, "EVERY PICK SHOWS A CARD THAT LINKS TO YOUR MODULES", "+1 REROLL", "NO ELITE BOONS", UiKit::Rgba(0.55f, 1.00f, 0.72f, 1.0f)},
     {"NEW MODULE", ICON_PLUS, "PICK ONE OF THREE", "A NEW EFFECT AND A CHANCE AT A SYNERGY", nullptr, UiKit::Rgba(0.55f, 0.86f, 1.00f, 1.0f)},
-    {"FORGE", ICON_FORGE, "TWO MODULE UPGRADES", "BIGGER EFFECTS, NO DRAWBACK", "NO NEW MODULE", UiKit::Rgba(1.00f, 0.80f, 0.30f, 1.0f)},
-    {"WAGER", ICON_WAGER, "A NEW MODULE AND AN UPGRADE", nullptr, "PAY 30% OF MAX HP", UiKit::Rgba(1.00f, 0.50f, 0.46f, 1.0f)}};
+    {"RESUPPLY", ICON_SUPPLY, "REPAIR 50% OF MAX HP", "AND A BOON: PICK ONE OF THREE", "NO NEW MODULE", UiKit::Rgba(1.00f, 0.80f, 0.30f, 1.0f)},
+    {"WAGER", ICON_WAGER, "TWO NEW MODULES", nullptr, "PAY 30% OF MAX HP", UiKit::Rgba(1.00f, 0.50f, 0.46f, 1.0f)}};
 
 void DrawBranchCard(int slot)
 {
@@ -1006,8 +943,6 @@ void DrawBranchCard(int slot)
     if (locked)
     {
         const char* why = "NOT ENOUGH HP";
-        if (kind == ROUTE_FORGE || !AnyUpgradable()) why = "NOTHING TO UPGRADE";
-
         Chip(x + 18.0f, y + 54.0f, 22.0f, Loc::T(why), 11.0f, Alpha(g_BranchMessage > 0 ? DANGER_RED : DIM, rise), w - 36.0f);
     }
     DrawCardIcon(route.icon, x + w * 0.5f, y + 136.0f, tint, sel, fade);
@@ -1058,7 +993,7 @@ void DrawBranch()
     }
     if (g_RouteStage == 2 && g_EliteBonus) // the elite of the wave was shot down: the reward says that it pays one more pick
     {
-        const std::string bonus = Loc::T("ELITE REWARD: +1 UPGRADE");
+        const std::string bonus = Loc::T("ELITE REWARD: +1 BOON");
         const float bonusW = UiKit::TextWidth(bonus, 14.0f) + 36.0f;
         Chip(640.0f - bonusW * 0.5f, 150.0f, 28.0f, bonus, 14.0f, GOLD, bonusW);
     }
@@ -1118,7 +1053,7 @@ void DrawChoice()
     }
     DrawPickBackground();
     DrawPickBanner(Loc::T(GameWave::IsWaveCleared() ? "WAVE CLEAR" : "NEW RUN"),
-                   Loc::T(g_ForgeNext ? "UPGRADE A MODULE" : "CHOOSE A MODULE")); // (the first pick comes before the first wave)
+                   Loc::T(g_BoonNext ? "CHOOSE A BOON" : "CHOOSE A MODULE")); // (the first pick comes before the first wave)
     for (int i = 0; i < g_ChoiceCount; ++i)
     {
         DrawCard(i, g_ChoiceCount);

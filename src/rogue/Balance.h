@@ -10,7 +10,6 @@
 //   energy        absorbing gives ABSORB_ENERGY * ChainScale(heat): the more you absorb in a short time, the less each one gives (the
 //                 heat of the chain cools down with CHAIN_DECAY per step). Wide nets and bullet fields do not fill the bar in two seconds.
 //   shield        an ELITE (and the rival) has a shield: a plain shot does ELITE_SHIELD of its damage. The piercing beam breaks the shield for good.
-//   module level  level 1 = the module as written, level 2 raises its good numbers by LEVEL_GAIN (times the share that the module takes, LEVEL_K) and multiply its costs by LEVEL_COST.
 namespace Balance
 {
 // ---- the ship
@@ -90,7 +89,7 @@ inline float ChainScale(float heat)
     return s < CHAIN_FLOOR ? CHAIN_FLOOR : s;
 }
 
-// ---- the modules (level 1; an upgrade multiplies the good number by GainAt, see ModulesData.cpp)
+// ---- the modules (they have no levels: a module is what its card says, the elites pay boons instead, see BOON_*)
 // absorb
 // (was 1.60 + a pull: the pull is gone, the net is bigger)             // SIPHON: the absorb box (the area of the net grows with the SQUARE of this)
 constexpr float SIPHON_RANGE = 2.20f;
@@ -98,6 +97,7 @@ constexpr int ECHO_EVERY = 4;                                 // ECHO: an arc ev
 constexpr int ECHO_DAMAGE_FIRST = 2;                          // ... that hits the nearest enemy for this many base shots ...
 constexpr float ECHO_JUMP_FALLOFF[3] = {0.70f, 0.50f, 0.35f}; // ... and jumps to the next ones for this much of it
 constexpr float ECHO_JUMP_RANGE = 0.70f;                      // ... when they are this close to the last one
+constexpr int ECHO_TARGETS = 3;                               // ... the first enemy and two jumps
 // ... and the arc has the colour of the ship: an enemy of the OTHER colour takes all of it, an enemy of the ship's colour only this much
 // (it was full damage on everything: the strongest card on its own by far, and it asked nothing of the player; now it asks for the colour that the enemies are not)
 constexpr float ECHO_SAME_COLOUR = 0.5f;
@@ -113,13 +113,11 @@ constexpr int MOMENTUM_HOLD_FRAMES = 240; // ... they start to fade after this l
 // kept by absorbing, and fade after MOMENTUM_HOLD_FRAMES without an absorb.)
 // DEFLECT: white bullets this much outside the box of the ship count as grazing it (the box itself was so small that it did nothing in six runs of ten)
 constexpr float DEFLECT_NET = 1.5f;
-constexpr float DEFLECT_NET_LEVEL2 = 1.9f; // DEFLECT level 2: the net for white bullets is this much wider, and it takes every one of them
 constexpr float DEFLECT_CHANCE = 0.85f;    // DEFLECT: a white bullet that grazes the ship is absorbed with this chance ...
 constexpr float DEFLECT_ENERGY_MUL = 3.0f; // ... and a bullet that was absorbed that way gives this many times the energy
 // break
 constexpr float BOSS_RESIST = 0.25f; // the boss takes this much less in phase 1 and 2 (not while it is staggered, never in phase 3) ...
-// BREACH ignores every damage reduction (the shields of the elites, the resistance of the boss); level 2: +20 % on elites and the boss
-constexpr float BREACH_LEVEL2_BONUS = 0.20f;
+// BREACH ignores every damage reduction (the shields of the elites, the resistance of the boss)
 // TWIN: a half beam lasts half as long and hits this hard (a tick of it): at 0.75 two half beams were worth a quarter less than a full one, a card that was only ever worse ...
 constexpr float TWIN_DAMAGE = 1.30f;
 constexpr int TWIN_COST_PERCENT = 50;    // ... and costs this much of the bar
@@ -136,8 +134,7 @@ constexpr int PULSE_PERIOD = 240;           // PULSE: the shockwave is ready thi
 constexpr int PULSE_SWITCH_GRACE = 60;      // ... or by itself when the ship has not switched for this much longer (a pulse that waits for ever is a dead card) ...
 constexpr int PULSE_HIT_CUT = 180;          // ... a hit brings the next one this much sooner ...
 constexpr float PULSE_BODY_CUT = 0.25f;     // ... and a body that flies into the ship does this much less
-constexpr int AEGIS_ABSORBS = 25;           // AEGIS: the shield takes ONE hit of any kind and comes back after this many absorbed bullets
-constexpr int AEGIS_MAXHP_PERCENT = 10;     // the price: maximum HP
+constexpr int AEGIS_ABSORBS = 32;           // AEGIS: the shield takes ONE hit of any kind and comes back after this many absorbed bullets
 // MEND: a hit can be won back. This share of the HP that a hit took stays on the bar as a recoverable segment for MEND_RALLY_FRAMES; every bullet absorbed in that time
 // repairs MEND_RALLY_PER_ABSORB of it. (It repaired the ship after some seconds without a hit: a card that asked the player to stay out of danger, in a game that pays for
 // going into it - and the average player, who is hit often, never saw it work.)
@@ -174,13 +171,14 @@ constexpr float CHARGE_HITS_MIN = 2.0f; // ... the beam hits for this many base 
 constexpr float CHARGE_HITS_MAX = 8.0f; // ... up to this many (a full one)
 constexpr int REROLLS_PER_RUN = 1;      // the pick screen can be dealt again this many times per run (R); the talent VETERAN adds to it
 
-// ---- module levels (index = level, 1..3)
-// An upgrade has to be worth a card. Pass 16 gave +30% of the good numbers and -10% of the costs: next to a NEW module (a whole new effect, resonance with the modules of its type, a chance
-// at a synergy) that was a poor pick. The first step is the big one now (the way the first levels of a Hades boon are: +60 % of its base, then less and less); a module takes only
-// LEVEL_K of it (ModulesData.cpp: a big lever such as the absorb range moves less than a plain timer), and the card shows the real numbers before and after.
-constexpr float LEVEL_GAIN[3] = {1.0f, 1.0f, 1.90f};
-constexpr float LEVEL_COST[3] = {1.0f, 1.0f, 0.0f}; // level 2 has no drawback at all
-constexpr int LEVEL_CAP = 2;                        // a module can be upgraded once
+// ---- the boons: what an elite that was shot down pays (a pick of three, Mod::Boon), and what the routes RESUPPLY and the elite fleet give. They add up.
+// (They replace the upgrades of the modules: an upgrade was a bigger number, worth about a third of a new card, and the card was never taken.)
+constexpr int BOON_HULL_HP = 15;           // HULL: the maximum HP (and the ship is repaired as much)
+constexpr float BOON_CELLS_ENERGY = 0.10f; // CELLS: an absorbed bullet gives this much more energy
+constexpr float BOON_LANCE_DAMAGE = 0.15f; // LANCE: the piercing beam hits this much harder
+constexpr int BOON_REPAIR_PERCENT = 40;    // REPAIR: the ship is repaired by this share of its maximum HP (once)
+constexpr int BOON_SPARE_REROLLS = 2;      // SPARE PARTS: rerolls on the pick screen
+constexpr int RESUPPLY_HEAL_PERCENT = 50;  // the route RESUPPLY (after wave 3): repairs this share of the maximum HP, then a boon pick
 
 // ---- the route nodes
 constexpr int BOSS_PHASE_HEAL = 20; // the boss changes phase: the ship is repaired this much (a breather before the next phase)
@@ -202,7 +200,7 @@ constexpr float STREAK_ENERGY[3] = {1.0f, 1.25f, 1.5f}; // what a kill drops, pe
 constexpr float STREAK_DAMAGE_TIER2 = 0.10f;            // tier 2: plain shots hit this much harder
 constexpr int CALIBRATE_REROLLS = 1;                    // the route CALIBRATION (after wave 2): this many more rerolls ...
 constexpr int LINK_CHANCE_PERCENT = 55; // ... a card that links to a module the ship owns (a synergy) is on the pick screen with this chance - always, after CALIBRATION
-constexpr int WAGER_COST_PERCENT = 30;  // wager (after wave 3): this much of the maximum HP for a module AND an upgrade
+constexpr int WAGER_COST_PERCENT = 30;  // wager (after wave 3): this much of the maximum HP for two new modules
 
 // ---- hangar (shards)
 }

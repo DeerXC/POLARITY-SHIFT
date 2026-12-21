@@ -39,7 +39,7 @@ struct Info
     const char* name;  // Loc key (English text)
     const char* gain;  // "+" line
     const char* gain2; // second "+" line or nullptr
-    const char* cost;  // "-" line or nullptr
+    const char* note;  // a rule of the module that is not a gain (ECHO: the colour of the arc), a plain line without "+"; or nullptr
     const char* code;  // used in run_log.csv and meta.sav
     Verb verb;
     int price; // hangar price in shards, 0 = available from the start
@@ -94,30 +94,4 @@ constexpr int TALENT_ID0 = COUNT + TACTIC_COUNT;
 constexpr int HANGAR_ID_COUNT = TALENT_ID0 + TALENT_COUNT; // what a talent gives at a level (0 = not bought): a fraction (0.08 = 8 %) or a count (VETERAN: rerolls)
 extern const char* const VERB_KEY[3];                      // Loc keys of the three types
 
-// ---- levels. A module that the ship owns can be upgraded (the pick screen, the forge, the wager) once: level 2.
-// GainAt / CostAt are what the effects multiply their good numbers / costs by. A module takes only a share of the gain of a level (LEVEL_K in ModulesData.cpp).
-float GainAt(Id id, int level);
-float CostAt(Id id, int level);
-int EchoTargetsAt(int level); // ECHO: how many enemies an arc hits at that level (the first one and the jumps)
-// The one number that the upgrade card shows before and after ("ABSORB RANGE +45% -> +58%"). HEADLINE[id].label is a Loc key.
-enum class StatFmt
-{
-    PlusPercent, // +45%
-    Seconds,     // 2.0 S
-    Count,       // 5
-    Hp,          // 20 HP
-    Decimal1,    // 0.6
-    Decimal2,    // 0.25
-    Percent      // 60%
-};
-struct Headline
-{
-    const char* label;
-    StatFmt fmt;
-    bool lowerIsBetter; // the shield recharge: fewer seconds is the gain
-};
-extern const Headline HEADLINE[COUNT];
-// what level 2 does besides the headline number, when it does more (Loc keys; nullptr: nothing more). The upgrade card shows it under the number.
-extern const char* const LEVEL2_EXTRA[COUNT];
-float HeadlineValue(Id id, int level);
 }

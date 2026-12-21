@@ -51,7 +51,7 @@ void CreditCount(int module, int n)
     if (module >= 0 && module < COUNT) g_Stat[module].count += n;
 }
 
-void NoteDealt(float shots, float reduction, bool bonusTarget, bool beam)
+void NoteDealt(float shots, float reduction, bool beam)
 {
     if (shots <= 0.0f) return;
     g_StatTotalDamage += shots;
@@ -74,14 +74,13 @@ void NoteDealt(float shots, float reduction, bool bonusTarget, bool beam)
     }
     if (!beam && Has(Id::Momentum) && g_Momentum > 0.0f)
     {
-        const float part = Balance::MOMENTUM_STEP * g_Momentum * Gain(Id::Momentum);
+        const float part = Balance::MOMENTUM_STEP * g_Momentum;
         CreditDamage(static_cast<int>(Id::Momentum), shots * part / (1.0f + rate));
     }
     if (!beam && Has(Id::Focus) && focus > 1.0f) CreditDamage(static_cast<int>(Id::Focus), shots * (1.0f - 1.0f / focus));
     if (Has(Id::Breach))
     {
         float credit = reduction > 0.0f ? reduction : 0.0f; // what the shield or the resistance would have taken
-        if (bonusTarget && Level(Id::Breach) >= 2) credit += 1.0f - 1.0f / BreachBonus();
         CreditDamage(static_cast<int>(Id::Breach), shots * credit);
     }
     if (beam && g_BeamIsHalf && Has(Id::Twin)) CreditDamage(static_cast<int>(Id::Twin), shots); // a half beam would not have been fired at all
@@ -101,7 +100,6 @@ ModuleReportRow ModuleReportAt(int index)
     const int module = g_Order[index];
     const ModuleStat& stat = g_Stat[module];
     row.module = module;
-    row.level = g_Level[module] > 0 ? g_Level[module] : 1;
     row.damage = stat.damage;
     row.energy = stat.energy;
     row.hp = stat.hp;

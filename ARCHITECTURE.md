@@ -49,7 +49,7 @@ The two biggest systems, the boss and the enemies, are split in two: `GameBoss.c
 
 ## The roguelite layer (`src/rogue`)
 
-15 modules in three types (absorb, break, survive), upgraded once (level 2), with seven hidden pairs (synergies). The run is five waves and a boss; after every wave the ship picks a card.
+15 modules in three types (absorb, break, survive), with seven hidden pairs (synergies); an elite that is shot down pays a boon (a small run-wide boost, one of three). The run is five waves and a boss; after every wave the ship picks a card.
 
 **The picks lead.** A build is made of modules that work together, and a player cannot build what is never offered. When a card that completes a synergy with a module the ship owns exists, it is on the pick screen with the chance `Balance::LINK_CHANCE_PERCENT`, and always after the route CALIBRATION. The card says what it links to (`LINKS WITH ECHO`; the name of the synergy once it has been found), so the pick before it was the set-up and this one is the pay-off (`ModulesPick.cpp: PlaceLinkCard`).
 
@@ -57,13 +57,13 @@ The two biggest systems, the boss and the enemies, are split in two: `GameBoss.c
 
 | after | choice | what it does |
 |---|---|---|
-| wave 2 | ELITE FLEET | an extra elite in waves 3 and 4; each one that is shot down pays a free upgrade pick |
+| wave 2 | ELITE FLEET | an extra elite in waves 3 and 4; each one that is shot down pays a boon pick |
 | wave 2 | CALIBRATION | no extra elites; the picks of waves 3 and 4 always show a linking card; one more reroll |
 | wave 3 | NEW MODULE | one pick of three new modules |
-| wave 3 | FORGE | two upgrades, no new module |
-| wave 3 | WAGER | pay 30 % of the maximum HP: a new module and an upgrade |
+| wave 3 | RESUPPLY | 50 % of the maximum HP repaired and a boon pick, no new module |
+| wave 3 | WAGER | pay 30 % of the maximum HP: two new modules |
 
-Every reward is ONE pick as a base, so none of the three is better than the others in every case (`g_ForgeQueue`: the last picks of a sequence are forges). `tools/balance_sim/run_report_test.cpp` plays every sequence.
+Every reward is ONE pick as a base, so none of the three is better than the others in every case (`g_BoonQueue`: the last picks of a sequence are boons). `tools/balance_sim/run_report_test.cpp` plays every sequence.
 
 **What a module did is booked** (`ModulesStats.cpp`) and shown on the game over and the clear page (`Mod::DrawModuleReport`): damage (shots), energy (units of the bar) and HP, and a count of what it did (arcs, blocks ...). A module is credited with what would NOT have happened without it: what it does itself (an arc of ECHO, the fire of EMBER, the HP that MEND repairs), and, for the modules that only multiply (AFTERGLOW, FOCUS, BREACH, MOMENTUM, TWIN, OVERFLOW), the part of every hit that would be missing without them. Credits of different modules can overlap: they are not a split of one cake. The simulator prints the same numbers (`SIM_STATS_FILE`), which is how a card that does nothing is found.
 
@@ -119,7 +119,7 @@ The game logic runs at a fixed 60 Hz step; rendering interpolates between the la
 | `balance_sim` (`sim_main`) | runs the real game logic with a bot: thousands of runs per minute, CSV of damage / energy / clear times per wave and module. With `SIM_STATS_FILE=stats.csv` it also writes what every module did in every run (the numbers of the game over page) |
 | `balance_sim/modvalue.py`, `boss_hits.py`, `variant.py` | analysis on top of the simulator: what each module is worth on its own (paired seeds, 95 % intervals); the HP lost per boss attack; apply a list of constant changes to a copy of the project, build it and measure the three skills of the bot |
 | `boss_hit_test`, `boss_p2_test`, `boss_score_test` | the real boss, frozen or driven: every phase can be hurt by plain shots; the drones of phase 2; the score that the boss pays by its bar |
-| `step_b_test`, `pick_test`, `upgrade_test`, `module_fx_test` | the waves, the elites and the twin rivals; the module picks; the module upgrades; the state behind the module effects |
+| `step_b_test`, `pick_test`, `boon_test`, `module_fx_test` | the waves, the elites and the twin rivals; the module picks; the boons; the state behind the module effects |
 | `run_report_test` | the books of the modules (damage, energy, HP: what each one did and what it only made bigger), PULSE on a switch of colour, the cards that lead to a synergy, every route and reward sequence |
 | `abandon_test`, `save_test` | a run that is left keeps its score; the real save code against files |
 | `display_test` | the display arithmetic on 19 monitor shapes (1366 x 768 to 5120 x 1440, 16:10, 21:9, portrait): the game rectangle, the sizes on offer, the mouse, and the filter of the scale-down |

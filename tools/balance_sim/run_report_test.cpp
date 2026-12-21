@@ -77,50 +77,48 @@ int main()
         Fresh();
         Mod::Grant(Mod::Id::Afterglow);
         Mod::g_AfterglowTimer = 100;
-        Mod::NoteDealt(10.0f, 0.0f, false, true); // a tick of the beam: +40 % damage only
+        Mod::NoteDealt(10.0f, 0.0f, true); // a tick of the beam: +40 % damage only
         Check(Near(Mod::g_Stat[ID(Mod::Id::Afterglow)].damage, 10.0f * (1.0f - 1.0f / 1.4f), 0.02f), "AFTERGLOW on a beam: 10 - 10 / 1.4 = 2.86 shots were its");
         Mod::g_Stat[ID(Mod::Id::Afterglow)] = Mod::ModuleStat{};
-        Mod::NoteDealt(10.0f, 0.0f, false, false); // a shot: +40 % damage and +40 % fire rate
+        Mod::NoteDealt(10.0f, 0.0f, false); // a shot: +40 % damage and +40 % fire rate
         Check(Near(Mod::g_Stat[ID(Mod::Id::Afterglow)].damage, 10.0f * (1.0f - 1.0f / 1.96f), 0.05f), "... on a shot it also made the gun fire faster: 10 - 10 / 1.96 = 4.9 shots");
 
         Fresh();
         Mod::Grant(Mod::Id::Focus);
         Mod::g_LastFocusMul = 1.2f; // OnShotHit sets it for the shot that is booked next
-        Mod::NoteDealt(10.0f, 0.0f, false, false);
+        Mod::NoteDealt(10.0f, 0.0f, false);
         Check(Near(Mod::g_Stat[ID(Mod::Id::Focus)].damage, 10.0f * (1.0f - 1.0f / 1.2f), 0.02f) && Mod::g_LastFocusMul == 1.0f,
               "FOCUS: a shot that was 20 % up books 1.67 of 10, and the bonus belongs to that shot only");
 
         Fresh();
         Mod::Grant(Mod::Id::Breach);
-        Mod::NoteDealt(10.0f, 1.0f - Balance::ELITE_SHIELD, true, false);
+        Mod::NoteDealt(10.0f, 1.0f - Balance::ELITE_SHIELD, false);
         Check(Near(Mod::g_Stat[ID(Mod::Id::Breach)].damage, 2.5f, 0.02f), "BREACH on a shielded elite: the 25 % that the shield would have taken");
-        Mod::g_Level[ID(Mod::Id::Breach)] = 2;
         Mod::g_Stat[ID(Mod::Id::Breach)] = Mod::ModuleStat{};
-        Mod::NoteDealt(10.0f, 0.0f, true, false);
-        Check(Near(Mod::g_Stat[ID(Mod::Id::Breach)].damage, 10.0f * (1.0f - 1.0f / (1.0f + Balance::BREACH_LEVEL2_BONUS)), 0.02f),
-              "... level 2: and the 20 % more that it does on an elite, a rival or the boss");
+        Mod::NoteDealt(10.0f, 0.0f, false);
+        Check(Mod::g_Stat[ID(Mod::Id::Breach)].damage == 0.0f, "... and nothing when nothing was in the way");
 
         Fresh();
         Mod::Grant(Mod::Id::Twin);
         Mod::g_BeamIsHalf = true;
-        Mod::NoteDealt(6.0f, 0.0f, false, true);
+        Mod::NoteDealt(6.0f, 0.0f, true);
         Check(Near(Mod::g_Stat[ID(Mod::Id::Twin)].damage, 6.0f, 0.001f), "TWIN: the damage of a half beam is all its own (it would not have been fired)");
 
         Fresh();
         Mod::Grant(Mod::Id::Overflow);
         Mod::g_BeamBoost = 0.2f;
-        Mod::NoteDealt(12.0f, 0.0f, false, true);
+        Mod::NoteDealt(12.0f, 0.0f, true);
         Check(Near(Mod::g_Stat[ID(Mod::Id::Overflow)].damage, 2.0f, 0.001f), "OVERFLOW: a beam that is 20 % up books 12 * 0.2 / 1.2 = 2 shots");
 
         Fresh();
         Mod::Grant(Mod::Id::Momentum);
         Mod::g_Momentum = 5.0f;
         const float rate = Mod::FireRateBonus();
-        Mod::NoteDealt(10.0f, 0.0f, false, false);
+        Mod::NoteDealt(10.0f, 0.0f, false);
         Check(Near(Mod::g_Stat[ID(Mod::Id::Momentum)].damage, 10.0f * (Balance::MOMENTUM_STEP * 5.0f) / (1.0f + rate), 0.02f) && Mod::g_Stat[ID(Mod::Id::Momentum)].damage > 0.0f,
               "MOMENTUM: the part of the fire rate that is its own, on a shot (and none on a beam)");
         Mod::g_Stat[ID(Mod::Id::Momentum)] = Mod::ModuleStat{};
-        Mod::NoteDealt(10.0f, 0.0f, false, true);
+        Mod::NoteDealt(10.0f, 0.0f, true);
         Check(Mod::g_Stat[ID(Mod::Id::Momentum)].damage == 0.0f, "... a beam is one shot: no fire rate in it");
     }
 
@@ -189,11 +187,9 @@ int main()
         Fresh();
         Mod::Grant(Mod::Id::Siphon);
         Mod::Grant(Mod::Id::Echo);
-        Mod::g_Level[ID(Mod::Id::Echo)] = 2;
         Check(Mod::ModuleReportCount() == 2, "the report has a row for every module of the run");
         const Mod::ModuleReportRow first = Mod::ModuleReportAt(0), second = Mod::ModuleReportAt(1);
-        Check(first.module == ID(Mod::Id::Siphon) && second.module == ID(Mod::Id::Echo) && first.level == 1 && second.level == 2,
-              "... in the order they were picked, with their levels");
+        Check(first.module == ID(Mod::Id::Siphon) && second.module == ID(Mod::Id::Echo), "... in the order they were picked");
     }
 
     std::printf("3. PULSE goes off when the ship switches colour\n");
@@ -243,15 +239,15 @@ int main()
         const int trials = 600;
         for (int n = 0; n < trials; ++n)
         {
-            Mod::g_ForgeNext = false;
+            Mod::g_BoonNext = false;
             Mod::g_Rerolling = false;
             Mod::RollChoices();
             bool has = false;
             for (int i = 0; i < Mod::g_ChoiceCount; ++i)
-                has |= (Mod::g_Choice[i] == ID(Mod::Id::Ember) && !Mod::g_ChoiceUpgrade[i]);
+                has |= (Mod::g_Choice[i] == ID(Mod::Id::Ember));
             withPartner += has ? 1 : 0;
-            if (Mod::g_ChoiceCount == 3 && !Mod::g_ChoiceUpgrade[0] && !Mod::g_ChoiceUpgrade[1] && !Mod::g_ChoiceUpgrade[2]
-                && Mod::INFO[Mod::g_Choice[0]].verb == Mod::INFO[Mod::g_Choice[1]].verb && Mod::INFO[Mod::g_Choice[1]].verb == Mod::INFO[Mod::g_Choice[2]].verb)
+            if (Mod::g_ChoiceCount == 3 && Mod::INFO[Mod::g_Choice[0]].verb == Mod::INFO[Mod::g_Choice[1]].verb
+                && Mod::INFO[Mod::g_Choice[1]].verb == Mod::INFO[Mod::g_Choice[2]].verb)
                 ++threeSame;
         }
         const float rate = static_cast<float>(withPartner) / static_cast<float>(trials);
@@ -264,28 +260,14 @@ int main()
         withPartner = 0;
         for (int n = 0; n < trials; ++n)
         {
-            Mod::g_ForgeNext = false;
+            Mod::g_BoonNext = false;
             Mod::RollChoices();
             bool has = false;
             for (int i = 0; i < Mod::g_ChoiceCount; ++i)
-                has |= (Mod::g_Choice[i] == ID(Mod::Id::Ember) && !Mod::g_ChoiceUpgrade[i]);
+                has |= (Mod::g_Choice[i] == ID(Mod::Id::Ember));
             withPartner += has ? 1 : 0;
         }
         Check(withPartner == trials, "after CALIBRATION it is on offer every time");
-
-        // an upgrade card never takes the place of the link
-        Mod::g_Level[ID(Mod::Id::Echo)] = 1;
-        int lost = 0;
-        for (int n = 0; n < trials; ++n)
-        {
-            Mod::g_ForgeNext = false;
-            Mod::RollChoices();
-            bool has = false;
-            for (int i = 0; i < Mod::g_ChoiceCount; ++i)
-                has |= (Mod::g_Choice[i] == ID(Mod::Id::Ember) && !Mod::g_ChoiceUpgrade[i]);
-            lost += has ? 0 : 1;
-        }
-        Check(lost == 0, "... even when the pick also offers an upgrade (the upgrade takes another card)");
     }
 
     std::printf("5. the routes\n");
@@ -329,59 +311,55 @@ int main()
             Mod::g_ChoiceDone = false;
             Mod::OpenBranch(2);
         };
-        // run the picks to the end; returns the kinds as a string: M = a module card was taken, U = an upgrade card
+        // run the picks to the end; returns the kinds as a string: M = a module card was taken, B = a boon card
         auto play = []() -> std::string
         {
             std::string kinds;
             int guard = 0;
             while (Mod::g_ChoiceOpen && guard++ < 6)
             {
-                kinds += Mod::g_ChoiceUpgrade[0] ? 'U' : 'M';
+                kinds += Mod::g_ChoiceBoon[0] ? 'B' : 'M';
                 Mod::ConfirmChoice(0);
             }
             return kinds;
         };
         owned();
-        Check(Mod::g_RouteCount == 3 && Mod::g_RouteKind[0] == Mod::ROUTE_MODULE && Mod::g_RouteKind[1] == Mod::ROUTE_FORGE && Mod::g_RouteKind[2] == Mod::ROUTE_WAGER,
-              "after wave 3: NEW MODULE, FORGE, WAGER");
+        Check(Mod::g_RouteCount == 3 && Mod::g_RouteKind[0] == Mod::ROUTE_MODULE && Mod::g_RouteKind[1] == Mod::ROUTE_RESUPPLY && Mod::g_RouteKind[2] == Mod::ROUTE_WAGER,
+              "after wave 3: NEW MODULE, RESUPPLY, WAGER");
         Mod::ConfirmBranch(0);
         const std::string module = play();
         Check(module == "M", "NEW MODULE: one pick, a module");
 
         owned();
+        GameState::playerHp = Mod::MaxHp() / 4;
+        const int low = GameState::playerHp;
         Mod::ConfirmBranch(1);
-        const std::string forge = play();
-        Check(forge == "UU" && Mod::g_Level[ID(Mod::Id::Echo)] + Mod::g_Level[ID(Mod::Id::Siphon)] + Mod::g_Level[ID(Mod::Id::Mend)] == 3 + 2,
-              "FORGE: two upgrades (two of the three modules are level 2), no new module");
+        const int repaired = GameState::playerHp - low;
+        const std::string resupply = play();
+        Check(repaired == Mod::MaxHp() * Balance::RESUPPLY_HEAL_PERCENT / 100 && resupply == "B", "RESUPPLY: half of the maximum HP repaired, then a boon pick");
 
         owned();
         const int hp = GameState::playerHp;
         Mod::ConfirmBranch(2);
         Check(GameState::playerHp == hp - Mod::WagerCost(), "WAGER: it costs 30 % of the maximum HP, now");
         const std::string wager = play();
-        Check(wager == "MU", "... and gives a module, then an upgrade");
+        Check(wager == "MM", "... and gives two modules");
 
-        // the elite fleet: an upgrade for the elite that was shot down, on top of any reward
+        // the elite fleet: a boon for the elite that was shot down, on top of any reward
         owned();
         Mod::g_EliteBonus = true;
         Mod::ConfirmBranch(0);
-        const std::string eliteModule = play();
-        Check(eliteModule == "MU", "ELITE REWARD + NEW MODULE: a module, then the free upgrade");
+        Check(play() == "MB", "ELITE REWARD + NEW MODULE: a module, then the boon");
         owned();
         Mod::g_EliteBonus = true;
-        Mod::ConfirmBranch(1);
-        const std::string eliteForge = play();
-        Check(eliteForge.size() >= 2 && eliteForge.find('M') == std::string::npos, "ELITE REWARD + FORGE: upgrades only (the third one ends when nothing is left to upgrade)");
+        Mod::ConfirmBranch(2);
+        Check(play() == "MMB", "ELITE REWARD + WAGER: two modules, then the boon");
 
         owned();
         Mod::g_EliteBonus = false;
         const bool wagerLocked = Mod::RouteLocked(Mod::ROUTE_WAGER);
         GameState::playerHp = Mod::WagerCost() + 5;
-        Check(!wagerLocked && Mod::RouteLocked(Mod::ROUTE_WAGER), "WAGER is locked when the ship cannot pay it");
-        Fresh();
-        Mod::Grant(Mod::Id::Echo);
-        Mod::g_Level[ID(Mod::Id::Echo)] = 2;
-        Check(Mod::RouteLocked(Mod::ROUTE_FORGE) && Mod::RouteLocked(Mod::ROUTE_WAGER), "FORGE and WAGER are locked when nothing can be upgraded");
+        Check(!wagerLocked && Mod::RouteLocked(Mod::ROUTE_WAGER) && !Mod::RouteLocked(Mod::ROUTE_RESUPPLY), "WAGER is locked when the ship cannot pay it (RESUPPLY never is)");
     }
 
     std::printf(g_Failures == 0 ? "all checks passed\n" : "%d CHECKS FAILED\n", g_Failures);

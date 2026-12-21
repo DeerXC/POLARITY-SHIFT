@@ -5,8 +5,8 @@ Reproduce with `python tools/balance_sim/modvalue.py tools/build/sim average 100
 
 ## Method
 
-- **One module, no picks.** Each run starts with exactly one module (`--draft none --mods X`); the baseline starts with none. Nothing is picked or upgraded
-  during the run, so the number is the worth of that module alone, without synergies or level 2.
+- **One module, no picks.** Each run starts with exactly one module (`--draft none --mods X`); the baseline starts with none. Nothing is picked
+  during the run, so the number is the worth of that module alone, without synergies.
 - **Paired seeds.** Run *k* of every build uses the same seed, so each module is compared with the baseline seed by seed.
 - **Progress, not only clears.** Without picks almost no run clears, so the measure is how far a run gets, 0..9: waves cleared (0..5), + boss phase reached
   (1..3), + 1 for a clear. Intervals are 95 % intervals of the paired difference.
@@ -84,21 +84,19 @@ The first try at each was far off, which is why every rule was measured before i
 BACKWATER paying for the whole hit at 2 energy a point (with its old +50% absorb energy) was +5.39. The average bot absorbs nearly all the time, so
 any rule that pays per absorb is worth far more to it than its text suggests.
 
-## December 22: an upgrade is worth a pick again
+## December 22: the upgrades are gone, the elites pay boons
 
-The pick screen offers an upgrade of an owned module in place of a new card. Measured with paired seeds (every module A: the build A, A at level 2,
-and A with each other module B; average bot, 300 runs per build), an upgrade was worth a median **36%** of a new card, and for SIPHON, ECHO, DEFLECT,
-TWIN, AFTERGLOW, PULSE and BACKWATER less than a quarter: a number got bigger, nothing else changed. The upgrade card was never the right pick.
+The pick screen used to offer an upgrade of an owned module in place of a new card. Measured with paired seeds, an upgrade was worth a median **36%** of
+a new card: a number got bigger, nothing else changed, and the upgrade card was never the right pick. A first fix (level 2 counted twice for the resonance,
+a level-2 twist for some cards) brought it to about half, but left a rule that players had to be told about (RESONANCE x2) and a level factor to tune for
+every card. The upgrades were removed instead:
 
-What changed:
-
-- **A module at level 2 counts as two of its type for the resonance** (`Mod::VerbCount`). An upgrade now moves the build on the way a new card of the same
-  type does; the upgrade card says so (RESONANCE x2).
-- **Level 2 does something new where a number was not enough**, and the card says it under the number (`LEVEL2_EXTRA`): ECHO hits the ship's own colour
-  for full damage, OVERFLOW's store is no longer scattered by a hit (both are the rule that level 2 has no drawback), DEFLECT takes every white bullet
-  that comes close in a wider net.
-- **The level factors were evened out** (`LEVEL_K`): DEFLECT and AFTERGLOW 1.0 (were 0.5, 0.6), PULSE 0.9 (0.6); OVERFLOW 0.4 and AEGIS 0.5 (were 1.0:
-  their upgrades were worth more than a new card).
-
-Result: the median upgrade is worth about half of a new card or more, most strong modules 70–90%. SIPHON's upgrade is still worth nothing to the bot,
-which does not steer its net; SIPHON is the next card to redesign. DEFLECT's is low (+0.15), as the bot undervalues DEFLECT in general.
+- **Every pick is a new module.** The upgrade slot, the levels, the level factors and the level-2 texts are gone.
+- **A module's rule is no longer a drawback.** With the levels gone, nothing removes a cost any more, so ECHO's half damage on the ship's own colour and
+  OVERFLOW's scattered store are shown as a plain rule line on the card (no red minus). AEGIS lost its MAX HP −10% and recharges after 32 absorbs instead
+  of 25: +0.44 progress for the average bot and +2.08 for the expert (it was +0.31 / +2.10 with the cost; +0.56 / +2.39 without it at 25).
+- **An elite that is shot down pays a boon:** a pick of three of five run-wide boosts that add up (`Mod::Boon`, `Balance::BOON_*`): HULL (max HP +15),
+  CELLS (absorb energy +10%), LANCE (beam damage +15%), REPAIR (40% of the max HP), SPARE PARTS (+2 rerolls). A boon is small next to a module on
+  purpose: it is the reward for a risk the player took, not the build.
+- **The wave-3 rewards** are NEW MODULE (one module), RESUPPLY (50% of the max HP repaired and a boon) and WAGER (30% of the max HP for two modules).
+  `tools/balance_sim/boon_test.cpp` checks every boon, `run_report_test.cpp` every sequence of picks.

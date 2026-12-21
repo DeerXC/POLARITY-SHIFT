@@ -29,7 +29,7 @@ struct HangarEntry
     const char* name;
     const char* gain;
     const char* gain2;
-    const char* cost;
+    const char* note;
     const char* typeKey;
     int icon;
     UiKit::Color tint;
@@ -48,7 +48,7 @@ HangarEntry EntryOf(int id)
         return {t.name, t.gain, t.gain2, nullptr, "TACTIC", t.icon, UiKit::Rgba(0.80f, 0.62f, 1.00f, 1.0f)};
     }
     const Info& info = INFO[id];
-    return {info.name, info.gain, info.gain2, info.cost, VERB_KEY[static_cast<int>(info.verb)], id, VerbColor(info.verb)};
+    return {info.name, info.gain, info.gain2, info.note, VERB_KEY[static_cast<int>(info.verb)], id, VerbColor(info.verb)};
 }
 
 int TalentLevelOf(int id)
@@ -255,7 +255,7 @@ void DrawDefeatProgress(float reveal, float dx)
 }
 
 // ---------------------------------------------------------------- what the modules did (game over and clear pages)
-// One row per module, in the order they were picked: the icon, the name (and II for an upgrade), and what it did in the three currencies of the game - DAMAGE (shots), ENERGY (units
+// One row per module, in the order they were picked: the icon, the name, and what it did in the three currencies of the game - DAMAGE (shots), ENERGY (units
 // of the bar), HP - and what it counted (arcs, blocks ...). A thin bar under the numbers is the share of the run's damage (or, for a module that works in energy, of its energy):
 // the eye finds the module that carried the run before it reads a number. A module that did nothing says so (a card that does nothing is something the player should see).
 // The books are Mod::NoteDealt and the Credit* functions (ModulesStats.cpp).
@@ -299,7 +299,6 @@ void DrawModuleReport(float x, float y, float w, float h, float reveal)
         const std::string name = Loc::T(info.name);
         const float nameW = 112.0f;
         Txt(name, x + 32.0f, cy, UiKit::FitFontPx(name, 14.0f, nameW, 9.0f), Alpha(WHITE, ra), TextAlignment::Left, nameW + 4.0f);
-        if (row.level >= 2) Txt("II", x + 32.0f + nameW + 2.0f, cy, 11.0f, Alpha(GOLD, ra), TextAlignment::Left, 24.0f);
         // what it did: a few short items, left to right
         float ix = x + 178.0f;
         const float itemRight = x + w;
@@ -656,7 +655,7 @@ void DrawHangarDetails()
     const float rowW = w - 40.0f;
     rowY += DrawGainRow(entry.gain, x + 20.0f, rowY, rowW, 13.5f);
     if (entry.gain2 != nullptr) rowY += DrawGainRow(entry.gain2, x + 20.0f, rowY, rowW, 13.5f);
-    if (entry.cost != nullptr) DrawCostRow(entry.cost, x + 20.0f, rowY, rowW, 13.5f);
+    if (entry.note != nullptr) DrawNoteRow(entry.note, x + 20.0f, rowY, rowW, 13.5f);
     // the demo: what the module / the tactic does, as a looping diagram (a talent shows its three levels)
     const float demoY = y + h - DEMO_H - 50.0f;
     if (!isTalent)

@@ -372,7 +372,7 @@ void ScenePulse(const D::Scene& s)
     D::Ship(cx, cy, t < 100.0f ? D::BLUE : D::RED, s.a); // (the switch of colour releases the shockwave)
 }
 
-// AEGIS: BLOCKS ONE WHITE BULLET OR BEAM; RECHARGES EVERY 25 ABSORBS. The shield takes the white bullet and breaks; absorbed bullets charge it again (the five pips stand for the 40).
+// AEGIS: BLOCKS ONE WHITE BULLET OR BEAM; RECHARGES EVERY 32 ABSORBS. The shield takes the white bullet and breaks; absorbed bullets charge it again (the five pips stand for the 32).
 void SceneAegis(const D::Scene& s)
 {
     const float sx = s.x + 72.0f, cy = s.cy(), t = s.t;

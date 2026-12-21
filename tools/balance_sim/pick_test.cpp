@@ -71,7 +71,7 @@ int main()
         bool none = true;
         for (int i = 0; i < Mod::g_ChoiceCount; ++i)
             for (int k = 0; k < 3; ++k)
-                if (Mod::g_Choice[i] == before[k] && !Mod::g_ChoiceUpgrade[i]) none = false;
+                if (Mod::g_Choice[i] == before[k]) none = false;
         Check(none, "none of the cards that were on offer comes back");
         Check(Mod::g_ChoiceTimer <= 1, "the new cards come in again");
         for (int i = 0; i < Mod::CHOICE_INPUT_LOCK + 4; ++i)
@@ -110,10 +110,9 @@ int main()
         Open();
         Step({'S'});
         const int module = Mod::g_Choice[1];
-        const bool upgrade = Mod::g_ChoiceUpgrade[1];
         Step({'2'});
         Check(!Mod::g_ChoiceOpen, "key 2 picks the second card");
-        Check(upgrade || Mod::Has(static_cast<Mod::Id>(module)), "the module is in the ship");
+        Check(Mod::Has(static_cast<Mod::Id>(module)), "the module is in the ship");
     }
     std::printf(g_Failures == 0 ? "all checks passed\n" : "%d CHECKS FAILED\n", g_Failures);
     return g_Failures == 0 ? 0 : 1;

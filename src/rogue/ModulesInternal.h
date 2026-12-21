@@ -105,15 +105,34 @@ struct Mote
 };
 constexpr int MOTE_MAX = 64;
 
-// the cards of a route screen (after wave 2: elite fleet / calibration, after wave 3: new module / forge / wager)
+// the cards of a route screen (after wave 2: elite fleet / calibration, after wave 3: new module / resupply / wager)
 enum RouteKind
 {
     ROUTE_ELITE,
     ROUTE_CALIBRATE,
     ROUTE_MODULE,
-    ROUTE_FORGE,
+    ROUTE_RESUPPLY,
     ROUTE_WAGER
 };
+// the boons: what a shot-down elite pays (a pick of three of them). They last the run and add up (Balance::BOON_*).
+enum class Boon
+{
+    Hull,   // maximum HP
+    Cells,  // absorb energy
+    Lance,  // beam damage
+    Repair, // a repair, once
+    Spare,  // rerolls
+};
+constexpr int BOON_COUNT = 5;
+struct BoonInfo
+{
+    const char* name; // Loc keys
+    const char* gain;
+    const char* code; // run log
+    int icon;         // icon cell
+};
+extern const BoonInfo BOONS[BOON_COUNT];
+void ApplyBoon(Boon boon);
 constexpr int ROUTE2_WAVE = 3; // the second route screen opens after this wave
 int WagerCost();               // HP that the wager costs
 bool RouteLocked(int kind);
@@ -132,10 +151,10 @@ extern float g_BranchAnim[3];
 extern float g_RerollAnim;      // 0..1: how much the reroll button is highlighted (smoothed)
 extern bool g_RerollFocus;      // keyboard / pad: the highlight is on the reroll button (DOWN from the cards)
 extern int g_RerollShake;       // frames left of the shake of the button (pressed with no reroll left)
-extern int g_Level[COUNT];      // 0 = not owned in this run, 1..2 = the level of the module
-extern bool g_ChoiceUpgrade[3]; // the card of the pick screen is an upgrade of a module that the ship owns
-extern bool g_ForgeNext;        // the next pick screen offers upgrades only
-extern int g_ForgeQueue;        // the LAST this many of the picks that are left are forges (upgrades only): the wager is a module, then a forge
+extern bool g_ChoiceBoon[3];    // the card of the pick screen is a boon (g_Choice is then a Boon), not a module
+extern bool g_BoonNext;         // the next pick screen offers boons
+extern int g_BoonQueue;         // the LAST this many of the picks that are left are boon picks
+extern int g_Boons[BOON_COUNT]; // how many of each boon the ship has in this run
 extern int g_RouteStage;        // 1 = after wave 2, 2 = after wave 3
 extern int g_RouteKind[3];
 extern int g_RouteCount;
@@ -190,8 +209,8 @@ extern bool g_ChoiceDone;
 extern bool g_PrevStarting;
 extern bool g_PrevCleared;
 extern int g_PicksLeft;
-extern int g_DirectorElitesDown; // the extra elites of the elite fleet that were shot down in this wave (each one pays an upgrade)
-extern bool g_EliteBonus;        // the wave that was cleared last paid an elite upgrade (the reward screen says so)
+extern int g_DirectorElitesDown; // the extra elites of the elite fleet that were shot down in this wave (each one pays a boon)
+extern bool g_EliteBonus;        // the wave that was cleared last paid an elite boon (the reward screen says so)
 extern bool g_CalibrateOn;       // the route CALIBRATION was taken: the picks of waves 3 and 4 show a card that links to a module the ship owns
 extern int g_EchoCounter;
 extern int g_IdleAbsorbFrames;
@@ -294,13 +313,6 @@ struct DamageSource
 
 // ---------------------------------------------------------------- internal functions
 bool Has(Id id);
-int Level(Id id);
-float Gain(Id id);  // the good numbers of a module at its level (1.0, 1.3, 1.6)
-float CostK(Id id); // the costs of a module at its level (1.0, 0.9, 0.8)
-int LevelCap(int id);
-bool CanUpgrade(int id);
-bool AnyUpgradable();
-void UpgradeModule(Id id);
 int VerbCount(Verb verb);
 bool Resonant(Verb verb, int count = 2); // the ship owns at least this many modules of this type
 bool LowHp();                            // under half of the maximum HP (BACKWATER)

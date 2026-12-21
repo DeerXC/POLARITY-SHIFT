@@ -39,8 +39,8 @@ float DamageMul();                    // what a shot of the ship does (1 = plain
 int PlayerShotDamage(float armorMul); // HP points of an enemy that one shot takes away (Balance::HP_UNIT per base shot)
 float OnShotHit(int target);          // FOCUS: a shot hits a target (an enemy slot, 1000 + a part of the boss): what it does (1 = plain)
 // The ship dealt `shots` of damage (the gun, the beam, or a module: see DamageSource). reduction: the share that a shield / the resistance of the boss would have taken (BREACH
-// gets it booked), bonusTarget: an elite, the rival or the boss (BREACH level 2), beam: the piercing beam (TWIN, OVERFLOW). Called by Combat and GameBoss.
-void NoteDealt(float shots, float reduction, bool bonusTarget, bool beam);
+// gets it booked), beam: the piercing beam (TWIN, OVERFLOW). Called by Combat and GameBoss.
+void NoteDealt(float shots, float reduction, bool beam);
 bool FocusLocked();
 // BACKWATER is on (under half of the HP): the screen edges glow (PostFx danger)             // synergy WEAKPOINT LOCK: the armour and the resistance of the target are ignored
 bool BackwaterActive();
@@ -55,13 +55,12 @@ void OnPhaseStart(bool bossPhase);                         // a wave or a phase 
 // DEFLECT: how much larger than the ship the box is in which a white bullet counts as grazing it (1 without the module)
 float DeflectNetScale();
 float DeflectChance();       // the chance that a white bullet that grazes the ship is absorbed (0 without DEFLECT)
-float DeflectEnergyMul();    // ... and what such a bullet gives (times a plain bullet; more at level 2)
+float DeflectEnergyMul();    // ... and what such a bullet gives (times a plain bullet)
 bool TryDeflect();           // DEFLECT: a white bullet grazes the ship: is it absorbed? (a roll; false without the module)
 void FlushBossAbsorbBonus(); // gives the bonus for the homing bolts of the boss that were absorbed since the last call
 // extra energy for a special bullet (a homing boss bolt): through the chain and the modules, but it is not another absorb
 void OnAbsorbBonus(float baseEnergy);
 float MoveSpeedScale();      // the tactic CHARGE slows the ship while it charges (1 = plain)
-float BreachBonus();         // BREACH level 2: what a hit on an elite / a rival / the boss does more (1 = plain)
 float ShieldFactor();        // what a plain shot does to an enemy that still has its shield (Balance::ELITE_SHIELD; BREACH: all of it)
 float BossResistFactor();    // what the boss lets through of a shot in phase 1 and 2 (BREACH: more)
 void HealPlayer(int amount); // repairs the ship (up to the maximum) with a ring of light and a sound
@@ -91,7 +90,6 @@ bool ConsumeGameOverLock();
 struct ModuleReportRow
 {
     int module;   // Id
-    int level;    // 1 or 2
     float damage; // shots of damage dealt (or made possible)
     float energy; // units of energy
     float hp;     // points of HP (healed, or not lost)

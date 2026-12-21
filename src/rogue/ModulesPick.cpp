@@ -206,27 +206,25 @@ void RollChoices()
 {
     int pool[COUNT];
     int poolCount = 0;
-    int upgrades[COUNT];
-    int upgradeCount = 0;
     for (int i = 0; i < COUNT; ++i)
     {
-        if (!g_Owned[i] && Meta::IsUnlocked(i))
-            pool[poolCount++] = i;
-        else if (CanUpgrade(i))
-            upgrades[upgradeCount++] = i;
+        if (!g_Owned[i] && Meta::IsUnlocked(i)) pool[poolCount++] = i;
     }
-    for (bool& flag : g_ChoiceUpgrade)
+    for (bool& flag : g_ChoiceBoon)
         flag = false;
-    if (g_ForgeNext)
+    if (g_BoonNext)
     {
-        // the forge: the cards are upgrades of modules the ship owns
-        for (int i = upgradeCount - 1; i > 0; --i)
-            std::swap(upgrades[i], upgrades[std::rand() % (i + 1)]);
-        g_ChoiceCount = upgradeCount < 3 ? upgradeCount : 3;
+        // a boon pick (a shot-down elite, the route RESUPPLY): three of the five boons; a reroll deals three again
+        int boons[BOON_COUNT];
+        for (int i = 0; i < BOON_COUNT; ++i)
+            boons[i] = i;
+        for (int i = BOON_COUNT - 1; i > 0; --i)
+            std::swap(boons[i], boons[std::rand() % (i + 1)]);
+        g_ChoiceCount = 3;
         for (int i = 0; i < g_ChoiceCount; ++i)
         {
-            g_Choice[i] = upgrades[i];
-            g_ChoiceUpgrade[i] = true;
+            g_Choice[i] = boons[i];
+            g_ChoiceBoon[i] = true;
         }
         return;
     }
@@ -266,22 +264,6 @@ void RollChoices()
     }
     for (int i = 0; i < g_ChoiceCount; ++i)
         g_Choice[i] = pool[i];
-    // a module the ship already owns comes again as an UPGRADE: it takes a card about every other pick (the last card that is not the link), or a free card. (The elite fleet pays
-    // its upgrades as picks of their own now, see UpdateWaveEvents.)
-    if (upgradeCount > 0 && (g_ChoiceCount < 3 || std::rand() % 100 < 45))
-    {
-        int slot = g_ChoiceCount < 3 ? g_ChoiceCount : 2;
-        if (g_ChoiceCount >= 3)
-            for (int k = 2; k >= 0; --k)
-                if (!LinksToOwned(g_Choice[k]))
-                {
-                    slot = k;
-                    break;
-                }
-        if (slot >= g_ChoiceCount) g_ChoiceCount = slot + 1;
-        g_Choice[slot] = upgrades[std::rand() % upgradeCount];
-        g_ChoiceUpgrade[slot] = true;
-    }
 }
 void OpenChoice()
 {
@@ -289,7 +271,7 @@ void OpenChoice()
     if (g_ChoiceCount <= 0)
     {
         g_ChoiceDone = true;
-        g_ForgeNext = false;
+        g_BoonNext = false;
         return;
     }
     g_ChoiceOpen = true;
@@ -309,23 +291,21 @@ bool RouteLocked(int kind)
 {
     switch (kind)
     {
-    case ROUTE_FORGE:
-        return !AnyUpgradable();
     case ROUTE_WAGER:
-        return !AnyUpgradable() || GameState::playerHp <= WagerCost() + 10;
+        return GameState::playerHp <= WagerCost() + 10;
     default:
         return false;
     }
 }
 // Route screens. After wave 2, the way of waves 3 and 4:
-//   ELITE FLEET  an extra elite in each of the two waves; every one of them that is shot down pays a free UPGRADE pick (risk for power)
+//   ELITE FLEET  an extra elite in each of the two waves; every one of them that is shot down pays a BOON pick (risk for power)
 //   CALIBRATION  no extra elites; the picks of waves 3 and 4 always show a card that links to a module the ship owns, and there is one more reroll (a safe way to build a synergy)
 // After wave 3, what the reward is. They all give ONE pick as a base, so that none of them is better than the others in every case:
 //   NEW MODULE   one pick of three new modules (a new effect, resonance with its type, a chance at a synergy)
-//   FORGE        two upgrades: the build that is there gets much stronger (and has no drawback any more)
-//   WAGER        pay 30 % of the maximum HP: a new module AND an upgrade
-// No new currency: a route trades what the ship already has (HP, a module slot, a risk). (Before, the elite fleet and the supply run both gave two picks, so NEW MODULE was a module
-// and a pick, a WAGER the same for HP and a FORGE two picks of upgrades: the three were not a choice, and the left card was always taken.)
+//   RESUPPLY     half of the maximum HP repaired and a boon pick: the build stays as it is, the ship is safer
+//   WAGER        pay 30 % of the maximum HP: two new modules
+// No new currency: a route trades what the ship already has (HP, a module slot, a risk). (Before, FORGE and WAGER paid in upgrades of the modules; the upgrades are gone - a bigger
+// number, worth a third of a new card - and the boons took their place.)
 void OpenBranch(int stage)
 {
     g_RouteStage = stage;
@@ -338,7 +318,7 @@ void OpenBranch(int stage)
     else
     {
         g_RouteKind[0] = ROUTE_MODULE;
-        g_RouteKind[1] = ROUTE_FORGE;
+        g_RouteKind[1] = ROUTE_RESUPPLY;
         g_RouteKind[2] = ROUTE_WAGER;
         g_RouteCount = 3;
     }
@@ -387,15 +367,15 @@ void UpdateWaveEvents()
         ++g_WavesCleared;
         ConvertBulletsToMotes();
         g_PicksLeft = 1;
-        g_ForgeQueue = 0;
-        // the elite fleet pays an UPGRADE for the extra elite of waves 3 and 4 that was shot down: after wave 4 it is a pick of its own (a module, then a forge); after wave 3 it
-        // is added to the reward that the player chooses on the next screen (ConfirmBranch)
+        g_BoonQueue = 0;
+        // the elite fleet pays a BOON pick for the extra elite of waves 3 and 4 that was shot down: after wave 4 it is a pick of its own (a module, then the boons); after wave 3
+        // it is added to the reward that the player chooses on the next screen (ConfirmBranch)
         g_EliteBonus = g_Branch == 1 && (wave == ROUTE_WAVE || wave == ROUTE_WAVE + 1) && g_DirectorElitesDown > 0;
         if (g_EliteBonus && wave != ROUTE2_WAVE)
         {
             g_PicksLeft = 2;
-            g_ForgeQueue = 1;
-            LogEvent("elite_reward", "upgrade");
+            g_BoonQueue = 1;
+            LogEvent("elite_reward", "boon");
         }
         // every cleared wave repairs the ship by how much of it was shot down (the ships that flew away do not count as killed)
         g_LastClearPercent = g_WaveSpawned > 0 ? (std::min)(100, g_WaveKilled * 100 / g_WaveSpawned) : 100;
@@ -462,10 +442,10 @@ void ConfirmChoice(int slot)
 {
     if (slot < 0 || slot >= g_ChoiceCount) return;
     const int index = g_Choice[slot];
-    if (g_ChoiceUpgrade[slot])
+    if (g_ChoiceBoon[slot])
     {
-        UpgradeModule(static_cast<Id>(index));
-        LogEvent("module_upgrade", INFO[index].code);
+        ApplyBoon(static_cast<Boon>(index));
+        LogEvent("boon", BOONS[index].code);
     }
     else
     {
@@ -482,14 +462,14 @@ void ConfirmChoice(int slot)
         LogEvent("synergy", Meta::COMBOS[found[0]].code);
         GameAudio::Play(GameSound::SynergyFound);
     }
-    g_ForgeNext = false;
+    g_BoonNext = false;
     g_ChoiceOpen = false;
     g_ChoiceDone = true;
     GameAudio::Play(GameSound::MenuDecide);
-    if (--g_PicksLeft > 0) // another pick follows (the forge, the wager, an elite upgrade)
+    if (--g_PicksLeft > 0) // another pick follows (the wager, the boons of resupply or of an elite)
     {
         g_ChoiceDone = false;
-        g_ForgeNext = g_PicksLeft <= g_ForgeQueue; // the last picks of the queue are forges
+        g_BoonNext = g_PicksLeft <= g_BoonQueue; // the last picks of the queue are boons
         OpenChoice();
     }
 }
@@ -497,7 +477,7 @@ void ConfirmBranch(int slot)
 {
     if (slot < 0 || slot >= g_RouteCount) return;
     const int kind = g_RouteKind[slot];
-    if (RouteLocked(kind)) // nothing to upgrade / not enough HP
+    if (RouteLocked(kind)) // not enough HP
     {
         g_BranchMessage = 70;
         GameAudio::Play(GameSound::MenuError);
@@ -519,29 +499,28 @@ void ConfirmBranch(int slot)
     {
         g_Branch2Done = true;
         g_ChoiceDone = false;
-        // the picks of the reward: ONE as the base (a module), the forge makes it two upgrades, the wager a module and an upgrade; and the elite fleet adds an upgrade for the elite
-        // that was shot down
+        // the picks of the reward: ONE module as the base; resupply makes it a repair and a boon, the wager two modules; and the elite fleet adds a boon for the elite that was
+        // shot down
         g_PicksLeft = 1;
-        g_ForgeQueue = 0;
-        if (kind == ROUTE_FORGE)
+        g_BoonQueue = 0;
+        if (kind == ROUTE_RESUPPLY)
         {
-            g_PicksLeft = 2;
-            g_ForgeQueue = 2; // two upgrades, no new module (with nothing left to upgrade the sequence simply ends)
+            HealPlayer(MaxHp() * Balance::RESUPPLY_HEAL_PERCENT / 100);
+            g_BoonQueue = 1; // the one pick is a boon
         }
         else if (kind == ROUTE_WAGER)
         {
             GameState::playerHp -= WagerCost();
             g_PicksLeft = 2;
-            g_ForgeQueue = 1;
         }
         if (g_EliteBonus)
         {
             ++g_PicksLeft;
-            ++g_ForgeQueue;
-            LogEvent("elite_reward", "upgrade");
+            ++g_BoonQueue;
+            LogEvent("elite_reward", "boon");
         }
-        g_ForgeNext = g_PicksLeft <= g_ForgeQueue;
-        LogEvent("route2", kind == ROUTE_MODULE ? "module" : (kind == ROUTE_FORGE ? "forge" : "wager"));
+        g_BoonNext = g_PicksLeft <= g_BoonQueue;
+        LogEvent("route2", kind == ROUTE_MODULE ? "module" : (kind == ROUTE_RESUPPLY ? "resupply" : "wager"));
         OpenChoice();
     }
     GameAudio::Play(GameSound::MenuDecide);

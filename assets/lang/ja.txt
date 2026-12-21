@@ -160,23 +160,34 @@ PRESS 1 2 3 OR CLICK	1 2 3 キーかクリックで選択
 PRESS 1 2 OR CLICK	1 2 キーかクリックで選択
 NEW MODULE	新モジュール
 NO NEW MODULE	新モジュールなし
+BOON	ブースト
+CHOOSE A BOON	ブーストを選択
+YOU HAVE {0}	所持 {0}
+HULL	装甲
+MAX HP +15	最大 HP +15
+CELLS	セル
+ABSORB ENERGY +10%	吸収で得るエネルギー +10%
+LANCE	ランス
+PIERCING BEAM DAMAGE +15%	貫通ビームのダメージ +15%
+REPAIR	修理
+REPAIR 40% OF MAX HP	最大 HP の 40% を修理
+SPARE PARTS	予備パーツ
++2 REROLLS	リロール +2
+RESUPPLY	補給
+REPAIR 50% OF MAX HP	最大 HP の 50% を修理
+AND A BOON: PICK ONE OF THREE	さらにブースト（3 つから 1 つ）
+TWO NEW MODULES	新モジュール 2 つ
+SHOOT DOWN THE EXTRA ELITE: A BOON	追加のエリートを撃墜：ブーストを獲得
+NO ELITE BOONS	エリートのブーストなし
+ELITE REWARD: +1 BOON	エリート報酬：ブースト +1
 UPGRADE	強化
-UPGRADE A MODULE	モジュールを 1 つ強化
 UPGRADE TO LEVEL {0}	Lv.{0} に強化
-TWO MODULE UPGRADES	モジュールを 2 つ強化
-NOTHING TO UPGRADE	強化できるモジュールがない
-LEVEL {0}	Lv.{0}
 LEVEL {0} / {1}	Lv.{0} / {1}
 MAX LEVEL	最大レベル
 REROLL	リロール
 NO REROLL LEFT IN THIS RUN	このランのリロールは使い切った
 NEW CARDS. THE ONES ON OFFER DO NOT COME BACK	カードを引き直す。今のカードは二度と出ない
-NO DRAWBACK	代償なし
-FULL DAMAGE ON YOUR OWN COLOR TOO	同じ色の敵にもフルダメージ
-A HIT NO LONGER SCATTERS THE STORE	被弾してもストックが散らない
-EVERY WHITE BULLET CLOSE BY, WIDER NET	近くの白弾をすべて吸収、範囲も拡大
 RESONANCE	共鳴
-RESONANCE x2	共鳴 ×2
 2 / 3 OF A TYPE: A BONUS EACH	同系統を 2 つ / 3 つ揃えるとそれぞれボーナス
 SYNERGY	シナジー
 NEW SYNERGY	シナジー発見
@@ -222,7 +233,7 @@ EACH ABSORB: FIRE RATE +5%, MAX +40%	吸収ごとに連射速度 +5%（最大 +4
 STACKS FADE AFTER 4 SECONDS	4 秒吸収しないとスタックが減っていく
 IGNORES ALL DAMAGE REDUCTION	すべてのダメージ軽減を無視
 ELITE SHIELDS, BOSS RESISTANCE	エリートのシールド、裁定者の耐性
-RECHARGES EVERY 25 ABSORBS	25 回吸収ごとに再充填
+RECHARGES EVERY 32 ABSORBS	32 回吸収ごとに再充填
 AFTER A HIT: 25% OF IT CAN BE WON BACK	被弾後：ダメージの 25% を取り戻せる
 FOR 2 S, EACH ABSORB REPAIRS 1 HP	2 秒間、吸収するたびに HP 1 回復
 WHITE BULLETS THAT COME CLOSE: 85% ABSORBED	近づいた白弾を 85% 吸収
@@ -240,7 +251,6 @@ TACTIC KEY: DASH WHERE YOU MOVE	タクティクスキー：移動方向へダッ
 INVINCIBLE WHILE DASHING, 2.5 S COOLDOWN	ダッシュ中は無敵、クールダウン 2.5 秒
 HOLD THE TACTIC KEY: CHARGE A BEAM	タクティクスキー長押し：ビームをチャージ
 A FULL CHARGE BREAKS AN OVERLOAD	フルチャージでオーバーロードを阻止
-MAX HP -10%	最大 HP -10%
 MAX HP -15%	最大 HP -15%
 MAX HP -1	初期 HP -1
 MAX HP -20	初期 HP -20
@@ -254,24 +264,9 @@ MORE TIME TO GET AWAY AFTER A HIT	被弾後に逃げる時間が増える
 AND THEY GIVE TRIPLE ENERGY	しかもエネルギー 3 倍
 
 # ---- modules: the numbers of an upgrade
-ABSORB RANGE	吸収範囲
-FLAMES LAST	炎の持続
-REVIVE WITH	復活時の HP
 ARC DAMAGE	アークの威力
-ARC TARGETS	アークの対象数
-FIRE RATE AT FULL STACKS	最大スタック時の連射速度
 DAMAGE TO THE BOSS	裁定者へのダメージ
-DAMAGE TO ELITES AND BOSS	エリートと裁定者へのダメージ
-ABSORBS TO RECHARGE	再充填に必要な吸収数
 GRAZE ABSORB CHANCE	グレイズ吸収率
-ENERGY OF A GRAZED BULLET	グレイズ弾のエネルギー
-BONUS PER STORED BULLET	ストック 1 発あたりのボーナス
-HALF BEAM DAMAGE	ハーフビームの威力
-AFTERGLOW LASTS	残光の持続
-DAMAGE AT FULL STACKS	最大スタック時の威力
-SHOCKWAVE EVERY	衝撃波の間隔
-SHARE OF A HIT WON BACK	取り戻せるダメージの割合
-ENERGY FOR 1 HP	ダメージ 1 あたりのエネルギー
 
 # ---- synergies
 GRAVITY WELL	グラビティウェル
@@ -338,7 +333,6 @@ CHOOSE YOUR REWARD	報酬を選択
 ROUTE	ルート
 ELITE FLEET	エリート艦隊
 NOT ENOUGH HP	HP が足りない
-FORGE	鍛造
 WAGER	ベット
 PAY 30% OF MAX HP	最大 HP の 30% を支払う
 RES ABSORB 2	吸収範囲 +{0}%
@@ -488,17 +482,12 @@ NEW HIGH SCORE	ハイスコア更新
 SWITCH COLOUR: A SHOCKWAVE, READY EVERY 4 S	色切替で衝撃波（4 秒ごとに準備完了）
 BULLETS TO ENERGY, BODY HITS -25%	敵弾をエネルギーに変換、体当たり -25%
 BLOCKS ONE HIT OF ANY KIND	どんな攻撃でも 1 回防ぐ
-SHOOT DOWN THE EXTRA ELITE: A FREE UPGRADE	増援のエリートを撃破：強化 1 回が無料
 IN WAVE 3 AND IN WAVE 4	WAVE 3 と WAVE 4 で各 1 回
 AN ELITE JOINS WAVES 3 AND 4	WAVE 3・4 にエリートが 1 体ずつ参戦
 CALIBRATION	キャリブレーション
 EVERY PICK SHOWS A CARD THAT LINKS TO YOUR MODULES	毎回の選択に所持モジュールと連携するカードが出る
 +1 REROLL	リロール +1
-NO ELITE UPGRADES	エリート強化の報酬なし
 A NEW EFFECT AND A CHANCE AT A SYNERGY	新しい効果とシナジーの機会
-BIGGER EFFECTS, NO DRAWBACK	効果が大きくなり、代償もなくなる
-A NEW MODULE AND AN UPGRADE	新モジュール 1 つと強化 1 回
-ELITE REWARD: +1 UPGRADE	エリート報酬：強化 +1 回
 SYNERGY: {0}	シナジー：{0}
 LINKS WITH {0}	{0} と連携
 WHAT YOUR MODULES DID	モジュールの今回の成果

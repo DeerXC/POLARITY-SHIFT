@@ -85,13 +85,12 @@ void CheckBulletEnemyCollision()
             // Balance::ELITE_SHIELD of its damage (BREACH goes through). The modules scale the damage (Mod::DamageMul).
             const float focus = Mod::OnShotHit(enemyIndex); // FOCUS: hits on the same enemy in a row
             const float shield = enemy.shield ? Mod::ShieldFactor() : 1.0f;
-            const bool bonusTarget = enemy.elite || enemy.type == EnemyType::Rival;
-            const int damage = Mod::PlayerShotDamage(shield * focus * (bonusTarget ? Mod::BreachBonus() : 1.0f));
+            const int damage = Mod::PlayerShotDamage(shield * focus);
             const int dealt = (std::min)(damage, (std::max)(0, enemy.hp));
             enemy.hp -= damage;
             Mod::NoteDamage(static_cast<float>(damage) / static_cast<float>(Balance::HP_UNIT));
             // (the run report)
-            Mod::NoteDealt(static_cast<float>(dealt) / static_cast<float>(Balance::HP_UNIT), enemy.shield ? 1.0f - Balance::ELITE_SHIELD : 0.0f, bonusTarget, false);
+            Mod::NoteDealt(static_cast<float>(dealt) / static_cast<float>(Balance::HP_UNIT), enemy.shield ? 1.0f - Balance::ELITE_SHIELD : 0.0f, false);
 
             const bool usesHeavyAudio = UsesHeavyEnemyAudio(enemy.type);
 
@@ -234,12 +233,11 @@ void ApplySpecialShotDamage()
             GameEffect::SpawnHit(enemy.x, enemy.y, true);
             GameAudio::PlayAt(GameSound::BossCannonBreak, enemy.x);
         }
-        const bool bonusTarget = enemy.elite || enemy.type == EnemyType::Rival;
-        const int tick = static_cast<int>(static_cast<float>(Mod::SpecialTickDamage()) * (bonusTarget ? Mod::BreachBonus() : 1.0f));
+        const int tick = Mod::SpecialTickDamage();
         const int dealt = (std::min)(tick, (std::max)(0, enemy.hp));
         enemy.hp -= tick;
         Mod::NoteDamage(static_cast<float>(tick) / static_cast<float>(Balance::HP_UNIT));
-        Mod::NoteDealt(static_cast<float>(dealt) / static_cast<float>(Balance::HP_UNIT), 0.0f, bonusTarget, true); // (the beam broke the shield above: nothing was reduced)
+        Mod::NoteDealt(static_cast<float>(dealt) / static_cast<float>(Balance::HP_UNIT), 0.0f, true); // (the beam broke the shield above: nothing was reduced)
         enemy.hitFlashTimer = 4;
 
         if (enemy.hp > 0)

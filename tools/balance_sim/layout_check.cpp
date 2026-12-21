@@ -26,37 +26,6 @@ static std::map<std::string, std::string> Load(const std::string& path)
     return t;
 }
 
-// a headline number as the card writes it (the same as FormatStat in ModulesDraw.cpp)
-static std::string Format(Mod::StatFmt fmt, float value)
-{
-    char text[32];
-    switch (fmt)
-    {
-    case Mod::StatFmt::PlusPercent:
-        std::snprintf(text, sizeof text, "+%d%%", static_cast<int>(std::lround(value)));
-        break;
-    case Mod::StatFmt::Percent:
-        std::snprintf(text, sizeof text, "%d%%", static_cast<int>(std::lround(value)));
-        break;
-    case Mod::StatFmt::Seconds:
-        std::snprintf(text, sizeof text, "%.1f S", static_cast<double>(value));
-        break;
-    case Mod::StatFmt::Count:
-        std::snprintf(text, sizeof text, "%d", static_cast<int>(std::lround(value)));
-        break;
-    case Mod::StatFmt::Hp:
-        std::snprintf(text, sizeof text, "%d HP", static_cast<int>(std::lround(value)));
-        break;
-    case Mod::StatFmt::Decimal1:
-        std::snprintf(text, sizeof text, "%.1f", static_cast<double>(value));
-        break;
-    default:
-        std::snprintf(text, sizeof text, "%.2f", static_cast<double>(value));
-        break;
-    }
-    return text;
-}
-
 // returns the number of lines the row needs and the smallest font size that it has to use
 static int Wrap(const std::string& text, float px, float textW, float minPx, float& usedPx)
 {
@@ -108,7 +77,7 @@ int main(int argc, char** argv)
         for (int i = 0; i < Mod::COUNT; ++i)
         {
             const Mod::Info& info = Mod::INFO[i];
-            const char* rows[3] = {info.gain, info.gain2, info.cost};
+            const char* rows[3] = {info.gain, info.gain2, info.note};
             float rowCentre = 286.0f; // the first row of a card (y + 286)
             float lastBottom = 0.0f;
             std::string report;
@@ -145,27 +114,6 @@ int main(int argc, char** argv)
             {
                 report += "  card rows reach " + std::to_string((int)lastBottom) + " of 410 px";
                 bad = true;
-            }
-            // the card of an UPGRADE of this module (ModulesDraw.cpp DrawCard): level line at 284, the label (13 px) at 322, "before > after" at 356 (17 px / 28 px), the cost line at 392
-            {
-                const std::string label = T(Mod::HEADLINE[i].label);
-                const float labelPx = UiKit::FitFontPx(label, 13.0f, 296.0f - 48.0f, 9.0f);
-                if (labelPx < 10.5f)
-                {
-                    report += "  upgrade label small (" + std::to_string((int)labelPx) + "px)";
-                    bad = true;
-                }
-                for (int level = 1; level <= 2; ++level) // level 1 > 2 and 2 > 3
-                {
-                    const std::string before = Format(Mod::HEADLINE[i].fmt, Mod::HeadlineValue(static_cast<Mod::Id>(i), level));
-                    const std::string after = Format(Mod::HEADLINE[i].fmt, Mod::HeadlineValue(static_cast<Mod::Id>(i), level + 1));
-                    const float width = UiKit::TextWidth(before, 17.0f) + 40.0f + UiKit::TextWidth(after, 28.0f);
-                    if (width > 296.0f - 48.0f)
-                    {
-                        report += "  upgrade values too wide (" + before + " > " + after + ", " + std::to_string((int)width) + "px)";
-                        bad = true;
-                    }
-                }
             }
             if (bad)
             {

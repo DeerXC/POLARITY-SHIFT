@@ -83,7 +83,7 @@ void GainEnergy(int amount, int source)
 // The energy of one absorbed bullet. The chain makes a wide net in a bullet field give less per bullet (Balance::ChainScale); the modules scale it.
 float ScaleAbsorbEnergy(float base)
 {
-    float scale = Balance::ChainScale(g_ChainHeat);
+    float scale = Balance::ChainScale(g_ChainHeat) * (1.0f + Balance::BOON_CELLS_ENERGY * static_cast<float>(g_Boons[static_cast<int>(Boon::Cells)]));
     return base * scale;
 }
 
@@ -115,7 +115,7 @@ void FireEchoArc(float ox, float oy, float hits, bool jumps)
     // the arc of ECHO is booked on ECHO; the arc that the resonance of three absorb modules fires (jumps = false) is nobody's
     const DamageSource source(jumps ? static_cast<int>(Id::Echo) : DAMAGE_OTHER);
     if (hits < 0.0f) hits = static_cast<float>(Balance::ECHO_DAMAGE_FIRST);
-    const int targets = jumps ? EchoTargetsAt(Level(Id::Echo)) : 1;
+    const int targets = jumps ? Balance::ECHO_TARGETS : 1;
     int hitSlots[4] = {-1, -1, -1, -1};
     float fx = ox, fy = oy;
     bool hitAny = false;
@@ -142,7 +142,7 @@ void FireEchoArc(float ox, float oy, float hits, bool jumps)
         if (bestIndex < 0) break;
         Enemy& enemy = GameState::enemies[bestIndex];
         // ECHO's arc has the colour of the ship: full damage on an enemy of the other colour, ECHO_SAME_COLOUR on one of the ship's colour (the arc of the resonance is plain)
-        const float colour = (jumps && enemy.polarity == GameState::player.polarity) ? 1.0f - (1.0f - Balance::ECHO_SAME_COLOUR) * CostK(Id::Echo) : 1.0f; // (level 2: no drawback)
+        const float colour = (jumps && enemy.polarity == GameState::player.polarity) ? Balance::ECHO_SAME_COLOUR : 1.0f;
         const float damage = hits * colour * (n == 0 ? 1.0f : Balance::ECHO_JUMP_FALLOFF[n - 1]);
         const float ex = enemy.x, ey = enemy.y;
         const bool burning = ComboOn(Meta::ComboStorm) && InEmber(ex, ey);
@@ -318,7 +318,7 @@ void DamageEnemy(Enemy& enemy, float hits)
     const int dealt = (std::min)(damage, (std::max)(0, enemy.hp)); // (what was left of the enemy: the report does not count the overkill)
     enemy.hp -= damage;
     NoteDamage(static_cast<float>(damage) / static_cast<float>(Balance::HP_UNIT));
-    NoteDealt(static_cast<float>(dealt) / static_cast<float>(Balance::HP_UNIT), 0.0f, false, false);
+    NoteDealt(static_cast<float>(dealt) / static_cast<float>(Balance::HP_UNIT), 0.0f, false);
     enemy.hitFlashTimer = 4;
     if (enemy.hp <= 0) KillEnemy(enemy);
 }
@@ -376,7 +376,7 @@ void FirePulse()
 
 int PulsePeriod()
 {
-    return static_cast<int>(std::lround(static_cast<float>(Balance::PULSE_PERIOD) / Gain(Id::Pulse)));
+    return static_cast<int>(std::lround(static_cast<float>(Balance::PULSE_PERIOD)));
 }
 
 // Combat / PlayScene call this right after every point of damage taken (GameState::playerHp has already been reduced)
@@ -387,7 +387,7 @@ void NoteHit(int amount)
     // MEND: a share of this hit stays on the bar for a while; absorbing wins it back (OnAbsorb). A second hit adds to what can be won back and opens the window again.
     if (Has(Id::Mend) && GameState::playerHp > 0 && amount > 0)
     {
-        const float share = (std::min)(1.0f, Balance::MEND_RALLY_SHARE * Gain(Id::Mend));
+        const float share = (std::min)(1.0f, Balance::MEND_RALLY_SHARE);
         g_MendRally = (std::min)(static_cast<float>(MaxHp() - GameState::playerHp), g_MendRally + share * static_cast<float>(amount));
         const bool unyielding = Has(Id::Backwater) && LowHp() && ComboOn(Meta::ComboUnyielding); // synergy: unyielding - the window is twice as long under half of the HP
         g_MendRallyTimer = Balance::MEND_RALLY_FRAMES * (unyielding ? 2 : 1);
@@ -397,12 +397,11 @@ void NoteHit(int amount)
     GameState::combo = static_cast<int>(g_Streak);
     if (Has(Id::Pulse)) g_PulseCooldown = (std::max)(0, g_PulseCooldown - Balance::PULSE_HIT_CUT); // a hit brings the next shockwave sooner
     // OVERFLOW: the stored bullets circle the ship; a hit scatters them (the store is a bet: fire the beam, or keep it and stay clean)
-    if (Has(Id::Overflow) && g_OverflowStore > 0 && CostK(Id::Overflow) > 0.0f) // (level 2: no drawback - the store is safe)
+    if (Has(Id::Overflow) && g_OverflowStore > 0)
     {
-        const int lost = static_cast<int>(std::ceil(static_cast<float>(g_OverflowStore) * CostK(Id::Overflow)));
-        g_OverflowScattered = lost;
+        g_OverflowScattered = g_OverflowStore;
         g_OverflowScatter = OVERFLOW_SCATTER_FRAMES;
-        g_OverflowStore -= lost;
+        g_OverflowStore = 0;
     }
 }
 
@@ -425,7 +424,7 @@ bool BeginBeam(int& energy)
     float length = ShotDurationScale();
     if (isHalf)
     {
-        damage = Balance::TWIN_DAMAGE * Gain(Id::Twin); // (level 2: more than a full beam per tick - the half beam is the better deal, that is what the upgrade is for)
+        damage = Balance::TWIN_DAMAGE;
         length *= 0.5f;
         energy -= half;
     }
@@ -435,13 +434,13 @@ bool BeginBeam(int& energy)
     }
     if (Has(Id::Overflow) && g_OverflowStore > 0 && (isFull || ComboOn(Meta::ComboPoised)))
     {
-        const float boost = Balance::OVERFLOW_BOOST_PER_BULLET * Gain(Id::Overflow) * static_cast<float>(g_OverflowStore);
+        const float boost = Balance::OVERFLOW_BOOST_PER_BULLET * static_cast<float>(g_OverflowStore);
         damage *= 1.0f + boost;
         length *= 1.0f + boost;
         g_BeamBoost = boost;
         g_OverflowStore = isHalf ? g_OverflowStore / 2 : 0; // synergy: poised - a half beam spends only half of the store
     }
-    g_BeamDamageScale = damage;
+    g_BeamDamageScale = damage * (1.0f + Balance::BOON_LANCE_DAMAGE * static_cast<float>(g_Boons[static_cast<int>(Boon::Lance)]));
     g_BeamDurationScale = length;
     return true;
 }
@@ -740,7 +739,7 @@ void UpdateSpecial()
     {
         if (Has(Id::Afterglow))
         {
-            g_AfterglowTimer = static_cast<int>(std::lround(static_cast<float>(Balance::AFTERGLOW_FRAMES) * Gain(Id::Afterglow)));
+            g_AfterglowTimer = static_cast<int>(std::lround(static_cast<float>(Balance::AFTERGLOW_FRAMES)));
             CreditCount(static_cast<int>(Id::Afterglow));
         }
         // synergy: combo - the end of the beam fills the stacks (they hold while the afterglow lasts)
@@ -768,7 +767,7 @@ void UpdateSpecial()
             g_EmberEndX = g_BeamEndX;
             g_EmberY = g_BeamY;
             g_EmberHalf = g_BeamHalf * 0.8f;
-            g_EmberLife = static_cast<int>(std::lround(static_cast<float>(EMBER_FRAMES) * Gain(Id::Ember)));
+            g_EmberLife = static_cast<int>(std::lround(static_cast<float>(EMBER_FRAMES)));
             g_EmberTimer = g_EmberLife;
             g_EmberTick = 0;
         }
@@ -785,7 +784,7 @@ void UpdateSpecial()
         {
             {
                 const DamageSource fire(static_cast<int>(Id::Ember));
-                DamageBand(g_EmberStartX, g_EmberEndX, g_EmberY, g_EmberHalf, Gain(Id::Ember));
+                DamageBand(g_EmberStartX, g_EmberEndX, g_EmberY, g_EmberHalf, 1.0f);
             }
             // synergy: thunderstorm - the fire calls lightning, an arc from the middle of the band every second tick (0.5 s)
             if (Has(Id::Echo) && ComboOn(Meta::ComboStorm) && (g_EmberTick / EMBER_TICK) % 2 == 0) FireEchoArc((g_EmberStartX + g_EmberEndX) * 0.5f, g_EmberY);
@@ -819,7 +818,7 @@ bool TryBackupCore()
 {
     if (!Has(Id::BackupCore) || g_BackupUsed) return false;
     g_BackupUsed = true;
-    const float rate = (std::min)(1.0f, Balance::BACKUP_REVIVE_RATE * Gain(Id::BackupCore));
+    const float rate = (std::min)(1.0f, Balance::BACKUP_REVIVE_RATE);
     GameState::playerHp = (std::max)(1, static_cast<int>(std::lround(static_cast<float>(MaxHp()) * rate)));
     CreditHp(static_cast<int>(Id::BackupCore), static_cast<float>(GameState::playerHp));
     CreditCount(static_cast<int>(Id::BackupCore));

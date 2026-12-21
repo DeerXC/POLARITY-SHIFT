@@ -18,7 +18,7 @@ const Info INFO[COUNT] = {{"SIPHON", "ABSORB RANGE +120%", nullptr, nullptr, "si
                           {"FOCUS", "HITS ON ONE TARGET: +6% EACH", "UP TO +60%, RESET ON A NEW TARGET", nullptr, "focus", Verb::Break, 0},
                           {"BACKUP CORE", "REVIVE ONCE WITH HALF THE HP", "AND A BLAST OVER THE WHOLE SCREEN", nullptr, "backup_core", Verb::Survive, 0},
                           {"PULSE", "SWITCH COLOUR: A SHOCKWAVE, READY EVERY 4 S", "BULLETS TO ENERGY, BODY HITS -25%", nullptr, "pulse", Verb::Survive, 0},
-                          {"AEGIS", "BLOCKS ONE HIT OF ANY KIND", "RECHARGES EVERY 25 ABSORBS", "MAX HP -10%", "aegis", Verb::Survive, 0},
+                          {"AEGIS", "BLOCKS ONE HIT OF ANY KIND", "RECHARGES EVERY 32 ABSORBS", nullptr, "aegis", Verb::Survive, 0},
                           {"MEND", "AFTER A HIT: 25% OF IT CAN BE WON BACK", "FOR 2 S, EACH ABSORB REPAIRS 1 HP", nullptr, "mend", Verb::Survive, 0},
                           {"BACKWATER", "UNDER HALF HP: ENERGY PAYS HALF OF A HIT", "6 ENERGY FOR EACH POINT OF HP", nullptr, "backwater", Verb::Survive, 0}};
 
@@ -59,125 +59,10 @@ float TalentValue(Talent talent, int level)
     }
 }
 
-// ---- levels
-namespace
-{
-int ClampLevel(int level)
-{
-    return level < 1 ? 1 : (level > 2 ? 2 : level);
-}
-
-// How much of the gain of a level (Balance::LEVEL_GAIN) a module takes: 1 = all of it. The big levers take less: a bigger absorb net or a faster gun is worth far more per point than a
-// longer afterimage or a bigger heal.
-constexpr float LEVEL_K[COUNT] = {
-    0.5f, // Siphon      the absorb range (the area grows with its square)
-    1.0f, // Echo        (level 2: one more jump)
-    0.4f, // Overflow    what a stored bullet adds to the beam (level 2 also keeps the store safe: at 1.0 the upgrade was worth 1.5 new cards)
-    0.6f, // Momentum    fire rate at the most stacks
-    1.0f, // Deflect     the energy of a grazed bullet (0.5 was an upgrade worth a tenth of a new card)
-    0.6f, // Ember       how long and how hard the flames burn
-    0.6f, // Breach      the resistance of the boss that it takes away
-    0.5f, // Twin        the damage of the half beam
-    1.0f, // Afterglow   how long it lasts (0.6: a fifth of a new card)
-    0.7f, // Focus       the damage at the most stacks
-    0.6f, // BackupCore  the HP of the revive
-    0.9f, // Pulse       how often the shockwave comes (0.6: a fifth of a new card)
-    0.5f, // Aegis       how fast the shield comes back (1.0: the upgrade was worth more than a new card)
-    1.0f, // Mend        healing
-    1.0f  // Backwater   what a point of HP costs
-};
-}
-
-float GainAt(Id id, int level)
-{
-    return 1.0f + (Balance::LEVEL_GAIN[ClampLevel(level)] - 1.0f) * LEVEL_K[static_cast<int>(id)];
-}
-
-float CostAt(Id id, int level)
-{
-    (void)id;
-    return Balance::LEVEL_COST[ClampLevel(level)];
-}
-
-int EchoTargetsAt(int level)
-{
-    return 3 + (ClampLevel(level) - 1); // the first enemy and two jumps; level 2: three jumps
-}
-
-const char* const LEVEL2_EXTRA[COUNT] = {
-    nullptr,                                  // Siphon
-    "FULL DAMAGE ON YOUR OWN COLOR TOO",      // Echo (its drawback goes, like every one at level 2)
-    "A HIT NO LONGER SCATTERS THE STORE",     // Overflow
-    nullptr,                                  // Momentum
-    "EVERY WHITE BULLET CLOSE BY, WIDER NET", // Deflect
-    nullptr,                                  // Ember
-    nullptr,                                  // Breach
-    nullptr,                                  // Twin
-    nullptr,                                  // Afterglow
-    nullptr,                                  // Focus
-    nullptr,                                  // BackupCore
-    nullptr,                                  // Pulse
-    nullptr,                                  // Aegis
-    nullptr,                                  // Mend
-    nullptr,                                  // Backwater
-};
-
-const Headline HEADLINE[COUNT] = {
-    {"ABSORB RANGE", StatFmt::PlusPercent, false},             // Siphon
-    {"ARC TARGETS", StatFmt::Count, false},                    // Echo
-    {"BONUS PER STORED BULLET", StatFmt::PlusPercent, false},  // Overflow
-    {"FIRE RATE AT FULL STACKS", StatFmt::PlusPercent, false}, // Momentum
-    {"ENERGY OF A GRAZED BULLET", StatFmt::Decimal1, false},   // Deflect (times a plain bullet)
-    {"FLAMES LAST", StatFmt::Seconds, false},                  // Ember
-    {"DAMAGE TO ELITES AND BOSS", StatFmt::Percent, false},    // Breach
-    {"HALF BEAM DAMAGE", StatFmt::Percent, false},             // Twin
-    {"AFTERGLOW LASTS", StatFmt::Seconds, false},              // Afterglow
-    {"DAMAGE AT FULL STACKS", StatFmt::PlusPercent, false},    // Focus
-    {"REVIVE WITH", StatFmt::Percent, false},                  // BackupCore
-    {"SHOCKWAVE EVERY", StatFmt::Seconds, true},               // Pulse
-    {"ABSORBS TO RECHARGE", StatFmt::Count, true},             // Aegis
-    {"SHARE OF A HIT WON BACK", StatFmt::Percent, false},      // Mend
-    {"ENERGY FOR 1 HP", StatFmt::Decimal1, true}               // Backwater
-};
-
-// The headline number at a level. Every line is the formula that the effect itself uses (tools/balance_sim/upgrade_test.cpp compares the ones that can be asked of the real code).
-float HeadlineValue(Id id, int level)
-{
-    const float g = GainAt(id, level);
-    switch (id)
-    {
-    case Id::Siphon:
-        return (Balance::SIPHON_RANGE - 1.0f) * 100.0f * g;
-    case Id::Echo:
-        return static_cast<float>(EchoTargetsAt(level));
-    case Id::Overflow:
-        return Balance::OVERFLOW_BOOST_PER_BULLET * 100.0f * g;
-    case Id::Momentum:
-        return Balance::MOMENTUM_STEP * static_cast<float>(Balance::MOMENTUM_MAX_STACKS) * 100.0f * g;
-    case Id::Deflect:
-        return Balance::DEFLECT_ENERGY_MUL * g;
-    case Id::Ember:
-        return static_cast<float>(EMBER_FRAMES) / 60.0f * g;
-    case Id::Breach:
-        return level >= 2 ? 100.0f * (1.0f + Balance::BREACH_LEVEL2_BONUS) : 100.0f;
-    case Id::Twin:
-        return Balance::TWIN_DAMAGE * 100.0f * g;
-    case Id::Afterglow:
-        return static_cast<float>(Balance::AFTERGLOW_FRAMES) / 60.0f * g;
-    case Id::Focus:
-        return Balance::FOCUS_STEP * static_cast<float>(Balance::FOCUS_MAX_STACKS) * 100.0f * g;
-    case Id::BackupCore:
-        return (std::min)(100.0f, Balance::BACKUP_REVIVE_RATE * 100.0f * g);
-    case Id::Pulse:
-        return static_cast<float>(Balance::PULSE_PERIOD) / 60.0f / g;
-    case Id::Aegis:
-        return static_cast<float>(Balance::AEGIS_ABSORBS) / g;
-    case Id::Mend:
-        return (std::min)(1.0f, Balance::MEND_RALLY_SHARE * g) * 100.0f;
-    case Id::Backwater:
-        return Balance::BACKWATER_ENERGY_PER_HP / g;
-    default:
-        return 0.0f;
-    }
-}
+// ---- the boons (what a shot-down elite pays; ModulesInternal.h: Boon). The icons are those of the talents that do the same kind of thing.
+const BoonInfo BOONS[BOON_COUNT] = {{"HULL", "MAX HP +15", "hull", 24},
+                                    {"CELLS", "ABSORB ENERGY +10%", "cells", 26},
+                                    {"LANCE", "PIERCING BEAM DAMAGE +15%", "lance", 25},
+                                    {"REPAIR", "REPAIR 40% OF MAX HP", "repair", static_cast<int>(Id::Mend)},
+                                    {"SPARE PARTS", "+2 REROLLS", "spare", 28}};
 }

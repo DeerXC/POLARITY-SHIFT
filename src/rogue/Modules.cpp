@@ -49,8 +49,8 @@ bool g_PrevCleared = false;
 
 int g_PicksLeft = 1; // picks still to make on this pick screen sequence (2 after an elite wave)
 
-int g_DirectorElitesDown = 0; // the extra elites of the elite fleet that were shot down in this wave (each one pays an upgrade)
-bool g_EliteBonus = false;    // the wave that was cleared last paid an elite upgrade (the reward screen says so)
+int g_DirectorElitesDown = 0; // the extra elites of the elite fleet that were shot down in this wave (each one pays a boon)
+bool g_EliteBonus = false;    // the wave that was cleared last paid an elite boon (the reward screen says so)
 bool g_CalibrateOn = false;   // the route CALIBRATION was taken: the picks of waves 3 and 4 show a card that links to a module the ship owns
 
 int g_EchoCounter = 0;
@@ -68,10 +68,10 @@ int g_AegisTimer = 0;
 int g_AegisFlash = 0;
 float g_Momentum = 0.0f;
 int g_MomentumIdle = 0;
-int g_Level[COUNT]{};
-bool g_ChoiceUpgrade[3]{};
-bool g_ForgeNext = false;
-int g_ForgeQueue = 0; // the LAST this many of the picks that are left are forges (upgrades only)
+bool g_ChoiceBoon[3]{};
+bool g_BoonNext = false;
+int g_BoonQueue = 0; // the LAST this many of the picks that are left are boon picks
+int g_Boons[BOON_COUNT]{};
 int g_RouteStage = 0;
 int g_RouteKind[3]{};
 int g_RouteCount = 0;
@@ -225,14 +225,9 @@ bool Has(Id id)
     return g_Owned[static_cast<int>(id)];
 }
 
-// how many modules of a type the ship has for the resonance: a module at level 2 counts as two. (An upgrade used to be a bigger number and nothing else, worth about a third
-// of a new card in the simulator, so the upgrade card was never taken: now it moves the build on like a new card of the same type does.)
 int VerbCount(Verb verb)
 {
-    int n = 0;
-    for (int i = 0; i < COUNT; ++i)
-        if (g_Owned[i] && INFO[i].verb == verb) n += g_Level[i] >= 2 ? 2 : 1;
-    return n;
+    return Meta::VerbCount(g_Owned, verb);
 }
 
 // resonance: two and three modules of one type each add something (Balance::RES_*)
@@ -246,46 +241,26 @@ bool ComboOn(int combo)
     return Meta::ComboOwned(g_Owned, combo);
 }
 
-// ---- levels: a module the ship owns again is upgraded (pick screen, forge, wager). Level 2 multiplies the good numbers of the module by
-// Gain() and its costs by CostK() (ModulesData.cpp: GainAt / CostAt, from Balance::LEVEL_GAIN / LEVEL_COST). A module can be upgraded once: level 2.
-int Level(Id id)
+// a boon that the ship takes (the pick screen): HULL / CELLS / LANCE add to the run, REPAIR and SPARE PARTS are paid at once
+void ApplyBoon(Boon boon)
 {
-    return g_Level[static_cast<int>(id)];
-}
-
-float Gain(Id id)
-{
-    return GainAt(id, Level(id));
-}
-
-float CostK(Id id)
-{
-    return CostAt(id, Level(id));
-}
-
-int LevelCap(int id)
-{
-    (void)id;
-    return Balance::LEVEL_CAP;
-}
-
-bool CanUpgrade(int id)
-{
-    return id >= 0 && id < COUNT && g_Owned[id] && g_Level[id] < LevelCap(id);
-}
-
-bool AnyUpgradable()
-{
-    for (int i = 0; i < COUNT; ++i)
+    const int index = static_cast<int>(boon);
+    if (index < 0 || index >= BOON_COUNT) return;
+    ++g_Boons[index];
+    switch (boon)
     {
-        if (CanUpgrade(i)) return true;
+    case Boon::Hull:
+        HealPlayer(Balance::BOON_HULL_HP); // (MaxHp() is already the bigger one)
+        break;
+    case Boon::Repair:
+        HealPlayer(MaxHp() * Balance::BOON_REPAIR_PERCENT / 100);
+        break;
+    case Boon::Spare:
+        g_RerollsLeft += Balance::BOON_SPARE_REROLLS;
+        break;
+    default:
+        break;
     }
-    return false;
-}
-
-void UpgradeModule(Id id)
-{
-    if (CanUpgrade(static_cast<int>(id))) ++g_Level[static_cast<int>(id)];
 }
 
 bool LowHp()
@@ -367,7 +342,7 @@ float OnShotHit(int target)
         // synergy: weakpoint lock - a new target after a full focus keeps half of the stacks
         g_FocusStacks = (g_FocusStacks >= Balance::FOCUS_MAX_STACKS && ComboOn(Meta::ComboLock)) ? Balance::FOCUS_MAX_STACKS / 2 : 0;
     }
-    float mul = 1.0f + Balance::FOCUS_STEP * Gain(Id::Focus) * static_cast<float>(g_FocusStacks);
+    float mul = 1.0f + Balance::FOCUS_STEP * static_cast<float>(g_FocusStacks);
     if (g_FocusStacks >= Balance::FOCUS_MAX_STACKS && ComboOn(Meta::ComboLock)) mul *= 1.25f;                                                // synergy: weakpoint lock
     if (g_FocusStacks < Balance::FOCUS_MAX_STACKS && ++g_FocusStacks >= Balance::FOCUS_MAX_STACKS) CreditCount(static_cast<int>(Id::Focus)); // (full focus, counted once)
     g_FocusIdle = 0;
@@ -393,26 +368,24 @@ int SpecialTickDamage()
 
 int AegisAbsorbsNeeded()
 {
-    // the shield comes back after this many absorbed bullets: it needs the core of the game, and it needs fewer of them at level 2
-    const float absorbs = static_cast<float>(Balance::AEGIS_ABSORBS) / Gain(Id::Aegis);
+    // the shield comes back after this many absorbed bullets: it needs the core of the game
+    const float absorbs = static_cast<float>(Balance::AEGIS_ABSORBS);
     return (std::max)(1, static_cast<int>(absorbs));
 }
 
 float DeflectNetScale()
 {
-    if (!Has(Id::Deflect)) return 1.0f;
-    return Level(Id::Deflect) >= 2 ? Balance::DEFLECT_NET_LEVEL2 : Balance::DEFLECT_NET;
+    return Has(Id::Deflect) ? Balance::DEFLECT_NET : 1.0f;
 }
 
 float DeflectChance()
 {
-    if (!Has(Id::Deflect)) return 0.0f;
-    return Level(Id::Deflect) >= 2 ? 1.0f : Balance::DEFLECT_CHANCE; // (level 2: every white bullet that comes close)
+    return Has(Id::Deflect) ? Balance::DEFLECT_CHANCE : 0.0f;
 }
 
 float DeflectEnergyMul()
 {
-    return Balance::DEFLECT_ENERGY_MUL * Gain(Id::Deflect);
+    return Balance::DEFLECT_ENERGY_MUL;
 }
 
 bool TryDeflect()
@@ -472,10 +445,10 @@ int ScaleDamageTaken(int amount, const char* source)
     const float mercy = 1.0f - Balance::MERCY_MAX * (1.0f - (hpFraction < 0.0f ? 0.0f : (hpFraction > 1.0f ? 1.0f : hpFraction)));
     amount = static_cast<int>(std::lround(static_cast<float>(amount) * mercy));
     if (amount < 1) amount = 1;
-    // BACKWATER: under half of the HP the energy bar pays for the hit (BACKWATER_ENERGY_PER_HP a point; level 2 makes it cheaper), HP only for what it cannot pay
+    // BACKWATER: under half of the HP the energy bar pays for the hit (BACKWATER_ENERGY_PER_HP a point), HP only for what it cannot pay
     if (Has(Id::Backwater) && LowHp() && GameState::energy > 0)
     {
-        const float cost = Balance::BACKWATER_ENERGY_PER_HP / Gain(Id::Backwater);
+        const float cost = Balance::BACKWATER_ENERGY_PER_HP;
         const int share = static_cast<int>(std::lround(static_cast<float>(amount) * Balance::BACKWATER_PAID_SHARE));
         const int paid = (std::min)(share, static_cast<int>(static_cast<float>(GameState::energy) / cost));
         if (paid > 0)
@@ -502,12 +475,6 @@ float BossResistFactor()
 {
     if (FocusLocked() || Has(Id::Breach)) return 1.0f; // BREACH ignores the resistance of the boss
     return 1.0f - Balance::BOSS_RESIST;
-}
-
-// BREACH level 2: every hit on an elite, a rival or the boss does this much more
-float BreachBonus()
-{
-    return (Has(Id::Breach) && Level(Id::Breach) >= 2) ? 1.0f + Balance::BREACH_LEVEL2_BONUS : 1.0f;
 }
 
 void HealPlayer(int amount)
@@ -548,7 +515,7 @@ int EnergyMax()
 float SiphonScale()
 {
     float scale = 1.0f;
-    if (Has(Id::Siphon)) scale += (SIPHON_RANGE - 1.0f) * Gain(Id::Siphon);
+    if (Has(Id::Siphon)) scale += (SIPHON_RANGE - 1.0f);
     if (Resonant(Verb::Absorb)) scale += Balance::RES_ABSORB_RANGE;
     if (GameState::player.polarity == Polarity::Blue) scale += TalentAt(Talent::Dual);
     return scale;
@@ -558,7 +525,7 @@ float SiphonScale()
 float FireRateBonus()
 {
     float bonus = 0.0f;
-    if (Has(Id::Momentum)) bonus += Balance::MOMENTUM_STEP * g_Momentum * Gain(Id::Momentum);
+    if (Has(Id::Momentum)) bonus += Balance::MOMENTUM_STEP * g_Momentum;
     if (g_AfterglowTimer > 0) bonus += Balance::AFTERGLOW_BONUS;
     if (GameState::player.polarity == Polarity::Red) bonus += TalentAt(Talent::Dual);
     return bonus;
@@ -583,12 +550,8 @@ int OverflowStoredMax()
 int MaxHp()
 {
     int hp = Balance::PLAYER_MAX_HP - (g_RunLevel >= Meta::CHALLENGE_MAX ? Balance::CHALLENGE_MAX_HP_PENALTY : 0);
-    if (Resonant(Verb::Survive)) hp += Balance::RES_SURVIVE_HP; // resonance: two survive modules
-    if (Has(Id::Aegis))                                         // the price of the shield
-    {
-        const float percent = static_cast<float>(Balance::AEGIS_MAXHP_PERCENT) * CostK(Id::Aegis);
-        hp -= static_cast<int>(std::lround(static_cast<float>(Balance::PLAYER_MAX_HP) * percent / 100.0f));
-    }
+    if (Resonant(Verb::Survive)) hp += Balance::RES_SURVIVE_HP;          // resonance: two survive modules
+    hp += Balance::BOON_HULL_HP * g_Boons[static_cast<int>(Boon::Hull)]; // the boon HULL of the elites
     return hp;
 }
 
@@ -776,12 +739,12 @@ void Reset()
     g_TacticFlash = 0;
     g_PrevTacticDown = false;
     g_Decoy = Zone{};
-    for (int& level : g_Level)
-        level = 0;
-    for (bool& flag : g_ChoiceUpgrade)
+    for (int& boon : g_Boons)
+        boon = 0;
+    for (bool& flag : g_ChoiceBoon)
         flag = false;
-    g_ForgeNext = false;
-    g_ForgeQueue = 0;
+    g_BoonNext = false;
+    g_BoonQueue = 0;
     g_RouteStage = 0;
     g_RouteCount = 0;
     g_Branch2Done = false;
@@ -843,7 +806,6 @@ void Grant(Id id)
     const int index = static_cast<int>(id);
     if (g_Owned[index]) return;
     g_Owned[index] = true;
-    g_Level[index] = 1;
     g_Order[g_OrderCount++] = index;
     if (id == Id::Aegis) g_AegisTimer = 0;                            // the shield is up at once
     if (GameState::playerHp > MaxHp()) GameState::playerHp = MaxHp(); // (AEGIS lowers the maximum)
