@@ -102,7 +102,9 @@ constexpr float ECHO_JUMP_RANGE = 0.70f;                      // ... when they a
 // (it was full damage on everything: the strongest card on its own by far, and it asked nothing of the player; now it asks for the colour that the enemies are not)
 constexpr float ECHO_SAME_COLOUR = 0.5f;
 constexpr int OVERFLOW_STORE_MAX = 15;             // OVERFLOW: a full bar stores this many absorbed bullets at most ...
-constexpr float OVERFLOW_BOOST_PER_BULLET = 0.08f; // ... each makes the next full beam this much longer and harder
+constexpr float OVERFLOW_BOOST_PER_BULLET = 0.18f; // ... each makes the next full beam this much longer and harder; they circle the ship, and a hit scatters them all
+// (it was +8% with nothing to lose: the weakest card but one. The store is a bet now - fire the beam or keep it and stay clean - and pays for it: +0.38 of 9 progress
+// for the average bot (+0.13 before), +1.96 for the expert one)
 // MOMENTUM: fire rate per stack (was 0.08 with a tax of 15 % of the absorb energy: without the tax 0.08 books a fifth of ALL the damage of a run, twice what ECHO or FOCUS do) ...
 constexpr float MOMENTUM_STEP = 0.05f;
 constexpr int MOMENTUM_MAX_STACKS = 8;    // ... up to this many stacks ...

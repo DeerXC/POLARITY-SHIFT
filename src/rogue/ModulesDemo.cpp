@@ -92,30 +92,34 @@ void SceneEcho(const D::Scene& s)
     }
 }
 
-// OVERFLOW: FULL BAR, ABSORBED BULLETS ARE STORED; THE NEXT BEAM IS LONGER AND HARDER. The bar is full: six bullets go into the store, the beam is 24% longer than the plain one.
+// OVERFLOW: FULL BAR, ABSORBED BULLETS ARE STORED; EACH: NEXT BEAM +18% DAMAGE AND LENGTH; A HIT SCATTERS THE STORE. The bar is full: four bullets go into the store and
+// circle the ship as gold diamonds, then the beam is 72% longer than the plain one (the tick).
 void SceneOverflow(const D::Scene& s)
 {
     const float sx = s.x + 40.0f, sy = s.cy() + 8.0f, t = s.t;
     D::Bar(s.x + 12.0f, s.y + 10.0f, 84.0f, 6.0f, t < 112.0f ? 1.0f : 0.0f, D::GOLD, s.a);
     int stored = 0;
-    for (int i = 0; i < 6; ++i)
+    for (int i = 0; i < 4; ++i)
     {
-        const D::Flight f{4.0f + 14.0f * static_cast<float>(i), sy, D::BLUE, false, true, sx + 18.0f, sx + 110.0f};
+        const D::Flight f{4.0f + 18.0f * static_cast<float>(i), sy, D::BLUE, false, true, sx + 18.0f, sx + 110.0f};
         D::Fly(s, f, sx, sy, 3.2f);
-        const float hit = D::FlightHitTime(s, f, 3.2f);
-        D::EnergyMote(s, hit + 4.0f, hit + 14.0f, sx, sy, s.x + 14.0f + 12.0f * static_cast<float>(i), s.y + 26.0f, D::GOLD);
-        if (t >= hit + 14.0f) ++stored;
+        if (t >= D::FlightHitTime(s, f, 3.2f) + 4.0f) ++stored;
     }
-    D::Pips(s.x + 14.0f, s.y + 26.0f, 6, t < 112.0f ? static_cast<float>(stored) : 0.0f, 12.0f, 3.4f, D::GOLD, s.a);
+    if (t >= 112.0f) stored = 0; // (the beam spends them)
+    for (int i = 0; i < stored; ++i)
+    {
+        const float a = t * 0.09f + 6.2831853f * static_cast<float>(i) / static_cast<float>(stored);
+        D::Dia(sx + std::cos(a) * 20.0f, sy + std::sin(a) * 14.0f, 3.4f, A(D::GOLD, s, 0.95f));
+    }
     D::Ship(sx, sy, D::BLUE, s.a);
-    // the plain beam is 150 px long (the tick); with six stored bullets it is 150 * 1.48
-    const float plain = 150.0f, len = plain * 1.48f;
+    // the plain beam is 150 px long (the tick); with four stored bullets it is 150 * 1.72
+    const float plain = 150.0f, len = plain * 1.72f;
     const float k = Ease(Seg01(t, 112.0f, 124.0f)) * (1.0f - Seg01(t, 152.0f, 170.0f));
     if (t >= 112.0f)
     {
         D::Line(sx + 12.0f + plain, sy - 11.0f, sx + 12.0f + plain, sy + 11.0f, 1.2f, A(D::WHITE, s, 0.55f));
         D::Beam(sx + 12.0f, sy, len * Ease(Seg01(t, 112.0f, 124.0f)), 4.5f, D::WHITE, D::GOLD, s.a * (1.0f - Seg01(t, 152.0f, 170.0f)));
-        D::Num("+48%", sx + 12.0f + len - 18.0f, sy - 19.0f, 13.0f, D::GOLD, s.a * k);
+        D::Num("+72%", sx + 12.0f + len - 18.0f, sy - 19.0f, 13.0f, D::GOLD, s.a * k);
     }
 }
 

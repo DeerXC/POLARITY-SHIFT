@@ -96,6 +96,8 @@ float g_MendRally = 0.0f;
 int g_MendRallyTimer = 0;
 int g_BackwaterFlash = 0;
 int g_OverflowStore = 0;
+int g_OverflowScatter = 0;
+int g_OverflowScattered = 0;
 float g_BeamDamageScale = 1.0f;
 bool g_BeamIsHalf = false;
 int g_AfterglowTimer = 0;
@@ -750,6 +752,8 @@ void Reset()
     g_MendRallyTimer = 0;
     g_BackwaterFlash = 0;
     g_OverflowStore = 0;
+    g_OverflowScatter = 0;
+    g_OverflowScattered = 0;
     g_BeamDamageScale = 1.0f;
     g_BeamIsHalf = false;
     g_AfterglowTimer = 0;

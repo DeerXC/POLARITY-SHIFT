@@ -396,6 +396,13 @@ void NoteHit(int amount)
     g_Streak = StreakTier() >= 2 ? static_cast<float>(Balance::STREAK_TIER1) : 0.0f;
     GameState::combo = static_cast<int>(g_Streak);
     if (Has(Id::Pulse)) g_PulseCooldown = (std::max)(0, g_PulseCooldown - Balance::PULSE_HIT_CUT); // a hit brings the next shockwave sooner
+    // OVERFLOW: the stored bullets circle the ship; a hit scatters them (the store is a bet: fire the beam, or keep it and stay clean)
+    if (Has(Id::Overflow) && g_OverflowStore > 0)
+    {
+        g_OverflowScattered = g_OverflowStore;
+        g_OverflowScatter = OVERFLOW_SCATTER_FRAMES;
+        g_OverflowStore = 0;
+    }
 }
 
 // ---------------------------------------------------------------- the beam (the V key)
@@ -656,6 +663,7 @@ void Tick()
     if (g_MendStartTimer > 0) --g_MendStartTimer;
     if (g_MendTickFlash > 0) --g_MendTickFlash;
     if (g_BackwaterFlash > 0) --g_BackwaterFlash;
+    if (g_OverflowScatter > 0) --g_OverflowScatter;
     if (g_SoundCooldown > 0) --g_SoundCooldown;
     if (g_ToastTimer > 0) --g_ToastTimer;
     if (g_PulseTimer > 0) --g_PulseTimer;

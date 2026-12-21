@@ -259,6 +259,7 @@ void DrawMendFx(float x, float y, float t)
 // AFTERGLOW  a gold glow and a gold ring around the ship while it lasts
 // FOCUS      gold brackets around the target that close in with the stacks (locked at full stacks)
 // MEND       a ring opens when the repair begins; a ring of dashes fills towards every repaired point; green crosses rise (DrawMendFx)
+// OVERFLOW   gold diamonds circling the ship, one per stored bullet; a hit throws them off
 // BACKWATER  a red flicker around the ship under half of the HP; a gold ring that snaps shut when the energy pays for a hit
 void DrawModuleAuras()
 {
@@ -288,6 +289,29 @@ void DrawModuleAuras()
             const float ix = x + std::cos(a) * hw * 0.86f, iy = y + std::sin(a) * hh * 0.86f;
             GameVfx::DrawBar(ox, oy, ix, iy, 0.0030f, pr, pg, pb, 0.55f);
             GameVfx::DrawDiamond(ox, oy, 0.0055f, a, 1.0f, 1.0f, 1.0f, 0.60f);
+        }
+    }
+
+    if (Has(Id::Overflow)) // the store: gold diamonds that circle the ship, one per stored bullet; a hit throws them off (they fly out and fade)
+    {
+        const int n = g_OverflowStore;
+        const float r = 0.105f;
+        for (int i = 0; i < n; ++i)
+        {
+            const float a = t * 0.035f + 6.2831853f * static_cast<float>(i) / static_cast<float>(n);
+            const float full = n >= Balance::OVERFLOW_STORE_MAX ? 1.0f : 0.0f;
+            GameVfx::DrawDiamond(x + std::cos(a) * r, y + std::sin(a) * r / ASPECT_Y, 0.0070f + 0.0015f * full, a, 1.0f, 0.82f, 0.36f, 0.70f + 0.20f * full);
+        }
+        if (g_OverflowScatter > 0)
+        {
+            const float k = 1.0f - static_cast<float>(g_OverflowScatter) / static_cast<float>(OVERFLOW_SCATTER_FRAMES);
+            const int m = g_OverflowScattered;
+            for (int i = 0; i < m; ++i)
+            {
+                const float a = 6.2831853f * static_cast<float>(i) / static_cast<float>(m) + 0.4f;
+                const float d = r + 0.22f * EaseOutPow(k, 2.0f);
+                GameVfx::DrawDiamond(x + std::cos(a) * d, y + std::sin(a) * d / ASPECT_Y, 0.0070f * (1.0f - 0.5f * k), a + k * 6.0f, 1.0f, 0.82f, 0.36f, 0.80f * (1.0f - k));
+            }
         }
     }
 

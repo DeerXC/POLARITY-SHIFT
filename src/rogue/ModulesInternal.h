@@ -23,13 +23,14 @@ constexpr int PULSE_REFUND_CAP = 22;
 constexpr int EMBER_FRAMES = 120;
 constexpr int EMBER_TICK = 15;
 constexpr int BACKUP_INVINCIBLE_FRAMES = 180;
-constexpr int MEND_START_FRAMES = 30;      // the ring that marks the start of a repair
-constexpr int MEND_TICK_FRAMES = 16;       // the small flash of every repaired point
-constexpr int REVIVE_BURST_AT = 17;        // the step of the blast at which the rings are born (the hit stop of the revive is 18 steps long)
-constexpr int REVIVE_FRAMES = 72;          // the blast of the backup core: 17 steps of light that gathers (the hit stop), then the shock rings
-constexpr float CHARGE_HALF_MIN = 0.025f;  // the beam of the tactic CHARGE: a short charge is this high ...
-constexpr float CHARGE_HALF_PART = 0.020f; // ... a longer one up to this much more (still lower than GameBoss BREAK_MIN_HALF_H) ...
-constexpr float CHARGE_HALF_FULL = 0.060f; // ... a full one is this high: high enough to break an overload of the boss
+constexpr int MEND_START_FRAMES = 30;       // the ring that marks the start of a repair
+constexpr int MEND_TICK_FRAMES = 16;        // the small flash of every repaired point
+constexpr int OVERFLOW_SCATTER_FRAMES = 32; // the stored bullets fly off the ship when it is hit
+constexpr int REVIVE_BURST_AT = 17;         // the step of the blast at which the rings are born (the hit stop of the revive is 18 steps long)
+constexpr int REVIVE_FRAMES = 72;           // the blast of the backup core: 17 steps of light that gathers (the hit stop), then the shock rings
+constexpr float CHARGE_HALF_MIN = 0.025f;   // the beam of the tactic CHARGE: a short charge is this high ...
+constexpr float CHARGE_HALF_PART = 0.020f;  // ... a longer one up to this much more (still lower than GameBoss BREAK_MIN_HALF_H) ...
+constexpr float CHARGE_HALF_FULL = 0.060f;  // ... a full one is this high: high enough to break an overload of the boss
 constexpr int CHOICE_INPUT_LOCK = 30;
 constexpr int CHOICE_OPEN_AT_TIMER = 14; // wave-clear timer value at which the pick screen opens (the WAVE CLEAR card shows ~1.25 s, then docks as the pick's header)
 constexpr float ASPECT_Y = 720.0f / 1280.0f;
@@ -164,6 +165,8 @@ extern float g_MendRally;       // MEND: the HP of the last hits that can still 
 extern int g_MendRallyTimer;    // ... for this many more frames
 extern int g_BackwaterFlash;    // BACKWATER: the energy bar just paid for a hit (the ship shows it)
 extern int g_OverflowStore;     // OVERFLOW: absorbed bullets stored for the next beam
+extern int g_OverflowScatter;   // ... a hit scattered them: frames left of the picture
+extern int g_OverflowScattered; // ... and how many there were
 extern float g_BeamDamageScale; // the beam that is on: what a tick of it does (TWIN, OVERFLOW)
 extern bool g_BeamIsHalf;       // ... it is a half beam (TWIN)
 extern int g_AfterglowTimer;    // AFTERGLOW: frames left

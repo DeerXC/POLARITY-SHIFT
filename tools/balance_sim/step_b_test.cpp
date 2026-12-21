@@ -667,6 +667,18 @@ static void TestModulesAndTactics()
     const float overflowMul = 1.0f + Balance::OVERFLOW_BOOST_PER_BULLET * static_cast<float>(Balance::OVERFLOW_STORE_MAX); // 20 absorbs: the store is full
     Check(std::fabs(Mod::SpecialDamageMul() - overflowMul) < 0.01f && std::fabs(Mod::BeamDurationScale() - overflowMul) < 0.01f,
           "OVERFLOW: a full store makes it longer and harder by the stored bullets");
+    fresh();
+    Mod::Grant(Mod::Id::Overflow);
+    GameState::energy = Mod::EnergyMax();
+    for (int i = 0; i < 5; ++i)
+        Mod::OnAbsorb(6.0f);
+    const int storedBefore = Mod::OverflowStored();
+    GameState::playerHp -= 10;
+    Mod::NoteHit(10);
+    Check(storedBefore == 5 && Mod::OverflowStored() == 0 && Mod::g_OverflowScattered == 5 && Mod::g_OverflowScatter > 0,
+          "OVERFLOW: a hit scatters the whole store (and shows it)");
+    energy = GameState::energy;
+    Check(Mod::BeginBeam(energy) && std::fabs(Mod::SpecialDamageMul() - 1.0f) < 0.01f, "... the next beam is a plain one");
     // TWIN: with half a bar a half beam; without TWIN nothing
     fresh();
     energy = Mod::EnergyMax() / 2;
