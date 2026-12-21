@@ -565,6 +565,12 @@ constexpr float MINE_DRAG = 0.988f;
 constexpr float MINE_SIZE = 1.9f;
 constexpr int MINE_RING = 7;
 constexpr float MINE_RING_SPEED = 0.0058f;
+// A mine that bursts closer than this to the ship leaves a gap of MINE_GAP (radians, each side) in its arc where the ship is: the bullets would appear right in front of it
+// with no time to react (a mine stops about 0.1 from a ship that came close, and the minefield lays its mines next to the ship).
+constexpr float MINE_SAFE = 0.30f;
+constexpr float MINE_GAP = 0.65f;
+// the minefield lays its mines at least this far from the ship (a mark pushed back by the edge of the screen goes to the other side of the ship)
+constexpr float MINEFIELD_MIN_DISTANCE = 0.26f;
 
 void SpawnMine(EnemyBullet enemyBullets[], int enemyBulletCount, float x, float y, float angle, Polarity polarity)
 {
@@ -1214,12 +1220,17 @@ void UpdateHeavy(Enemy& enemy, EnemyBullet enemyBullets[], int enemyBulletCount,
         const float aimed = std::atan2(player.y - enemy.y, player.x - startX);
         if (enemy.pendingAttackType == EnemyAttackType::Minefield)
         {
-            static const float OFFX[4] = {0.24f, 0.0f, -0.20f, 0.0f};
+            static const float OFFX[4] = {0.30f, 0.0f, -0.28f, 0.0f};
             static const float OFFY[4] = {0.0f, 0.34f, 0.0f, -0.34f};
             for (int k = 0; k < 4; ++k)
             {
-                const float mx = ClampFloat(enemy.targetX + OFFX[k], -0.92f, 0.40f);
-                const float my = ClampFloat(enemy.targetY + OFFY[k], -0.84f, 0.84f);
+                float mx = ClampFloat(enemy.targetX + OFFX[k], -0.92f, 0.40f);
+                float my = ClampFloat(enemy.targetY + OFFY[k], -0.84f, 0.84f);
+                if (std::hypot(mx - enemy.targetX, my - enemy.targetY) < MINEFIELD_MIN_DISTANCE) // the edge pushed the mark onto the ship: the other side of it
+                {
+                    mx = ClampFloat(enemy.targetX - OFFX[k], -0.92f, 0.40f);
+                    my = ClampFloat(enemy.targetY - OFFY[k], -0.84f, 0.84f);
+                }
                 const Polarity mineColour = (k % 2 == 0) ? Polarity::Red : Polarity::Blue; // (the minefield: both colours)
                 if (SpawnEnemyBullet(enemyBullets, enemyBulletCount, mx, my, 0.0f, 0.0001f, mineColour) && g_LastBulletIndex >= 0)
                 {
@@ -2062,10 +2073,12 @@ void UpdateEnemyBulletArray(EnemyBullet enemyBullets[], int enemyBulletCount, co
                     const float aim = std::atan2(player.y - my, player.x - mx);
                     const float spread = PI * 1.10f;
                     const Polarity other = mp == Polarity::Red ? Polarity::Blue : Polarity::Red;
+                    const bool close = std::hypot(player.x - mx, player.y - my) < MINE_SAFE;
                     for (int k = 0; k < count; ++k)
                     {
-                        const float a = aim - spread * 0.5f + spread * static_cast<float>(k) / static_cast<float>(count > 1 ? count - 1 : 1);
-                        SpawnEnemyBullet(enemyBullets, enemyBulletCount, mx, my, a, MINE_RING_SPEED, k % 2 == 0 ? mp : other);
+                        const float offset = -spread * 0.5f + spread * static_cast<float>(k) / static_cast<float>(count > 1 ? count - 1 : 1);
+                        if (close && std::fabs(offset) < MINE_GAP) continue; // (the gap where the ship is)
+                        SpawnEnemyBullet(enemyBullets, enemyBulletCount, mx, my, aim + offset, MINE_RING_SPEED, k % 2 == 0 ? mp : other);
                     }
                 }
                 GameEffect::SpawnAbsorb(mx, my, 0.09f, mp);
