@@ -171,9 +171,9 @@ int main()
         Mod::Grant(Mod::Id::Mend);
         GameState::playerHp = Mod::MaxHp() - 10;
         const int hp0 = GameState::playerHp;
-        Mod::g_SinceHurt = 1000;
-        for (int i = 0; i < 60 * 20; ++i)
-            Mod::Tick();
+        Mod::NoteHit(10);
+        for (int i = 0; i < 10; ++i)
+            Mod::OnAbsorb(1.0f);
         const int healed = GameState::playerHp - hp0;
         Check(healed > 0 && Near(Mod::g_Stat[ID(Mod::Id::Mend)].hp, static_cast<float>(healed), 0.5f), "MEND books exactly the HP that it repaired");
 

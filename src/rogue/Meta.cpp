@@ -13,7 +13,7 @@ const ComboInfo COMBOS[COMBO_COUNT] = {{Mod::Id::Siphon, Mod::Id::Pulse, "GRAVIT
                                        {Mod::Id::Overflow, Mod::Id::Twin, "POISED", "THE HALF BEAM USES THE STORED BULLETS TOO, BUT SPENDS ONLY HALF", "poised"},
                                        {Mod::Id::Momentum, Mod::Id::Afterglow, "COMBO", "THE END OF THE BEAM FILLS MOMENTUM, AND IT HOLDS DURING THE AFTERGLOW", "combo"},
                                        {Mod::Id::Focus, Mod::Id::Breach, "WEAKPOINT LOCK", "FULL FOCUS: +25% DAMAGE, AND A NEW TARGET KEEPS HALF THE STACKS", "weakpoint_lock"},
-                                       {Mod::Id::Backwater, Mod::Id::Mend, "UNYIELDING", "UNDER HALF HP: MEND NEEDS NO WAIT AND REPAIRS 50% FASTER", "unyielding"},
+                                       {Mod::Id::Backwater, Mod::Id::Mend, "UNYIELDING", "UNDER HALF HP: MEND'S WINDOW LASTS TWICE AS LONG", "unyielding"},
                                        {Mod::Id::BackupCore, Mod::Id::Deflect, "REVENGE", "THE REVIVE KEEPS HALF A BAR, AND ITS BLAST TAKES WHITE BULLETS TOO", "revenge"}};
 
 struct SaveData

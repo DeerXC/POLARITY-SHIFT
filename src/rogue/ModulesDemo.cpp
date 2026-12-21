@@ -400,28 +400,43 @@ void SceneAegis(const D::Scene& s)
     D::Num("25", s.x + 82.0f, s.bottom() - 11.0f, 12.0f, D::DIM, s.a, false);
 }
 
-// MEND: 3 S WITHOUT A HIT: 1 HP EVERY 1 S. A hit takes HP away; the 3 s ring closes without another hit, then the bar repairs itself a point at a time.
+// MEND: AFTER A HIT 25% OF IT CAN BE WON BACK; FOR 2 S EACH ABSORB REPAIRS 1 HP. A hit takes HP away and leaves a pale green segment: the 2 s ring runs out while three
+// absorbed bullets (blue dots that fly into the ship) each win a point of it back.
 void SceneMend(const D::Scene& s)
 {
-    const float cy = s.cy(), t = s.t;
+    const float cy = s.cy() - 10.0f, t = s.t;
     const float bx = s.x + 28.0f, bw = 252.0f;
-    float hp = 0.62f;
-    if (t >= 16.0f) hp = 0.42f;
-    if (t >= 110.0f) hp = 0.42f + 0.04f * std::floor((t - 110.0f) / 14.0f);
+    const float absorbAt[3] = {44.0f, 62.0f, 80.0f};
+    int won = 0;
+    for (float at : absorbAt)
+        if (t >= at) ++won;
+    const bool hit = t >= 16.0f;
+    const float lost = 0.20f, rally = 0.05f, step = rally / 3.0f; // (25 % of the hit)
+    const float hp = hit ? 0.62f - lost + step * static_cast<float>(won) : 0.62f;
+    const float open = hit && t < 106.0f ? 1.0f - Seg01(t, 16.0f, 106.0f) : 0.0f;
     D::Box(bx, cy - 5.0f, bw, 10.0f, D::Rgba(1.0f, 1.0f, 1.0f, 0.12f * s.a));
+    if (hit && won < 3 && open > 0.0f) D::Box(bx + bw * hp, cy - 5.0f, bw * (rally - step * static_cast<float>(won)), 10.0f, A(D::GREEN, s, 0.25f + 0.35f * open));
     D::Box(bx, cy - 5.0f, bw * hp, 10.0f, A(t >= 16.0f && t < 24.0f ? D::RED : D::GREEN, s, 0.92f));
     for (int i = 1; i < 10; ++i)
         D::Line(bx + bw * static_cast<float>(i) / 10.0f, cy - 5.0f, bx + bw * static_cast<float>(i) / 10.0f, cy + 5.0f, 1.0f, A(D::Rgba(0.0f, 0.0f, 0.0f, 1.0f), s, 0.35f));
-    if (t >= 16.0f && t < 40.0f) D::Num("-", bx + bw * hp + 12.0f, cy, 16.0f, D::RED, s.a * (1.0f - Seg01(t, 28.0f, 40.0f)));
-    const float cx = s.right() - 46.0f;
-    D::Ring(cx, cy, 16.0f, 1.0f, A(D::WHITE, s, 0.25f));
-    if (t >= 20.0f) D::Arc(cx, cy, 16.0f, 2.4f, 0.0f, std::max(0.001f, Seg01(t, 20.0f, 110.0f)), A(D::GOLD, s, 0.95f));
-    D::Num("3 S", cx, cy, 11.0f, D::DIM, s.a);
-    if (t >= 110.0f)
+    if (t >= 16.0f && t < 40.0f) D::Num("-", bx + bw * (0.62f - lost) + 12.0f, cy, 16.0f, D::RED, s.a * (1.0f - Seg01(t, 28.0f, 40.0f)));
+    // the ship below the bar and the three bullets it absorbs
+    const float sx = bx + 40.0f, sy = cy + 26.0f;
+    D::Ship(sx, sy, D::BLUE, s.a);
+    for (int k = 0; k < 3; ++k)
     {
-        const float k = std::fmod(t - 110.0f, 14.0f) / 14.0f;
-        D::Num("+", bx + bw * hp + 6.0f, cy - 12.0f - 8.0f * k, 14.0f, D::GREEN, s.a * (1.0f - k));
+        const float u = Seg01(t, absorbAt[k] - 16.0f, absorbAt[k]);
+        if (u > 0.0f && u < 1.0f) D::Box(sx + 150.0f * (1.0f - u) - 3.0f, sy - 3.0f, 6.0f, 6.0f, A(D::BLUE, s, 0.95f));
+        if (t >= absorbAt[k] && t < absorbAt[k] + 14.0f)
+        {
+            const float k2 = (t - absorbAt[k]) / 14.0f;
+            D::Num("+1", bx + bw * hp + 10.0f, cy - 12.0f - 8.0f * k2, 12.0f, D::GREEN, s.a * (1.0f - k2));
+        }
     }
+    const float cx = s.right() - 46.0f;
+    D::Ring(cx, cy + 10.0f, 16.0f, 1.0f, A(D::WHITE, s, 0.25f));
+    if (open > 0.0f) D::Arc(cx, cy + 10.0f, 16.0f, 2.4f, 0.0f, std::max(0.001f, open), A(D::GREEN, s, 0.95f));
+    D::Num("2 S", cx, cy + 10.0f, 11.0f, D::DIM, s.a);
 }
 
 // BACKWATER: UNDER HALF HP ABSORB ENERGY +50%, THE BEAM NEEDS 30 LESS, LONGER INVINCIBILITY. HP under the half mark: the screen edge glows, the energy bar fills 50% faster and the beam is ready at 70.

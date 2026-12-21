@@ -160,7 +160,8 @@ extern int g_LastClearPercent;
 extern int g_LastClearHeal;    // the HP that the repair of the last cleared wave gave
 extern float g_StatKillEnergy; // (the simulator: energy that kills dropped / that absorbing gave, this run)
 extern float g_StatAbsorbEnergy;
-extern float g_MendAcc;
+extern float g_MendRally;       // MEND: the HP of the last hits that can still be won back by absorbing
+extern int g_MendRallyTimer;    // ... for this many more frames
 extern int g_OverflowStore;     // OVERFLOW: absorbed bullets stored for the next beam
 extern float g_BeamDamageScale; // the beam that is on: what a tick of it does (TWIN, OVERFLOW)
 extern bool g_BeamIsHalf;       // ... it is a half beam (TWIN)
@@ -299,8 +300,8 @@ void UpgradeModule(Id id);
 int VerbCount(Verb verb);
 bool Resonant(Verb verb, int count = 2); // the ship owns at least this many modules of this type
 bool LowHp();                            // under half of the maximum HP (BACKWATER)
-bool MendActive();                       // MEND is repairing the ship right now (the delay is over and the ship is not whole)
-float MendProgress();                    // 0..1: how far the next repaired point is
+bool MendActive();                       // MEND: some HP can be won back right now (the window after a hit is open)
+float MendProgress();                    // 0..1: how much of the window is left
 float FireRateBonus();                   // MOMENTUM, AFTERGLOW, the talent DUAL: how much faster the gun fires this step (0.4 = 40 %)
 int PulsePeriod();                       // PULSE: frames between two shockwaves
 void UpdateTactic();                     // the TACTIC key: decoy / dash / charge

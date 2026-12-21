@@ -20,7 +20,8 @@ void DrawWorld();
 void AfterPlayerUpdate();
 // one absorbed bullet: energy through the chain (Balance::ChainScale) and the modules. source: the module that made it possible (SIPHON, DEFLECT: the run report)
 void OnAbsorb(float baseEnergy, int source = -1);
-void NoteHit();                         // the ship was hurt: the streak drops a tier
+float MendRallyHp(float& windowLeft);   // MEND: the HP that absorbing can win back right now (0: none), and 0..1 of its window that is left (the HUD)
+void NoteHit(int amount = 0);           // the ship was hurt (amount: the HP it lost): the streak drops a tier, MEND opens its window
 void NoteDamage(float shots);           // the ship dealt this much damage (in shots): the streak grows
 void OnEnemyKilled(const Enemy& enemy); // a kill: energy motes (more with the streak), the clear rate of the wave
 int StreakTier();                       // 0 / 1 / 2

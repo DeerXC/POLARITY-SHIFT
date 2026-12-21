@@ -57,6 +57,7 @@ HudState MakeHudState()
     state.wave = GameWave::GetCurrentWave();
     state.waveTotal = Balance::WAVE_COUNT + 1; // the waves + the boss marker
     state.bossActive = GameBoss::IsActive();
+    state.rally = Mod::MendRallyHp(state.rallyLeft);
     return state;
 }
 

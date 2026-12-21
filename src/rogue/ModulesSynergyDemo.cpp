@@ -182,32 +182,38 @@ void WeakpointLock(const D::Scene& s)
     if (t >= 120.0f && t < 160.0f) D::Num("5", ex + 34.0f, tyB, 14.0f, D::GOLD, s.a * (1.0f - Seg01(t, 140.0f, 160.0f)));
 }
 
-// UNYIELDING (BACKWATER + MEND): under half of the HP MEND needs no wait and repairs 50 % faster. Top: MEND alone (waits 3 s, 1 HP per second); bottom: with the synergy.
+// UNYIELDING (BACKWATER + MEND): under half of the HP the window in which MEND wins a hit back lasts twice as long. Both rows are hit under the half mark and absorb a bullet
+// every half second: top, MEND alone, the window closes after two of them (2 s); bottom, with the synergy (4 s), all four win their piece back.
 void Unyielding(const D::Scene& s)
 {
     const float t = s.t;
     const float x0 = s.x + 60.0f, w = 270.0f;
     const float rows[2] = {s.y + 26.0f, s.y + 60.0f};
+    const float absorbAt[4] = {34.0f, 52.0f, 70.0f, 88.0f};
     for (int r = 0; r < 2; ++r)
     {
         const float y = rows[r];
         const D::Color c = r == 0 ? D::BLUE : D::GOLD;
-        const float start = r == 0 ? 110.0f : 14.0f;
-        const float speed = r == 0 ? 1.0f : 1.5f;
-        const float hp = 0.28f + 0.002f * speed * std::max(0.0f, t - start);
+        const float close = r == 0 ? 60.0f : 110.0f; // (the window: 2 s, or 4 s with the synergy, at the speed of the demo)
+        int won = 0;
+        for (float at : absorbAt)
+            if (t >= at && at < close) ++won;
+        const float step = 0.05f, hp = 0.22f + step * static_cast<float>(won);
         D::Box(x0, y - 4.0f, w, 8.0f, D::Rgba(1.0f, 1.0f, 1.0f, 0.12f * s.a));
-        D::Box(x0, y - 4.0f, w * std::min(0.7f, hp), 8.0f, A(c, s, 0.92f));
+        if (t >= 14.0f && t < close && won < 4) D::Box(x0 + w * hp, y - 4.0f, w * step * static_cast<float>(4 - won), 8.0f, A(D::GREEN, s, 0.30f));
+        D::Box(x0, y - 4.0f, w * hp, 8.0f, A(c, s, 0.92f));
         D::Line(x0 + w * 0.5f, y - 8.0f, x0 + w * 0.5f, y + 8.0f, 1.4f, A(D::WHITE, s, 0.7f));
         D::Dia(s.x + 26.0f, y, 4.0f, A(c, s));
-        if (t < start) D::Box(x0, y + 7.0f, w * Seg01(t, 0.0f, start), 1.5f, A(D::WHITE, s, 0.35f)); // the wait
-        if (t >= start && hp < 0.7f)
-        {
-            const float k = std::fmod(t * 0.07f, 1.0f);
-            D::Num("+", x0 + w + 14.0f, y - 4.0f * k, 14.0f, D::GREEN, s.a * (1.0f - k));
-        }
+        if (t >= 14.0f && t < close) D::Box(x0, y + 7.0f, w * 0.4f * (1.0f - Seg01(t, 14.0f, close)), 1.5f, A(D::GREEN, s, 0.55f)); // the window that is left
+        for (float at : absorbAt)
+            if (at < close && t >= at && t < at + 14.0f)
+            {
+                const float k = (t - at) / 14.0f;
+                D::Num("+", x0 + w * hp + 10.0f, y - 4.0f - 6.0f * k, 14.0f, D::GREEN, s.a * (1.0f - k));
+            }
     }
-    D::Num("+50%", s.right() - 30.0f, rows[1], 13.0f, D::GOLD, s.a);
-    D::Num("3 S", s.right() - 30.0f, rows[0], 11.0f, D::DIM, s.a);
+    D::Num("4 S", s.right() - 30.0f, rows[1], 11.0f, D::GOLD, s.a);
+    D::Num("2 S", s.right() - 30.0f, rows[0], 11.0f, D::DIM, s.a);
 }
 
 // REVENGE (BACKUP CORE + DEFLECT): the revive keeps half a bar of energy, and its blast turns the white bullets into energy as well.

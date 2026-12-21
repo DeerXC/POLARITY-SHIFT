@@ -274,6 +274,11 @@ void DrawCluster(const HudState& s, float alpha)
         const Color c = now < 0.30f ? Mix(RED, Rgba(1.0f, 0.62f, 0.50f, 1.0f), pulse) : INKL;
         const float ca = now < 0.30f ? alpha : a; // (low HP: the bar is allowed to speak up)
         ThinBar(x, y, hw, hh, now, ghost, Mul(c, ca / std::max(a, 0.001f)), a);
+        if (s.rally > 0.0f) // MEND: the HP that absorbing can win back, a green segment after the HP that fades with its window
+        {
+            const float rally = std::min(Clamp01(static_cast<float>(s.hp) / maxHp + s.rally / maxHp), 1.0f) - now;
+            UiKit::Fill(x + hw * now, y, hw * rally, hh, Rgba(0.45f, 1.0f, 0.62f, (0.35f + 0.45f * s.rallyLeft) * alpha));
+        }
         Ticks(x, y + hh + 2.0f, hw, std::max(1, s.maxHp / 10), a);
         UiKit::Text(std::to_string(std::max(0, s.hp)), x + hw + 10.0f, y + 2.0f, 14.0f, Mul(c, ca), TextAlignment::Left, 60.0f, false);
         UiKit::Text(Loc::T("HP"), x, y - 10.0f, 9.0f, Mul(INKL, 0.6f * a), TextAlignment::Left, 60.0f, false);

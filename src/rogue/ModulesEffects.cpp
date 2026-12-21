@@ -200,6 +200,19 @@ void OnAbsorb(float baseEnergy, int source)
     }
     if (GameState::energy >= EnergyMax()) g_EnergyFrac = 0.0f;
 
+    if (Has(Id::Mend) && g_MendRallyTimer > 0 && g_MendRally > 0.0f && GameState::playerHp > 0) // MEND: the absorbed bullet wins back some of the last hit
+    {
+        const int before = GameState::playerHp;
+        const int heal = (std::min)({static_cast<int>(std::ceil(g_MendRally)), Balance::MEND_RALLY_PER_ABSORB, MaxHp() - GameState::playerHp});
+        if (heal > 0)
+        {
+            GameState::playerHp += heal;
+            g_MendRally = (std::max)(0.0f, g_MendRally - static_cast<float>(heal));
+            CreditHp(static_cast<int>(Id::Mend), static_cast<float>(GameState::playerHp - before));
+            g_MendTickFlash = MEND_TICK_FRAMES; // (the ship shows every repair)
+        }
+        if (g_MendRally <= 0.0f) g_MendRallyTimer = 0;
+    }
     if (Has(Id::Aegis) && g_AegisTimer > 0) --g_AegisTimer;                            // the shield comes back with the absorbed bullets
     if (Has(Id::Overflow) && wasFull && g_OverflowStore < Balance::OVERFLOW_STORE_MAX) // a full bar stores the bullet for the next beam
     {
@@ -373,10 +386,18 @@ int PulsePeriod()
 }
 
 // Combat / PlayScene call this right after every point of damage taken (GameState::playerHp has already been reduced)
-void NoteHit()
+void NoteHit(int amount)
 {
     ++g_RunHits;
     g_SinceHurt = 0;
+    // MEND: a share of this hit stays on the bar for a while; absorbing wins it back (OnAbsorb). A second hit adds to what can be won back and opens the window again.
+    if (Has(Id::Mend) && GameState::playerHp > 0 && amount > 0)
+    {
+        const float share = (std::min)(1.0f, Balance::MEND_RALLY_SHARE * Gain(Id::Mend));
+        g_MendRally = (std::min)(static_cast<float>(MaxHp() - GameState::playerHp), g_MendRally + share * static_cast<float>(amount));
+        const bool unyielding = Has(Id::Backwater) && LowHp() && ComboOn(Meta::ComboUnyielding); // synergy: unyielding - the window is twice as long under half of the HP
+        g_MendRallyTimer = Balance::MEND_RALLY_FRAMES * (unyielding ? 2 : 1);
+    }
     // the streak drops to the start of the tier below (a hit at tier 2 keeps tier 1; a hit at tier 1 or 0 is the end of it)
     g_Streak = StreakTier() >= 2 ? static_cast<float>(Balance::STREAK_TIER1) : 0.0f;
     GameState::combo = static_cast<int>(g_Streak);
@@ -581,14 +602,20 @@ void UpdateBossScore()
 
 bool MendActive()
 {
-    if (!Has(Id::Mend) || GameState::playerHp <= 0 || GameState::playerHp >= MaxHp()) return false;
-    const bool unyielding = Has(Id::Backwater) && LowHp() && ComboOn(Meta::ComboUnyielding);
-    return g_SinceHurt >= Balance::MEND_DELAY || unyielding;
+    return Has(Id::Mend) && GameState::playerHp > 0 && g_MendRallyTimer > 0 && g_MendRally > 0.0f;
+}
+
+float MendRallyHp(float& windowLeft)
+{
+    windowLeft = MendProgress();
+    return MendActive() ? g_MendRally : 0.0f;
 }
 
 float MendProgress()
 {
-    return g_MendAcc < 0.0f ? 0.0f : (g_MendAcc > 1.0f ? 1.0f : g_MendAcc);
+    const float window = static_cast<float>(Balance::MEND_RALLY_FRAMES);
+    const float left = static_cast<float>(g_MendRallyTimer) / window;
+    return left < 0.0f ? 0.0f : (left > 1.0f ? 1.0f : left);
 }
 
 // once per UpdateGame frame (not while the pick / route screen is open)
@@ -622,30 +649,7 @@ void Tick()
             g_PulseCooldown = PulsePeriod();
         }
     }
-    if (Has(Id::Mend) && GameState::playerHp > 0)
-    {
-        const bool unyielding = Has(Id::Backwater) && LowHp() && ComboOn(Meta::ComboUnyielding); // synergy: unyielding - no wait under half of the HP
-        if (g_SinceHurt >= Balance::MEND_DELAY || unyielding)
-        {
-            g_MendAcc += Balance::MEND_PER_SECOND * Gain(Id::Mend) / 60.0f * (unyielding ? 1.5f : 1.0f); // synergy: unyielding - half as fast again
-            if (g_MendAcc >= 1.0f)
-            {
-                const int whole = static_cast<int>(g_MendAcc);
-                g_MendAcc -= static_cast<float>(whole);
-                if (GameState::playerHp < MaxHp())
-                {
-                    const int before = GameState::playerHp;
-                    GameState::playerHp = (std::min)(MaxHp(), GameState::playerHp + whole);
-                    CreditHp(static_cast<int>(Id::Mend), static_cast<float>(GameState::playerHp - before));
-                    g_MendTickFlash = MEND_TICK_FRAMES; // (the ship shows every repaired point)
-                }
-            }
-        }
-        else
-        {
-            g_MendAcc = 0.0f;
-        }
-    }
+    if (g_MendRallyTimer > 0 && --g_MendRallyTimer == 0) g_MendRally = 0.0f; // MEND: the window is over, what was not won back is lost
     // the repair is seen on the ship, so the player does not have to look at the bar: a ring opens when it BEGINS (the rising edge), a ring of dashes fills towards every
     // repaired point while it goes on (ModulesDraw: DrawMendFx)
     const bool mendOn = MendActive();

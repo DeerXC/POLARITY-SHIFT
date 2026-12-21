@@ -135,9 +135,12 @@ constexpr int PULSE_HIT_CUT = 180;          // ... a hit brings the next one thi
 constexpr float PULSE_BODY_CUT = 0.25f;     // ... and a body that flies into the ship does this much less
 constexpr int AEGIS_ABSORBS = 25;           // AEGIS: the shield takes ONE hit of any kind and comes back after this many absorbed bullets
 constexpr int AEGIS_MAXHP_PERCENT = 10;     // the price: maximum HP
-constexpr int MEND_DELAY = 180;             // MEND: after this long without a hit ...
-constexpr float MEND_PER_SECOND = 1.0f;     // (1 HP every second)
-//           // ... it repairs this much every second
+// MEND: a hit can be won back. This share of the HP that a hit took stays on the bar as a recoverable segment for MEND_RALLY_FRAMES; every bullet absorbed in that time
+// repairs MEND_RALLY_PER_ABSORB of it. (It repaired the ship after some seconds without a hit: a card that asked the player to stay out of danger, in a game that pays for
+// going into it - and the average player, who is hit often, never saw it work.)
+constexpr float MEND_RALLY_SHARE = 0.25f;
+constexpr int MEND_RALLY_FRAMES = 120;
+constexpr int MEND_RALLY_PER_ABSORB = 1;
 constexpr float BACKWATER_INVINCIBLE = 0.50f;   // BACKWATER: under half of the HP the invincibility after a hit is this much longer ...
 constexpr int BACKWATER_ENERGY_CUT = 30;        // ... the beam needs this much less energy ...
 constexpr float BACKWATER_ABSORB_BONUS = 0.50f; // ... and an absorbed bullet gives this much more

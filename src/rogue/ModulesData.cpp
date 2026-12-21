@@ -19,7 +19,7 @@ const Info INFO[COUNT] = {{"SIPHON", "ABSORB RANGE +120%", nullptr, nullptr, "si
                           {"BACKUP CORE", "REVIVE ONCE WITH HALF THE HP", "AND A BLAST OVER THE WHOLE SCREEN", nullptr, "backup_core", Verb::Survive, 0},
                           {"PULSE", "SWITCH COLOUR: A SHOCKWAVE, READY EVERY 4 S", "BULLETS TO ENERGY, BODY HITS -25%", nullptr, "pulse", Verb::Survive, 0},
                           {"AEGIS", "BLOCKS ONE HIT OF ANY KIND", "RECHARGES EVERY 25 ABSORBS", "MAX HP -10%", "aegis", Verb::Survive, 0},
-                          {"MEND", "3 S WITHOUT A HIT: 1 HP EVERY 1 S", nullptr, nullptr, "mend", Verb::Survive, 0},
+                          {"MEND", "AFTER A HIT: 25% OF IT CAN BE WON BACK", "FOR 2 S, EACH ABSORB REPAIRS 1 HP", nullptr, "mend", Verb::Survive, 0},
                           {"BACKWATER", "UNDER HALF HP: ABSORB ENERGY +50%", "BEAM NEEDS 30 LESS, LONGER INVINCIBILITY", nullptr, "backwater", Verb::Survive, 0}};
 
 const char* const VERB_KEY[3] = {"ABSORB", "BREAK", "SURVIVE"};
@@ -118,7 +118,7 @@ const Headline HEADLINE[COUNT] = {
     {"REVIVE WITH", StatFmt::Percent, false},                  // BackupCore
     {"SHOCKWAVE EVERY", StatFmt::Seconds, true},               // Pulse
     {"ABSORBS TO RECHARGE", StatFmt::Count, true},             // Aegis
-    {"HP PER SECOND", StatFmt::Decimal1, false},               // Mend
+    {"SHARE OF A HIT WON BACK", StatFmt::Percent, false},      // Mend
     {"ENERGY UNDER HALF HP", StatFmt::PlusPercent, false}      // Backwater
 };
 
@@ -155,7 +155,7 @@ float HeadlineValue(Id id, int level)
     case Id::Aegis:
         return static_cast<float>(Balance::AEGIS_ABSORBS) / g;
     case Id::Mend:
-        return Balance::MEND_PER_SECOND * g;
+        return (std::min)(1.0f, Balance::MEND_RALLY_SHARE * g) * 100.0f;
     case Id::Backwater:
         return Balance::BACKWATER_ABSORB_BONUS * 100.0f * g;
     default:

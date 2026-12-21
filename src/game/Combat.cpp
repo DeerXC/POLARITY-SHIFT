@@ -320,7 +320,7 @@ bool HurtPlayer(int amount, const char* source)
     }
     GameState::playerHp -= amount;
     Mod::LogEvent("hurt", source);
-    Mod::NoteHit();
+    Mod::NoteHit(amount);
 
     ScreenShake::Start(8 + amount / 8, 0.010f + 0.0002f * static_cast<float>(amount));
     PostFx::Kick(0.012f); // (the colour fringe only flashes up when the ship is hit)

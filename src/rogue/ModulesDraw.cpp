@@ -201,9 +201,9 @@ void Cross(float x, float y, float size, float thick, float r, float g, float b,
 }
 
 // ---------------------------------------------------------------- MEND on the ship
-// The repair is SEEN on the ship, so that the player does not have to look at the bar. When it begins (MEND_DELAY seconds without a hit) a ring opens out of the ship with four
-// crosses thrown out of it and a thread of light that rises; while it goes on, a ring of 12 dashes around the ship fills towards the next repaired point (a lit dash = a twelfth
-// of a point), a few crosses rise; every repaired point is a small flash and a cross above the ship. Everything is the green of the repair and low in alpha: bullets come first.
+// The repair is SEEN on the ship, so that the player does not have to look at the bar. When its window opens (a hit, MEND_RALLY_FRAMES to win it back) a ring opens out of the ship with four
+// crosses thrown out of it and a thread of light that rises; while it is open, a ring of 12 dashes around the ship shows the time that is left (they go out one by one),
+// a few crosses rise; every repair (an absorbed bullet) is a small flash and a cross above the ship. Everything is the green of the repair and low in alpha: bullets come first.
 void DrawMendFx(float x, float y, float t)
 {
     if (!Has(Id::Mend)) return;
