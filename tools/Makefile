@@ -18,6 +18,9 @@ BUILD    := build
 INCLUDES := -I $(SIM)/native -I $(SRC) -I $(SIM)
 # POLARITY_HEADLESS: the code that would call the real Windows API takes its portable path, so a Windows compiler (MinGW) builds the tests like g++ on Linux
 INCLUDES += -DPOLARITY_HEADLESS
+# every object also writes the headers it read (.d next to the .o), so a change in a header (Balance.h ...) rebuilds what uses it.
+# (DEPFLAGS is apart from CXXFLAGS, which CI sets on the command line)
+DEPFLAGS := -MMD -MP
 
 # the game logic that every simulation test links (the drawing of the boss and of the enemies is in it: its stand-ins draw nothing)
 LOGIC := boss/GameBoss.cpp boss/BossDraw.cpp boss/BossMask.cpp \
@@ -41,15 +44,15 @@ test: $(addprefix run-,$(TESTS)) audio-test
 # ---- objects
 $(BUILD)/obj/%.o: $(SRC)/%.cpp
 	@mkdir -p $(dir $@)
-	$(CXX) $(CXXFLAGS) $(INCLUDES) -c $< -o $@
+	$(CXX) $(CXXFLAGS) $(DEPFLAGS) $(INCLUDES) -c $< -o $@
 
 $(BUILD)/obj/stubs.o: $(SIM)/stubs.cpp
 	@mkdir -p $(dir $@)
-	$(CXX) $(CXXFLAGS) $(INCLUDES) -c $< -o $@
+	$(CXX) $(CXXFLAGS) $(DEPFLAGS) $(INCLUDES) -c $< -o $@
 
 $(BUILD)/obj/test_%.o: $(SIM)/%.cpp
 	@mkdir -p $(dir $@)
-	$(CXX) $(CXXFLAGS) $(INCLUDES) -c $< -o $@
+	$(CXX) $(CXXFLAGS) $(DEPFLAGS) $(INCLUDES) -c $< -o $@
 
 # ---- the simulation tests: the logic, the stand-ins and the test itself
 $(addprefix $(BUILD)/,$(SIM_TESTS)): $(BUILD)/%: $(BUILD)/obj/test_%.o $(LOGIC_OBJ)
@@ -84,3 +87,5 @@ audio-test:
 
 clean:
 	rm -rf $(BUILD)
+
+-include $(shell find $(BUILD)/obj -name '*.d' 2>/dev/null)
