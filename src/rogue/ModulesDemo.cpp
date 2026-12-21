@@ -56,7 +56,8 @@ void SceneSiphon(const D::Scene& s)
     D::Num(wide ? "+90%" : "+0%", s.right() - 46.0f, s.y + 18.0f, 14.0f, wide ? D::GOLD : D::DIM, s.a);
 }
 
-// ECHO: EVERY 4 ABSORBS AN ARC THAT JUMPS TO 2 MORE ENEMIES. Four bullets are taken, the fourth pip fires the arc: 2, then 1.4, then 1 shots of damage.
+// ECHO: EVERY 4 ABSORBS AN ARC THAT JUMPS TO 2 MORE ENEMIES, HALF DAMAGE ON THE SHIP'S OWN COLOUR. Four bullets are taken, the fourth pip fires a blue arc: a red enemy takes 2,
+// the blue one 1.4 halved (0.7), the last red one 1.
 void SceneEcho(const D::Scene& s)
 {
     const float sx = s.x + 36.0f, sy = s.y + 58.0f, t = s.t;
@@ -74,19 +75,20 @@ void SceneEcho(const D::Scene& s)
     D::Ship(sx, sy, D::BLUE, s.a);
     const float bx[4] = {sx + 12.0f, ex[0], ex[1], ex[2]};
     const float by[4] = {sy, ey[0], ey[1], ey[2]};
-    const char* dmg[3] = {"2", "1.4", "1"};
+    const char* dmg[3] = {"2", "0.7", "1"};
+    const D::Color rim[3] = {D::RED, D::BLUE, D::RED}; // (the middle one has the colour of the ship: half damage)
     for (int k = 0; k < 3; ++k)
     {
         const float flash = D::Pulse(t, arcT[k], arcT[k] + 12.0f);
-        D::Enemy(ex[k], ey[k], D::BLUE, flash, s.a);
+        D::Enemy(ex[k], ey[k], rim[k], flash, s.a);
         const float seg = Seg01(t, arcT[k] - 8.0f, arcT[k]);
         const float fade = 1.0f - Seg01(t, 112.0f, 130.0f);
         if (seg > 0.0f && fade > 0.0f)
         {
             const float qx = bx[k] + (ex[k] - bx[k]) * seg, qy = by[k] + (ey[k] - by[k]) * seg;
-            D::Bolt(bx[k], by[k], qx, qy, static_cast<int>(t * 0.5f) + k, 2.2f - 0.5f * static_cast<float>(k), A(D::WHITE, s, fade));
+            D::Bolt(bx[k], by[k], qx, qy, static_cast<int>(t * 0.5f) + k, 2.2f - 0.5f * static_cast<float>(k), A(D::BLUE, s, fade));
         }
-        if (t >= arcT[k] && t < arcT[k] + 26.0f) D::Num(dmg[k], ex[k], ey[k] - 19.0f, 12.0f, D::GOLD, s.a * (1.0f - Seg01(t, arcT[k] + 12.0f, arcT[k] + 26.0f)));
+        if (t >= arcT[k] && t < arcT[k] + 26.0f) D::Num(dmg[k], ex[k], ey[k] - 19.0f, 12.0f, k == 1 ? D::DIM : D::GOLD, s.a * (1.0f - Seg01(t, arcT[k] + 12.0f, arcT[k] + 26.0f)));
     }
 }
 

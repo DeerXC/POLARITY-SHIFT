@@ -1,6 +1,6 @@
 // POLARITY SHIFT - balance simulator. It runs the REAL game logic (enemies, waves, boss, modules, combat: ../../src) without a window: the renderer,
 // the audio and the keyboard are stand-ins (stubs.cpp), and a bot presses the keys. The update step of a run is the sequence of PlayScene::Update.
-//   sim --runs 200 --seed 1 --skill average --unlock all|start --talents none|all --draft random|none --mods 3,5 --boss 0|1
+//   sim --runs 200 --seed 1 --skill average --unlock all|start --talents none|all --draft random|none --mods 3,5:2 --boss 0|1   (5:2 = module 5 at level 2)
 // One line per run on stdout: seed,skill,result,wave,bossPhase,frames,hp,hits,absorbs,mask,rivalFrames,rivalDamage,bossFrames,overloads,breaks,hpAtBoss,start2..start6 (frame at which wave 2..5 and the boss began)   (result 0 died, 1 cleared, 2 timed out)
 #include "boss/GameBoss.h"
 #include "core/Collision.h"
@@ -35,6 +35,8 @@ namespace
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 // the player: three levels of skill
 // ---------------------------------------------------------------------------------------------------------------------------------------------
+constexpr int MOD_LEVEL2 = 1000; // --mods: a module that starts at level 2 is stored as its id + this
+
 struct Skill
 {
     const char* name;
@@ -557,8 +559,12 @@ void StartRun(const std::vector<int>& mods)
     GameState::ResetRun();
     ScreenShake::Reset();
     Mod::Reset();
-    for (int id : mods)
-        Mod::Grant(static_cast<Mod::Id>(id));
+    for (int code : mods) // (a module at level 2 is its id + MOD_LEVEL2, see --mods)
+    {
+        const Mod::Id id = static_cast<Mod::Id>(code % MOD_LEVEL2);
+        Mod::Grant(id);
+        if (code >= MOD_LEVEL2) Mod::UpgradeModule(id);
+    }
 }
 
 Result RunOne(const Skill& skill, bool draft, bool withBoss, const std::vector<int>& mods, int maxFrames)
@@ -706,7 +712,14 @@ int main(int argc, char** argv)
             {
                 size_t end = list.find(',', pos);
                 if (end == std::string::npos) end = list.size();
-                if (end > pos) mods.push_back(std::atoi(list.substr(pos, end - pos).c_str()));
+                if (end > pos) // "3" is module 3, "3:2" module 3 at level 2
+                {
+                    const std::string item = list.substr(pos, end - pos);
+                    const size_t colon = item.find(':');
+                    const int id = std::atoi(item.substr(0, colon).c_str());
+                    const bool level2 = colon != std::string::npos && std::atoi(item.substr(colon + 1).c_str()) >= 2;
+                    mods.push_back(id + (level2 ? MOD_LEVEL2 : 0));
+                }
                 pos = end + 1;
             }
         }

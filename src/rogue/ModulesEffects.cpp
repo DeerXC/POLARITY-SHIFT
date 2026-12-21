@@ -142,7 +142,9 @@ void FireEchoArc(float ox, float oy, float hits, bool jumps)
         }
         if (bestIndex < 0) break;
         Enemy& enemy = GameState::enemies[bestIndex];
-        const float damage = hits * (n == 0 ? 1.0f : Balance::ECHO_JUMP_FALLOFF[n - 1]);
+        // ECHO's arc has the colour of the ship: full damage on an enemy of the other colour, ECHO_SAME_COLOUR on one of the ship's colour (the arc of the resonance is plain)
+        const float colour = (jumps && enemy.polarity == GameState::player.polarity) ? Balance::ECHO_SAME_COLOUR : 1.0f;
+        const float damage = hits * colour * (n == 0 ? 1.0f : Balance::ECHO_JUMP_FALLOFF[n - 1]);
         const float ex = enemy.x, ey = enemy.y;
         const bool burning = ComboOn(Meta::ComboStorm) && InEmber(ex, ey);
         DamageEnemy(enemy, damage + (burning ? 1.0f : 0.0f)); // synergy: thunderstorm

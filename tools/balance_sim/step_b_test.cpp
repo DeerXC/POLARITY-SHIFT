@@ -638,6 +638,24 @@ static void TestModulesAndTactics()
     }
     Check(hit == 3, "ECHO: one arc hits three enemies (the nearest and two jumps)");
     Check(after < before, "ECHO: the arc takes hit points off the enemies it hits");
+    // ECHO: the arc has the colour of the ship - all of its damage on an enemy of the other colour, half on one of the ship's colour
+    auto arcDamage = [&](Polarity enemyColour)
+    {
+        fresh();
+        Mod::Grant(Mod::Id::Echo);
+        GameState::player.polarity = Polarity::Red;
+        GameEnemy::Spawn(GameState::enemies, GameState::ENEMY_MAX, EnemyType::Heavy, enemyColour, 0.0f, 1);
+        Enemy* e = nullptr;
+        for (auto& x : GameState::enemies)
+            if (x.active) e = &x;
+        if (!e) return -1;
+        e->polarity = enemyColour;
+        const int hp = e->hp;
+        Mod::FireEchoArc(GameState::player.x, GameState::player.y);
+        return hp - e->hp;
+    };
+    const int otherColour = arcDamage(Polarity::Blue), sameColour = arcDamage(Polarity::Red);
+    Check(otherColour > 0 && std::abs(sameColour * 2 - otherColour) <= 1, "ECHO: an enemy of the other colour takes the whole arc, one of the ship's colour half of it");
     // OVERFLOW: a full bar stores the absorbed bullets, the next full beam is longer and harder
     fresh();
     Mod::Grant(Mod::Id::Overflow);
