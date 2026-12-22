@@ -26,7 +26,9 @@ main.cpp ─ Game (scene switch, frame loop, fixed 60 Hz step + render interpola
 │   GameEnemy (behaviour) + EnemyDraw (drawing) + EnemyArt (animation layer: anchors, wind-up light)
 │                                            7 enemy types; the logic and the drawing share EnemyInternal.h
 │   GameWave                                 wave script
-│   Combat                                   absorb / hurt / kill rules
+│   Combat                                   absorb / hurt / kill rules, the damage of a shot by its colour
+│   Impact                                   hit stop, shake, flash and sound of a kill or a beam, by the weight of the ship
+│   RunStep                                  one step of a run, called by the game and by the simulator
 │   BeamFx                                   every line of light (see "Beams")
 │   GameEffect, GameVfx, GameBackground, ScreenShake   effects in the hard-edged style; the sky
 │
@@ -47,13 +49,19 @@ Dependencies point down: `ui` and `game` use `core`; apart from the entry point 
 
 The two biggest systems, the boss and the enemies, are split in two: `GameBoss.cpp` / `GameEnemy.cpp` hold the behaviour and never draw; `BossDraw.cpp` / `EnemyDraw.cpp` draw and never change the game. What the two halves share (types, numbers, the few pieces of state that the drawing reads) is in `BossInternal.h` / `EnemyInternal.h`. The tests link the drawing too, with a renderer that draws nothing, so a change to either half is covered.
 
+## Combat rules and hit feedback
+
+**Colour in attack.** `GameEnemy::IsBigShip` covers the heavy, the turret, the sniper, the elites and the rival. A shot of the opposite colour does `Balance::COUNTER_MUL` times the damage to them, and to the coloured drone of the boss. The piercing beam has no colour and ignores the rule. The colour used is `GameEnemy::ShownPolarity`, the one that is drawn: a turret changes colour before its third volley. When a big ship is destroyed, `Mod::ShatterBullets` turns the enemy bullets of its colour into energy motes.
+
+**Impact.** Shots, the beam and the modules can all destroy an enemy, and all of them call `Impact::Kill`. It decides hit stop, shake, flash, debris and sound together. `Impact` only stops or slows the world; it changes no rule. Slow motion goes through `Mod::SlowMotion` (the perfect switch and the last kill of a wave). A key pressed during hit stop or slow motion is kept for the next step of the world.
+
 ## The roguelite layer (`src/rogue`)
 
 15 modules in three types (absorb, break, survive), with seven hidden pairs (synergies); an elite that is shot down pays a boon (a small run-wide boost, one of three). The run is five waves and a boss; waves 2, 3 and 4 come in one of three formations each (`GameWave`, a table), drawn when the wave begins; after every wave the ship picks a card.
 
-**The picks lead.** A build is made of modules that work together, and a player cannot build what is never offered. When a card that completes a synergy with a module the ship owns exists, it is on the pick screen with the chance `Balance::LINK_CHANCE_PERCENT`, and always after the route CALIBRATION. The card says what it links to (`LINKS WITH ECHO`; the name of the synergy once it has been found), so the pick before it was the set-up and this one is the pay-off (`ModulesPick.cpp: PlaceLinkCard`).
+**Linking cards.** When a card that completes a synergy with a module the ship owns exists, it is on the pick screen with the chance `Balance::LINK_CHANCE_PERCENT`, and always after the route CALIBRATION. The card says what it links to (`LINKS WITH ECHO`; the name of the synergy once it has been found). See `ModulesPick.cpp: PlaceLinkCard`.
 
-**The routes** are trades of what the ship already has, never a new currency:
+**The routes** trade what the ship already has:
 
 | after | choice | what it does |
 |---|---|---|
@@ -65,7 +73,7 @@ The two biggest systems, the boss and the enemies, are split in two: `GameBoss.c
 
 Every reward is ONE pick as a base, so none of the three is better than the others in every case (`g_BoonQueue`: the last picks of a sequence are boons). `tools/balance_sim/run_report_test.cpp` plays every sequence.
 
-**What a module did is booked** (`ModulesStats.cpp`) and shown on the game over and the clear page (`Mod::DrawModuleReport`): damage (shots), energy (units of the bar) and HP, and a count of what it did (arcs, blocks ...). A module is credited with what would NOT have happened without it: what it does itself (an arc of ECHO, the fire of EMBER, the HP that MEND repairs), and, for the modules that only multiply (AFTERGLOW, FOCUS, BREACH, MOMENTUM, TWIN, OVERFLOW), the part of every hit that would be missing without them. Credits of different modules can overlap: they are not a split of one cake. The simulator prints the same numbers (`SIM_STATS_FILE`), which is how a card that does nothing is found.
+**What a module did is booked** (`ModulesStats.cpp`) and shown on the game over and the clear page (`Mod::DrawModuleReport`): damage (shots), energy (units of the bar) and HP, and a count of what it did (arcs, blocks ...). A module is credited with what would NOT have happened without it: what it does itself (an arc of ECHO, the fire of EMBER, the HP that MEND repairs), and, for the modules that only multiply (AFTERGLOW, FOCUS, BREACH, MOMENTUM, TWIN, OVERFLOW), the part of every hit that would be missing without them. Credits of different modules can overlap, so they do not add up to the total. The simulator prints the same numbers (`SIM_STATS_FILE`).
 
 ## Rendering pipeline (one frame)
 
@@ -88,7 +96,7 @@ Shaders are compiled at build time (FxCompile, shader model 5.0) into `.cso` fil
 
 ## Beams (`game/BeamFx`)
 
-The piercing beam of the ship, the beams and the laser of the boss, the rails of the elite sniper, the beam of the tactic CHARGE and the band of fire that EMBER leaves are all drawn by one module. The rule that keeps them readable in a dense fight:
+The piercing beam of the ship, the beams and the laser of the boss, the rails of the elite sniper, the beam of the tactic CHARGE and the band of fire that EMBER leaves are all drawn by one module. Two rules keep them readable in a dense fight:
 
 - **The zone is straight and never moves.** A hard core line and two thin rails at the edge of the danger are the hit box; the player reads them.
 - **The plasma moves, inside the rails.** A sheath that writhes, two strands (the two polarity colours) braided round the core, pulses that run along it, arcs and sparks. It is all additive and dimmer than a bullet, so a bullet inside a beam is still the brightest thing on the screen.
@@ -102,7 +110,7 @@ The look is made of vertex-coloured ribbons and polygons only, with no texture, 
 - **Buses.** Effects play into four buses (UI, PLAYER, WORLD, ALERT) with their own ducking: an alert lowers the world for a moment so that it is heard through the music. A voice budget drops the least important sounds first (Critical / High / Normal / Low).
 - **Music.** Ogg Vorbis, decoded once into memory. A battle track is layers of one piece: the foundation, a blue face, a red face and a peak. A "heat" director (driven by what happens in the fight, with a floor that depends on the wave and the boss phase) decides which layers play; the blue and red faces are cross-faded by the colour of the ship. Layers come in on the next bar, stingers land on a beat.
 - **Care.** A heartbeat and a muffled music at low HP; a look-ahead limiter on the master; recovery when the audio device is lost.
-- **The sound itself is generated** by Python scripts (`tools/audio`, see its [README](tools/audio/README.md)): the music (`build_bgm.py`, a score written as code, played by small physical models of instruments) and the effects (`build_sfx.py`, one recipe per sound). One theme (a three-note motto) is transformed for every track, and every tone of every effect is one of D E G A C, the notes that all the keys of the music share, so an effect is never a wrong note. The loudness of every class of sound is measured (A-weighted) and set in the file; `build_sfx.py --check` also compares the pack with the table of the engine.
+- **The sound itself is generated** by Python scripts (`tools/audio`, see its [README](tools/audio/README.md)): the music (`build_bgm.py`, a score written as code, played by small physical models of instruments) and the effects (`build_sfx.py`, one recipe per sound). One theme (a three-note motto) is transformed for every track, and every tone of every effect is one of D E G A C, the notes that all the keys of the music share. The loudness of every class of sound is measured (A-weighted) and set in the file; `build_sfx.py --check` also compares the pack with the table of the engine.
 
 ## Simulation time and headless testing
 

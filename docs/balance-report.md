@@ -1,168 +1,133 @@
-# Balance report: what each module is worth (December 2026)
+# Balance report (December 2026)
 
-Measured with the headless simulator (`tools/balance_sim`), which runs the real game logic with a bot at the keys.
-Reproduce with `python tools/balance_sim/balance.py modules --skill average --skill expert` (the numbers of this report up to December 23 come from the tool before that one:
-see the last section).
+How the numbers of the game were chosen, what was measured, and which changes the measurements caused. The simulator is described in
+[tools/balance_sim/README.md](../tools/balance_sim/README.md).
 
 ## Method
 
-- **One module, no picks.** Each run starts with exactly one module (`--draft none --mods X`); the baseline starts with none. Nothing is picked
-  during the run, so the number is the worth of that module alone, without synergies.
-- **Paired seeds.** Run *k* of every build uses the same seed, so each module is compared with the baseline seed by seed.
-- **Progress, not only clears.** Without picks almost no run clears, so the measure is how far a run gets, 0..9: waves cleared (0..5), + boss phase reached
-  (1..3), + 1 for a clear. Intervals are 95 % intervals of the paired difference.
+- **The real game, without a window.** The simulator calls the same update step as the game. Three bots play it: novice, average and expert differ in how far they look ahead and how fast they react.
+- **Progress from 0 to 9.** Waves cleared (0–5), boss phases reached (1–3), one more for a clear. A clear rate alone says little when most runs of a test end early.
+- **Paired seeds.** Run *k* meets the same waves and cards in both versions. The intervals below are 95 % intervals of the paired difference.
+- **One module at a time.** The value of a module comes from runs that start with that module and pick nothing. The first attempt used runs with random picks and compared the clear rate "when the
+  module was owned"; it put MEND and BACKWATER near the top, because long runs own more modules. The controlled test put BACKWATER near the bottom.
 
-## Results
+The bots are a yardstick for comparing versions. They do not predict what a certain player will reach.
 
-Baseline (no module): average bot 3.27 / 9 (dies around wave 4), expert bot 5.22 / 9 (reaches the boss).
+## Current state
 
-| module | type | Δ progress, average bot (1000 runs) | Δ progress, expert bot (500 runs) |
-|---|---|---|---|
-| BACKUP CORE | survive | **+0.95** ± 0.06 | **+1.99** ± 0.15 |
-| ECHO | absorb | **+0.83** ± 0.07 | **+2.02** ± 0.14 |
-| EMBER | break | +0.53 ± 0.06 | +1.17 ± 0.18 |
-| AFTERGLOW | break | +0.45 ± 0.06 | +0.99 ± 0.18 |
-| DEFLECT | absorb | +0.43 ± 0.05 | +0.61 ± 0.18 |
-| MOMENTUM | absorb | +0.40 ± 0.05 | +1.31 ± 0.18 |
-| FOCUS | break | +0.24 ± 0.05 | +0.63 ± 0.19 |
-| MEND | survive | +0.19 ± 0.06 | +1.45 ± 0.18 |
-| PULSE | survive | +0.19 ± 0.05 | +0.82 ± 0.19 |
-| BREACH | break | +0.14 ± 0.05 | +0.63 ± 0.18 |
-| BACKWATER | survive | +0.13 ± 0.06 | +0.28 ± 0.18 |
-| AEGIS | survive | +0.12 ± 0.05 | +1.50 ± 0.18 |
-| SIPHON | absorb | +0.09 ± 0.05 | +0.49 ± 0.18 |
-| OVERFLOW | absorb | +0.05 ± 0.06 | +0.45 ± 0.18 |
-| TWIN | break | +0.05 ± 0.05 (n.s.) | +0.09 ± 0.17 (n.s.) |
+1000 runs per bot, random cards:
 
-## Reading
+| bot | clear | progress of 9 | hits | perfect switches | rank S / A / B / C of the clears |
+|---|---|---|---|---|---|
+| novice | 8 % (7–10) | 5.91 | 37.1 | 0.4 | 0 / 0 / 18 / 82 % |
+| average | 66 % (63–69) | 8.35 | 30.9 | 4.9 | 1 / 17 / 53 / 28 % |
+| expert | 98 % (97–98) | 8.97 | 16.3 | 8.1 | 40 / 41 / 16 / 3 % |
 
-- **Too strong on their own:** ECHO and BACKUP CORE are first for both bots, about twice the next card. ECHO is a damage card that also keeps the ship alive
-  (it clears enemies before they fire); BACKUP CORE is a second life.
-- **Too weak:** TWIN does nothing measurable for either bot; OVERFLOW, SIPHON and BACKWATER are near the bottom for both.
-- **Skill-dependent:** AEGIS and MEND are weak for the average bot and strong for the expert (a shield and a repair pay off for a ship that is rarely hit).
-- **Bot limits** (see `tools/balance_sim/README.md`): the bot fires TWIN's half beam by a fixed rule and dodges white bullets very well, so TWIN and
-  DEFLECT may be worth more to a person. The low places of OVERFLOW, SIPHON and BACKWATER do not depend on those rules.
+What one module adds to a run without any other (baseline 3.73 for the average bot, 5.82 for the expert):
 
-## An earlier mistake this replaces
-
-A first look used the runs with random picks and compared "clear rate when the module was owned". That table put MEND and BACKWATER near the top. It was
-wrong: a long run owns more modules, so every module that tends to be picked late looks good. The controlled measurement above puts BACKWATER near the bottom.
-
-## December 11: the weak cards made stronger
-
-The cards at the bottom of the table did too little to be worth a pick. Their numbers were raised (`src/rogue/Balance.h`), the card texts and the demos
-follow them, and the table was measured again the same way (average bot, 1000 paired runs per build). ECHO and BACKUP CORE were left alone.
-
-| module | change | Δ progress before | Δ progress after |
-|---|---|---|---|
-| MEND | waits 3 s instead of 5, 1 HP every second instead of every 1.5 s | +0.19 | **+0.56** |
-| PULSE | ready every 4 s instead of 6, goes off by itself 1 s after that | +0.19 | **+0.39** |
-| AEGIS | recharges every 25 absorbs instead of 40 | +0.12 | **+0.31** |
-| BACKWATER | under half HP: absorb energy +50% (was +20%), beam needs 30 less (was 15), invincibility +50% (was +25%) | +0.13 | **+0.30** |
-| FOCUS | +6% a hit, up to +60% (was +4%, +40%) | +0.24 | **+0.29** |
-| OVERFLOW | +8% a stored bullet (was +4%), up to 15 stored (was 12): up to +120% | +0.05 | +0.16 |
-| TWIN | the half beam hits for 130% (was 90%) | +0.05 | +0.16 |
-| SIPHON | absorb range +120% (was +90%) | +0.09 | +0.11 |
-
-OVERFLOW, TWIN and SIPHON stay low for the bot, which fires the half beam by a fixed rule and does not steer its net (`tools/balance_sim/README.md`);
-they were not pushed further on the bot's word alone, so that they do not overshoot for a person.
-
-## December 22: four cards that ask something of the player
-
-Four cards were numbers the player did not feel. Each now has a rule that changes how it is played, and its numbers were tuned with paired seeds
-(the tool of that time, `modvalue.py`, 800–1000 runs per build) until it sat among the other cards for both bots.
-
-| module | now | average before → after | expert after |
-|---|---|---|---|
-| ECHO | the arc has the colour of the ship: half damage on enemies of the ship's own colour | +0.83 → **+0.61** | +1.80 |
-| MEND | a hit leaves 25% of it on the HP bar for 2 s; every absorb in that window wins 1 HP of it back | +0.51 → **+0.53** | +1.85 |
-| BACKWATER | under half HP the energy bar pays for half of every hit, 6 energy a point | +0.30 → **+0.50** | +1.52 (was +0.44) |
-| OVERFLOW | the stored bullets circle the ship and a hit scatters them; +18% a stored bullet (was +8%) | +0.13 → **+0.38** | +1.96 |
-
-For scale, the expert bot gives BACKUP CORE +2.01, AEGIS +2.10 and EMBER +1.11.
-
-The first try at each was far off, which is why every rule was measured before it was kept: MEND at 60% of a hit, 3 s and 3 HP an absorb was +3.28,
-BACKWATER paying for the whole hit at 2 energy a point (with its old +50% absorb energy) was +5.39. The average bot absorbs nearly all the time, so
-any rule that pays per absorb is worth far more to it than its text suggests.
-
-## December 22: the upgrades are gone, the elites pay boons
-
-The pick screen used to offer an upgrade of an owned module in place of a new card. Measured with paired seeds, an upgrade was worth a median **36%** of
-a new card: a number got bigger, nothing else changed, and the upgrade card was never the right pick. A first fix (level 2 counted twice for the resonance,
-a level-2 twist for some cards) brought it to about half, but left a rule that players had to be told about (RESONANCE x2) and a level factor to tune for
-every card. The upgrades were removed instead:
-
-- **Every pick is a new module.** The upgrade slot, the levels, the level factors and the level-2 texts are gone.
-- **A module's rule is no longer a drawback.** With the levels gone, nothing removes a cost any more, so ECHO's half damage on the ship's own colour and
-  OVERFLOW's scattered store are shown as a plain rule line on the card (no red minus). AEGIS lost its MAX HP −10% and recharges after 32 absorbs instead
-  of 25: +0.44 progress for the average bot and +2.08 for the expert (it was +0.31 / +2.10 with the cost; +0.56 / +2.39 without it at 25).
-- **An elite that is shot down pays a boon:** a pick of three of five run-wide boosts that add up (`Mod::Boon`, `Balance::BOON_*`): HULL (max HP +8),
-  CELLS (absorb energy +5%), LANCE (beam damage +8%), REPAIR (20% of the max HP), SPARE PARTS (+1 reroll). A boon is small next to a module on
-  purpose: it is the reward for a risk the player took, not the build. (The first values were twice these; in the first play test they felt too strong.)
-- **The wave-3 rewards** are NEW MODULE (one module), RESUPPLY (50% of the max HP repaired and a boon) and WAGER (30% of the max HP for two modules).
-  `tools/balance_sim/boon_test.cpp` checks every boon, `run_report_test.cpp` every sequence of picks.
-
-## December 22: TWIN and SIPHON play with the two colours
-
-Both cards were near zero (TWIN +0.05 / +0.16, SIPHON +0.09 / +0.11): numbers with nothing to play. Both now ask something about the colour switch, the core of the game.
-
-- **SIPHON, the steady net.** The absorb box grows from 1 to 2.2 times in 2 s while the ship keeps its colour, and a grown net gives up to +80% energy per
-  absorb; a colour switch drops it (`SIPHON_GROW_FRAMES`, `SIPHON_ENERGY_BONUS`). A net that grew with switches would be farmed by switching all the time; this one
-  grows by not switching, while the other colour still hurts. Range alone was worth almost nothing (a wider net only catches bullets that never hurt), so the
-  pay-off is the energy: +0.10 with range only, +0.39 with the energy.
-- **TWIN, the two-colour bar.** The bar is a red and a blue half; each colour (an absorb, a mote of a killed enemy) fills its own half, and what a full half
-  cannot take spills into the other at 75% (`TWIN_SPILL`; at 0 a bot that kept one colour lost a third of its energy and TWIN was −0.20). A full half fires a
-  half beam; both full fire a two-colour beam, +25%, and for 3 s the ship absorbs both colours (`TWIN_BOTH_FRAMES`). Beam damage alone could not carry the card
-  (even +100% on the full beam was only +0.37): the survival of the both-colour window is what makes it worth a pick. The bot waits for the two-colour beam
-  when the other half is at least half full.
-
-| module | average bot | expert bot |
+| module | average (400–800 runs) | expert (1200–1600 runs) |
 |---|---|---|
-| SIPHON | +0.39 ± 0.06 | +0.87 ± 0.14 |
-| TWIN | +0.50 ± 0.07 | +0.90 ± 0.13 |
+| BACKUP CORE | +1.06 ± 0.08 | +1.80 ± 0.09 |
+| ECHO | +0.56 ± 0.10 | +1.33 ± 0.09 |
+| MOMENTUM | +0.56 ± 0.10 | +1.26 ± 0.09 |
+| AFTERGLOW | +0.54 ± 0.09 | +0.98 ± 0.09 |
+| TWIN | +0.51 ± 0.09 | +0.72 ± 0.09 |
+| EMBER | +0.50 ± 0.09 | +0.97 ± 0.09 |
+| BACKWATER | +0.47 ± 0.08 | +1.31 ± 0.10 |
+| PULSE | +0.45 ± 0.09 | +1.27 ± 0.09 |
+| AEGIS | +0.44 ± 0.09 | +1.91 ± 0.09 |
+| FOCUS | +0.42 ± 0.09 | +1.22 ± 0.09 |
+| OVERFLOW | +0.41 ± 0.10 | +1.78 ± 0.10 |
+| MEND | +0.35 ± 0.07 | +1.25 ± 0.10 |
+| DEFLECT | +0.34 ± 0.07 | +0.51 ± 0.09 |
+| SIPHON | +0.27 ± 0.08 | +0.66 ± 0.09 |
+| BREACH | +0.20 ± 0.08 | +0.66 ± 0.10 |
 
-Both are now in the band of the other cards for the average bot (OVERFLOW +0.43, ECHO +0.65) and below the strong ones for the expert, which neither steers
-its net nor dives into the other colour during the window - a person can do both.
+- BACKUP CORE is still the strongest card for the average bot, about twice the next one. It is a second life, and was left as it is.
+- BREACH is the weakest for the average bot and the first candidate for the next change.
+- AEGIS and OVERFLOW reward a ship that is rarely hit, which is why they gain so much for the expert.
+- DEFLECT pays for grazing white bullets. The bots avoid those, so its value for a person is probably higher.
 
-## December 23: the perfect switch
+HP lost in each formation of waves 2–4 (1500 runs per bot):
 
-The switch of colour is the core of the game, and it did not matter when it was pressed. Now a switch that takes the colour of a bullet that would hit the core of the ship
-within 0.2 s is **perfect** (`Balance::PERFECT_*`): the energy of two bullets, 300 points times the streak multiplier, and 16 frames of slow motion.
+| wave | average: formation 1 / 2 / 3 | expert: formation 1 / 2 / 3 |
+|---|---|---|
+| 2 | 16.6 / 14.3 / 17.9 | 6.1 / 9.2 / 8.0 |
+| 3 | 38.0 / 29.9 / 29.7 | 16.3 / 18.9 / 19.2 |
+| 4 | 26.1 / 26.5 / 27.5 | 13.3 / 13.0 / 13.2 |
 
-Measured with 1600 paired runs per bot, no modules. The "masher" is the same bot with the switch key pressed every 20 steps instead of when it is needed.
+Formation 1 of wave 3 costs the average bot about 8 HP more than the other two; the expert loses slightly less in it.
 
-| bot | progress before | change | perfect switches a run |
-|---|---|---|---|
-| average | 3.28 | +0.03 ± 0.03 | 1.6 |
-| expert | 5.30 | +0.08 ± 0.10 | 9.3 |
-| average, masher | 3.28 | −0.96 ± 0.04 | 0.0 |
-| expert, masher | 5.30 | −1.30 ± 0.07 | 0.0 |
+## Changes and their measurements
 
-The reward does not move the difficulty: it is a feeling and a score, not a power-up. In the first version only a perfect switch started a wait, and the masher got **more** of them
-than the bot that played (30 a run against 9 for the expert). So the ship must have kept its colour for 40 steps before a switch can count (`PERFECT_HOLD`).
+Each entry was measured against the version before it, so numbers of different entries should not be added up.
 
-The bots do not aim for it: they switch when it is safer. How often a person gets one is in `run_log.csv` (the event `perfect`).
+### Weak cards, first pass
 
-## December 23: a new measuring tool, and what the old one got wrong
+At first ECHO and BACKUP CORE were worth about twice the next card, while OVERFLOW, SIPHON, TWIN and BACKWATER did almost nothing (+0.05 to +0.13). Larger numbers helped MEND (+0.19 → +0.56) and
+PULSE (+0.19 → +0.39). They did not help TWIN, SIPHON and OVERFLOW, which stayed under +0.17: the rules of those cards were the problem.
 
-- **The simulator had its own copy of the update step** and it had drifted (it let the beam fire while the boss arrives). The step is now `RunStep`, called by the game and by the simulator.
-- **Runs were not independent.** `rand()` of Windows starts almost the same for neighbouring seeds, and the bag of attacks of the boss, its last combo and the state of the rival
-  were not reset between runs. The second one was a bug of the game too: the second run of a session was not quite a new one. `sim --selftest` guards both.
-- **Two scripts still took wave 5 for the boss** (it is wave 6 since the rival got a wave of its own), so their tables of the boss were empty or wrong.
-- **Pairs stay pairs**: the random numbers start again at every wave and before the cards, so two versions meet the same waves even after they have diverged. In a comparison of
-  400 runs that was worth 3.9 times as many unpaired runs.
-- **Speed**: a run of the expert takes 54 ms, it took 270 (two thirds of it was opening the log file for every line, which the game did too). 3000 runs of the three bots: 13 seconds.
+### New rules in place of larger numbers
 
-| bot (1000 runs, random cards) | clear | progress of 9 | hits | rank S / A / B / C of the clears |
-|---|---|---|---|---|
-| novice | 3 % (2–5) | 4.83 | 36.7 | 0 / 0 / 24 / 76 % |
-| average | 50 % (47–53) | 7.96 | 34.5 | 1 / 12 / 44 / 43 % |
-| expert | 97 % (96–98) | 8.96 | 18.6 | 28 / 43 / 22 / 6 % |
+| module | rule | average before → after |
+|---|---|---|
+| ECHO | the arc has the colour of the ship and does half damage to enemies of that colour | +0.83 → +0.61 |
+| MEND | 25 % of a hit stays on the HP bar for 2 s; every absorb in that time wins 1 HP back | +0.51 → +0.53 |
+| BACKWATER | under half HP the energy bar pays for half of every hit | +0.30 → +0.50 |
+| OVERFLOW | stored bullets circle the ship, each makes the beam stronger; a hit scatters them | +0.13 → +0.38 |
+| SIPHON | the absorb range grows while the ship keeps its colour; a switch resets it | +0.11 → +0.39 |
+| TWIN | two half bars, one per colour; with both full, a two-colour beam and 3 s in which both colours are absorbed | +0.16 → +0.50 |
 
-What every module adds on its own for the average bot (400 pairs, ± 0.10): BACKUP CORE +0.92, then ECHO +0.54 down to FOCUS +0.31, BREACH +0.13. The order of the earlier tables stands.
+First versions were often far off. MEND with 60 % of a hit and 3 HP per absorb was worth +3.28, BACKWATER paying for the whole hit +5.39. The average bot absorbs almost all the time, so anything paid per
+absorb adds up quickly. SIPHON with range alone was worth only +0.10, because a wider net catches bullets that could not hurt anyway; the energy bonus made the card.
 
-## December 23: formations
+### Upgrades removed
 
-Waves 2, 3 and 4 have three formations each, so a run has 27 openings and not one. The question of the wave stays, the shape changes: runs, *gates* (a column of four at once, the colour is a place)
-and *stairs* (the colour changes on the way up). `balance.py waves` measures what each costs the ship: 19–22 HP in wave 2, 35–44 in wave 3, 33–35 in wave 4 (average bot). Against the version
-with one formation the average bot comes as far as before (+0.06 ± 0.07 of 9), the expert too (+0.01 ± 0.02), the novice a little further (+0.41 ± 0.09).
+An upgrade of an owned module was worth a median of 36 % of a new module, so it was never the right pick. The upgrades and their level factors were removed. Every pick is now a new module, and an elite
+pays a *boon*: one of three small boosts for the run. The first boon values were twice the present ones and felt too strong in play.
+
+### Perfect switch
+
+Taking the colour of a bullet within 0.2 s before it hits gives energy, score and a short slow motion.
+
+| bot (1600 pairs, no modules) | change of progress | perfect switches a run |
+|---|---|---|
+| average | +0.03 ± 0.03 | 1.6 |
+| expert | +0.08 ± 0.10 | 9.3 |
+| average, pressing the key every 20 steps | −0.96 ± 0.04 | 0.0 |
+| expert, pressing the key every 20 steps | −1.30 ± 0.07 | 0.0 |
+
+In the first version a bot that mashed the key got 30 perfect switches a run, three times as many as the expert. The ship now has to keep its colour for 40 steps before a switch can count.
+
+### Rank of a clear
+
+The rank used to depend on numbers that every clear reached. It now follows how the run was played (hits, perfect switches, length of the boss fight; `game/ClearRank.h`) and separates the three bots, as the first
+table shows.
+
+### Formations
+
+Waves 2, 3 and 4 have three formations each, drawn when the wave begins: 27 combinations. The task of the wave stays the same, the shape changes. Progress of the average bot +0.06 ± 0.07, expert +0.01 ± 0.02,
+novice +0.41 ± 0.09.
+
+### Hit feel
+
+Shots became faster (every 9 steps, not 10; bullet speed 0.040, not 0.030). Enemy HP was raised to make up for it, and kills got hit stop, flash and debris according to the size of the ship. Average +0.15 ± 0.08,
+expert +0.01.
+
+### Colour in attack
+
+The colour of a shot had no effect before. A shot of the opposite colour now does 50 % more damage to big ships, whose bullets hurt in exactly that colour: more damage in return for more risk. When a big ship is
+shot down, its bullets of the same colour turn into energy.
+
+With the old HP the novice gained +1.52, which was too much. With about 18 % more HP for the big ships: novice +0.67 ± 0.11, average +0.21 ± 0.07 (clears 57 → 66 %), expert 0.00 ± 0.02.
+
+## Errors in the measurements
+
+- **A copy of the update step.** The simulator had its own copy, and it had drifted from the game: the beam could fire while the boss arrived. Both now call `RunStep`.
+- **Runs that were not independent.** `rand()` on Windows starts almost the same for neighbouring seeds, and some state of the boss and the rival survived into the next run. The second part was also a bug in the
+  game. `sim --selftest` checks both.
+- **Wave numbers in two scripts.** They still took wave 5 for the boss after the rival had got a wave of its own.
+- **Old object files.** After a change of enemy HP the results stayed exactly the same. The dependency files used another spelling of the path, so make did not rebuild. The Makefile now writes the targets
+  explicitly.
+
+The rewrite also brought an expert run from 270 ms down to 54 ms. Two thirds of the old time went into opening the log file for every line, which the game did as well.
