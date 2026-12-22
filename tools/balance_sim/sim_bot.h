@@ -28,10 +28,12 @@ struct Skill
     int switchDelay;  // frames between seeing that the colour is wrong and pressing the key
     float absorbSeek; // how much it likes to stand where a bullet of its colour comes
     int specialDelay; // frames between a full bar and the key
+    bool counter;     // it knows that the other colour hurts a big ship more, and takes it when neither colour is in danger
     float breakRate;  // chance that a run is played for the overload: the bar is kept for the moment the boss charges its finisher, then fired at the weak point
 };
-inline const Skill SKILLS[3] = {
-    {"novice", 7, 9, 0.025f, 0.08f, 12, 20, 0.06f, 90, 0.0f}, {"average", 4, 6, 0.012f, 0.03f, 16, 12, 0.10f, 40, 0.55f}, {"expert", 2, 3, 0.004f, 0.01f, 22, 7, 0.13f, 6, 0.95f}};
+inline const Skill SKILLS[3] = {{"novice", 7, 9, 0.025f, 0.08f, 12, 20, 0.06f, 90, false, 0.0f},
+                                {"average", 4, 6, 0.012f, 0.03f, 16, 12, 0.10f, 40, true, 0.55f},
+                                {"expert", 2, 3, 0.004f, 0.01f, 22, 7, 0.13f, 6, true, 0.95f}};
 
 struct Obj
 {
@@ -249,6 +251,19 @@ struct Bot
         return risk;
     }
 
+    // the nearest big ship at the height of the ship shows this colour
+    bool BigShipOfColour(int colour) const
+    {
+        const Enemy* near = nullptr;
+        for (int i = 0; i < GameState::ENEMY_MAX; ++i)
+        {
+            const Enemy& e = GameState::enemies[i];
+            if (!e.active || e.x > 1.0f || !GameEnemy::IsBigShip(e) || std::fabs(e.y - GameState::player.y) > e.halfHeight + 0.10f) continue;
+            if (near == nullptr || e.x < near->x) near = &e;
+        }
+        return near != nullptr && (GameEnemy::ShownPolarity(*near) == Polarity::Red ? 0 : 1) == colour;
+    }
+
     bool Target(float& tx, float& ty) const
     {
         if (GameBoss::GetTargetPosition(tx, ty)) return true;
@@ -284,6 +299,8 @@ struct Bot
             const bool wantSwitch = riskNow > 0.6f && riskOther + 0.8f < riskNow;
             if (wantSwitch && switchAt < 0 && frame - lastSwitch > 20) switchAt = frame + sk.switchDelay + static_cast<int>(Uni() * 6.0f);
             if (!wantSwitch && switchAt >= 0 && riskNow < 0.3f) switchAt = -1; // it was not needed after all
+            if (sk.counter && switchAt < 0 && frame - lastSwitch > 60 && riskNow < 0.2f && riskOther < 0.2f && BigShipOfColour(colour))
+                switchAt = frame + sk.switchDelay + static_cast<int>(Uni() * 20.0f);
         }
         float tx = 0.0f, ty = 0.0f;
         const bool haveTarget = Target(tx, ty);

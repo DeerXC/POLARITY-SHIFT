@@ -86,7 +86,8 @@ void CheckBulletEnemyCollision()
             // Balance::ELITE_SHIELD of its damage (BREACH goes through). The modules scale the damage (Mod::DamageMul).
             const float focus = Mod::OnShotHit(enemyIndex); // FOCUS: hits on the same enemy in a row
             const float shield = enemy.shield ? Mod::ShieldFactor() : 1.0f;
-            const int damage = Mod::PlayerShotDamage(shield * focus);
+            const bool counter = GameEnemy::IsBigShip(enemy) && bullet.polarity != GameEnemy::ShownPolarity(enemy); // the other colour: it hurts more (Balance::COUNTER_MUL)
+            const int damage = Mod::PlayerShotDamage(shield * focus * (counter ? Balance::COUNTER_MUL : 1.0f));
             const int dealt = (std::min)(damage, (std::max)(0, enemy.hp));
             enemy.hp -= damage;
             Mod::NoteDamage(static_cast<float>(damage) / static_cast<float>(Balance::HP_UNIT));
@@ -99,17 +100,20 @@ void CheckBulletEnemyCollision()
 
             EnemyArt::OnHit(enemy, bullet.x + bullet.halfWidth, bullet.y, shield < 1.0f);
 
+            if (counter) // two splinters of the colour of the shot fly on through the hull: the blow went in
+                GameEffect::SpawnCrystals(bullet.x + bullet.halfWidth, bullet.y, 2, 0.022f, GameEffect::TintOf(bullet.polarity), 0.0f, 0.9f, 0.012f, 0.024f, 10, 16);
+
             if (enemy.hp > 0)
             {
-                if (shield < 1.0f)
+                if (shield < 1.0f && !counter)
                 {
                     GameAudio::PlayAt(GameSound::BossArmor, enemy.x); // the shot is dampened by the shield: a metal knock
                 }
                 else
                 {
                     // the material of the enemy decides the sound: light fighter, armour, glass, blades (see GameAudio::PlayEnemyHit)
-                    GameAudio::PlayEnemyHit(static_cast<int>(enemy.type), UsesHeavyEnemyAudio(enemy.type), enemy.x,
-                                            bullet.polarity == Polarity::Red); // (glass or ink: the colour of the shot)
+                    GameAudio::PlayEnemyHit(static_cast<int>(enemy.type), UsesHeavyEnemyAudio(enemy.type), enemy.x, bullet.polarity == Polarity::Red,
+                                            counter); // (glass or ink: the colour of the shot)
                 }
 
                 break;

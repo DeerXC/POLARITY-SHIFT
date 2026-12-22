@@ -2199,6 +2199,18 @@ bool GameEnemy::RailHits(const Player& player, float hurtHalfHeight)
     return false;
 }
 
+Polarity GameEnemy::ShownPolarity(const Enemy& enemy)
+{
+    if (enemy.type == EnemyType::Turret && enemy.state == EnemyState::Attack && enemy.attackPatternIndex == 2)
+        return enemy.polarity == Polarity::Red ? Polarity::Blue : Polarity::Red;
+    return enemy.polarity;
+}
+
+bool GameEnemy::IsBigShip(const Enemy& enemy)
+{
+    return enemy.elite || enemy.type == EnemyType::Heavy || enemy.type == EnemyType::Turret || enemy.type == EnemyType::Sniper || enemy.type == EnemyType::Rival;
+}
+
 int GameEnemy::GetRailsForSim(float* x0, float* y0, float* angle, int* framesUntil, int capacity)
 {
     int n = 0;

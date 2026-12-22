@@ -946,9 +946,8 @@ bool CoreExposed()
 // what a hit does: a drone takes it in full; the body of phase 1 and 2 resists a part of it (not while it is staggered by a broken overload)
 float DamageMultiplier(int ship, Polarity bulletPolarity, bool special)
 {
-    (void)bulletPolarity;
-    (void)special;
     float m = 1.0f;
+    if (ship == 0 && !special && bulletPolarity != g_Ship[0].polarity) m *= Balance::COUNTER_MUL; // the coloured drone: the other colour goes deeper (drone 1 is white)
     if (ship < 0 && g_Phase < 3 && g_Vent <= 0) m *= Mod::BossResistFactor();
     if (ship < 0 && g_Phase == 3 && !g_Dying && ShipsAlive() == 0) m *= CORE_OPEN_MUL; // the reward for taking both drones down
     return m;

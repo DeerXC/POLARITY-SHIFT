@@ -91,7 +91,7 @@ void PlayAt(GameSound s, float)
 {
     SimAudio::Note(s);
 }
-void PlayEnemyHit(int, bool, float, bool) {}
+void PlayEnemyHit(int, bool, float, bool, bool) {}
 void PlayKillChain(int, float) {}
 void PlayPolaritySwitch(bool, float) {}
 void PlayAbsorb(bool) {}

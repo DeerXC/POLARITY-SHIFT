@@ -149,14 +149,14 @@ bool StepWorld()
     return false;
 }
 
-// the bullets that are still on the screen when a wave is cleared turn into energy
-void ConvertBulletsToMotes()
+// the bullets that are still on the screen turn into energy (all of them when a wave is cleared; those of one colour: ShatterBullets)
+void ConvertBulletsToMotes(const Polarity* only)
 {
     int made = 0;
     for (int i = 0; i < GameState::ENEMY_BULLET_MAX; ++i)
     {
         EnemyBullet& bullet = GameState::enemyBullets[i];
-        if (!bullet.active) continue;
+        if (!bullet.active || (only != nullptr && (bullet.neutral || bullet.polarity != *only))) continue;
         bullet.active = false;
         g_PrevBulletActive[i] = false;
         if (made >= MOTE_MAX) continue;
@@ -176,6 +176,11 @@ void ConvertBulletsToMotes()
             break;
         }
     }
+}
+
+void ShatterBullets(Polarity polarity)
+{
+    ConvertBulletsToMotes(&polarity);
 }
 
 // ---------------------------------------------------------------- wave events + pick screen

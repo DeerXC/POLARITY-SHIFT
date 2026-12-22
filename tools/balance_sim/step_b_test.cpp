@@ -8,6 +8,7 @@
 #include "core/Rng.h"
 #include "game/Combat.h"
 #include "game/GameEnemy.h"
+#include "game/GamePlayerBullet.h"
 #include "game/GamePlayer.h"
 #include "game/GamePlayerBullet.h"
 #include "rogue/Modules.h"
@@ -315,7 +316,7 @@ static void TestElites()
         b.halfWidth = 0.02f;
         b.halfHeight = 0.01f;
         b.speed = 0.03f;
-        b.polarity = Polarity::Blue;
+        b.polarity = e->polarity; // (its own colour: no COUNTER_MUL)
         e->damageCooldown = 0;
         Combat::CheckBulletEnemyCollision();
         const int dealt = hp0 - e->hp;
@@ -941,6 +942,57 @@ static void TestBeamNoShield()
     Mod::Reset();
 }
 
+// the colour in attack: the other colour does more to a big ship, and a big ship that falls takes the bullets of its colour with it
+static void TestCounter()
+{
+    std::printf("the other colour hurts a big ship more\n");
+    const auto hit = [](EnemyType type, Polarity shot)
+    {
+        Reset();
+        Mod::Reset();
+        GameState::ResetRun();
+        GameState::playerHp = Mod::MaxHp();
+        GamePlayerBullet::Initialize();
+        GameEnemy::Spawn(GameState::enemies, GameState::ENEMY_MAX, type, Polarity::Red, 0.0f, 1);
+        Enemy* enemy = Find(type);
+        enemy->x = 0.4f;
+        enemy->y = 0.0f;
+        const int before = enemy->hp;
+        GamePlayerBullet::Spawn(0.4f, 0.0f, shot);
+        Combat::CheckBulletEnemyCollision();
+        return before - enemy->hp;
+    };
+    Check(hit(EnemyType::Heavy, Polarity::Red) == Balance::HP_UNIT, "its own colour: a plain hit");
+    Check(hit(EnemyType::Heavy, Polarity::Blue) == static_cast<int>(static_cast<float>(Balance::HP_UNIT) * Balance::COUNTER_MUL), "the other colour: more");
+    Check(hit(EnemyType::Sine, Polarity::Blue) == Balance::HP_UNIT, "a light fighter does not care");
+
+    Check(hit(EnemyType::Heavy, Polarity::Blue) > 0, "(a heavy is on the field)");
+    const auto bullet = [](int slot, Polarity polarity, bool white)
+    {
+        EnemyBullet& b = GameState::enemyBullets[slot];
+        b = {};
+        b.active = true;
+        b.x = 0.0f;
+        b.y = 0.5f;
+        b.polarity = polarity;
+        b.neutral = white;
+    };
+    bullet(0, Polarity::Red, false);
+    bullet(1, Polarity::Blue, false);
+    bullet(2, Polarity::Red, true);
+    Enemy* heavy = Find(EnemyType::Heavy);
+    heavy->hp = 1;
+    heavy->damageCooldown = 0;
+    GamePlayerBullet::Initialize();
+    GamePlayerBullet::Spawn(0.4f, 0.0f, Polarity::Red);
+    Combat::CheckBulletEnemyCollision();
+    Check(!heavy->active, "the red heavy is down");
+    Check(!GameState::enemyBullets[0].active, "... and the red bullet with it");
+    Check(GameState::enemyBullets[1].active && GameState::enemyBullets[2].active, "... but not the blue one and not the white one");
+    Reset();
+    Mod::Reset();
+}
+
 int main()
 {
     for (int f = 0; f < GameWave::FORMATION_COUNT; ++f)
@@ -955,6 +1007,7 @@ int main()
     TestAbsorbEnergy();
     TestSurviveModules();
     TestBeamNoShield();
+    TestCounter();
     TestModulesAndTactics();
     std::printf(g_Failures == 0 ? "all checks passed\n" : "%d check(s) FAILED\n", g_Failures);
     return g_Failures == 0 ? 0 : 1;

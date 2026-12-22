@@ -252,6 +252,12 @@ void DrawRulesPage(float time)
         }
     }
     UiKit::Text(Loc::T("WHITE: DODGE ONLY"), CONTENT_X + 36.0f + RowS(y), y, 13.0f, UiKit::Rgba(0.92f, 0.95f, 1.0f, 0.92f * a), TextAlignment::Left, CONTENT_W, false);
+    // ... and the colour in attack: a red shot into a blue ship
+    const float y2 = y + 26.0f, dx = CONTENT_X + 14.0f + RowS(y);
+    GameMenuUi::DiamondFill(dx - 5.0f, y2, 4.5f, UiKit::Rgba(1.0f, 0.36f, 0.30f, a));
+    GameMenuUi::DiamondFill(dx + 6.0f, y2, 6.5f, UiKit::Rgba(0.30f, 0.80f, 1.0f, a));
+    UiKit::Text(Loc::T("BIG SHIPS: THE OTHER COLOR HITS 50% HARDER"), CONTENT_X + 36.0f + RowS(y), y2, 13.0f, UiKit::Rgba(0.92f, 0.95f, 1.0f, 0.92f * a), TextAlignment::Left,
+                CONTENT_W, false);
 }
 
 // ---- the tactics: the three tactics with their real demos of the hangar, a line for each ---------------------------------------------------------------------------------------

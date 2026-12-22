@@ -30,6 +30,7 @@ namespace Mod
 void OnEnemyKilled(const Enemy& enemy)
 {
     ++g_WaveKilled;
+    if (GameEnemy::IsBigShip(enemy)) ShatterBullets(enemy.polarity);
     // an extra elite of the elite fleet (ModulesDirector: group 7000 + wave * 10 + n)
     if (g_Branch == 1 && enemy.groupId >= 7000 && enemy.groupId < 7100) ++g_DirectorElitesDown;
     int energy = Balance::KILL_ENERGY_BIG;

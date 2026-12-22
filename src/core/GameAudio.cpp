@@ -1729,17 +1729,23 @@ void GameAudio::PlayAt(GameSound sound, float x)
     }
 }
 
-void GameAudio::PlayEnemyHit(int enemyType, bool elite, float x, bool red)
+// an effect at a place on the screen, so many semitones higher
+static void PlayPitched(GameSound sound, float x, float semitones)
 {
-    PlayAt(HitSoundFor(enemyType, elite, red), x);
+    if (g_XAudio2 == nullptr) return;
+    const SoundDef& def = SOUNDS[ToIndex(sound)];
+    NoteEvent(sound, def);
+    PlayEffect(def, g_Sfx[ToIndex(sound)], x * 0.6f, semitones);
+}
+
+void GameAudio::PlayEnemyHit(int enemyType, bool elite, float x, bool red, bool counter)
+{
+    PlayPitched(HitSoundFor(enemyType, elite, red), x, counter ? 5.0f : 0.0f);
 }
 
 void GameAudio::PlayKillChain(int step, float x)
 {
-    if (g_XAudio2 == nullptr) return;
-    const SoundDef& def = SOUNDS[ToIndex(GameSound::KillChain)];
-    NoteEvent(def.id, def);
-    PlayEffect(def, g_Sfx[ToIndex(def.id)], x * 0.6f, ChainSemitones(step));
+    PlayPitched(GameSound::KillChain, x, ChainSemitones(step));
 }
 
 // The two colours sound different (version 3 / 4)

@@ -449,6 +449,7 @@ SAME: ABSORB	同色：吸収してエネルギーに
 OTHER: DAMAGE	違う色：ダメージ
 FULL ENERGY: {0}	エネルギー満タン：{0}
 WHITE: DODGE ONLY	白弾は吸収できない。避けるだけ
+BIG SHIPS: THE OTHER COLOR HITS 50% HARDER	大きな敵は、敵と違う色で撃つとダメージ+50%
 DROP A DECOY: IT TAKES BULLETS OF YOUR COLOR	デコイを置く：自機と同じ色の弾を吸い寄せる
 DASH WHERE YOU MOVE: INVINCIBLE WHILE DASHING	移動方向へダッシュ：ダッシュ中は無敵
 HOLD TO CHARGE: A FULL CHARGE BREAKS AN OVERLOAD	長押しでチャージ：満タンでオーバーロードを止める

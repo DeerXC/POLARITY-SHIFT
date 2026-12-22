@@ -22,6 +22,9 @@ bool SpawnElite(Enemy enemies[], int enemyCount, EnemyType type, Polarity polari
 // The rail of an elite sniper is firing and touches the ship (its hurt box)?
 bool RailHits(const Player& player, float hurtHalfHeight);
 // The rails for the bot of the simulator: origin, angle (screen space), steps until it fires (0 = firing). Returns how many.
+// the colour that the enemy shows: that of its next shot (a turret flips it before its third volley). This is the colour that a shot is compared with.
+Polarity ShownPolarity(const Enemy& enemy);
+bool IsBigShip(const Enemy& enemy); // heavy, turret, sniper, the rival, every elite
 int GetRailsForSim(float* x0, float* y0, float* angle, int* framesUntil, int capacity);
 // Test hook: false = a rival comes alone (the twin does not join). True by default.
 void SetTwinEnabled(bool enabled);

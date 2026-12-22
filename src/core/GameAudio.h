@@ -113,7 +113,8 @@ void Play(GameSound sound);
 void PlayAt(GameSound sound, float x); // x on the screen, -1 .. 1: the sound is panned (mono effects)
 // The hit of a bullet on an enemy: the material decides the sound. enemyType = static_cast<int>(EnemyType) (0 scout, 1 sine, 2 heavy,
 // 3 charger, 4 turret, 5 sniper, 6 rival), elite = the game's own decision. `red`: the colour of the shot that hit (the light fighters answer it in glass or in ink).
-void PlayEnemyHit(int enemyType, bool elite, float x, bool red = false);
+// `counter`: the shot has the other colour than the big ship it hit and does more: the same sound a fourth higher.
+void PlayEnemyHit(int enemyType, bool elite, float x, bool red = false, bool counter = false);
 // The two colours sound different. PlayPolaritySwitch: toRed = the colour the ship (or the rival at x) has NOW, after the switch. PlayAbsorb: red = the colour of the bullet; the
 // chain of that colour (the pitch climbs, the chime on the 3rd and 5th). PlayPlayerShot: the colour of the ship.
 // kills in quick succession: step 0 is the second one; the pitch climbs the same scale as the absorbs

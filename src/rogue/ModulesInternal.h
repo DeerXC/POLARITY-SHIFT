@@ -373,7 +373,7 @@ void OpenBranch(int stage);
 void CardPixels(int index, int count, float& x, float& y, float& w, float& h); // final position of a card
 int HoveredCard(int count);                                                    // card under the mouse or -1
 void ResetPickUi();
-void ConvertBulletsToMotes();
+void ConvertBulletsToMotes(const Polarity* only = nullptr);
 void DrawMotes();
 void ConfirmChoice(int slot);
 void ConfirmBranch(int slot);

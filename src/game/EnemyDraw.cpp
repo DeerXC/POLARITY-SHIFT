@@ -233,18 +233,11 @@ void GetEnemyVisualScale(EnemyType type, float& widthScale, float& heightScale)
     EnemyArt::VisualScale(type, widthScale, heightScale);
 }
 
-Polarity GetDisplayedShotPolarity(const Enemy& enemy)
-{
-    if (enemy.type == EnemyType::Turret && enemy.state == EnemyState::Attack && enemy.attackPatternIndex == 2)
-        return enemy.polarity == Polarity::Red ? Polarity::Blue : Polarity::Red;
-    return enemy.polarity;
-}
-
 // The hulls are dark: their light strips show a dim neutral light that turns into the colour of the next shot while the enemy winds up
 // (and for the last frames before a scout / sine fires), and flashes it when it fires. The rival - the black mirror of the ship - always shows its colour.
 void DisplayColor(const Enemy& enemy, float charge, float& r, float& g, float& b)
 {
-    VisualColor(GetDisplayedShotPolarity(enemy), r, g, b);
+    VisualColor(GameEnemy::ShownPolarity(enemy), r, g, b);
     if (enemy.type == EnemyType::Rival) return;
     float heat = charge;
     if (enemy.kick > 0) heat = std::max(heat, static_cast<float>(enemy.kick) / 8.0f);
@@ -253,7 +246,7 @@ void DisplayColor(const Enemy& enemy, float charge, float& r, float& g, float& b
     heat = std::min(1.0f, std::max(0.0f, heat));
     heat = heat * heat * (3.0f - 2.0f * heat);
     // at rest the light keeps a share of the colour of the next shot, so the colour of every enemy reads at a glance (still dim: an enemy must never outshine the bullets)
-    constexpr float IDLE_TINT = 0.45f;
+    constexpr float IDLE_TINT = 0.70f; // (0.45 until the colour of an enemy mattered for the shots too: Balance::COUNTER_MUL)
     heat = IDLE_TINT + (1.0f - IDLE_TINT) * heat;
     constexpr float NR = 0.30f, NG = 0.36f, NB = 0.46f; // the neutral part of the idle light
     r = NR + (r - NR) * heat;
@@ -595,7 +588,7 @@ void DrawEnemyBody(const Enemy& enemy, float velocityX, float velocityY)
 void DrawChargeVisual(const Enemy& enemy, float p, bool ringAttack)
 {
     float r, g, b;
-    VisualColor(GetDisplayedShotPolarity(enemy), r, g, b);
+    VisualColor(GameEnemy::ShownPolarity(enemy), r, g, b);
 
     const float x = enemy.x - enemy.halfWidth;
     const float y = enemy.y;
@@ -659,7 +652,7 @@ void DrawSineAttackWarning(const Enemy& enemy)
     DrawChargeVisual(enemy, p, false);
 
     float r, g, b;
-    VisualColor(GetDisplayedShotPolarity(enemy), r, g, b);
+    VisualColor(GameEnemy::ShownPolarity(enemy), r, g, b);
 
     if (enemy.pendingAttackType == EnemyAttackType::Homing)
     {
@@ -682,7 +675,7 @@ void DrawSniperAttackWarning(const Enemy& enemy)
     DrawChargeVisual(enemy, p, false);
 
     float r, g, b;
-    VisualColor(GetDisplayedShotPolarity(enemy), r, g, b);
+    VisualColor(GameEnemy::ShownPolarity(enemy), r, g, b);
 
     r = g = b = 1.0f; // the sniper's bullet is white: it cannot be absorbed
     DrawAimLine(enemy.x - enemy.halfWidth, enemy.y, enemy.targetX, enemy.targetY, 0.45f, p, r, g, b);
@@ -763,7 +756,7 @@ void DrawRivalAttackWarning(const Enemy& enemy)
     const float p = GetWarningProgress(enemy);
     const EnemyAttackType type = enemy.pendingAttackType;
     float r, g, b;
-    VisualColor(GetDisplayedShotPolarity(enemy), r, g, b);
+    VisualColor(GameEnemy::ShownPolarity(enemy), r, g, b);
     if (type == EnemyAttackType::Dash)
     {
         DrawChargeVisual(enemy, p, false);
