@@ -20,201 +20,50 @@ void VisualColor(Polarity p, float& r, float& g, float& b)
     GameVfx::GetPolarityColor(p == Polarity::Red, r, g, b);
 }
 
+// What an enemy of a type starts with. Its hit points are in Balance::ENEMY_HP.
+struct EnemySpec
+{
+    float halfWidth, halfHeight;
+    float vx, vy;
+    float amplitude, frequency;     // the wave it flies (Sine)
+    float targetX;                  // where it stops (Rival)
+    int shotTimer, shotTimerRandom; // steps to its first shot: at least, and up to this many more
+    EnemyAttackType attack;
+    int score;
+};
+
+// in the order of EnemyType
+constexpr EnemySpec ENEMY_SPECS[] = {
+    {0.059f, 0.094f, 0.0048f, 0.0f, 0.0f, 0.0f, 0.0f, 32, 28, EnemyAttackType::Straight, 100},   // Scout
+    {0.054f, 0.087f, 0.0055f, 0.0f, 0.13f, 0.90f, 0.0f, 28, 25, EnemyAttackType::Straight, 200}, // Sine
+    {0.095f, 0.145f, 0.0030f, 0.0f, 0.0f, 0.0f, 0.0f, 20, 0, EnemyAttackType::Straight, 700},    // Heavy
+    {0.062f, 0.095f, 0.0040f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0, EnemyAttackType::Straight, 300},     // Charger
+    {0.085f, 0.120f, 0.0035f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0, EnemyAttackType::Fan, 900},          // Turret
+    {0.060f, 0.090f, 0.0065f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0, EnemyAttackType::Aimed, 650},        // Sniper
+    {0.060f, 0.090f, 0.0080f, 0.0100f, 0.0f, 0.0f, 0.52f, 120, 0, EnemyAttackType::Aimed, 1600}, // Rival
+};
+
 void InitializeEnemyByType(Enemy& enemy, EnemyType type)
 {
+    const EnemySpec& spec = ENEMY_SPECS[static_cast<int>(type)];
+    enemy = {};
     enemy.type = type;
     enemy.state = EnemyState::Enter;
-
-    enemy.x = 1.15f;
-    enemy.y = 0.0f;
-
-    enemy.vx = 0.0f;
-    enemy.vy = 0.0f;
-
-    enemy.baseY = 0.0f;
-    enemy.moveTime = 0.0f;
-    enemy.amplitude = 0.0f;
-    enemy.frequency = 0.0f;
-
-    enemy.targetX = 0.0f;
-    enemy.targetY = 0.0f;
-
-    enemy.hp = 1;
-    enemy.maxHp = 1;
-
-    enemy.stateTimer = 0;
-    enemy.shotTimer = 120;
-    enemy.hitFlashTimer = 0;
-
-    enemy.attackPatternIndex = 0;
-    enemy.warningTimer = 0;
-
-    enemy.attackCount = 0;
-    enemy.decisionTimer = 0;
-    enemy.polaritySwitchTimer = 0;
-
-    enemy.evadeCooldown = 0;
-    enemy.specialShotReactionUsed = false;
-
-    enemy.pendingAttackType = EnemyAttackType::Straight;
-
-    enemy.scoreValue = 100;
+    enemy.x = 1.15f; // (outside of the screen, on the right)
+    enemy.halfWidth = spec.halfWidth;
+    enemy.halfHeight = spec.halfHeight;
+    enemy.vx = spec.vx;
+    enemy.vy = spec.vy;
+    enemy.amplitude = spec.amplitude;
+    enemy.frequency = spec.frequency;
+    enemy.targetX = spec.targetX;
+    enemy.shotTimer = spec.shotTimer + (spec.shotTimerRandom > 0 ? Rng::Next() % spec.shotTimerRandom : 0);
+    enemy.pendingAttackType = spec.attack;
+    enemy.scoreValue = spec.score;
     enemy.groupId = -1;
-    enemy.fxX = 0.0f;
-    enemy.fxY = 0.0f;
-    enemy.fxKind = 0;
-    enemy.fxTimer = 0;
-    enemy.phaseTwoShown = false;
-    enemy.phaseThreeShown = false;
-    enemy.comboLeft = 0;
-    enemy.aux = 0.0f;
-    enemy.age = 0;
-    enemy.kick = 0;
-    enemy.elite = false;
-    enemy.shield = false;
-    enemy.cycle = 0;
-    enemy.dashes = 0;
-    enemy.rivalRole = 0;
-    switch (type)
-    {
-    case EnemyType::Scout:
-        enemy.halfWidth = 0.059f; // (x 1.18: it read too small)
-        enemy.halfHeight = 0.094f;
-
-        enemy.vx = 0.0048f;
-
-        enemy.hp = 1;
-        enemy.maxHp = 1;
-
-        enemy.shotTimer = 32 + Rng::Next() % 28;
-
-        enemy.scoreValue = 100;
-        break;
-
-    case EnemyType::Sine:
-        enemy.halfWidth = 0.054f; // (x 1.18)
-        enemy.halfHeight = 0.087f;
-
-        enemy.vx = 0.0055f;
-
-        enemy.amplitude = 0.13f;
-        enemy.frequency = 0.90f;
-
-        enemy.hp = 2;
-        enemy.maxHp = 2;
-
-        enemy.shotTimer = 28 + Rng::Next() % 25;
-
-        enemy.scoreValue = 200;
-        break;
-
-    case EnemyType::Heavy:
-        enemy.halfWidth = 0.095f;
-        enemy.halfHeight = 0.145f;
-
-        enemy.vx = 0.0030f;
-        enemy.vy = 0.0f;
-
-        enemy.hp = 16;
-        enemy.maxHp = 16;
-
-        enemy.stateTimer = 0;
-        enemy.shotTimer = 20;
-
-        enemy.scoreValue = 700;
-        break;
-
-    case EnemyType::Charger:
-        enemy.halfWidth = 0.062f; // (x 1.12)
-        enemy.halfHeight = 0.095f;
-
-        enemy.vx = 0.0040f;
-        enemy.vy = 0.0f;
-
-        enemy.hp = 2;
-        enemy.maxHp = 2;
-
-        enemy.stateTimer = 0;
-        enemy.shotTimer = 0;
-
-        enemy.scoreValue = 300;
-        break;
-
-    case EnemyType::Turret:
-        enemy.halfWidth = 0.085f;
-        enemy.halfHeight = 0.120f;
-
-        enemy.vx = 0.0035f;
-        enemy.vy = 0.0f;
-
-        enemy.hp = 22;
-        enemy.maxHp = 22;
-
-        enemy.stateTimer = 0;
-        enemy.shotTimer = 0;
-        enemy.warningTimer = 0;
-
-        enemy.attackPatternIndex = 0;
-
-        enemy.pendingAttackType = EnemyAttackType::Fan;
-
-        enemy.scoreValue = 900;
-        break;
-
-    case EnemyType::Sniper:
-        enemy.halfWidth = 0.060f;
-        enemy.halfHeight = 0.090f;
-
-        enemy.vx = 0.0065f;
-        enemy.vy = 0.0f;
-
-        enemy.hp = 14;
-        enemy.maxHp = 14;
-
-        enemy.stateTimer = 0;
-        enemy.shotTimer = 0;
-        enemy.warningTimer = 0;
-
-        enemy.attackPatternIndex = 0;
-
-        enemy.pendingAttackType = EnemyAttackType::Aimed;
-
-        enemy.scoreValue = 650;
-        break;
-
-    case EnemyType::Rival:
-        enemy.halfWidth = 0.060f;
-        enemy.halfHeight = 0.090f;
-
-        enemy.vx = 0.0080f;
-        enemy.vy = 0.0100f;
-
-        enemy.hp = 40;
-        enemy.maxHp = 40;
-
-        enemy.targetX = 0.52f;
-        enemy.targetY = 0.0f;
-
-        enemy.stateTimer = 0;
-        enemy.shotTimer = 120;
-        enemy.hitFlashTimer = 0;
-        enemy.damageCooldown = 0;
-
-        enemy.attackPatternIndex = 0;
-        enemy.attackCount = 0;
-        enemy.decisionTimer = 0;
-        enemy.polaritySwitchTimer = 0;
-
-        enemy.pendingAttackType = EnemyAttackType::Aimed;
-
-        enemy.scoreValue = 1600;
-        break;
-    }
-
-    // the hit points come from one table (Balance.h), in tenths of a shot
-    enemy.maxHp = Balance::ENEMY_HP[static_cast<int>(type)] * Balance::HP_UNIT;
+    enemy.maxHp = Balance::ENEMY_HP[static_cast<int>(type)] * Balance::HP_UNIT; // (in tenths of a shot)
     enemy.hp = enemy.maxHp;
-    enemy.shield = (type == EnemyType::Rival); // (the rival has the shield of an elite)
+    enemy.shield = type == EnemyType::Rival; // (the rival has the shield of an elite)
 }
 
 float ClampFloat(float value, float minimum, float maximum)

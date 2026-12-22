@@ -38,6 +38,25 @@ void ApplyGameCursor()
     static const HCURSOR arrow = LoadCursor(nullptr, IDC_ARROW);
     SetCursor(Game_ShouldHideMouseCursor() ? nullptr : arrow);
 }
+
+// COM for as long as the program runs
+struct ComScope
+{
+    HRESULT result = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+    ComScope() = default;
+    ComScope(const ComScope&) = delete;
+    ComScope& operator=(const ComScope&) = delete;
+    ~ComScope()
+    {
+        if (SUCCEEDED(result)) CoUninitialize();
+    }
+};
+
+HWND CreateGameWindow(HINSTANCE instance);
+bool InitializeSystems(HWND window);
+void FinalizeSystems();
+bool PumpMessages();
+void RunFrame();
 }
 
 // A laptop with two graphics chips (integrated + dedicated) runs a game on the slow one unless the program asks for the fast one.
@@ -53,217 +72,118 @@ LRESULT CALLBACK WndProc(HWND windowHandle, UINT message, WPARAM wParam, LPARAM 
 int APIENTRY WinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE /*previousInstance*/, _In_ LPSTR /*commandLine*/, _In_ int showCommand)
 {
     SetProcessDPIAware();
-
-    const HRESULT comResult = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
-
+    const ComScope com;
     ImmDisableIME(GetCurrentThreadId());
 
+    const HWND windowHandle = CreateGameWindow(instance);
+    if (windowHandle == nullptr) return 0;
+
+    if (InitializeSystems(windowHandle))
+    {
+        ShowWindow(windowHandle, showCommand);
+        UpdateWindow(windowHandle);
+        while (PumpMessages())
+            RunFrame();
+    }
+    FinalizeSystems();
+    return 0;
+}
+
+namespace
+{
+HWND CreateGameWindow(HINSTANCE instance)
+{
     WNDCLASSEXA windowClass{};
     windowClass.cbSize = sizeof(WNDCLASSEXA);
     windowClass.lpfnWndProc = WndProc;
     windowClass.hInstance = instance;
-    windowClass.hCursor = nullptr;
-    windowClass.hbrBackground = nullptr;
     windowClass.lpszClassName = WINDOW_CLASS;
-
     windowClass.hIcon = static_cast<HICON>(LoadImageA(instance, MAKEINTRESOURCEA(IDI_APP), IMAGE_ICON, 32, 32, LR_DEFAULTCOLOR));
-
     windowClass.hIconSm = static_cast<HICON>(LoadImageA(instance, MAKEINTRESOURCEA(IDI_APP), IMAGE_ICON, 16, 16, LR_DEFAULTCOLOR));
-
     if (RegisterClassExA(&windowClass) == 0)
     {
         MessageBoxA(nullptr, "RegisterClassEx failed.", "Error", MB_OK | MB_ICONERROR);
-
-        if (SUCCEEDED(comResult))
-        {
-            CoUninitialize();
-        }
-
-        return 0;
+        return nullptr;
     }
 
-    RECT windowRect{};
-    windowRect.left = 0;
-    windowRect.top = 0;
-    windowRect.right = SCREEN_WIDTH;
-    windowRect.bottom = SCREEN_HEIGHT;
+    constexpr DWORD STYLE = WS_OVERLAPPEDWINDOW & ~(WS_THICKFRAME | WS_MAXIMIZEBOX);
+    RECT rect{0, 0, SCREEN_WIDTH, SCREEN_HEIGHT};
+    AdjustWindowRect(&rect, STYLE, FALSE);
+    const HWND window = CreateWindowA(WINDOW_CLASS, WINDOW_TITLE, STYLE, CW_USEDEFAULT, CW_USEDEFAULT, rect.right - rect.left, rect.bottom - rect.top, nullptr, nullptr, instance,
+                                      nullptr);
+    if (window == nullptr) MessageBoxA(nullptr, "CreateWindow failed.", "Error", MB_OK | MB_ICONERROR);
+    return window;
+}
 
-    const DWORD windowStyle = WS_OVERLAPPEDWINDOW & ~(WS_THICKFRAME | WS_MAXIMIZEBOX);
-
-    AdjustWindowRect(&windowRect, windowStyle, FALSE);
-
-    const int windowWidth = windowRect.right - windowRect.left;
-
-    const int windowHeight = windowRect.bottom - windowRect.top;
-
-    HWND windowHandle = CreateWindowA(WINDOW_CLASS, WINDOW_TITLE, windowStyle, CW_USEDEFAULT, CW_USEDEFAULT, windowWidth, windowHeight, nullptr, nullptr, instance, nullptr);
-
-    if (windowHandle == nullptr)
-    {
-        MessageBoxA(nullptr, "CreateWindow failed.", "Error", MB_OK | MB_ICONERROR);
-
-        if (SUCCEEDED(comResult))
-        {
-            CoUninitialize();
-        }
-
-        return 0;
-    }
-
-    if (!DirectXSystem::Initialize(windowHandle, SCREEN_WIDTH, SCREEN_HEIGHT))
-    {
-        if (SUCCEEDED(comResult))
-        {
-            CoUninitialize();
-        }
-
-        return 0;
-    }
-
-    DisplaySystem::Initialize(windowHandle);
-
-    if (!Renderer2D_Initialize())
-    {
-        DirectXSystem::Finalize();
-
-        if (SUCCEEDED(comResult))
-        {
-            CoUninitialize();
-        }
-
-        return 0;
-    }
-
-    if (!TextRenderer::Initialize())
-    {
-        Renderer2D_Finalize();
-        DirectXSystem::Finalize();
-
-        if (SUCCEEDED(comResult))
-        {
-            CoUninitialize();
-        }
-
-        return 0;
-    }
-
+// false: the game cannot run (the part that failed has told the player why)
+bool InitializeSystems(HWND window)
+{
+    if (!DirectXSystem::Initialize(window, SCREEN_WIDTH, SCREEN_HEIGHT)) return false;
+    DisplaySystem::Initialize(window);
+    if (!Renderer2D_Initialize() || !TextRenderer::Initialize()) return false;
     PostFx::Initialize(); // (not fatal: without it the picture goes straight to the screen)
+    if (!AssetManager::Initialize()) return false;
 
-    if (!AssetManager::Initialize())
-    {
-        TextRenderer::Finalize();
-        Renderer2D_Finalize();
-        DirectXSystem::Finalize();
-
-        if (SUCCEEDED(comResult))
-        {
-            CoUninitialize();
-        }
-
-        return 0;
-    }
-
-    GameInput::Initialize(windowHandle);
+    GameInput::Initialize(window);
     GameAudio::Initialize();
-
     Game_Initialize();
 
-    const GameRecordData& recordData = GameSave::GetRecordData();
-
-    DisplayMode savedDisplayMode = DisplayMode::Windowed;
-
-    if (recordData.displayMode == 1)
-    {
-        savedDisplayMode = DisplayMode::Fullscreen;
-    }
-
-    DisplaySystem::Apply(savedDisplayMode, recordData.resolutionIndex);
-
+    const GameRecordData& record = GameSave::GetRecordData();
+    DisplaySystem::Apply(record.displayMode == 1 ? DisplayMode::Fullscreen : DisplayMode::Windowed, record.resolutionIndex);
     GameTimer::Initialize();
+    return true;
+}
 
-    ShowWindow(windowHandle, showCommand);
-
-    UpdateWindow(windowHandle);
-
-    MSG message{};
-    bool isRunning = true;
-
-    while (isRunning)
-    {
-        while (PeekMessageA(&message, nullptr, 0, 0, PM_REMOVE))
-        {
-            if (message.message == WM_QUIT)
-            {
-                isRunning = false;
-                break;
-            }
-
-            TranslateMessage(&message);
-            DispatchMessageA(&message);
-        }
-
-        if (!isRunning)
-        {
-            break;
-        }
-
-        GameTimer::StatsFrameBegin();
-        GameTimer::BeginFrame();
-
-        int updateCount = 0;
-
-        while (GameTimer::ShouldUpdate() && updateCount < MAX_UPDATES_PER_FRAME)
-        {
-            GameInput::Update();
-
-            Game_Update();
-
-            ApplyGameCursor();
-
-            GameTimer::ConsumeUpdate();
-
-            updateCount++;
-        }
-
-        DirectXSystem::BeginFrame(0.02f, 0.03f, 0.08f, 1.0f);
-
-        PostFx::BeginScene(0.02f, 0.03f, 0.08f); // the world goes into the HDR target (when the post effects are on)
-
-        TextRenderer::BeginFrame();
-
-        Game_Draw();
-
-        Renderer2D_Flush(); // polygons that are still queued must be on the screen before the text is drawn over them
-
-        PostFx::EndScene(); // bloom, grade, lens: onto the back buffer (the text is drawn after it and stays sharp)
-
-        TextRenderer::Render();
-
-        GameTimer::StatsBeforePresent();
-
-        DirectXSystem::EndFrame();
-
-        GameTimer::StatsFrameEnd();
-
-        GameTimer::LimitFrameRate(); // the cap of the settings (none by default)
-
-        std::this_thread::yield();
-    }
-
+// the systems in reverse; each of them allows it when it was never started
+void FinalizeSystems()
+{
     GameAudio::Finalize();
-
     TextRenderer::Finalize();
-
     PostFx::Finalize();
     Renderer2D_Finalize();
     DirectXSystem::Finalize();
+}
 
-    if (SUCCEEDED(comResult))
+// false when the program is asked to end
+bool PumpMessages()
+{
+    MSG message{};
+    while (PeekMessageA(&message, nullptr, 0, 0, PM_REMOVE))
     {
-        CoUninitialize();
+        if (message.message == WM_QUIT) return false;
+        TranslateMessage(&message);
+        DispatchMessageA(&message);
+    }
+    return true;
+}
+
+// one picture: the update steps that are due (60 per second, whatever the frame rate is), then the drawing
+void RunFrame()
+{
+    GameTimer::StatsFrameBegin();
+    GameTimer::BeginFrame();
+    for (int updates = 0; updates < MAX_UPDATES_PER_FRAME && GameTimer::ShouldUpdate(); ++updates)
+    {
+        GameInput::Update();
+        Game_Update();
+        ApplyGameCursor();
+        GameTimer::ConsumeUpdate();
     }
 
-    return 0;
+    DirectXSystem::BeginFrame(0.02f, 0.03f, 0.08f, 1.0f);
+    PostFx::BeginScene(0.02f, 0.03f, 0.08f); // the world goes into the HDR target (when the post effects are on)
+    TextRenderer::BeginFrame();
+    Game_Draw();
+    Renderer2D_Flush(); // polygons that are still queued must be on the screen before the text is drawn over them
+    PostFx::EndScene(); // bloom, grade, lens: onto the back buffer (the text is drawn after it and stays sharp)
+    TextRenderer::Render();
+
+    GameTimer::StatsBeforePresent();
+    DirectXSystem::EndFrame();
+    GameTimer::StatsFrameEnd();
+    GameTimer::LimitFrameRate(); // the cap of the settings (none by default)
+    std::this_thread::yield();
+}
 }
 
 LRESULT CALLBACK WndProc(HWND windowHandle, UINT message, WPARAM wParam, LPARAM lParam)
