@@ -1,7 +1,8 @@
-// How the boss is DRAWN: its hull in the three phases, the drones and the pods, the telegraphs of its attacks, its beams and its laser, the flashes of its end. The logic (the phases,
-// the attacks, the bullets, the damage) is GameBoss.cpp; what the two share is BossInternal.h.
+// How the boss is DRAWN: its hull in the three phases, the drones and the pods, the telegraphs of its attacks, its beams and its laser, the flashes of its end.
+// It only reads the state of the fight (BossInternal.h).
 
 #include "boss/GameBoss.h"
+#include "boss/BossInternal.h"
 #include "core/GameSettings.h"
 #include "game/BeamFx.h"
 #include "rogue/Modules.h"
@@ -12,13 +13,15 @@
 #include "core/GameTimer.h"
 #include <algorithm>
 #include <cmath>
-#include "boss/BossInternal.h"
 
 using GameVfx::Sprite;
 using namespace BossInternal;
 
 namespace
 {
+constexpr float RAIL_W_PX = 236.0f, RAIL_H_PX = 64.0f;
+int g_DrawFrame = 0;
+
 // The art of the dreadnought (assets/textures/boss/).
 int TexFull()
 {
@@ -38,6 +41,18 @@ int TexBerserk()
 int TexPod(int i)
 {
     return AssetManager::Get(i == 0 ? AssetManager::Tex::BossPodRed : AssetManager::Tex::BossPodBlue);
+}
+
+// the rail gun: it slides out of the slot in the pod
+void DrawRail()
+{
+    const int tex = AssetManager::Get(AssetManager::Tex::BossRail);
+    if (tex < 0 || g_RailExt <= 0.0f) return;
+    const float e = g_RailExt * g_RailExt * (3.0f - 2.0f * g_RailExt); // eased
+    const float tipU = RAIL_IN_U + (EMITTER_U - RAIL_IN_U) * e;
+    const float w = RAIL_W_PX * PX_W, h = RAIL_H_PX * PX_H;
+    const float x = g_X + (tipU - 0.5f) * VIS_W + w * 0.5f;
+    Renderer2D_DrawTextureEx(tex, x, g_Y, w, h, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f);
 }
 
 // which version of the hull is on screen

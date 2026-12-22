@@ -106,6 +106,13 @@
     <ClCompile Include="src\boss\BossDraw.cpp" />
     <ClCompile Include="src\boss\BossMask.cpp" />
     <ClCompile Include="src\boss\GameBoss.cpp" />
+    <ClCompile Include="src\boss\BossGeometry.cpp" />
+    <ClCompile Include="src\boss\BossBullets.cpp" />
+    <ClCompile Include="src\boss\BossDrones.cpp" />
+    <ClCompile Include="src\boss\BossScheduler.cpp" />
+    <ClCompile Include="src\boss\BossAttacks.cpp" />
+    <ClCompile Include="src\boss\BossPhases.cpp" />
+    <ClCompile Include="src\boss\BossSim.cpp" />
     <ClCompile Include="src\core\AssetManager.cpp" />
     <ClCompile Include="src\core\Collision.cpp" />
     <ClCompile Include="src\core\DebugOptions.cpp" />
@@ -132,6 +139,9 @@
     <ClCompile Include="src\game\GameBackground.cpp" />
     <ClCompile Include="src\game\GameEffect.cpp" />
     <ClCompile Include="src\game\GameEnemy.cpp" />
+    <ClCompile Include="src\game\EnemyBullets.cpp" />
+    <ClCompile Include="src\game\EnemyMoves.cpp" />
+    <ClCompile Include="src\game\EnemyRival.cpp" />
     <ClCompile Include="src\game\GameFlow.cpp" />
     <ClCompile Include="src\game\GamePlayer.cpp" />
     <ClCompile Include="src\game\GamePlayerBullet.cpp" />

@@ -1,8 +1,18 @@
 #pragma once
 
-// What GameBoss.cpp (the logic of the boss: its phases, its attacks, its bullets) and BossDraw.cpp (how it is drawn) share: the types and the numbers, the state that the drawing
-// reads, and the helpers that both need. It is not for the rest of the game: that is GameBoss.h.
+// What the files of the boss share: the types and the numbers, the state of the fight, and the functions that more than one of them needs. It is not for the rest of the
+// game: that is GameBoss.h.
+//   GameBoss.cpp       the state, the damage, and what the game asks of the boss (GameBoss.h)
+//   BossPhases.cpp     what it does in each phase, the transitions, its end
+//   BossScheduler.cpp  which attack comes next, the overload and how it is broken
+//   BossAttacks.cpp    the attacks, one function for each
+//   BossDrones.cpp     the two drones of phase 2 and 3
+//   BossBullets.cpp    its bullets, debris, shock rings
+//   BossGeometry.cpp   the anchors on the hull, the beams, the silhouette of the armour
+//   BossDraw.cpp       how all of it is drawn
+//   BossSim.cpp        what the tests and the simulator read
 
+#include "game/GameEffect.h"
 #include "game/GameTypes.h"
 #include "game/GameVfx.h"
 
@@ -53,6 +63,22 @@ inline constexpr float FLIP_X = 0.10f;
 inline constexpr float BEAM_HALF_H = 0.095f;
 inline constexpr float RAIL_HALF_H = 0.065f; // the rail strike is thinner than the overload beam
 inline constexpr int DEFEAT_FRAMES = 150;
+
+inline constexpr float BATTLE_X = 0.64f;
+inline constexpr float CORE_BASE_X = 0.64f;
+inline constexpr float P2_BODY_HP = 280.0f; // (the ship does not have to get through the drones to the hull any more: a longer bar)
+inline constexpr float P3_HP = 224.0f;
+// the rail gun (assets/textures/boss/rail.png, 236 x 64 hull px, its emitter at the left edge) lives in the central pod: it slides out of the
+// slot in the pod's front (u 196/602) for the beam attacks and back in afterwards. Every beam of the boss comes out of its emitter.
+inline constexpr float EMITTER_U = 26.0f / 602.0f;  // the emitter when the gun is out
+inline constexpr float RAIL_IN_U = 236.0f / 602.0f; // ... and when it is in (hidden in the pod)
+inline constexpr float POD_Y = 0.44f;               // the gunboats hover above and below the middle
+inline constexpr float POD_X = 0.50f;
+inline constexpr float HULL_P2_X = 0.80f;      // the empty hull drifts to the right edge
+inline constexpr int VENT_FRAMES = 110;        // length of the break window
+inline constexpr float RAM_CHASE = 0.012f;     // the lane follows the ship at this speed (the ship is faster: 0.018)
+inline constexpr float RAM_LANE_LIMIT = 0.45f; // the lane of the hull / core never goes further from the middle than this (the hull is 0.3 high on each side of it)
+inline constexpr float BEAM_MIN_SEP = 0.30f;
 
 // ------------------------------------------------------------------ types
 enum class State
@@ -200,33 +226,138 @@ extern Mote g_Motes[MOTE_MAX];
 extern Shock g_Shocks[SHOCK_MAX];
 extern float g_PX;
 extern float g_PY;
-extern int g_DrawFrame;
+extern int g_Tick;
+extern float g_MoveT;
+extern float g_P2Hp;
+extern float g_P3Hp;
+extern int g_WhiteDefer;
+extern int g_BeamQuiet;
+extern bool g_ShellWasOpen;
+extern int g_BannerT;
+extern int g_BannerPhase;
+extern bool g_FinalBlast;
+extern AtkId g_LastId;
+extern int g_StatOverloads;
+extern int g_StatBreaks;
+extern float g_RamM;
+extern float g_RamSlope;
+extern float g_RamXL;
+extern int g_AttackCount;
+extern int g_BagPhase;
+extern int g_LastCombo;
+extern int g_HitStopRequest;
+extern int g_ShakeCount;
+extern int g_ShakeDuration[4];
+extern float g_ShakeStrength[4];
+extern int g_EnergyReward;
+extern int g_HitSoundCooldown;
+extern int g_FlipSoundCooldown;
+extern float g_RailExt;
 
-// ---- helpers (defined in GameBoss.cpp)
+// ---- GameBoss.cpp
+bool CoreExposed();
+
+// ---- BossGeometry.cpp
 float Clamp(float v, float lo, float hi);
 float Clamp01(float v);
+float Lerp(float a, float b, float t);
 float EaseOut(float t);
+float RndRange(float a, float b);
+Polarity Opp(Polarity p);
 bool IsRed(Polarity p);
+float NormalizeAngle(float a);
 void Colour(Polarity p, float& r, float& g, float& b);
 void Velocity(float heading, float speed, float& vx, float& vy);
+float AimAngle(float sx, float sy, float tx, float ty);
 void PhaseAccent(int phase, float& r, float& g, float& b);
+void PushShake(int duration, float strength);
 void HullPoint(float u, float v, float& x, float& y);
 void TurretPoint(int i, float& x, float& y);
 void ReactorPoint(int i, float& x, float& y);
 void BodyTip(float& x, float& y);
 float WeakX();
 float BodyX();
-void DroneHome(int i, float& x, float& y);
-int ShipsAlive();
+float P3Heat();
 bool TwinBeams();
 float BeamOriginX();
-void DrawRail();
+void UpdateRail();
 float BeamLineY(float lane, float laneX, float x);
+float BeamSlantScale(float lane, float laneX);
+float CoreHalfH();
+float CoreHalfW();
+bool HullSolidAt(float x, float y);
+bool HullInBand(float x0, float x1, float yc, float hh, float& hitX);
 void MuzzlePoint(int i, float& x, float& y);
+
+// ---- BossBullets.cpp
+void ClearBolts();
+void ClearEffects();
+void ConvertBoltsToMotes();
+Bolt* NewBolt(float x, float y, float heading, float speed, Polarity pol);
+void Shoot(float x, float y, float heading, float speed, Polarity pol);
+void FanShot(float x, float y, float centre, float spread, int count, float speed, Polarity pol);
+void SpawnDebris(float x, float y, int kind, float vx, float vy, float size, float life, float r, float g, float b, float spin);
+void BurstShards(float x, float y, int count, float speed, float size, GameEffect::CrystalTint tint = GameEffect::CrystalTint::Mixed);
+void BurstSparks(float x, float y, int count, float speed, float r, float g, float b);
+void MuzzleFlash(float x, float y, Polarity pol);
+void SpawnShock(float x, float y, float r, float g, float b, float size, int duration);
+void UpdateEffects();
+void UpdateBolts();
+
+// ---- BossDrones.cpp
+void DroneHome(int i, float& x, float& y);
+void SyncShipsToBody();
+float ShipHitX(int i);
+int ShipsAlive();
+bool DroneLaserSoon();
+float DroneHp();
+void KillShip(int i);
+void ReviveShip(int i);
+float LaserDistance(float px, float py);
+void UpdateDrones();
+
+// ---- BossScheduler.cpp
+int OverloadDamage(float rate);
+int ScaledHit(int damage, float phase3Mul);
+const char* AtkName(int id);
 int TelegraphFrames(AtkId id);
-bool CoreExposed();
+bool BodyBeamBusy();
+void ResetScheduler(int idleFrames);
+void FinishAttack();
 bool Interruptible();
+void BreakOverload(float hx, float hy);
+void TickScheduler();
+
+// ---- BossAttacks.cpp
+void TrackBeamLane(float speed, bool followColumn = false);
+void FireTwinBurst();
+void FirePolarityFan();
 Polarity HelixPol(int arm, int step);
+void FireColorHelix();
+void FireSplitBloom();
+void FireCombSweep();
+void FireDoubleSpiral();
+void FirePrismRing();
+void FireRailShot();
+void FireOverloadBeam();
+void FirePolarityStorm();
+void FireNovaRings();
+void FireCollapse();
+bool RamActive();
 float RamLaneY(float x);
+int RamHold();
 float RamLaneHalf();
+void TrackRamLane();
+void UpdateRamMotion();
+void FireRam();
+bool SweepActive();
+void UpdateSweepMotion();
+void FireSweep();
+
+// ---- BossPhases.cpp
+void BeginTransition(int toPhase);
+void UpdateTransition();
+void BeginDefeat();
+void UpdateDefeat();
+void UpdateBattle();
 } // namespace BossInternal

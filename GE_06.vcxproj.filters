@@ -39,6 +39,27 @@
     <ClCompile Include="src\boss\GameBoss.cpp">
       <Filter>src\boss</Filter>
     </ClCompile>
+    <ClCompile Include="src\boss\BossGeometry.cpp">
+      <Filter>src\boss</Filter>
+    </ClCompile>
+    <ClCompile Include="src\boss\BossBullets.cpp">
+      <Filter>src\boss</Filter>
+    </ClCompile>
+    <ClCompile Include="src\boss\BossDrones.cpp">
+      <Filter>src\boss</Filter>
+    </ClCompile>
+    <ClCompile Include="src\boss\BossScheduler.cpp">
+      <Filter>src\boss</Filter>
+    </ClCompile>
+    <ClCompile Include="src\boss\BossAttacks.cpp">
+      <Filter>src\boss</Filter>
+    </ClCompile>
+    <ClCompile Include="src\boss\BossPhases.cpp">
+      <Filter>src\boss</Filter>
+    </ClCompile>
+    <ClCompile Include="src\boss\BossSim.cpp">
+      <Filter>src\boss</Filter>
+    </ClCompile>
     <ClCompile Include="src\core\AssetManager.cpp">
       <Filter>src\core</Filter>
     </ClCompile>
@@ -115,6 +136,15 @@
       <Filter>src\game</Filter>
     </ClCompile>
     <ClCompile Include="src\game\GameEnemy.cpp">
+      <Filter>src\game</Filter>
+    </ClCompile>
+    <ClCompile Include="src\game\EnemyBullets.cpp">
+      <Filter>src\game</Filter>
+    </ClCompile>
+    <ClCompile Include="src\game\EnemyMoves.cpp">
+      <Filter>src\game</Filter>
+    </ClCompile>
+    <ClCompile Include="src\game\EnemyRival.cpp">
       <Filter>src\game</Filter>
     </ClCompile>
     <ClCompile Include="src\game\GameFlow.cpp">
