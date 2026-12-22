@@ -593,10 +593,8 @@ void GameEnemy::Update(Enemy enemies[], int enemyCount, EnemyBullet enemyBullets
             break;
         }
 
-        if (g_BulletsSpawned != bulletsBefore)
-        {
-            enemies[i].kick = 8; // it fired this step
-        }
+        // it fired in this step: the art kicks the hull back (not the charger: its bullets leave to the sides)
+        if (g_BulletsSpawned != bulletsBefore && enemies[i].type != EnemyType::Charger) enemies[i].kick = 8;
         // the two threats that have a telegraph on the screen and had none for the ears: a charger that locks its lane, a sniper that takes aim (cues: they lower the world for a moment)
         if (enemies[i].state != stateBefore)
         {

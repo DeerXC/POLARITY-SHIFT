@@ -81,7 +81,7 @@ float RailDistance(const Rail& r, float px, float py)
 
 // the type of the enemy that is being updated: the bullets it fires take its damage, and the sniper's bullets are white (neutral)
 int g_ShooterType = 0;
-int g_BulletsSpawned = 0;   // counts every bullet an enemy fires: the update of an enemy that raised it has fired (EnemyArt kicks the hull back)
+int g_BulletsSpawned = 0;   // counts every bullet: an enemy whose update raised it has fired
 int g_LastBulletIndex = -1; // the slot of the bullet that SpawnEnemyBullet filled last
 
 bool SpawnEnemyBullet(EnemyBullet enemyBullets[], int enemyBulletCount, float x, float y, float angle, float speed, Polarity polarity, bool isHoming, float turnRate,
@@ -128,6 +128,7 @@ bool SpawnEnemyBullet(EnemyBullet enemyBullets[], int enemyBulletCount, float x,
         bullet.fuse = 0;
         bullet.size = 1.0f;
         g_LastBulletIndex = i;
+        ++g_BulletsSpawned;
         bullet.prevX = x; // a new bullet is drawn from where it was fired
         bullet.prevY = y;
         RecordMuzzleVisual(x, y, angle, polarity);
