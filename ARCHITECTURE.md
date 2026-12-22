@@ -65,6 +65,7 @@ The two biggest systems, the boss and the enemies, are split in two: `GameBoss.c
 |---|---|---|
 | the boss charges an overload | light along the edges of the screen meets in the middle when the charge is full. Gold with chevrons in front of the ship: fire the beam. Red: not enough energy, dodge. The key stands next to the ship until three overloads are broken | `GameHud::DrawOverloadCue`, `DrawBreakCue` in `BossDraw.cpp` |
 | the overload is broken | the bar of the boss turns gold; a gold line under it shows the time left | `GameHud::DrawBossBar` |
+| the core is behind its shell (phase 3) | a gold frame round the drones that hold the shell; it moves to the core when the shell opens | `DrawCoreShell` in `BossDraw.cpp` |
 | a perfect switch | a white ring and four rays outside the coloured ring of a normal switch | `Mod::DrawWorld` |
 | a wall of the tide | while the ship has the wrong colour, a ring in the right one closes in on it and touches it together with the wall | `DrawAnswer` in `Tide.cpp` |
 
@@ -175,5 +176,4 @@ The source images of the sprites (the models and their renders) are not in this 
 ## Known issues
 
 - The process is DPI aware for the system, not per monitor: a window dragged to a screen with another scaling is stretched by Windows.
-- The sizes of the windowed mode start at 1280 x 720: on a screen with a work area under about 760 lines (a 1366 x 768 laptop) that window does not fit; use full screen there.
 - The simulator's bot fires TWIN's half beam by a fixed rule and dodges white bullets so well that DEFLECT is worth little to it: those two cards are judged by the numbers of the report in play as much as by the bot (`tools/balance_sim/README.md`: what the bots do not do).

@@ -8,6 +8,7 @@ balance.py - everything that is measured with the simulator (needs Python 3.9, m
   python tools/balance_sim/balance.py waves --skill average      do the formations of a wave cost the ship the same
   python tools/balance_sim/balance.py compare --set PLAYER_MAX_HP=140 --set RANK_S=85      this version against the same one with other numbers (Balance.h)
   python tools/balance_sim/balance.py compare --ref HEAD~1       this version against an older one (from the commit that brought RunStep on)
+  python tools/balance_sim/balance.py compare --module Siphon --set SIPHON_GROW_FRAMES=60  the same for runs with one module and no picks
   python tools/balance_sim/balance.py player x64/Release/run_log.csv     the runs of a person (the log of the game) next to the bots
 
   --runs N        runs per bot / build (the most, where a precision is asked for)
@@ -305,10 +306,11 @@ def compare(args, sim):
     print(f'other version ({" ".join(filter(None, [args.ref] + (args.set or [])))}) minus this one')
     print(f'{"":9s} {"runs":>5s} {"progress":>9s}  {"change (95%)":>14s}    {"clear":>6s}  {"change (95%)":>16s}  {"hits":>6s}  {"boss s":>6s}  pairing')
     for skill in args.skill or SKILLS:
+        options = base_options(args, skill, 'none', str(module_names().index(args.module))) if args.module else base_options(args, skill)
         here, there, played = [], [], 0
         while played < most:
             batch = min(400, most - played)
-            a, b = sim.start(base_options(args, skill), played, batch), other.start(base_options(args, skill), played, batch)
+            a, b = sim.start(options, played, batch), other.start(options, played, batch)
             here += sim.collect(a)[0]
             there += other.collect(b)[0]
             played += batch
@@ -367,10 +369,13 @@ def main():
     p.add_argument('--top', type=int, default=20)
     p.add_argument('--set', action='append', metavar='NAME=VALUE')
     p.add_argument('--ref', metavar='COMMIT')
+    p.add_argument('--module', metavar='NAME', help='compare: every run has this module and picks no other (Siphon, Twin ...)')
     p.add_argument('--jobs', type=int, default=max(1, (os.cpu_count() or 4) - 4))
     args = p.parse_args()
     if args.runs is not None and args.runs < 2:
         p.error('--runs: at least 2')
+    if args.module and args.module not in module_names():
+        p.error(f'--module: one of {", ".join(module_names())}')
     globals()[args.command](args, Simulator(build(ROOT, 'fast'), args.jobs))
 
 

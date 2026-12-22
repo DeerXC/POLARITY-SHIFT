@@ -696,7 +696,7 @@ void DrawShipExtras(int i, float alpha)
 }
 
 // The shell of the core (phase 3): a hexagon that turns around it while it is closed. It flashes when a shot stops on it, and two lines run from it to the drones
-// that hold it. When it opens, the core is framed in gold.
+// that hold it. The gold frame says what to shoot: the drones while the shell is closed, the core when it is open.
 void DrawCoreShell()
 {
     if (g_Phase != 3 || g_State != State::Battle || !BerserkArt()) return;
@@ -722,6 +722,7 @@ void DrawCoreShell()
         float r, g, b;
         DroneColour(i, r, g, b);
         Line(g_Ship[i].x, g_Ship[i].y, x, y, 0.0025f, r, g, b, 0.25f + 0.10f * Pulse(0.3f, static_cast<float>(i)));
+        Brackets(g_Ship[i].x, g_Ship[i].y, SHIP_HALF_W + 0.02f, SHIP_HALF_H + 0.03f, 0.035f, 1.0f, 0.85f, 0.35f, 0.40f + 0.35f * Pulse(0.25f));
     }
 }
 

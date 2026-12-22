@@ -6,7 +6,7 @@
 namespace Mod
 {
 // name, "+" line, second "+" line, "-" line, code, type, hangar price (0: every module is free). Every text is a Loc key (assets/lang/*.txt).
-const Info INFO[COUNT] = {{"SIPHON", "KEEP YOUR COLOR: THE NET GROWS", "UP TO +120% RANGE AND +80% ENERGY", "A COLOR SWITCH RESETS IT", "siphon", Verb::Absorb, 0},
+const Info INFO[COUNT] = {{"SIPHON", "KEEP YOUR COLOR: THE NET GROWS", "UP TO +120% RANGE AND +150% ENERGY", "A COLOR SWITCH RESETS IT", "siphon", Verb::Absorb, 0},
                           {"ECHO", "EVERY 4 ABSORBS: AN ARC", "THE ARC JUMPS TO 2 MORE ENEMIES", "HALF DAMAGE ON YOUR OWN COLOR", "echo", Verb::Absorb, 0},
                           {"OVERFLOW", "FULL BAR: ABSORBED BULLETS ARE STORED", "EACH: NEXT BEAM +18% DAMAGE AND LENGTH", "A HIT SCATTERS THE STORE", "overflow", Verb::Absorb, 0},
                           {"MOMENTUM", "EACH ABSORB: FIRE RATE +5%, MAX +40%", "STACKS FADE AFTER 4 SECONDS", nullptr, "momentum", Verb::Absorb, 0},

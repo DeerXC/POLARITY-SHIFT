@@ -78,9 +78,7 @@ constexpr float RAIL_IN_U = 236.0f / 602.0f; // ... and when it is in (hidden in
 constexpr float RAIL_W_PX = 236.0f, RAIL_H_PX = 64.0f;
 
 // weak points, both on the centre line: the command citadel (phase 1) and the exposed reactor (phase 3)
-constexpr float WEAK_DX = 0.0414f;            // from the hull centre (u 0.593 on the texture)
-constexpr float SHIP_HALF_W = 92.0f * POD_KX; // hit box of a gunboat: its body
-constexpr float SHIP_HALF_H = 41.0f * POD_KY;
+constexpr float WEAK_DX = 0.0414f; // from the hull centre (u 0.593 on the texture)
 constexpr float SHIP_HIT_DX = 20.0f * POD_KX;
 constexpr float POD_MUZZLE_DX = -73.0f * POD_KX;
 constexpr float POD_Y = 0.44f; // the gunboats hover above and below the middle

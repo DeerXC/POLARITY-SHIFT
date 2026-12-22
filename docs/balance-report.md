@@ -19,9 +19,9 @@ The bots are a yardstick for comparing versions. They do not predict what a cert
 
 | bot | clear | progress of 9 | hits | perfect switches | rank S / A / B / C of the clears |
 |---|---|---|---|---|---|
-| novice | 7 % (5–8) | 5.30 | 36.4 | 0.4 | 0 / 0 / 22 / 78 % |
-| average | 66 % (63–68) | 8.33 | 31.4 | 8.0 | 3 / 21 / 60 / 17 % |
-| expert | 98 % (97–99) | 8.97 | 16.7 | 11.7 | 46 / 36 / 16 / 2 % |
+| novice | 10 % (8–11) | 5.38 | 36.3 | 0.4 | 0 / 1 / 20 / 79 % |
+| average | 66 % (63–69) | 8.37 | 31.1 | 8.0 | 4 / 23 / 58 / 15 % |
+| expert | 98 % (97–99) | 8.98 | 16.6 | 11.6 | 45 / 38 / 15 / 2 % |
 
 What one module adds to a run without any other (baseline 3.69 for the average bot, 5.77 for the expert):
 
@@ -40,11 +40,11 @@ What one module adds to a run without any other (baseline 3.69 for the average b
 | MEND | +0.37 ± 0.08 | +1.30 ± 0.10 |
 | OVERFLOW | +0.36 ± 0.10 | +1.91 ± 0.10 |
 | DEFLECT | +0.35 ± 0.08 | +0.55 ± 0.09 |
-| SIPHON | +0.17 ± 0.08 | +0.71 ± 0.09 |
+| SIPHON | +0.31 ± 0.08 | +0.90 ± 0.09 |
 | BREACH | +0.14 ± 0.08 | +0.68 ± 0.09 |
 
 - BACKUP CORE is still the strongest card for the average bot, about twice the next one. It is a second life, and was left as it is.
-- BREACH and SIPHON are the weakest for the average bot and the first candidates for the next change.
+- BREACH is the weakest for the average bot and the first candidate for the next change.
 - AEGIS and OVERFLOW reward a ship that is rarely hit, which is why they gain so much for the expert.
 - DEFLECT pays for grazing white bullets. The bots avoid those, so its value for a person is probably higher.
 
@@ -80,6 +80,9 @@ PULSE (+0.19 → +0.39). They did not help TWIN, SIPHON and OVERFLOW, which stay
 
 First versions were often far off. MEND with 60 % of a hit and 3 HP per absorb was worth +3.28, BACKWATER paying for the whole hit +5.39. The average bot absorbs almost all the time, so anything paid per
 absorb adds up quickly. SIPHON with range alone was worth only +0.10, because a wider net catches bullets that could not hurt anyway; the energy bonus made the card.
+
+SIPHON had fallen to +0.17 ± 0.08 a few changes later. The first guess was that the game now asks for more switches, and every switch resets the net. It was wrong: a net that grows back four times as fast
+changed nothing (−0.01 ± 0.05). Without the energy bonus the card lost most of its worth (−0.15 ± 0.06). The bonus went from 80 % to 150 %: +0.31 for the average bot, +0.90 for the expert.
 
 ### Upgrades removed
 

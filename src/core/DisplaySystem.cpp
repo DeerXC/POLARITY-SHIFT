@@ -250,15 +250,32 @@ bool ApplyWindowed(const DisplayResolution& resolution)
     {
         return false;
     }
-    const int outerWidth = windowRect.right - windowRect.left;
-    const int outerHeight = windowRect.bottom - windowRect.top;
+    int width = resolution.width, height = resolution.height;
+    int outerWidth = windowRect.right - windowRect.left;
+    int outerHeight = windowRect.bottom - windowRect.top;
+    // a screen that is too small for the smallest window (1366 x 768 with a task bar): the window takes the largest 16:9 picture that fits
+    MONITORINFO monitorInfo{};
+    if (GetCurrentMonitorInfo(monitorInfo))
+    {
+        const int frameWidth = outerWidth - width, frameHeight = outerHeight - height;
+        const int roomWidth = monitorInfo.rcWork.right - monitorInfo.rcWork.left - frameWidth;
+        const int roomHeight = monitorInfo.rcWork.bottom - monitorInfo.rcWork.top - frameHeight;
+        if (roomHeight > 0 && roomWidth > 0 && (height > roomHeight || width > roomWidth + 16)) // (+ 16: see FittingResolutionCount)
+        {
+            const DisplayMath::Rect fit = DisplayMath::GameRect(roomWidth, roomHeight);
+            width = fit.w;
+            height = fit.h;
+            outerWidth = width + frameWidth;
+            outerHeight = height + frameHeight;
+        }
+    }
     if (!CenterWindow(outerWidth, outerHeight))
     {
         return false;
     }
     TextRenderer::ReleaseRenderTarget();
     DirectXSystem::SetRenderSize(0, 0); // (a window: the picture is drawn at the size of the window)
-    return DirectXSystem::Resize(resolution.width, resolution.height);
+    return DirectXSystem::Resize(width, height);
 }
 
 // render = the size the WORLD is drawn at. The back buffer is always the size of the screen (a back buffer of another size is stretched by Windows with a plain bilinear filter:

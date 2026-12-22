@@ -36,7 +36,7 @@ float Reach(float cx, float r, float dy)
 }
 
 // ---------------------------------------------------------------- absorb ---------------------------------------------------------------------------------------------------------------
-// SIPHON: KEEP YOUR COLOUR, THE NET GROWS (UP TO +120% RANGE, +80% ENERGY); A SWITCH RESETS IT. The blue ship holds its colour: the ring grows and takes bullets further and
+// SIPHON: KEEP YOUR COLOUR, THE NET GROWS (UP TO +120% RANGE, +150% ENERGY); A SWITCH RESETS IT. The blue ship holds its colour: the ring grows and takes bullets further and
 // further out; at 150 it switches to red, the ring snaps back to the normal reach.
 void SceneSiphon(const D::Scene& s)
 {

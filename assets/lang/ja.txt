@@ -138,7 +138,6 @@ PHASE {0}	フェーズ {0}
 AWAKENING	覚醒
 SPLIT	分離
 CORE	コア
-SHELL CLOSED: SHOOT THE DRONES	シェル閉鎖中：先にドローンを撃墜
 THE HULL ENDS THE PHASE	本体を破壊するとフェーズ終了
 SHOT-DOWN DRONES COME BACK	撃墜したドローンは再出撃する
 DOWN BOTH DRONES TO OPEN THE CORE	ドローン 2 機を撃墜するとコアのシェルが開く
@@ -207,7 +206,7 @@ CHARGE SHOT	チャージショット
 
 # ---- modules: effects and costs
 KEEP YOUR COLOR: THE NET GROWS	色を保つと吸収ネットが広がる
-UP TO +120% RANGE AND +80% ENERGY	最大で範囲 +120%、エネルギー +80%
+UP TO +120% RANGE AND +150% ENERGY	最大で範囲 +120%、エネルギー +150%
 A COLOR SWITCH RESETS IT	色を切り替えるとリセット
 EVERY 4 ABSORBS: AN ARC	4 回吸収ごとにアークを放つ
 THE ARC JUMPS TO 2 MORE ENEMIES	アークがさらに 2 体へ連鎖

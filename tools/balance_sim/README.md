@@ -19,6 +19,7 @@ A number tuned with the simulator is therefore the number the game uses (`rogue/
     python tools/balance_sim/balance.py waves         # what every formation of waves 2, 3 and 4 costs
     python tools/balance_sim/balance.py compare --set PLAYER_MAX_HP=140     # other numbers of Balance.h
     python tools/balance_sim/balance.py compare --ref HEAD~1                # an older version
+    python tools/balance_sim/balance.py compare --module Siphon --set SIPHON_GROW_FRAMES=60     # ... with one module and no picks
     python tools/balance_sim/balance.py player x64/Release/run_log.csv      # a person next to the bots
 
 It builds the simulator itself (make and g++; on Windows the ones of MSYS2, `MSYS2_ROOT` if they are not in `C:/msys64`), plays the runs on all threads but four, and keeps what it has

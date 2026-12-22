@@ -443,8 +443,6 @@ void DrawBossBar(const BossHudInfo& info, float alpha)
     const float noteY = y + h + (info.phase >= 2 ? 26.0f : 16.0f);
     if (info.vent > 0.0f) // the time that is left of the stagger: a gold line that closes towards its middle
         UiKit::Fill(640.0f - w * 0.5f * info.vent, noteY - 1.0f, w * info.vent, 3.0f, Mul(GOLD, (0.70f + 0.30f * pulse) * alpha));
-    else if (info.shellClosed)
-        UiKit::Text(Loc::T("SHELL CLOSED: SHOOT THE DRONES"), 640.0f, noteY, 11.0f, Mul(INKL, 0.7f * a), TextAlignment::Center, 420.0f, false);
 }
 
 // ------------------------------------------------------------------ pause button (mouse only)

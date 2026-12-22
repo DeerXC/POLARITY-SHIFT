@@ -138,7 +138,6 @@ PHASE {0}	第 {0} 阶段
 AWAKENING	觉醒
 SPLIT	分离
 CORE	核心
-SHELL CLOSED: SHOOT THE DRONES	护壳闭合：先击坠无人机
 THE HULL ENDS THE PHASE	击破舰体即可结束本阶段
 SHOT-DOWN DRONES COME BACK	被击坠的无人机会重新出击
 DOWN BOTH DRONES TO OPEN THE CORE	击坠两架无人机，开启核心护壳
@@ -207,7 +206,7 @@ CHARGE SHOT	蓄压射击
 
 # ---- modules: effects and costs
 KEEP YOUR COLOR: THE NET GROWS	保持颜色不变：吸收网逐渐扩大
-UP TO +120% RANGE AND +80% ENERGY	最多范围 +120%、能量 +80%
+UP TO +120% RANGE AND +150% ENERGY	最多范围 +120%、能量 +150%
 A COLOR SWITCH RESETS IT	切换颜色后重置
 EVERY 4 ABSORBS: AN ARC	每吸收 4 发：释放一道电弧
 THE ARC JUMPS TO 2 MORE ENEMIES	电弧再跃向 2 个敌人

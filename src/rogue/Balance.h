@@ -123,14 +123,13 @@ constexpr int PERFECT_SLOW_WAIT = 150;   // frames until a perfect switch slows 
 
 // ---- the modules (they have no levels: a module is what its card says, the elites pay boons instead, see BOON_*)
 // absorb
-// SIPHON: a steady net. While the ship keeps its colour the absorb box grows from 1 to SIPHON_RANGE in SIPHON_GROW_FRAMES; a colour switch drops it to 1 again. (It was
-// SIPHON_RANGE all the time: a passive number with nothing to play. A net that grows with SWITCHES would be farmed by switching all the time; one that grows by NOT
-// switching is a choice - a wide net of one colour, while the other colour still hurts.)
-constexpr float SIPHON_RANGE = 2.20f;                         // the absorb box at its widest (the area of the net grows with the SQUARE of this)
-constexpr int SIPHON_GROW_FRAMES = 120;                       // ... reached after this many steps in one colour (2.5 s)
-constexpr float SIPHON_ENERGY_BONUS = 0.80f;                  // ... and a bullet absorbed by the grown net gives this much more energy (in step with the growth)
-constexpr int ECHO_EVERY = 4;                                 // ECHO: an arc every this many absorbs ...
-constexpr int ECHO_DAMAGE_FIRST = 2;                          // ... that hits the nearest enemy for this many base shots ...
+// SIPHON: a steady net. While the ship keeps its colour the absorb box grows from 1 to SIPHON_RANGE in SIPHON_GROW_FRAMES; a colour switch drops it to 1 again. A net that
+// grows with SWITCHES would be farmed by switching all the time; one that grows by NOT switching is a choice: a wide net of one colour, while the other colour still hurts.
+constexpr float SIPHON_RANGE = 2.20f;        // the absorb box at its widest (the area of the net grows with the SQUARE of this)
+constexpr int SIPHON_GROW_FRAMES = 120;      // ... reached after this many steps in one colour (2 s)
+constexpr float SIPHON_ENERGY_BONUS = 1.50f; // ... and a bullet absorbed by the grown net gives this much more energy (in step with the growth): most of the worth of the card
+constexpr int ECHO_EVERY = 4;                // ECHO: an arc every this many absorbs ...
+constexpr int ECHO_DAMAGE_FIRST = 2;         // ... that hits the nearest enemy for this many base shots ...
 constexpr float ECHO_JUMP_FALLOFF[3] = {0.70f, 0.50f, 0.35f}; // ... and jumps to the next ones for this much of it
 constexpr float ECHO_JUMP_RANGE = 0.70f;                      // ... when they are this close to the last one
 constexpr int ECHO_TARGETS = 3;                               // ... the first enemy and two jumps
