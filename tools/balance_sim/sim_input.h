@@ -4,6 +4,8 @@ namespace SimInput
 {
 extern bool down[256];
 extern bool prev[256];
+extern bool kept[256]; // pressed in a step that the world did not take (GameInput::KeepTriggers)
+extern bool keep;
 inline void Clear()
 {
     for (int i = 0; i < 256; ++i)
@@ -12,7 +14,11 @@ inline void Clear()
 inline void EndFrame()
 {
     for (int i = 0; i < 256; ++i)
+    {
+        kept[i] = keep && (kept[i] || (down[i] && !prev[i]));
         prev[i] = down[i];
+    }
+    keep = false;
 }
 }
 

@@ -2726,6 +2726,19 @@ int GameBoss::ConsumeAbsorbBonus()
     return v;
 }
 
+bool GameBoss::BulletAboutToHit(const Player& player, Polarity polarity, float halfWidth, float halfHeight, int frames)
+{
+    if (g_State != State::Battle) return false;
+    for (const Bolt& b : g_Bolts)
+    {
+        if (!b.active || b.white || b.polarity != polarity) continue;
+        float vx, vy;
+        Velocity(b.heading, b.speed, vx, vy);
+        if (Collision::ReachesAABB(b.x, b.y, vx, vy, b.halfWidth, b.halfHeight, player.x, player.y, halfWidth, halfHeight, frames)) return true;
+    }
+    return false;
+}
+
 int GameBoss::GetLastHitDamage()
 {
     return g_LastHitDamage;

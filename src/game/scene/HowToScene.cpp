@@ -233,7 +233,7 @@ void DrawRow(int index, float y, const std::string& title, const std::string& li
 
 void DrawRulesPage(float time)
 {
-    DrawRow(0, ROW_Y, Loc::T("SWITCH POLARITY"), Loc::FmtText("{0}: RED / BLUE", Label(GameSettings::Action::Switch)), "", false, 0, time);
+    DrawRow(0, ROW_Y, Loc::T("SWITCH POLARITY"), Loc::FmtText("{0}: RED / BLUE", Label(GameSettings::Action::Switch)), Loc::T("JUST BEFORE A HIT: BONUS ENERGY"), false, 0, time);
     DrawRow(1, ROW_Y + (ROW_H + ROW_GAP), Loc::T("MATCH BULLET COLOR"), Loc::T("SAME: ABSORB"), Loc::T("OTHER: DAMAGE"), true, 1, time);
     DrawRow(2, ROW_Y + 2.0f * (ROW_H + ROW_GAP), Loc::T("USE SPECIAL ATTACK"), Loc::FmtText("FULL ENERGY: {0}", Label(GameSettings::Action::Special)), "", false, 2, time);
     // the one thing more: the white bullet (no card: a line)

@@ -4,6 +4,7 @@
 // One line per run on stdout: seed,skill,result,wave,bossPhase,frames,hp,hits,absorbs,mask,rivalFrames,rivalDamage,bossFrames,overloads,breaks,hpAtBoss,start2..start6 (frame at which wave 2..5 and the boss began)   (result 0 died, 1 cleared, 2 timed out)
 #include "boss/GameBoss.h"
 #include "core/Collision.h"
+#include "core/GameInput.h"
 #include "core/DebugOptions.h"
 #include "game/Combat.h"
 #include "game/GameEffect.h"
@@ -459,10 +460,15 @@ void PlayStep(bool& dead, bool& cleared)
     if (GameState::hitStop > 0)
     {
         GameState::hitStop--;
+        GameInput::KeepTriggers();
         return;
     }
     if (Mod::ChoiceOpen()) Mod::UpdateChoice();
-    if (!Mod::StepWorld()) return;
+    if (!Mod::StepWorld())
+    {
+        if (!Mod::ChoiceOpen()) GameInput::KeepTriggers();
+        return;
+    }
     GamePlayer::BeginStep(GameState::player);
     GamePlayerBullet::BeginStep();
     GameEnemy::BeginStep(GameState::enemies, GameState::ENEMY_MAX, GameState::enemyBullets, GameState::ENEMY_BULLET_MAX);
@@ -734,7 +740,7 @@ int main(int argc, char** argv)
         {
             std::ofstream stats(statsPath, std::ios::app);
             stats << "run," << seed << ',' << n << ',' << r.result << ',' << r.wave << ',' << r.bossPhase << ',' << r.frames << ',' << Mod::g_Branch << ','
-                  << Mod::ReportTotalDamage() << ',' << Mod::ReportTotalEnergy() << ',' << Mod::g_OrderCount << ',' << Mod::g_RunHits << '\n';
+                  << Mod::ReportTotalDamage() << ',' << Mod::ReportTotalEnergy() << ',' << Mod::g_OrderCount << ',' << Mod::g_RunHits << ',' << Mod::PerfectSwitches() << '\n';
             for (int i = 0; i < Mod::ModuleReportCount(); ++i)
             {
                 const Mod::ModuleReportRow row = Mod::ModuleReportAt(i);

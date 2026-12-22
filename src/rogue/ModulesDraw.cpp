@@ -606,6 +606,19 @@ void DrawWorld()
         GameVfx::DrawRound(GameVfx::Sprite::Ring, g_PulseX, g_PulseY, size * 0.80f, 1.0f, 1.0f, 1.0f, 0.35f * life);
         GameVfx::DrawRound(GameVfx::Sprite::Glow, g_PulseX, g_PulseY, size, 1.0f, 0.55f, 0.60f, 0.12f * life * life);
     }
+    if (g_PerfectFlash > PERFECT_FLASH_FRAMES - 18) // a perfect switch: one thin white ring that opens round the ship (the switch itself has its own ring in the new colour)
+    {
+        const float t = static_cast<float>(PERFECT_FLASH_FRAMES - g_PerfectFlash) / 18.0f;
+        const float open = 1.0f - (1.0f - t) * (1.0f - t);
+        const float rad = 0.09f + 0.09f * open;
+        constexpr int SEG = 40;
+        for (int i = 0; i < SEG; ++i)
+        {
+            const float a0 = 6.2831853f * static_cast<float>(i) / SEG, a1 = 6.2831853f * static_cast<float>(i + 1) / SEG;
+            GameVfx::DrawBar(GameState::player.x + std::cos(a0) * rad, GameState::player.y + std::sin(a0) * rad / ASPECT_Y, GameState::player.x + std::cos(a1) * rad,
+                             GameState::player.y + std::sin(a1) * rad / ASPECT_Y, 0.0030f * (1.0f - t) + 0.0006f, 1.0f, 1.0f, 1.0f, 0.85f * (1.0f - t));
+        }
+    }
     DrawModuleAuras();
     DrawAegis();
     DrawShipMarks();
@@ -668,9 +681,21 @@ void DrawModeTag()
     Txt(label, 56.0f, 113.0f, UiKit::FitFontPx(label, 12.0f, 230.0f, 8.0f), tint, TextAlignment::Left, 240.0f);
 }
 
+// a perfect switch: one small word over the ship that rises a little and fades (under the ship when it is at the top of the screen)
+void DrawPerfectWord()
+{
+    if (g_PerfectFlash <= 0 || GameState::playerHp <= 0) return;
+    const float left = static_cast<float>(g_PerfectFlash) / static_cast<float>(PERFECT_FLASH_FRAMES);
+    const float a = (std::min)(1.0f, left * 2.0f);
+    const float x = (GameState::player.x + 1.0f) * 640.0f, y = (1.0f - GameState::player.y) * 360.0f;
+    const float offset = 84.0f + 10.0f * (1.0f - left);
+    Txt(Loc::T("PERFECT"), (std::max)(70.0f, x), y < 150.0f ? y + offset : y - offset, 15.0f, Alpha(WHITE, a), TextAlignment::Center, 200.0f);
+}
+
 void DrawChips()
 {
     DrawModeTag();
+    DrawPerfectWord();
     // Modules are icons with a line under them in the colour of their type. A second gold line means resonance
     // (two of the same type), a gold diamond above an icon means it is part of an active synergy.
     // The names are on the pick screen.

@@ -120,6 +120,7 @@ The game logic runs at a fixed 60 Hz step; rendering interpolates between the la
 | `balance_sim/modvalue.py`, `boss_hits.py`, `variant.py` | analysis on top of the simulator: what each module is worth on its own (paired seeds, 95 % intervals); the HP lost per boss attack; apply a list of constant changes to a copy of the project, build it and measure the three skills of the bot |
 | `boss_hit_test`, `boss_p2_test`, `boss_score_test` | the real boss, frozen or driven: every phase can be hurt by plain shots; the drones of phase 2; the score that the boss pays by its bar |
 | `step_b_test`, `pick_test`, `boon_test`, `module_fx_test` | the waves, the elites and the twin rivals; the module picks; the boons; the state behind the module effects |
+| `perfect_test` | the perfect switch: what counts, what does not (no danger, a mashed key), and that a key pressed in slow motion is not lost |
 | `run_report_test` | the books of the modules (damage, energy, HP: what each one did and what it only made bigger), PULSE on a switch of colour, the cards that lead to a synergy, every route and reward sequence |
 | `abandon_test`, `save_test` | a run that is left keeps its score; the real save code against files |
 | `display_test` | the display arithmetic on 19 monitor shapes (1366 x 768 to 5120 x 1440, 16:10, 21:9, portrait): the game rectangle, the sizes on offer, the mouse, and the filter of the scale-down |

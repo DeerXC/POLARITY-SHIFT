@@ -18,6 +18,7 @@ void DrawChoice();
 void DrawChips();
 void DrawWorld();
 void AfterPlayerUpdate();
+int PerfectSwitches(); // the perfect switches of this run: the ship took the colour of a bullet that was about to hit it
 // one absorbed bullet: energy through the chain (Balance::ChainScale) and the modules. source: the module that made it possible (SIPHON, DEFLECT: the run report)
 void OnAbsorb(float baseEnergy, int source = -1);
 float MendRallyHp(float& windowLeft);   // MEND: the HP that absorbing can win back right now (0: none), and 0..1 of its window that is left (the HUD)

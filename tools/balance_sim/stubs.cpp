@@ -15,6 +15,8 @@ namespace SimInput
 {
 bool down[256]{};
 bool prev[256]{};
+bool kept[256]{};
+bool keep = false;
 }
 namespace SimAudio
 {
@@ -173,7 +175,11 @@ bool ActionDown(GameSettings::Action action)
 }
 bool ActionTriggered(GameSettings::Action action)
 {
-    return SimInput::down[KeyOf(action)] && !SimInput::prev[KeyOf(action)];
+    return SimInput::kept[KeyOf(action)] || (SimInput::down[KeyOf(action)] && !SimInput::prev[KeyOf(action)]);
+}
+void KeepTriggers()
+{
+    SimInput::keep = true;
 }
 bool IsDown(int key)
 {

@@ -1,0 +1,145 @@
+// perfect_test: the perfect switch (Mod::AfterPlayerUpdate, the real code).
+//   1. a switch counts when a bullet of the new colour is about to hit the ship: energy, score, slow motion
+//   2. ... and does not when nothing was in danger: an empty field, a far bullet, one that flies past, a white one, one of the old colour, a ship that cannot be hurt
+//   3. a mashed key counts once; a new run starts from nothing
+//   4. a key that is pressed while the world is slow is not lost
+//   perfect_test returns 1 when a check fails
+#include "core/GameInput.h"
+#include "game/GamePlayer.h"
+#include "game/GameState.h"
+#include "rogue/Balance.h"
+#include "rogue/Modules.h"
+#include "rogue/ModulesInternal.h"
+#include "sim_input.h"
+#include <cstdio>
+
+static int g_Failures = 0;
+static void Check(bool ok, const char* what)
+{
+    std::printf("  %-4s %s\n", ok ? "ok" : "FAIL", what);
+    if (!ok) ++g_Failures;
+}
+
+static void Fresh()
+{
+    GamePlayer::Initialize(GameState::player);
+    GameState::player.polarity = Polarity::Blue;
+    GameState::ResetRun();
+    for (EnemyBullet& b : GameState::enemyBullets)
+        b = EnemyBullet{};
+    Mod::Reset();
+    GameState::playerHp = Mod::MaxHp();
+}
+
+// a bullet that flies to the left, `steps` steps away from the ship
+static EnemyBullet& Shoot(float steps, Polarity polarity)
+{
+    EnemyBullet& b = GameState::enemyBullets[0];
+    b = EnemyBullet{};
+    b.active = true;
+    b.halfWidth = b.halfHeight = 0.01f;
+    b.velocityX = -0.012f;
+    b.polarity = polarity;
+    b.energyMul = 1.0f;
+    b.x = GameState::player.x + GamePlayer::GetHurtHalfWidth(GameState::player) * Balance::PERFECT_PAD + b.halfWidth + 0.012f * steps;
+    b.y = GameState::player.y;
+    return b;
+}
+
+static void Switch()
+{
+    GameState::player.polarity = GameState::player.polarity == Polarity::Red ? Polarity::Blue : Polarity::Red;
+    Mod::AfterPlayerUpdate();
+}
+
+int main()
+{
+    const float window = static_cast<float>(Balance::PERFECT_WINDOW);
+    std::printf("1. a switch at the last moment\n");
+    {
+        Fresh();
+        Shoot(window - 2.0f, Polarity::Red);
+        Switch();
+        Check(Mod::PerfectSwitches() == 1, "a red bullet is about to hit the blue ship, it turns red: perfect");
+        Check(GameState::energy > 0 && GameState::score == Balance::PERFECT_SCORE, "energy and score");
+        int steps = 0;
+        for (int i = 0; i < Balance::PERFECT_SLOW_FRAMES; ++i)
+        {
+            Mod::UpdateUi();
+            if (Mod::StepWorld()) ++steps;
+        }
+        Check(steps > 0 && steps < Balance::PERFECT_SLOW_FRAMES, "the world is slow, but it does not stop");
+        steps = 0;
+        for (int i = 0; i < 30; ++i)
+        {
+            Mod::UpdateUi();
+            if (Mod::StepWorld()) ++steps;
+        }
+        Check(steps == 30, "... and is back to full speed after it");
+    }
+
+    std::printf("2. a switch that saved nothing\n");
+    {
+        Fresh();
+        Switch();
+        Check(Mod::PerfectSwitches() == 0 && GameState::energy == 0 && GameState::score == 0, "an empty field");
+        Fresh();
+        Shoot(window + 3.0f, Polarity::Red);
+        Switch();
+        Check(Mod::PerfectSwitches() == 0, "too early: the bullet is still far");
+        Fresh();
+        Shoot(4.0f, Polarity::Red).y += 0.2f;
+        Switch();
+        Check(Mod::PerfectSwitches() == 0, "the bullet flies past the ship");
+        Fresh();
+        Shoot(4.0f, Polarity::Red).velocityX = 0.012f;
+        Switch();
+        Check(Mod::PerfectSwitches() == 0, "the bullet flies away from the ship");
+        Fresh();
+        Shoot(4.0f, Polarity::Red).neutral = true;
+        Switch();
+        Check(Mod::PerfectSwitches() == 0, "a white bullet: no colour helps");
+        Fresh();
+        Shoot(4.0f, Polarity::Blue);
+        Switch();
+        Check(Mod::PerfectSwitches() == 0, "the wrong way: a blue bullet, and the ship turns red");
+        Fresh();
+        Shoot(4.0f, Polarity::Red);
+        GameState::playerInvincibleTimer = 20;
+        Switch();
+        Check(Mod::PerfectSwitches() == 0, "the ship cannot be hurt: there was no danger");
+    }
+
+    std::printf("3. the next one\n");
+    {
+        Fresh();
+        Shoot(4.0f, Polarity::Red);
+        Switch();
+        Switch(); // back to blue: the red bullet is still there
+        Switch();
+        Check(Mod::PerfectSwitches() == 1, "mashing the key in front of one bullet counts once");
+        for (int i = 0; i < Balance::PERFECT_HOLD; ++i)
+            Mod::AfterPlayerUpdate();
+        Shoot(4.0f, Polarity::Blue);
+        Switch();
+        Check(Mod::PerfectSwitches() == 2, "after the ship has kept its colour it counts again");
+        Mod::Reset();
+        Check(Mod::PerfectSwitches() == 0, "a new run starts from nothing");
+    }
+
+    std::printf("4. a key pressed while the world is slow\n");
+    {
+        SimInput::Clear();
+        SimInput::EndFrame();
+        SimInput::EndFrame();
+        SimInput::down['C'] = true; // pressed in a step the world skips ...
+        GameInput::KeepTriggers();
+        SimInput::EndFrame();
+        SimInput::Clear(); // ... and let go before the next one
+        Check(GameInput::ActionTriggered(GameSettings::Action::Switch), "it is still there in the next step");
+        SimInput::EndFrame();
+        Check(!GameInput::ActionTriggered(GameSettings::Action::Switch), "... once");
+    }
+    std::printf(g_Failures == 0 ? "all checks passed\n" : "%d checks FAILED\n", g_Failures);
+    return g_Failures == 0 ? 0 : 1;
+}

@@ -93,6 +93,7 @@ inline AudioLogic::Priority PriorityOf(GameSound s)
         return P::Critical;
     case GameSound::PolaritySwitchRed:
     case GameSound::PolaritySwitchBlue:
+    case GameSound::PerfectSwitch:
     case GameSound::EnergyFull:
     case GameSound::AbsorbChime:
     case GameSound::SpecialShot:

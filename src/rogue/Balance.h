@@ -89,6 +89,16 @@ inline float ChainScale(float heat)
     return s < CHAIN_FLOOR ? CHAIN_FLOOR : s;
 }
 
+// ---- the PERFECT SWITCH: the ship takes the colour of a bullet that is about to hit it (Mod::CheckPerfectSwitch). The switch is the core of the game, and until now it did
+// not matter WHEN it was pressed. Only a bullet that would really have hurt counts, so it cannot be farmed by mashing the key on an empty field.
+constexpr int PERFECT_WINDOW = 12;      // the bullet would reach the core of the ship within this many steps (0.2 s) ...
+constexpr float PERFECT_PAD = 1.4f;     // ... the core counts as this much bigger (a ship that moves is not punished for it)
+constexpr float PERFECT_ENERGY = 12.0f; // it gives the energy of two bullets more (through the chain and the modules, like an absorb) ...
+constexpr int PERFECT_SCORE = 300;      // ... and this score, times the multiplier of the streak
+constexpr int PERFECT_HOLD = 40; // only a switch from a colour that was kept this long counts: a bot that mashed the key had three times the perfect switches of one that played
+constexpr int PERFECT_SLOW_FRAMES = 16; // the world is slow for this many frames of the screen ...
+constexpr float PERFECT_SLOW = 0.35f;   // ... it starts at this speed and comes back to 1
+
 // ---- the modules (they have no levels: a module is what its card says, the elites pay boons instead, see BOON_*)
 // absorb
 // SIPHON: a steady net. While the ship keeps its colour the absorb box grows from 1 to SIPHON_RANGE in SIPHON_GROW_FRAMES; a colour switch drops it to 1 again. (It was

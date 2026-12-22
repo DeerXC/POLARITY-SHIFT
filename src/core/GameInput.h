@@ -43,6 +43,9 @@ bool IsReleased(int key);
 // MOVE = the key / the D-pad (the stick is read by GetStickMove). Use these in the game; the menus keep reading fixed keys with IsDown / IsTriggered.
 bool ActionDown(GameSettings::Action action);
 bool ActionTriggered(GameSettings::Action action);
+// The world did not take this step (hit stop, slow motion): a key that was pressed in it still counts as triggered in the next one. Without this a switch or a beam that is
+// pressed during the slow motion of a perfect switch would be lost.
+void KeepTriggers();
 // For the key page of the settings: the key that has just been pressed and can be bound (0 = none yet; ESC cancels: see IsTriggered(VK_ESCAPE)).
 int PollBindableKey();
 // The same for the mouse page (VK_LBUTTON ... VK_XBUTTON2) and the gamepad page (GameSettings::PadButton): the button that has just been pressed, 0 = none yet.

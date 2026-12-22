@@ -31,6 +31,8 @@ float g_MouseTravel = 0.0f;
 bool g_PointerCaptured = false;
 bool g_ActionDown[GameSettings::ACTION_COUNT]{};
 bool g_PreviousActionDown[GameSettings::ACTION_COUNT]{};
+bool g_KeptTrigger[GameSettings::ACTION_COUNT] = {}; // pressed in a step that the world did not take (KeepTriggers)
+bool g_KeepTriggers = false;
 
 // ---- gamepad ----------------------------------------------------------------------------------------------------------
 // radial dead zone of the analog move (settings: STICK DEAD ZONE)
@@ -69,6 +71,9 @@ bool IsValidKey(int key)
 
 void ClearCurrentInput()
 {
+    g_KeepTriggers = false;
+    for (bool& kept : g_KeptTrigger)
+        kept = false;
     for (int key = 0; key < KEY_COUNT; key++)
     {
         g_CurrentKeys[key] = false;
@@ -333,7 +338,11 @@ void UpdateActions()
     auto real = [](int key) { return IsValidKey(key) && g_RealKeys[key]; };
     const WORD b = g_PadButtons;
     for (int i = 0; i < GameSettings::ACTION_COUNT; ++i)
+    {
+        g_KeptTrigger[i] = g_KeepTriggers && (g_KeptTrigger[i] || (g_ActionDown[i] && !g_PreviousActionDown[i]));
         g_PreviousActionDown[i] = g_ActionDown[i];
+    }
+    g_KeepTriggers = false;
     auto set = [](Action a, bool down) { g_ActionDown[static_cast<int>(a)] = down; };
     auto key = [&](Action a) { return real(v.keys[static_cast<int>(a)]); };
     set(Action::MoveUp, key(Action::MoveUp) || (b & XINPUT_GAMEPAD_DPAD_UP) != 0);
@@ -458,7 +467,12 @@ bool GameInput::ActionDown(GameSettings::Action action)
 bool GameInput::ActionTriggered(GameSettings::Action action)
 {
     const int i = static_cast<int>(action);
-    return g_ActionDown[i] && !g_PreviousActionDown[i];
+    return g_KeptTrigger[i] || (g_ActionDown[i] && !g_PreviousActionDown[i]);
+}
+
+void GameInput::KeepTriggers()
+{
+    g_KeepTriggers = true;
 }
 
 int GameInput::PollBindableKey()

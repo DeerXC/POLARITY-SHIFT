@@ -664,8 +664,42 @@ void UpdateTactic()
 
 // ---------------------------------------------------------------- per-frame hooks
 // right after GamePlayer::Update(): the tactic and the fire rate bonuses
+int PerfectSwitches()
+{
+    return g_PerfectCount;
+}
+
+// THE PERFECT SWITCH: the ship has just changed its colour. Was a bullet of the NEW colour about to hit it? Then the switch turned a hit into an absorb at the last moment: energy,
+// score, a moment of slow motion. A ship that cannot be hurt right now (the grace time after a hit, a dash, both colours of TWIN) was not in danger: it does not count.
+static void CheckPerfectSwitch()
+{
+    const bool mashed = g_PerfectHold > 0;
+    g_PerfectHold = Balance::PERFECT_HOLD; // (every switch starts the wait again)
+    if (mashed || GameState::playerHp <= 0 || GameState::playerInvincibleTimer > 0 || TwinBothColours()) return;
+    const Player& ship = GameState::player;
+    const float hw = GamePlayer::GetHurtHalfWidth(ship) * Balance::PERFECT_PAD, hh = GamePlayer::GetHurtHalfHeight(ship) * Balance::PERFECT_PAD;
+    bool danger = GameBoss::BulletAboutToHit(ship, ship.polarity, hw, hh, Balance::PERFECT_WINDOW);
+    for (int i = 0; i < GameState::ENEMY_BULLET_MAX && !danger; ++i)
+    {
+        const EnemyBullet& b = GameState::enemyBullets[i];
+        if (!b.active || b.neutral || b.polarity != ship.polarity) continue;
+        danger = Collision::ReachesAABB(b.x, b.y, b.velocityX, b.velocityY, b.halfWidth, b.halfHeight, ship.x, ship.y, hw, hh, Balance::PERFECT_WINDOW);
+    }
+    if (!danger) return;
+    ++g_PerfectCount;
+    g_PerfectSlow = Balance::PERFECT_SLOW_FRAMES;
+    g_PerfectFlash = PERFECT_FLASH_FRAMES;
+    OnAbsorbBonus(Balance::PERFECT_ENERGY);
+    GameState::score += Balance::PERFECT_SCORE * GameState::GetScoreMultiplier();
+    GameEffect::SpawnCrystals(ship.x, ship.y, 6, 0.018f, GameEffect::TintOf(ship.polarity), 0.0f, 3.1416f, 0.008f, 0.018f);
+    GameAudio::Play(GameSound::PerfectSwitch);
+    LogEvent("perfect", "");
+}
+
 void AfterPlayerUpdate()
 {
+    if (g_PerfectHold > 0) --g_PerfectHold;
+    if (GameState::player.polarity != g_PrevPolarity) CheckPerfectSwitch();
     UpdateTactic();
     TwinSync(); // (TWIN: the bar may have been changed by the scene: a boss reward, a refill)
     if (g_TwinBothTimer > 0) --g_TwinBothTimer;

@@ -145,6 +145,7 @@ const SoundDef SOUNDS[] = {
     SE(PlayerShotRed, "player_shot_red.wav", 5, 0.0f, 0, 0.12f, 4, 0.0f),
     SE(PolaritySwitchBlue, "polarity_switch_blue.wav", 2, 0.0f, 3, 0.0f, 1, 0.02f),
     SE(PolaritySwitchRed, "polarity_switch_red.wav", 2, 0.0f, 3, 0.0f, 1, 0.02f),
+    SE(PerfectSwitch, "perfect_switch.wav", 1, 0.0f, 0, 0.0f, 1, 0.0f),
     SE_CHAIN(AbsorbBlue, "absorb_blue.wav", 6, 0.0f, 2, 0.0f, 3, 0.010f),
     SE_CHAIN(AbsorbRed, "absorb_red.wav", 6, 0.0f, 2, 0.0f, 3, 0.010f),
     SE(AbsorbChime, "absorb_chime.wav", 3, 0.0f, 0, 0.0f, 1, 0.0f),

@@ -215,6 +215,7 @@ void PlayScene::Update()
     if (GameState::hitStop > 0)
     {
         GameState::hitStop--;
+        GameInput::KeepTriggers();
         return;
     }
     // roguelite: the module pick screen slows the world down (about 0.4 s) until it stands still, and speeds it up again after the pick
@@ -224,6 +225,7 @@ void PlayScene::Update()
     }
     if (!Mod::StepWorld())
     {
+        if (!Mod::ChoiceOpen()) GameInput::KeepTriggers();
         GameBackground::Update();
         return;
     }

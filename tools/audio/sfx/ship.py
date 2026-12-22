@@ -60,6 +60,17 @@ def polarity_switch_red(rng, v):
     return m.out()
 
 
+@sfx("perfect_switch", "chime")
+def perfect_switch(rng, v):
+    """the switch at the last moment, on top of the voice of the new colour: a tick (the bullet is caught) and two glass notes that open a fifth (D A), a thin ring behind."""
+    m = Mix(0.6)
+    m.add(tick(rng, 4200, 0.002), 0, 0.5)
+    m.add(glass(P("D", 6), 0.35, rng, tau=0.35), 0.0, 0.6)
+    m.add(glass(P("A", 6), 0.5, rng, tau=0.5), 0.05, 0.8)
+    m.add(shimmer(0.4, rng, 5000, 10000, 6, 0.3, 0.05), 0.05, 0.4)
+    return room(m.out(), 0.8, 0.22)
+
+
 @sfx("absorb_blue", "absorb", 3)
 def absorb_blue(rng, v):
     """the base of the chain is D5: the engine climbs D E G A C D (AudioLogic::ChainSemitones). A soft glass drop."""

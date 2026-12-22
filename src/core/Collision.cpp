@@ -14,3 +14,14 @@ bool Collision::CheckAABB(float ax, float ay, float aHalfWidth, float aHalfHeigh
 
     return distanceX <= limitX && distanceY <= limitY;
 }
+
+bool Collision::ReachesAABB(float x, float y, float vx, float vy, float halfWidth, float halfHeight, float targetX, float targetY, float targetHalfWidth, float targetHalfHeight,
+                            int steps)
+{
+    for (int k = 0; k <= steps; ++k)
+    {
+        const float t = static_cast<float>(k);
+        if (CheckAABB(x + vx * t, y + vy * t, halfWidth, halfHeight, targetX, targetY, targetHalfWidth, targetHalfHeight)) return true;
+    }
+    return false;
+}

@@ -122,3 +122,22 @@ Both cards were near zero (TWIN +0.05 / +0.16, SIPHON +0.09 / +0.11): numbers wi
 
 Both are now in the band of the other cards for the average bot (OVERFLOW +0.43, ECHO +0.65) and below the strong ones for the expert, which neither steers
 its net nor dives into the other colour during the window - a person can do both.
+
+## December 23: the perfect switch
+
+The switch of colour is the core of the game, and it did not matter when it was pressed. Now a switch that takes the colour of a bullet that would hit the core of the ship
+within 0.2 s is **perfect** (`Balance::PERFECT_*`): the energy of two bullets, 300 points times the streak multiplier, and 16 frames of slow motion.
+
+Measured with 1600 paired runs per bot, no modules. The "masher" is the same bot with the switch key pressed every 20 steps instead of when it is needed.
+
+| bot | progress before | change | perfect switches a run |
+|---|---|---|---|
+| average | 3.28 | +0.03 ± 0.03 | 1.6 |
+| expert | 5.30 | +0.08 ± 0.10 | 9.3 |
+| average, masher | 3.28 | −0.96 ± 0.04 | 0.0 |
+| expert, masher | 5.30 | −1.30 ± 0.07 | 0.0 |
+
+The reward does not move the difficulty: it is a feeling and a score, not a power-up. In the first version only a perfect switch started a wait, and the masher got **more** of them
+than the bot that played (30 a run against 9 for the expert). So the ship must have kept its colour for 40 steps before a switch can count (`PERFECT_HOLD`).
+
+The bots do not aim for it: they switch when it is safer. How often a person gets one is in `run_log.csv` (the event `perfect`).

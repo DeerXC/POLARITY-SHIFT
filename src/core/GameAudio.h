@@ -26,6 +26,7 @@ enum class GameSound
     PlayerShotRed,
     PolaritySwitchBlue, // the ship switches TO blue
     PolaritySwitchRed,  // ... TO red
+    PerfectSwitch,      // ... at the last moment before a bullet of the new colour: played on top of the switch
     AbsorbBlue,         // the chain climbs a pentatonic scale while it repeats quickly; a chime on the 3rd and 5th
     AbsorbRed,
     AbsorbChime, // played by the engine on top of the 3rd and 5th absorb of a chain

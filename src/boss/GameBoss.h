@@ -46,6 +46,8 @@ bool TakeDamage(int damage);
 bool DamagePhaseShare(float share); // BACKUP CORE: takes this share of the life of the phase the boss is in (true: the boss is down)
 // HP the ship loses for the hit that CheckPlayerCollision() has just reported as Damaged (Balance::DMG_BOSS_*).
 int GetLastHitDamage();
+// A bullet of this colour that reaches a box of this size round the ship within `frames` steps (the perfect switch).
+bool BulletAboutToHit(const Player& player, Polarity polarity, float halfWidth, float halfHeight, int frames);
 // What hurt the ship in that hit: "boss_ram", "boss_polarity_storm", ... (the attack that was running; run_log.csv)
 const char* GetLastHitSource();
 BossBulletHitResult CheckPlayerCollision(const Player& player, bool playerIsInvincible);
