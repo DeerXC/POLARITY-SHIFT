@@ -177,6 +177,7 @@
     <ClCompile Include="src\rogue\ModulesStats.cpp" />
     <ClCompile Include="src\ui\GameHud.cpp" />
     <ClCompile Include="src\ui\GameMenuUi.cpp" />
+    <ClCompile Include="src\ui\MenuBackdrop.cpp" />
     <ClCompile Include="src\ui\CutIn.cpp" />
     <ClCompile Include="src\ui\SceneFx.cpp" />
     <ClCompile Include="src\ui\TextTheme.cpp" />
@@ -373,6 +374,7 @@
     <ClInclude Include="src\ui\UiKit.h" />
     <ClInclude Include="src\ui\Wordmark.h" />
     <ClInclude Include="src\ui\WordmarkGlyphs.h" />
+    <ClInclude Include="src\ui\MenuBackdrop.h" />
     <ClInclude Include="resource.h" />
   </ItemGroup>
   <ItemGroup>

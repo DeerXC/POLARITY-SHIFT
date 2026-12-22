@@ -255,6 +255,9 @@
     <ClCompile Include="src\ui\GameMenuUi.cpp">
       <Filter>src\ui</Filter>
     </ClCompile>
+    <ClCompile Include="src\ui\MenuBackdrop.cpp">
+      <Filter>src\ui</Filter>
+    </ClCompile>
     <ClCompile Include="src\ui\TextTheme.cpp">
       <Filter>src\ui</Filter>
     </ClCompile>
@@ -523,6 +526,9 @@
       <Filter>src\ui</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\WordmarkGlyphs.h">
+      <Filter>src\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\MenuBackdrop.h">
       <Filter>src\ui</Filter>
     </ClInclude>
     <ClInclude Include="resource.h">

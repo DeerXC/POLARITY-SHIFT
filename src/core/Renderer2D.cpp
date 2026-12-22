@@ -613,7 +613,7 @@ bool Renderer2D_Initialize()
         return false;
     }
 
-    CreatePatternShader(); // optional: without it the menus draw their patterns with polygons
+    CreatePatternShader(); // optional: without it the backdrop of the menus has flat fields
 
     if (!CreateVertexBuffer())
     {
@@ -882,7 +882,7 @@ struct PatternConstants
 static bool CreatePatternShader()
 {
     const std::vector<char> code = LoadBinaryFile("shader_pattern_2d.cso");
-    if (code.empty()) return false; // (optional: the menus draw the patterns another way)
+    if (code.empty()) return false; // (optional: the fields stay flat)
     ID3D11Device* device = DirectXSystem::GetDevice();
     if (FAILED(device->CreatePixelShader(code.data(), code.size(), nullptr, g_PatternShader.GetAddressOf()))) return false;
     D3D11_BUFFER_DESC desc{};
