@@ -42,8 +42,8 @@ constexpr float START_X = 1.45f;
 constexpr float BATTLE_X = 0.64f;
 constexpr float CORE_BASE_X = 0.64f;
 constexpr float ENTER_SPEED = 0.0065f;
-constexpr float P2_BODY_HP = 250.0f; // (the ship does not have to get through the drones to the hull any more: a longer bar)
-constexpr float P3_HP = 200.0f;
+constexpr float P2_BODY_HP = 280.0f; // (the ship does not have to get through the drones to the hull any more: a longer bar)
+constexpr float P3_HP = 224.0f;
 
 // ---- the drones. The two turrets of the hull leave it at the start of phase 2 and stay to the end of the fight; they are the same machines in phase 2 and 3:
 //   drone 0 (red / blue) fires fans of bullets of one colour, the next fan of the other colour: they can be absorbed

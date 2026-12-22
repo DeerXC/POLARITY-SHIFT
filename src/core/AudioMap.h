@@ -50,6 +50,7 @@ inline Bus BusOf(GameSound s)
     case GameSound::EnemyHitRed:
     case GameSound::EliteHit:
     case GameSound::EnemyExplosion:
+    case GameSound::KillChain:
     case GameSound::EliteExplosion:
     case GameSound::SniperFire:
     case GameSound::ChargerDash:

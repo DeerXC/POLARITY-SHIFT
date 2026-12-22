@@ -11,6 +11,7 @@
 #include "game/GamePlayer.h"
 #include "game/GameSpecialShot.h"
 #include "game/GameState.h"
+#include "game/Impact.h"
 #include "game/GameTypes.h"
 #include "game/ScreenShake.h"
 #include "rogue/Balance.h"
@@ -376,19 +377,7 @@ void AbsorbBossBullets(int count, float x, float y, Polarity polarity)
 // ---------------------------------------------------------------- enemy damage from modules
 void KillEnemy(Enemy& enemy)
 {
-    float explosionSize = 0.10f;
-    if (enemy.type == EnemyType::Heavy || enemy.type == EnemyType::Turret)
-        explosionSize = 0.18f;
-    else if (enemy.type == EnemyType::Charger)
-        explosionSize = 0.13f;
-    else if (enemy.type == EnemyType::Rival)
-        explosionSize = 0.22f;
-
-    GameEffect::SpawnExplosion(enemy.x, enemy.y, explosionSize);
-    EnemyArt::OnDeath(enemy);
-    const bool heavy = Combat::UsesHeavyEnemyAudio(enemy.type);
-    GameAudio::Play(heavy ? GameSound::EliteExplosion : GameSound::EnemyExplosion);
-    if (heavy) ScreenShake::Start(10, 0.010f);
+    Impact::Kill(enemy);
 
     // the slot may be refilled by the wave in the same frame: forget it so the newcomer is seen as new
     const int slot = static_cast<int>(&enemy - GameState::enemies);
@@ -703,7 +692,7 @@ static void CheckPerfectSwitch()
     }
     if (!danger) return;
     ++g_PerfectCount;
-    g_PerfectSlow = Balance::PERFECT_SLOW_FRAMES;
+    SlowMotion(Balance::PERFECT_SLOW_FRAMES, Balance::PERFECT_SLOW);
     g_PerfectFlash = PERFECT_FLASH_FRAMES;
     OnAbsorbBonus(Balance::PERFECT_ENERGY);
     GameState::score += Balance::PERFECT_SCORE * GameState::GetScoreMultiplier();

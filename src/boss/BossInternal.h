@@ -11,7 +11,7 @@ namespace BossInternal
 inline constexpr float ASPECT = GameVfx::ASPECT;
 inline constexpr float PI = 3.1415926535f;
 inline constexpr float TWO_PI = 6.2831853f;
-inline constexpr float P1_HP = 210.0f;              // (phase 1 and 2 resist a quarter of every shot: Balance::BOSS_RESIST; phase 3 resists nothing)
+inline constexpr float P1_HP = 235.0f;              // (phase 1 and 2 resist a quarter of every shot: Balance::BOSS_RESIST; phase 3 resists nothing)
 inline constexpr int DRONE_RESPAWN[2] = {900, 600}; // and when it is back (15 s / 10 s)
 inline constexpr int CORE_WINDOW = 420;             // phase 3: when the second drone goes down, both come back together after this long (6 s of open shell)
 inline constexpr int WHITE_COUNT[2] = {2, 3};       // the needles of a volley

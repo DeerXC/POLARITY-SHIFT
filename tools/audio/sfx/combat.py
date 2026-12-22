@@ -14,11 +14,14 @@ VERSION 10. Three sounds were wrong, and what was wrong with each is a rule for 
       no tone in it at all: noise through a low-pass that closes, a click, a breath of fizz.
     the LOCK of the charger sounded like an item that was picked up: three notes that rise (D A D) are a reward, and the music plays that very figure for a win. A lock is the opposite:
       one pitch, pings that come faster and faster, then one hard latch and a held tone on that same pitch. Nothing in it rises or falls.
+
+VERSION 11. The game asked for more of a blow. The kill keeps its size (it is still short and there is no boom of a building in it) but its first 80 ms are harder: a brighter snap and a
+body that starts higher and falls further. An elite breaks twice. A chain of kills climbs (kill_chain). The levels of both kills are 2 dB higher.
 """
 import numpy as np
 
 from .common import P, impact
-from .dsp import (T, BAR, Mix, PLATE, WOOD, crack, crackle, drive, env, fit, glass, harm, lp, modal, moving_band, n_, noise, phase, room, saw_amps, sizzle, smooth, sweep, thump, tick)
+from .dsp import (T, BAR, Mix, PLATE, WOOD, crack, crackle, drive, env, fit, glass, harm, lp, modal, moving_band, n_, noise, phase, room, saw_amps, sizzle, smooth, sweep, thump, tick, zap)
 from .registry import sfx
 
 
@@ -151,11 +154,24 @@ def enemy_explosion(rng, v):
     notes that rise are also the sound of something picked up.) 360 ms."""
     root = P(*[("D", 5), ("E", 5), ("G", 5)][v])
     m = Mix(0.4)
-    impact(rng, dur=0.4, snap=(1000, 6000, 0.007, 0.60), body=(135, 52, 0.060, 0.80), m=m)
-    m.add(moving_band(noise(0.22, rng), (3200, 400)) * env(0.22, 0.003, 0.05, 0.05), 0.008, 0.50)
+    impact(rng, dur=0.4, snap=(1100, 8000, 0.009, 0.95), body=(170, 52, 0.062, 0.92), m=m)
+    m.add(moving_band(noise(0.22, rng), (3200, 400)) * env(0.22, 0.002, 0.045, 0.05), 0.004, 0.58)
     m.add(crackle(0.2, rng, 600, 1500, 6500, 0.06), 0.02, 0.20)
     _rising_figure(m, rng, root, 0.06, gains=(0.12, 0.14, 0.16), step=0.055)
     return fit(m.out(), 0.4) * env(0.4, 0.0005, None, 0.09)
+
+
+@sfx("kill_chain", "ui")
+def kill_chain(rng, v):
+    """KILLS IN QUICK SUCCESSION: it lies on top of the kill and the engine raises it a note of the palette with every kill (D E G A C D). A hard edge (a click and a short bite of
+    saw) and a note of glass a fifth wide that is gone in 200 ms: a blade that rings, not a coin."""
+    m = Mix(0.3)
+    d = P("D", 5)
+    m.add(crack(0.03, rng, 2600, 10000, 0.004), 0, 0.50)
+    m.add(lp(drive(zap(d * 1.9, d, 0.05, "saw"), 1.5), 5200), 0, 0.40)
+    m.add(glass(d, 0.24, rng, tau=0.22), 0.004, 0.62)
+    m.add(glass(d * 1.5, 0.2, rng, tau=0.16), 0.004, 0.30)
+    return fit(m.out(), 0.3) * env(0.3, 0.0005, None, 0.08)
 
 
 @sfx("elite_explosion", "kill_heavy")
@@ -164,7 +180,9 @@ def elite_explosion(rng, v):
     two more above it. (Version 10: about half of the blast of version 9, and its own class, 3 dB under the explosions of the boss.)"""
     root = P("D", 4)
     m = Mix(0.8)
-    impact(rng, dur=0.8, snap=(800, 6000, 0.010, 0.65), body=(115, 40, 0.11, 0.85), m=m)
+    impact(rng, dur=0.8, snap=(800, 7500, 0.012, 1.0), body=(135, 40, 0.13, 0.80), m=m)
+    m.add(crack(0.05, rng, 500, 4000, 0.014), 0.055, 0.55)                                        # it breaks twice: the plate, then what was behind it
+    m.add(thump(88, 40, 0.35, 0.09), 0.055, 0.35)
     m.add(moving_band(noise(0.5, rng), (4000, 200)) * env(0.5, 0.003, 0.12, 0.08), 0.01, 0.50)
     m.add(crackle(0.5, rng, 700, 900, 5500, 0.12), 0.02, 0.25)
     for _ in range(4):

@@ -20,12 +20,13 @@ INCLUDES := -I $(SIM)/native -I $(SRC) -I $(SIM)
 INCLUDES += -DPOLARITY_HEADLESS
 # every object also writes the headers it read (.d next to the .o), so a change in a header (Balance.h ...) rebuilds what uses it.
 # (DEPFLAGS is apart from CXXFLAGS, which CI sets on the command line)
-DEPFLAGS := -MMD -MP
+# The .d names its object as $(BUILD)/...: a folder that was built under two spellings (build/fast, E:/.../build/fast) still finds its headers.
+DEPFLAGS = -MMD -MP -MT '$$(BUILD)/$(patsubst $(BUILD)/%,%,$@)'
 
 # the game logic that every simulation test links (the drawing of the boss and of the enemies is in it: its stand-ins draw nothing)
 LOGIC := boss/GameBoss.cpp boss/BossDraw.cpp boss/BossMask.cpp \
          core/Collision.cpp core/DebugOptions.cpp core/Loc.cpp \
-         game/BeamFx.cpp game/Combat.cpp game/EnemyArt.cpp game/EnemyDraw.cpp game/GameEffect.cpp game/GameEnemy.cpp game/GamePlayer.cpp game/GamePlayerBullet.cpp \
+         game/BeamFx.cpp game/Combat.cpp game/Impact.cpp game/EnemyArt.cpp game/EnemyDraw.cpp game/GameEffect.cpp game/GameEnemy.cpp game/GamePlayer.cpp game/GamePlayerBullet.cpp \
          game/GameSpecialShot.cpp game/GameState.cpp game/GameVfx.cpp game/GameWave.cpp game/RunStep.cpp game/ScreenShake.cpp \
          rogue/Meta.cpp rogue/Modules.cpp rogue/ModulesData.cpp rogue/ModulesDirector.cpp rogue/ModulesEffects.cpp rogue/ModulesPick.cpp rogue/ModulesStats.cpp
 LOGIC_OBJ := $(addprefix $(BUILD)/obj/,$(LOGIC:.cpp=.o)) $(BUILD)/obj/stubs.o

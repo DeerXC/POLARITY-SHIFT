@@ -14,6 +14,7 @@
 #include "game/GameSpecialShot.h"
 #include "game/GameState.h"
 #include "game/GameWave.h"
+#include "game/Impact.h"
 #include "game/ScreenShake.h"
 #include "rogue/Modules.h"
 
@@ -36,6 +37,7 @@ void RunStep::Reset(Polarity startPolarity)
     GameBoss::Initialize();
     GameState::ResetRun();
     ScreenShake::Reset();
+    Impact::Reset();
     Mod::Reset();
     g_LastBossPhase = 1;
     g_BossDefeatShakePlayed = false;
@@ -44,6 +46,7 @@ void RunStep::Reset(Polarity startPolarity)
 
 RunStep::Outcome RunStep::Advance()
 {
+    ScreenShake::Update(); // (in the time of the screen: a hit stop shakes)
     if (GameState::hitStop > 0)
     {
         GameState::hitStop--;
@@ -70,8 +73,7 @@ RunStep::Outcome RunStep::Advance()
 
     GameBackground::Update();
 
-    ScreenShake::Update();
-
+    Impact::Update();
     GameEffect::Update();
 
     if (GameState::playerInvincibleTimer > 0)
@@ -123,7 +125,7 @@ RunStep::Outcome RunStep::Advance()
         {
             Mod::OnSpecialActivated();
 
-            ScreenShake::Start(10, 0.009f);
+            Impact::BeamFired();
         }
     }
 

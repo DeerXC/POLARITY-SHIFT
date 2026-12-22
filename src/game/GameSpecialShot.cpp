@@ -130,7 +130,7 @@ void GameSpecialShot::Draw(const Player& player)
     const BeamFx::Palette palette = BeamFx::PiercingPalette(g_ShotPolarity == Polarity::Red);
 
     const float grown = elapsed < EXTEND_FRAMES ? EaseOut(static_cast<float>(elapsed) / EXTEND_FRAMES) : 1.0f;
-    float width = 1.0f + 0.25f * std::exp(-time * 0.18f); // a swell at the start, and the zone settles
+    float width = 1.0f + 0.60f * std::exp(-time * 0.22f); // a swell at the start, and the zone settles
     float envelope = 1.0f;
     if (g_ActiveTimer < FADE_FRAMES)
     {
@@ -171,6 +171,14 @@ void GameSpecialShot::Draw(const Player& player)
         GameVfx::DrawRound(Sprite::Glow, muzzleX, y, 0.9f * flash, 1.0f, 1.0f, 1.0f, flash * 0.55f);
         GameVfx::DrawRound(Sprite::Ring, muzzleX, y, 0.12f + EaseOut(1.0f - flash) * 0.70f, palette.aura.r, palette.aura.g, palette.aura.b, flash);
     }
+}
+
+float GameSpecialShot::Punch()
+{
+    if (!g_IsActive) return 0.0f;
+    const float time = static_cast<float>(g_ShotDuration - g_ActiveTimer);
+    const float fade = g_ActiveTimer < FADE_FRAMES ? static_cast<float>(g_ActiveTimer) / FADE_FRAMES : 1.0f;
+    return (0.35f + 0.65f * std::exp(-time * 0.15f)) * fade;
 }
 
 bool GameSpecialShot::IsActive()

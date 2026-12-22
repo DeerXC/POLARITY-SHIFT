@@ -6,7 +6,7 @@ using GameVfx::Sprite;
 
 namespace
 {
-constexpr float BULLET_SPEED = 0.030f;
+constexpr float BULLET_SPEED = 0.040f;
 constexpr float BULLET_HALF_WIDTH = 0.040f;
 constexpr float BULLET_HALF_HEIGHT = 0.012f;
 
@@ -94,7 +94,7 @@ void GamePlayerBullet::Draw()
         const float stretch = age < 4 ? 0.45f + static_cast<float>(age) * 0.14f : 1.0f;
         const float bulletX = GameTimer::Blend(g_PrevX[i], bullet.x); // between the last two steps
         const float head = bulletX + 0.03f;
-        const float length = 0.16f * stretch;
+        const float length = 0.19f * stretch;
 
         // (the style: the ship's own shots are thin and quiet - the enemy bullets are what the eye must find)
         GameVfx::Draw(Sprite::Spark, head - length * 0.5f, bullet.y, length, 0.026f, 0.0f, r, g, b, 0.42f);

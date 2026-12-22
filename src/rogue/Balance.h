@@ -76,13 +76,13 @@ constexpr float BOSS_P3_SPEED_MUL = 1.08f;
 constexpr float OVERLOAD_BEAM_HP_RATE = 0.30f; // an overload beam of the boss that goes off takes this share of the maximum HP ...
 
 // ---- hit points of the enemies (in shots; multiplied by HP_UNIT in the game): scout, sine, heavy, charger, turret, sniper, rival
-constexpr int ENEMY_HP[7] = {1, 2, 16, 2, 22, 14, 80};
+constexpr int ENEMY_HP[7] = {1, 2, 18, 2, 25, 16, 92};
 constexpr float ELITE_SHIELD = 0.75f; // a plain shot on the shield of an elite / a rival does this much (the piercing beam breaks the shield)
 // ---- the elite templates (turret, sniper, heavy, charger): their life in shots (instead of ENEMY_HP), and how much faster they attack / move
-constexpr int ELITE_HP_TURRET = 50;
-constexpr int ELITE_HP_SNIPER = 28;
-constexpr int ELITE_HP_HEAVY = 44;
-constexpr int ELITE_HP_CHARGER = 12;
+constexpr int ELITE_HP_TURRET = 57;
+constexpr int ELITE_HP_SNIPER = 32;
+constexpr int ELITE_HP_HEAVY = 50;
+constexpr int ELITE_HP_CHARGER = 14;
 constexpr float ELITE_SIZE = 1.20f; // an elite is this much bigger
 constexpr int DMG_ELITE_LASER = 18; // the rail of the elite sniper
 

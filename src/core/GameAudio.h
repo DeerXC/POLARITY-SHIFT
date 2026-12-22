@@ -49,6 +49,7 @@ enum class GameSound
     EnemyHitGlass,
     EnemyHitClash,
     EnemyExplosion,
+    KillChain, // kills in quick succession: every one a note higher (PlayKillChain)
     EliteExplosion,
     SniperLock, // the sniper takes aim: the cue (two pings of a cold sine)
     SniperFire,
@@ -115,6 +116,8 @@ void PlayAt(GameSound sound, float x); // x on the screen, -1 .. 1: the sound is
 void PlayEnemyHit(int enemyType, bool elite, float x, bool red = false);
 // The two colours sound different. PlayPolaritySwitch: toRed = the colour the ship (or the rival at x) has NOW, after the switch. PlayAbsorb: red = the colour of the bullet; the
 // chain of that colour (the pitch climbs, the chime on the 3rd and 5th). PlayPlayerShot: the colour of the ship.
+// kills in quick succession: step 0 is the second one; the pitch climbs the same scale as the absorbs
+void PlayKillChain(int step, float x);
 void PlayPolaritySwitch(bool toRed, float x = 0.0f);
 void PlayAbsorb(bool red);
 void PlayPlayerShot(bool red);

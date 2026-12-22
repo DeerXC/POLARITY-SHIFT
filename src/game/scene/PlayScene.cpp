@@ -174,6 +174,8 @@ void DrawCombatBackgroundShade()
         shadeAlpha = 0.18f;
     }
 
+    shadeAlpha += 0.42f * GameSpecialShot::Punch(); // (the beam takes the light of the sky: it is the brightest thing there is)
+
     Renderer2D_ClearCameraOffset();
 
     Renderer2D_DrawQuad(-1.00f, 1.00f, 1.00f, -1.00f, 0.002f, 0.008f, 0.024f, shadeAlpha);

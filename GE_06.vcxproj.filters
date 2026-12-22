@@ -90,6 +90,9 @@
     <ClCompile Include="src\game\Combat.cpp">
       <Filter>src\game</Filter>
     </ClCompile>
+    <ClCompile Include="src\game\Impact.cpp">
+      <Filter>src\game</Filter>
+    </ClCompile>
     <ClCompile Include="src\game\EnemyArt.cpp">
       <Filter>src\game</Filter>
     </ClCompile>
@@ -328,6 +331,9 @@
       <Filter>src\game</Filter>
     </ClInclude>
     <ClInclude Include="src\game\Combat.h">
+      <Filter>src\game</Filter>
+    </ClInclude>
+    <ClInclude Include="src\game\Impact.h">
       <Filter>src\game</Filter>
     </ClInclude>
     <ClInclude Include="src\game\EnemyArt.h">

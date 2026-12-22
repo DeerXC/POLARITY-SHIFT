@@ -1,4 +1,5 @@
 #include "game/GameWave.h"
+#include "game/Impact.h"
 #include "core/Rng.h"
 #include "game/GameEnemy.h"
 #include "game/GameState.h"
@@ -403,6 +404,7 @@ void GameWave::Update(Enemy enemies[], int enemyCount)
         {
             g_State = WaveState::Cleared;
             g_TransitionTimer = WAVE_CLEAR_DURATION;
+            Impact::WaveWon();
         }
         break;
 

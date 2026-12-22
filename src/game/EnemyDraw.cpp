@@ -4,6 +4,7 @@
 #include "game/GameEnemy.h"
 #include "game/GameVfx.h"
 #include "game/EnemyArt.h"
+#include "game/Combat.h"
 #include "game/GameEffect.h"
 #include "core/Renderer2D.h"
 #include "core/AssetManager.h"
@@ -540,7 +541,7 @@ void DrawEnemyBody(const Enemy& enemy, float velocityX, float velocityY)
     const float alpha = enemy.state == EnemyState::Evade ? 0.82f : 1.0f;
     const float flashRate = enemy.hitFlashTimer > 0 ? ClampFloat(static_cast<float>(enemy.hitFlashTimer) / 4.0f, 0.0f, 1.0f) : 0.0f;
 
-    const float visualX = enemy.x + flashRate * 0.006f;
+    const float visualX = enemy.x + flashRate * (Combat::UsesHeavyEnemyAudio(enemy.type) ? 0.007f : 0.014f); // (a hit pushes the hull back, a light one further)
     const int texture = GetEnemyTextureId(enemy.type);
     const EnemyVisualSpec& spec = GetVisualSpec(enemy.type);
 
@@ -574,7 +575,7 @@ void DrawEnemyBody(const Enemy& enemy, float velocityX, float velocityY)
 
         Renderer2D_DrawTextureEx(texture, pose.x, pose.y, hw * 2.0f, hh * 2.0f, pose.rot, 1.00f, 0.92f, 0.80f,
 
-                                 flashRate * 0.60f * alpha, 0.0f, 0.0f, 1.0f, 1.0f);
+                                 flashRate * 0.90f * alpha, 0.0f, 0.0f, 1.0f, 1.0f);
 
         Renderer2D_SetBlendMode(Renderer2DBlendMode::Alpha);
     }

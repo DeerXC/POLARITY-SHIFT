@@ -28,7 +28,7 @@ from sfx.dsp import SR  # noqa: E402
 
 LEVELS = {  # dBFS, A-weighted, gated
     "tick": -32.0,       # cursor, menu_move, menu_adjust: heard hundreds of times
-    "shot": -31.0,       # the shots of the ship
+    "shot": -30.0,       # the shots of the ship
     "absorb": -29.0,     # the chain
     "hit": -27.0,        # a shot on a light fighter
     "ui": -26.0,         # decide, apply, open, error, hint; the switch of colour; the small effects of the modules and the tactics
@@ -36,8 +36,8 @@ LEVELS = {  # dBFS, A-weighted, gated
     "shield": -27.0,     # a shot that a shield holds off: a knock that says "nothing happened" is quieter than a hit that hurts
     "hit_heavy": -25.0,  # elite / armour / glass / blades
     "boss_hit": -24.0,   # the boss
-    "kill": -26.0,       # a light fighter is gone (version 10: 3 dB lower: it is a pop, and it is the sound that is heard most after the shots)
-    "kill_heavy": -22.0, # an elite is gone: under the explosions of the boss
+    "kill": -24.0,       # a light fighter is gone (version 10: 3 dB lower: it is a pop, and it is the sound that is heard most after the shots)
+    "kill_heavy": -20.0, # an elite is gone: under the explosions of the boss
     "entrance": -22.0,   # the second rival arrives: heard, not an alarm
     "jingle": -21.0,     # wave clear, unlock, synergy, heal, energy full, the cards
     "damage": -20.0,     # the ship is hurt

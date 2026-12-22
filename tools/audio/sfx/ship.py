@@ -21,7 +21,8 @@ def player_shot_blue(rng, v):
     m = Mix(0.1)
     m.add(zap(end * 2.7, end, 0.07, "sine"), 0, 1.0)
     m.add(zap(end * 5.4, end * 2.0, 0.045, "sine"), 0, 0.22)
-    m.add(crack(0.03, rng, 3500, 11000, 0.005), 0, 0.42)
+    m.add(crack(0.03, rng, 3500, 11000, 0.005), 0, 0.50)
+    m.add(thump(300, 120, 0.05, 0.014), 0, 0.50)                                              # (version 11: a little weight, the blue shot had none)
     m.add(moving_band(noise(0.06, rng), (6500, 2200)) * env(0.06, 0.002, 0.022, 0.02), 0.002, 0.20)
     return fit(m.out(), 0.1) * env(0.1, 0.0004, None, 0.02)
 
@@ -32,7 +33,7 @@ def player_shot_red(rng, v):
     end = P(*[("D", 5), ("E", 5), ("G", 5), ("A", 5)][v])
     m = Mix(0.09)
     m.add(lp(drive(zap(end * 2.3, end, 0.06, "saw"), 1.6), 5200), 0, 0.85)
-    m.add(thump(260, 110, 0.05, 0.016), 0, 0.55)
+    m.add(thump(270, 95, 0.06, 0.018), 0, 0.85)
     m.add(crack(0.03, rng, 1200, 6500, 0.005), 0, 0.55)
     return fit(m.out(), 0.09) * env(0.09, 0.0004, None, 0.02)
 
@@ -157,7 +158,8 @@ def special_shot(rng, v):
         m.add(glass(P(name, octave), 0.9, rng, tau=1.1), 0, 0.5 * g)
     m.add(moving_band(noise(0.16, rng), (1800, 9500)) * env(0.16, 0.004, 0.06, 0.04), 0, 0.42)
     m.add(tick(rng, 4200, 0.0012), 0, 0.5)
-    m.add(thump(115, 38, 0.55, 0.15), 0, 0.85)                                              # the sub: a clean sine that falls
+    m.add(crack(0.06, rng, 900, 9000, 0.014), 0, 0.90)                                      # (version 11) the blow: the beam is fired, not only sung
+    m.add(thump(170, 34, 0.75, 0.20), 0, 1.35)                                              # the sub: a clean sine that falls
     body_dur = dur - 0.05
     t = T(body_dur)
     chord = np.zeros(len(t))

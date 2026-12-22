@@ -22,6 +22,17 @@ struct ExplosionEffect
     int seed;
     bool active;
 };
+struct CutEffect
+{
+    float x;
+    float y;
+    float length;
+    float angle;
+    Polarity polarity;
+    int timer;
+    int duration;
+    bool active;
+};
 struct AbsorbEffect
 {
     float x;
@@ -101,6 +112,8 @@ constexpr int HIT_MAX = 48;
 
 ExplosionEffect g_Explosions[EXPLOSION_MAX]{};
 AbsorbEffect g_Absorbs[ABSORB_MAX]{};
+constexpr int CUT_MAX = 12;
+CutEffect g_Cuts[CUT_MAX]{};
 HitEffect g_Hits[HIT_MAX]{};
 
 int g_SeedCounter = 0;
@@ -178,6 +191,28 @@ void DrawExplosion(const ExplosionEffect& effect)
                              effect.y + std::sin(angle) * (inner + len) / ASPECT, 0.0030f * k + 0.001f, 1.0f, 0.96f, 0.90f, k);
         }
     }
+}
+
+// CUT: a blade of light (two long triangles, base to base) - full length on the first frame, then it slides along itself and thins to nothing
+void DrawCut(const CutEffect& e)
+{
+    const float life = static_cast<float>(e.timer) / static_cast<float>(e.duration);
+    const float progress = 1.0f - life;
+    float r, g, b;
+    GameVfx::GetPolarityColor(e.polarity == Polarity::Red, r, g, b);
+    const float cs = std::cos(e.angle), sn = std::sin(e.angle) / ASPECT;
+    const float slide = e.length * 0.10f * EaseOut(progress);
+    const float cx = e.x + cs * slide, cy = e.y + sn * slide;
+    const float half = e.length * (0.42f + 0.16f * EaseOut(progress));
+    const float nx = -std::sin(e.angle), ny = std::cos(e.angle) / ASPECT;
+    const auto blade = [&](float reach, float thick, float cr, float cg, float cb, float a)
+    {
+        GameVfx::DrawTri(cx - cs * reach, cy - sn * reach, cx + nx * thick, cy + ny * thick, cx - nx * thick, cy - ny * thick, cr, cg, cb, a);
+        GameVfx::DrawTri(cx + cs * reach, cy + sn * reach, cx + nx * thick, cy + ny * thick, cx - nx * thick, cy - ny * thick, cr, cg, cb, a);
+    };
+    const float thin = life * life;
+    blade(half, (0.0035f + e.length * 0.012f) * thin, r, g, b, 0.75f * life);
+    blade(half * 0.86f, (0.0015f + e.length * 0.005f) * thin, 1.0f, 1.0f, 1.0f, life);
 }
 
 // ABSORB: the bullet is drawn into the ship: a ring of its colour cut in four closes in, four streaks run in, a diamond core flashes white
@@ -341,6 +376,8 @@ void GameEffect::Initialize()
         effect = {};
     for (auto& effect : g_Absorbs)
         effect = {};
+    for (auto& effect : g_Cuts)
+        effect = {};
     for (auto& effect : g_Hits)
         effect = {};
     for (auto& effect : g_Siphons)
@@ -449,9 +486,23 @@ void GameEffect::SpawnExplosion(float x, float y, float size)
     effect->x = x;
     effect->y = y;
     effect->startSize = size;
-    effect->duration = 30;
+    effect->duration = 24;
     effect->timer = effect->duration;
     effect->seed = ++g_SeedCounter;
+}
+
+void GameEffect::SpawnCut(float x, float y, float length, float angle, Polarity polarity)
+{
+    CutEffect* effect = FindFree(g_Cuts, CUT_MAX);
+    if (effect == nullptr) return;
+    effect->active = true;
+    effect->x = x;
+    effect->y = y;
+    effect->length = length;
+    effect->angle = angle;
+    effect->polarity = polarity;
+    effect->duration = 11;
+    effect->timer = effect->duration;
 }
 
 void GameEffect::SpawnAbsorb(float x, float y, float size, Polarity polarity)
@@ -486,6 +537,9 @@ void GameEffect::Update()
     for (auto& effect : g_Explosions)
         if (effect.active && --effect.timer <= 0) effect.active = false;
 
+    for (auto& effect : g_Cuts)
+        if (effect.active && --effect.timer <= 0) effect.active = false;
+
     for (auto& effect : g_Absorbs)
         if (effect.active && --effect.timer <= 0) effect.active = false;
 
@@ -518,6 +572,9 @@ void GameEffect::Draw()
 {
     for (const auto& effect : g_Explosions)
         if (effect.active) DrawExplosion(effect);
+
+    for (const auto& effect : g_Cuts)
+        if (effect.active) DrawCut(effect);
 
     for (const auto& effect : g_Absorbs)
         if (effect.active) DrawAbsorb(effect);

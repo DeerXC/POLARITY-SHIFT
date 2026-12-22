@@ -8,6 +8,9 @@ void Initialize();
 
 void SpawnExplosion(float x, float y, float size);
 
+// the cut of light through something that is destroyed: one hard line, white with an edge of its colour; it opens at once and thins away (length in x units, angle in radians)
+void SpawnCut(float x, float y, float length, float angle, Polarity polarity);
+
 void SpawnAbsorb(float x, float y, float size, Polarity polarity);
 
 void SpawnHit(float x, float y, bool heavy);

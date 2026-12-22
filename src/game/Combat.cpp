@@ -13,6 +13,7 @@
 #include "game/GameSpecialShot.h"
 #include "game/GameState.h"
 #include "game/GameTypes.h"
+#include "game/Impact.h"
 #include "game/ScreenShake.h"
 #include "rogue/Modules.h"
 
@@ -92,8 +93,6 @@ void CheckBulletEnemyCollision()
             // (the run report)
             Mod::NoteDealt(static_cast<float>(dealt) / static_cast<float>(Balance::HP_UNIT), enemy.shield ? 1.0f - Balance::ELITE_SHIELD : 0.0f, false);
 
-            const bool usesHeavyAudio = UsesHeavyEnemyAudio(enemy.type);
-
             enemy.hitFlashTimer = 4;
 
             enemy.damageCooldown = GetEnemyDamageCooldownFrames(enemy.type);
@@ -109,7 +108,8 @@ void CheckBulletEnemyCollision()
                 else
                 {
                     // the material of the enemy decides the sound: light fighter, armour, glass, blades (see GameAudio::PlayEnemyHit)
-                    GameAudio::PlayEnemyHit(static_cast<int>(enemy.type), usesHeavyAudio, enemy.x, bullet.polarity == Polarity::Red); // (glass or ink: the colour of the shot)
+                    GameAudio::PlayEnemyHit(static_cast<int>(enemy.type), UsesHeavyEnemyAudio(enemy.type), enemy.x,
+                                            bullet.polarity == Polarity::Red); // (glass or ink: the colour of the shot)
                 }
 
                 break;
@@ -119,57 +119,7 @@ void CheckBulletEnemyCollision()
 
             const int baseScore = enemy.scoreValue;
 
-            float explosionSize = 0.08f;
-
-            if (enemy.type == EnemyType::Heavy)
-            {
-                explosionSize = 0.16f;
-            }
-            else if (enemy.type == EnemyType::Charger)
-            {
-                explosionSize = 0.11f;
-            }
-            else if (enemy.type == EnemyType::Turret)
-            {
-                explosionSize = 0.18f;
-            }
-            else if (enemy.type == EnemyType::Sniper)
-            {
-                explosionSize = 0.13f;
-            }
-            else if (enemy.type == EnemyType::Rival)
-            {
-                explosionSize = 0.22f;
-            }
-
-            GameEffect::SpawnExplosion(enemy.x, enemy.y, explosionSize);
-
-            EnemyArt::OnDeath(enemy);
-
-            if (usesHeavyAudio)
-            {
-                GameAudio::PlayAt(GameSound::EliteExplosion, enemy.x);
-            }
-            else
-            {
-                GameAudio::PlayAt(GameSound::EnemyExplosion, enemy.x);
-            }
-
-            if (usesHeavyAudio)
-            {
-                int shakeDuration = 10;
-
-                float shakeStrength = 0.010f;
-
-                if (enemy.type == EnemyType::Rival)
-                {
-                    shakeDuration = 16;
-
-                    shakeStrength = 0.016f;
-                }
-
-                ScreenShake::Start(shakeDuration, shakeStrength);
-            }
+            Impact::Kill(enemy);
 
             enemy.active = false;
 
@@ -247,27 +197,7 @@ void ApplySpecialShotDamage()
 
         const int baseScore = enemy.scoreValue;
 
-        float explosionSize = 0.10f;
-
-        if (enemy.type == EnemyType::Heavy)
-        {
-            explosionSize = 0.18f;
-        }
-        else if (enemy.type == EnemyType::Charger)
-        {
-            explosionSize = 0.13f;
-        }
-
-        GameEffect::SpawnExplosion(enemy.x, enemy.y, explosionSize);
-
-        EnemyArt::OnDeath(enemy);
-
-        GameAudio::PlayAt(GameSound::EnemyExplosion, enemy.x);
-
-        if (enemy.type == EnemyType::Heavy)
-        {
-            ScreenShake::Start(10, 0.010f);
-        }
+        Impact::Kill(enemy);
 
         enemy.hp = 0;
         enemy.active = false;

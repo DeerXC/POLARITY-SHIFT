@@ -168,6 +168,7 @@ const SoundDef SOUNDS[] = {
     SE(EnemyHitGlass, "enemy_hit_glass.wav", 6, 0.0f, 2, 0.30f, 3, 0.015f),
     SE(EnemyHitClash, "enemy_hit_clash.wav", 6, 0.0f, 2, 0.30f, 3, 0.015f),
     SE(EnemyExplosion, "enemy_explosion.wav", 8, 0.0f, 2, 0.30f, 3, 0.050f),
+    SE(KillChain, "kill_chain.wav", 4, 0.0f, 2, 0.0f, 1, 0.020f),
     SE_DUCK(EliteExplosion, "elite_explosion.wav", 4, 0.0f, 0, 0.20f, 1, 0.160f, -3.0f, 18),
     SE_DUCK(SniperLock, "sniper_lock.wav", 2, 0.0f, 0, 0.0f, 1, 0.0f, -2.0f, 24),
     SE(SniperFire, "sniper_fire.wav", 3, 0.0f, 0, 0.0f, 1, 0.0f),
@@ -1731,6 +1732,14 @@ void GameAudio::PlayAt(GameSound sound, float x)
 void GameAudio::PlayEnemyHit(int enemyType, bool elite, float x, bool red)
 {
     PlayAt(HitSoundFor(enemyType, elite, red), x);
+}
+
+void GameAudio::PlayKillChain(int step, float x)
+{
+    if (g_XAudio2 == nullptr) return;
+    const SoundDef& def = SOUNDS[ToIndex(GameSound::KillChain)];
+    NoteEvent(def.id, def);
+    PlayEffect(def, g_Sfx[ToIndex(def.id)], x * 0.6f, ChainSemitones(step));
 }
 
 // The two colours sound different (version 3 / 4)

@@ -13,6 +13,7 @@ bool Update(const Player& player);
 void Draw(const Player& player);
 
 bool IsActive();
+float Punch(); // 1 when the beam is fired, 0.35 while it burns, 0 at rest: the recoil of the ship, the dark of the background
 
 float GetStartX();
 float GetEndX();

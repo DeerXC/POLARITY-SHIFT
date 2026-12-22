@@ -61,19 +61,26 @@ float TimeScale()
     {
         return Smooth(1.0f - static_cast<float>(g_ResumeTimer) / static_cast<float>(RESUME_FRAMES));
     }
-    if (g_PerfectSlow > 0) // a perfect switch: slow at once, back to full speed at the end
+    if (g_SlowLeft > 0) // (SlowMotion) slow at once, back to full speed at the end
     {
-        const float left = static_cast<float>(g_PerfectSlow) / static_cast<float>(Balance::PERFECT_SLOW_FRAMES);
-        return 1.0f - (1.0f - Balance::PERFECT_SLOW) * Smooth(left);
+        const float left = static_cast<float>(g_SlowLeft) / static_cast<float>(g_SlowTotal);
+        return 1.0f - (1.0f - g_SlowSpeed) * Smooth(left);
     }
     return 1.0f;
 }
 }
 
+void SlowMotion(int frames, float speed)
+{
+    if (frames <= g_SlowLeft) return; // (the longer one wins)
+    g_SlowLeft = g_SlowTotal = frames;
+    g_SlowSpeed = speed;
+}
+
 // Called once per PlayScene update, whatever the speed of the world is.
 void UpdateUi()
 {
-    if (g_PerfectSlow > 0) --g_PerfectSlow;
+    if (g_SlowLeft > 0) --g_SlowLeft;
     if (g_PerfectFlash > 0) --g_PerfectFlash;
     // energy motes: bullets that were turned into energy fly to the ship
     for (Mote& m : g_Motes)

@@ -12,8 +12,9 @@ void ApplyDebug();
 void Tick();
 bool ChoiceOpen();
 void UpdateChoice();
-void UpdateUi();  // every PlayScene update: slow-motion timers and the energy motes (not affected by the slow-motion)
-bool StepWorld(); // false while the world is slowed down and this update step is skipped
+void UpdateUi();                          // every PlayScene update: slow-motion timers and the energy motes (not affected by the slow-motion)
+void SlowMotion(int frames, float speed); // the world runs at `speed` at once and comes back to full speed in so many frames of the screen
+bool StepWorld();                         // false while the world is slowed down and this update step is skipped
 void DrawChoice();
 void DrawChips();
 void DrawWorld();
