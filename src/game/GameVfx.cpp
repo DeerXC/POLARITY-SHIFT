@@ -2,7 +2,6 @@
 #include "core/AssetManager.h"
 #include "core/Renderer2D.h"
 #include <cmath>
-#include <vector>
 
 namespace
 {
@@ -133,17 +132,6 @@ void GameVfx::DrawDiamond(float x, float y, float radius, float angle, float r, 
     const Renderer2DBlendMode previous = Renderer2D_GetBlendMode();
     Renderer2D_SetBlendMode(additive ? Renderer2DBlendMode::Additive : Renderer2DBlendMode::Alpha);
     Renderer2D_DrawPolygon(v, 4);
-    Renderer2D_SetBlendMode(previous);
-}
-
-void GameVfx::DrawStrip(Sprite sprite, float left, float top, float right, float bottom, float u0, float u1, float r, float g, float b, float a)
-{
-    if (a <= 0.001f || right <= left) return;
-    const int texture = GetTexture(sprite);
-    if (texture < 0) return;
-    const Renderer2DBlendMode previous = Renderer2D_GetBlendMode();
-    Renderer2D_SetBlendMode(Renderer2DBlendMode::Additive);
-    Renderer2D_DrawTexture(texture, left, top, right, bottom, r, g, b, a, u0, 0.0f, u1, 1.0f);
     Renderer2D_SetBlendMode(previous);
 }
 

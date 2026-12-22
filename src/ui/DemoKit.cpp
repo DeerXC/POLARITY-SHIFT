@@ -138,14 +138,6 @@ void Dia(float cx, float cy, float r, Color c)
     GameMenuUi::DiamondFill(cx, cy, r, c);
 }
 
-void DiaOutline(float cx, float cy, float r, float th, Color c)
-{
-    Line(cx, cy - r, cx + r, cy, th, c);
-    Line(cx + r, cy, cx, cy + r, th, c);
-    Line(cx, cy + r, cx - r, cy, th, c);
-    Line(cx - r, cy, cx, cy - r, th, c);
-}
-
 void Box(float x, float y, float w, float h, Color c)
 {
     if (c.a <= 0.003f || w <= 0.0f || h <= 0.0f) return;

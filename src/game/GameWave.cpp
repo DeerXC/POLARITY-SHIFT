@@ -6,8 +6,6 @@
 #include "game/Tide.h"
 #include "rogue/Balance.h"
 
-#include <cstdlib>
-
 // The waves are a table (WAVES below): every wave has three SEGMENTS, played one after the other:
 //   1. OPEN    one kind of question (only the colour, or only the place), so that the player sees what the wave is about
 //   2. COMBINE two kinds at once

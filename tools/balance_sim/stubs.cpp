@@ -108,14 +108,6 @@ void SetBossPhase(int) {}
 void OnWindowActivate(bool) {}
 void SetBgmEnabled(bool) {}
 void SetSeEnabled(bool) {}
-bool IsBgmEnabled()
-{
-    return true;
-}
-bool IsSeEnabled()
-{
-    return true;
-}
 void SetBgmVolume(float) {}
 void SetSeVolume(float) {}
 float GetBgmVolume()
@@ -199,10 +191,6 @@ bool IsDown(int key)
 bool IsTriggered(int key)
 {
     return key >= 0 && key < 256 && SimInput::down[key] && !SimInput::prev[key];
-}
-bool IsReleased(int key)
-{
-    return key >= 0 && key < 256 && !SimInput::down[key] && SimInput::prev[key];
 }
 float GetMouseX()
 {

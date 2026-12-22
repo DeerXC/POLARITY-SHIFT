@@ -6,7 +6,6 @@
 #include "core/GameTimer.h"
 #include "core/GameAudio.h"
 #include "game/GameVfx.h"
-#include "game/GameSpecialShot.h"
 #include "core/Renderer2D.h"
 #include "core/AssetManager.h"
 

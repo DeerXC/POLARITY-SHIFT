@@ -1916,16 +1916,6 @@ void GameAudio::SetSeEnabled(bool enabled)
     ApplyBusVolumes(false);
 }
 
-bool GameAudio::IsBgmEnabled()
-{
-    return g_BgmEnabled;
-}
-
-bool GameAudio::IsSeEnabled()
-{
-    return g_SeEnabled;
-}
-
 void GameAudio::SetBgmVolume(float volume)
 {
     g_BgmSlider = Clamp01(volume);

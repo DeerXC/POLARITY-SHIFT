@@ -8,7 +8,6 @@
 #include "game/GameFlow.h"
 #include "rogue/Modules.h"
 #include "ui/GameMenuUi.h"
-#include "ui/TextTheme.h"
 #include "ui/Wordmark.h"
 
 #include <Windows.h>

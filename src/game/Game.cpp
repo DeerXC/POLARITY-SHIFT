@@ -29,7 +29,6 @@
 #include "rogue/ModulesInternal.h"
 #include <Windows.h>
 #include <cstdio>
-#include <cstdlib>
 
 // Scene dispatcher: routes update and draw to the scene that is active.
 namespace

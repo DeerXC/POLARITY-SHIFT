@@ -100,8 +100,6 @@ int BestMission();                                                     // the wh
 int BestBoss();                                                        // how much of the boss bar was shot away, normal runs and practice
 void NoteProgress(int missionPercent, int bossPercent, bool practice); // saved (a practice run only counts for the boss)
 int NextTarget(int& missing);
-int UnlockedCount(); // the tactics that were bought and the levels of the talents
-int UnlockTotal();   // ... out of this many
 int ChallengeMax();
 bool BossSeen();
 int ModeCount();

@@ -14,8 +14,6 @@ SWITCH	切换
 ABSORB	吸收
 BREAK	突破
 SURVIVE	生存
-BASIC CONTROLS	操作
-CORE GAMEPLAY	规则
 MOVE	移动
 SHOT	射击
 SPECIAL	贯穿光束
@@ -24,29 +22,13 @@ TACTICS	战术
 PAUSE	暂停
 SWITCH POLARITY	切换极性
 SWITCH COLOR	切换极性
-PRESS C TO CHANGE BLUE OR RED	按 C 在红蓝之间切换
-RIGHT CLICK TO CHANGE BLUE OR RED	右键在红蓝之间切换
-PRESS X TO CHANGE BLUE OR RED	按 X 在红蓝之间切换
 MATCH BULLET COLOR	同色吸收
 MATCH THE BULLET COLOR TO ABSORB IT	与敌弹同色即可吸收
-SAME COLOR = ABSORB ENERGY	同色：吸收并化为能量
-OTHER COLOR = TAKE DAMAGE	异色：受到伤害
 WRONG COLOR HURTS	异色即受伤
 USE SPECIAL ATTACK	发射贯穿光束
 FIRE SPECIAL	发射贯穿光束
 ENERGY READY	能量充满
-WHITE BULLETS	白弹
-CANNOT BE ABSORBED: DODGE THEM	无法吸收，只能闪避
-FIRED BY SNIPERS AND THE BOSS	由狙击机与裁决者发射
-WHITE BEAM: BREAKS SHIELDS AND OVERLOADS	贯穿光束：击穿护盾，打断过载
-THE WHITE BEAM BREAKS THE SHIELD	贯穿光束可击穿护盾
-ELITES	精英
-GOLD CORNERS AND A SHIELD: SHOTS DO 25% LESS	金色边角，带护盾：射击伤害 -25%
-ENTER TO START	按 ENTER 出击
-LEFT CLICK TO START	左键出击
-PRESS A TO START	按 A 出击
 ESC OR RIGHT CLICK TO BACK	ESC / 右键 返回
-ESC OR RIGHT CLICK	ESC / 右键 返回
 PRESS B TO BACK	按 B 返回
 KEYBOARD	键盘
 MOUSE	鼠标
@@ -54,12 +36,8 @@ GAMEPAD	手柄
 CURSOR	光标
 LEFT CLICK	左键
 RIGHT CLICK	右键
-MIDDLE / SIDE 2	中键 / 侧键 2
-SIDE BUTTON 1	侧键 1
-PAUSE BUTTON	右上角按钮
 L STICK	左摇杆
 DISPLAY	画面
-SOUND	声音
 DISPLAY MODE	显示模式
 RESOLUTION	分辨率
 SUPERSAMPLED	超采样
@@ -72,7 +50,6 @@ SE VOLUME	音效音量
 SHOW FPS	显示帧率
 ON	开
 OFF	关
-APPLY	应用
 BACK	返回
 SETTINGS APPLIED	设置已生效
 CHANGES APPLY AT ONCE	修改即时生效
@@ -80,18 +57,12 @@ DISPLAY CHANGE FAILED	画面设置未能生效
 
 # ---- records
 HIGH SCORE	最高分
-PLAY COUNT	出击次数
-CLEAR COUNT	通关次数
 RUN LOG	出击记录
 NO RUNS YET	尚无出击记录
 CLEARED	通关
 DEFEATED	被击坠
 ABANDONED	中途撤离
 BOSS PHASE {0}	裁决者 第 {0} 阶段
-DETAIL	详情
-DATE	日期
-MODE	模式
-RESULT	结果
 HITS TAKEN	被击中
 SELECT / PAGE	选择 / 翻页
 BEST STREAK	最高连击
@@ -135,12 +106,6 @@ CHAIN {0}%	连吸效率 {0}%
 READY	就绪
 ARBITER	裁决者
 PHASE {0}	第 {0} 阶段
-AWAKENING	觉醒
-SPLIT	分离
-CORE	核心
-THE HULL ENDS THE PHASE	击破舰体即可结束本阶段
-SHOT-DOWN DRONES COME BACK	被击坠的无人机会重新出击
-DOWN BOTH DRONES TO OPEN THE CORE	击坠两架无人机，开启核心护壳
 
 # ---- modules: pick screen
 MODULES	模块
@@ -171,14 +136,12 @@ SHOOT DOWN THE EXTRA ELITE: A BOON	击落增援的精英：获得一项增益
 NO ELITE BOONS	没有精英增益
 ELITE REWARD: +1 BOON	精英奖励：+1 项增益
 UPGRADE	强化
-UPGRADE TO LEVEL {0}	强化至 {0} 级
 LEVEL {0} / {1}	等级 {0} / {1}
 MAX LEVEL	已满级
 REROLL	刷新
 NO REROLL LEFT IN THIS RUN	本局刷新次数已用尽
 NEW CARDS. THE ONES ON OFFER DO NOT COME BACK	重新发牌，当前的卡不会再出现
 RESONANCE	共鸣
-2 / 3 OF A TYPE: A BONUS EACH	同类模块凑齐 2 个 / 3 个，各得一次加成
 SYNERGY	协同
 NEW SYNERGY	发现协同
 {0} SYNERGIES TO DISCOVER	尚有 {0} 种协同待发现
@@ -211,7 +174,6 @@ A COLOR SWITCH RESETS IT	切换颜色后重置
 EVERY 4 ABSORBS: AN ARC	每吸收 4 发：释放一道电弧
 THE ARC JUMPS TO 2 MORE ENEMIES	电弧再跃向 2 个敌人
 HALF DAMAGE ON YOUR OWN COLOR	对同色敌人伤害减半
-40%+ ENERGY: ABSORBS FIRE ARCS	能量 40% 以上：每次吸收都放出电弧
 FULL BAR: ABSORBED BULLETS ARE STORED	能量满格时，吸收的敌弹将被储存
 EACH: NEXT BEAM +18% DAMAGE AND LENGTH	每发：下次贯穿光束伤害与时长 +18%
 A HIT SCATTERS THE STORE	受击时储存的敌弹全部散失
@@ -219,8 +181,6 @@ FIRE BAND AFTER SPECIAL	贯穿光束过后，留下 2 秒火焰带
 THE FIRE BURNS BULLETS INTO ENERGY	火焰将敌弹燃成能量
 REVIVE ONCE WITH HALF THE HP	复活一次，恢复一半生命
 AND A BLAST OVER THE WHOLE SCREEN	并释放全屏冲击
-ENERGY RESETS	复活后能量清零
-PULSE REACHES TWICE AS FAR	脉冲范围扩大约一倍
 EACH ABSORB: FIRE RATE +5%, MAX +40%	每次吸收：射速 +5%（最高 +40%）
 STACKS FADE AFTER 4 SECONDS	4 秒未吸收，层数逐步消退
 IGNORES ALL DAMAGE REDUCTION	无视一切减伤
@@ -236,7 +196,6 @@ AFTER THE BEAM: FIRE RATE +40%	贯穿光束过后：射速 +40%
 AND SHOT DAMAGE +40% FOR 4 S	射击伤害 +40%，持续 4 秒
 HITS ON ONE TARGET: +6% EACH	连续命中同一目标：每发 +6%
 UP TO +60%, RESET ON A NEW TARGET	最高 +60%，更换目标即重置
-FULL FOCUS: ANOTHER +25% DAMAGE	聚焦满层：伤害再 +25%
 UNDER HALF HP: ENERGY PAYS HALF OF A HIT	生命低于一半：受击伤害的一半由能量承担
 TACTIC KEY: DROP A DECOY	战术键：投放诱饵
 IT PULLS AND ABSORBS BULLETS OF YOUR COLOR	吸引并吸收与你同色的敌弹
@@ -244,35 +203,19 @@ TACTIC KEY: DASH WHERE YOU MOVE	战术键：朝移动方向冲刺
 INVINCIBLE WHILE DASHING, 2.5 S COOLDOWN	冲刺中无敌，冷却 2.5 秒
 HOLD THE TACTIC KEY: CHARGE A BEAM	按住战术键：蓄能光束
 A FULL CHARGE BREAKS AN OVERLOAD	满蓄能可打断过载
-MAX HP -15%	生命上限 -15%
-MAX HP -1	初始生命 -1
 MAX HP -20	初始生命 -20
-ABSORB ENERGY -10%	每发吸收能量 -10%
-ENERGY LEAKS WHEN IDLE	3 秒未吸收，能量缓慢流失
-20 ABSORBS = +1 HP	吸收 20 发恢复 1 点生命
-ONCE PER WAVE	每波限一次
 6 ENERGY FOR EACH POINT OF HP	每点伤害消耗 6 能量
 A LONGER BEAM DEALS MORE DAMAGE	光束越长，伤害越高
 MORE TIME TO GET AWAY AFTER A HIT	受击后有更多时间脱身
 AND THEY GIVE TRIPLE ENERGY	且获得 3 倍能量
 
-# ---- modules: the numbers of an upgrade
-ARC DAMAGE	电弧伤害
-DAMAGE TO THE BOSS	对裁决者伤害
-GRAZE ABSORB CHANCE	擦弹吸收率
-
 # ---- synergies
 GRAVITY WELL	引力井
 THUNDERSTORM	雷暴
-ARCS HIT BURNING ENEMIES TWICE	电弧对燃烧中的敌人追加一击
 POISED	蓄势待发
-STORED BULLETS POWER THE HALF BEAM TOO	储存弹同样强化半道光束
-NO FADING STACKS DURING THE AFTERGLOW	余晖期间射速层数不衰减
 WEAKPOINT LOCK	弱点锁定
 UNYIELDING	不屈
-UNDER HALF HP: MEND WITHOUT THE WAIT	半血以下：修复无需等待
 REVENGE	复仇之光
-THE REVIVE BLAST TAKES WHITE BULLETS TOO	复活冲击亦可化白弹为能量
 
 # ---- tactics, talents, hangar
 TALENT	天赋
@@ -291,18 +234,14 @@ BLUE: ABSORB RANGE +6% / +12% / +18%	蓝色：吸收范围 +6% / +12% / +18%
 +1 / +2 / +3 REROLLS ON THE PICK SCREEN	选卡时刷新次数 +1 / +2 / +3
 SHARDS	晶片
 LOCKED	未解锁
-UNLOCKED	已解锁
 UNLOCK	解锁
 NOT ENOUGH SHARDS	晶片不足
 SELECT	选择
-UNLOCKED {0} / {1}	已解锁 {0} / {1}
 NEXT UNLOCK	下一个解锁目标
 READY: H ON TITLE	可解锁：在标题画面按 H
 {0} MORE SHARDS	还差 {0} 晶片
 ALL UNLOCKED	已全部解锁
-FREE	免费
 EQUIPPED	已携带
-OWNED	已拥有
 PUT BACK	卸下
 TAKE ALONG	携带
 POINT AT A TILE	指向格子查看详情
@@ -313,14 +252,11 @@ CHALLENGE {0}	挑战 {0}
 CHALLENGE BONUS	挑战加成
 CHALLENGE {0} UNLOCKED	已解锁挑战 {0}
 BOSS PRACTICE	裁决者演练
-PRACTICE	演练
 BOSS FROM PHASE {0}	从第 {0} 阶段开始
 USES YOUR LAST MODULES	沿用上一局的模块
 NO SHARDS IN PRACTICE	演练不获得晶片
-LEFT / RIGHT TO CHANGE	左 / 右 切换
 BULLETS +{0}%  SHARDS +{1}%	敌弹速度 +{0}%  晶片 +{1}%
 MORE ELITES	精英增多
-ELITES JOIN WAVES 3 AND 4	精英加入第 3、4 波
 CHOOSE YOUR ROUTE	选择航线
 CHOOSE YOUR REWARD	选择报酬
 ROUTE	航线
@@ -338,7 +274,6 @@ RES 2	2 个
 RES 3	3 个
 GAME	游戏
 AUDIO	声音
-CONTROLS	按键
 VSYNC	垂直同步
 FPS LIMIT	帧率上限
 NO LIMIT	不限制
@@ -362,8 +297,6 @@ HINT FLASHES	受击与演出的白色闪光和色差强度，0 为关闭
 HINT MOUSE STEERING	关闭后，飞机不再跟随鼠标，只用按键或手柄移动
 HINT RESET KEYS	把所有操作按键恢复为默认值
 HINT KEY	ENTER 后按下新的按键；按键冲突时两个动作互换位置；ESC 取消
-OTHER DEVICES MOUSE	鼠标：左键 射击 · 右键 切换极性 · 中键 贯穿光束 · 侧键 战术
-OTHER DEVICES PAD	手柄：A 射击 · X 切换极性 · Y 贯穿光束 · LT 战术
 CLEARS	通关
 FASTEST CLEAR	最快通关
 RECENT RUNS	近期趋势
@@ -371,16 +304,10 @@ OPEN	查看
 OTHER RUNS	切换对局
 
 
-# ---- training stage, hangar page, mouse / gamepad settings, synergies (this build)
-RULES	规则
-HANGAR AND MODULES	机库与模块
+# ---- training stage, hangar page, mouse / gamepad settings, synergies
 TRAINING	训练
-PICK ONE OF THREE AFTER A WAVE: THEY ARE FREE	每波结束后三选一，模块免费
-TWO OF A TYPE GIVE A BONUS, THREE A BIGGER ONE	同类两个有加成，三个加成更大
 BOUGHT ONCE WITH SHARDS IN THE HANGAR, ONE PER RUN	在机库用晶片购买一次，每局携带一个
 USE IT WITH {0}	用 {0} 使用
-STAY FOR EVERY RUN: THREE LEVELS EACH	每局永久生效，每项三级
-SOME PAIRS OF MODULES COMBINE: FOUND ONES ARE LISTED	部分模块两两组合会产生协同，已发现的会列在机库
 PRESS {0} TO SWITCH RED / BLUE	按 {0} 在红蓝之间切换
 ENERGY FULL: PRESS {0}	能量充满后按 {0}
 MOVE WITH {0}	用 {0} 移动
@@ -433,7 +360,7 @@ UNDER HALF HP: MEND'S WINDOW LASTS TWICE AS LONG	生命低于一半：修复的�
 THE REVIVE KEEPS HALF A BAR, AND ITS BLAST TAKES WHITE BULLETS TOO	复活后保留半条能量，爆发也会清除白弹
 
 
-# ---- how to play (simplified), wave clear tag
+# ---- how to play, wave clear tag
 BASICS	基本
 {0}: RED / BLUE	{0}：红蓝切换
 SAME: ABSORB	同色：吸收成能量
@@ -447,7 +374,7 @@ HOLD TO CHARGE: A FULL CHARGE BREAKS AN OVERLOAD	按住蓄能：蓄满可打断�
 REPAIR +{0}	修复 +{0}
 
 
-# ---- audio page (version 2 of the audio system)
+# ---- audio page
 MASTER VOLUME	总音量
 CUE EMPHASIS	提示音强化
 LOW HP HEARTBEAT	低血量心跳
@@ -461,7 +388,6 @@ HINT MUTE IN BACKGROUND	开：窗口不在最前面时静音。关：声音继�
 # ---- game over: how far the run came
 MISSION COMPLETE	任务完成度
 BOSS DOWN	裁决者已削减
-{0}% TO GO	还差 {0}%
 WAVES	波次
 BOSS	裁决者
 {0} WAVES TO THE BOSS	距裁决者还有 {0} 波
@@ -472,7 +398,7 @@ BEST {0}%	最佳 {0}%
 NEW BEST +{0}%	新纪录 +{0}%
 NEW HIGH SCORE	新最高分
 
-# ---- version 11: the run report, the cards that lead, the routes, the modules that changed
+# ---- the run report, the cards that lead, the routes, the newer rules of the modules
 SWITCH COLOUR: A SHOCKWAVE, READY EVERY 4 S	切换颜色：释放冲击波（每 4 秒就绪）
 BULLETS TO ENERGY, BODY HITS -25%	敌弹化为能量，撞击伤害 -25%
 BLOCKS ONE HIT OF ANY KIND	抵挡一次任何攻击

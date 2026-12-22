@@ -1,8 +1,6 @@
 #include "rogue/Balance.h"
 #include "rogue/ModulesInternal.h"
 
-#include <algorithm>
-
 // What the modules did in a run. A roguelite is learned from its runs: "why was this one strong" needs a number next to every module, so the game over page and the clear page
 // show one (Mod::DrawModuleReport), and the simulator prints the same numbers (tools/balance_sim: sim --detail) to find the cards that do nothing.
 //

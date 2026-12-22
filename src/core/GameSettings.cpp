@@ -102,15 +102,6 @@ void GameSettings::ResetMouse()
         g_Values.mouseButtons[i] = DefaultMouseButton(ButtonAction(i));
 }
 
-void GameSettings::ResetAudio()
-{
-    g_Initialized = true;
-    g_Values.masterPercent = 100;
-    g_Values.cuePercent = 50;
-    g_Values.heartbeat = true;
-    g_Values.muteInBackground = true;
-}
-
 void GameSettings::ResetPad()
 {
     g_Initialized = true;

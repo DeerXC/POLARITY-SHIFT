@@ -2,7 +2,6 @@
 #include "core/GameAudio.h"
 #include "core/GameInput.h"
 #include "boss/GameBoss.h"
-#include "rogue/Meta.h"
 #include "rogue/Modules.h"
 #include "core/Loc.h"
 #include "game/GameState.h"

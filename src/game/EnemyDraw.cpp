@@ -6,20 +6,11 @@
 #include "game/Tide.h"
 #include "game/EnemyArt.h"
 #include "game/Combat.h"
-#include "game/GameEffect.h"
 #include "core/Renderer2D.h"
 #include "core/AssetManager.h"
-#include "game/GameSpecialShot.h"
-#include "core/GameAudio.h"
-#include "game/ScreenShake.h"
-#include "game/GameState.h"
-#include "rogue/Balance.h"
-#include "rogue/Meta.h"
-#include "rogue/Modules.h"
 #include "core/GameTimer.h"
 #include <algorithm>
 #include <cmath>
-#include <cstdlib>
 #include "game/BeamFx.h"
 #include "game/EnemyInternal.h"
 

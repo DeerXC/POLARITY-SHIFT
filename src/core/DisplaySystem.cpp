@@ -136,105 +136,25 @@ bool CenterWindow(int windowWidth, int windowHeight)
     return SetWindowPos(g_WindowHandle, nullptr, windowX, windowY, windowWidth, windowHeight, SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED | SWP_SHOWWINDOW) != FALSE;
 }
 
-HWND g_LetterboxWindow = nullptr;
-RECT g_LetterboxRect{};         // the whole monitor
-bool g_LetterboxNeeded = false; // the 16:9 picture does not fill the monitor (no longer used in full screen: the game fills the bars itself)
 int g_FullscreenBufferW = 0, g_FullscreenBufferH = 0;
 bool g_FullscreenActive = false; // the game is in full screen mode
 
-// The black window behind the game: a click on it brings the game back to the front.
-LRESULT CALLBACK LetterboxProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
-{
-    switch (message)
-    {
-    case WM_MOUSEACTIVATE:
-        return MA_NOACTIVATE;
-    case WM_LBUTTONDOWN:
-    case WM_RBUTTONDOWN:
-    case WM_MBUTTONDOWN:
-        if (g_WindowHandle != nullptr)
-        {
-            SetForegroundWindow(g_WindowHandle);
-        }
-        return 0;
-    case WM_SETCURSOR:
-        SetCursor(LoadCursor(nullptr, IDC_ARROW));
-        return TRUE;
-    default:
-        break;
-    }
-    return DefWindowProcA(window, message, wParam, lParam);
-}
-
-// black window behind the game: the game keeps its 16:9 shape on any screen (a 16:10 laptop panel stretched it by 11 percent)
-void ShowLetterbox(const RECT& monitorRect)
-{
-    if (g_LetterboxWindow == nullptr)
-    {
-        WNDCLASSA windowClass{};
-        windowClass.lpfnWndProc = LetterboxProc;
-        windowClass.hInstance = GetModuleHandleA(nullptr);
-        windowClass.hbrBackground = static_cast<HBRUSH>(GetStockObject(BLACK_BRUSH));
-        windowClass.lpszClassName = "PolarityLetterbox";
-        RegisterClassA(&windowClass);
-        g_LetterboxWindow = CreateWindowExA(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, "PolarityLetterbox", "", WS_POPUP, 0, 0, 1, 1, nullptr, nullptr, GetModuleHandleA(nullptr),
-                                            nullptr);
-    }
-    if (g_LetterboxWindow == nullptr)
-    {
-        return;
-    }
-    SetWindowPos(g_LetterboxWindow, HWND_TOPMOST, monitorRect.left, monitorRect.top, monitorRect.right - monitorRect.left, monitorRect.bottom - monitorRect.top,
-                 SWP_NOACTIVATE | SWP_SHOWWINDOW);
-}
-
-void HideLetterbox()
-{
-    if (g_LetterboxWindow != nullptr)
-    {
-        ShowWindow(g_LetterboxWindow, SW_HIDE);
-    }
-}
-
-// Full screen: while the game is the active program, the black window and the game window are TOPMOST (the black one below), so the task
-// bar and the bars of other windows cannot show through the black borders. When the player switches to another program, both give way.
+// Full screen: while the game is the active program its window is TOPMOST, so the task bar cannot show over it. When the player switches to another program it gives way.
 void RaiseFullscreen()
 {
-    if (g_WindowHandle == nullptr || !g_FullscreenActive)
-    {
-        return;
-    }
-    if (g_LetterboxNeeded)
-    {
-        ShowLetterbox(g_LetterboxRect);
-    }
+    if (g_WindowHandle == nullptr || !g_FullscreenActive) return;
     SetWindowPos(g_WindowHandle, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
 }
 
-// The game gives way: another program took the focus (Alt+Tab, a screenshot tool, a click on the task bar). The black window around a 16:9 picture
-// does NOT go away: it stays right below the game window, so the windows of the desktop do not show through the black borders (otherwise
-// the toolbars of the program behind appear above and below the picture). Only a minimized game takes it away.
 void LowerFullscreen()
 {
-    if (g_WindowHandle == nullptr)
-    {
-        HideLetterbox();
-        return;
-    }
+    if (g_WindowHandle == nullptr) return;
     SetWindowPos(g_WindowHandle, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-    if (IsIconic(g_WindowHandle) || !g_LetterboxNeeded || g_LetterboxWindow == nullptr)
-    {
-        HideLetterbox();
-        return;
-    }
-    SetWindowPos(g_LetterboxWindow, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-    SetWindowPos(g_LetterboxWindow, g_WindowHandle, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE); // directly below the game window
 }
 
 bool ApplyWindowed(const DisplayResolution& resolution)
 {
     g_FullscreenActive = false;
-    g_LetterboxNeeded = false;
     LowerFullscreen();
     if (g_WindowHandle == nullptr || resolution.width <= 0 || resolution.height <= 0)
     {
@@ -302,15 +222,12 @@ bool ApplyFullscreen(const DisplayResolution& render)
     // PostFx fills the rest (DirectXSystem::GetGameRect): no black bars.
     g_FullscreenBufferW = monitorWidth;
     g_FullscreenBufferH = monitorHeight;
-    g_LetterboxRect = monitorInfo.rcMonitor;
-    g_LetterboxNeeded = false;
     g_FullscreenActive = true;
     SetWindowLongPtrA(g_WindowHandle, GWL_STYLE, static_cast<LONG_PTR>(FULLSCREEN_STYLE));
     if (!SetWindowPos(g_WindowHandle, HWND_TOP, monitorInfo.rcMonitor.left, monitorInfo.rcMonitor.top, monitorWidth, monitorHeight, SWP_FRAMECHANGED | SWP_SHOWWINDOW))
     {
         return false;
     }
-    HideLetterbox();
     RaiseFullscreen();
     TextRenderer::ReleaseRenderTarget();
     const bool resized = DirectXSystem::Resize(g_FullscreenBufferW, g_FullscreenBufferH);

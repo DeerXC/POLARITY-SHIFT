@@ -1,5 +1,4 @@
 #include "boss/GameBoss.h"
-#include "core/GameInput.h"
 #include "core/Loc.h"
 #include "core/Renderer2D.h"
 #include "core/TextRenderer.h"
@@ -12,7 +11,6 @@
 #include "rogue/Modules.h"
 #include "rogue/ModulesDrawInternal.h"
 #include "rogue/ModulesInternal.h"
-#include "ui/GameHud.h"
 #include "ui/GameMenuUi.h"
 #include "ui/UiKit.h"
 #include <algorithm>

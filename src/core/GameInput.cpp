@@ -516,15 +516,6 @@ void GameInput::Rumble(float strength, int frames, bool test)
     g_RumbleTest = test;
 }
 
-bool GameInput::IsReleased(int key)
-{
-    if (!IsValidKey(key))
-    {
-        return false;
-    }
-    return !g_CurrentKeys[key] && g_PreviousKeys[key];
-}
-
 float GameInput::GetMouseX()
 {
     return g_MouseX;

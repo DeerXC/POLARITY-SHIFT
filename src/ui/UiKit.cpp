@@ -4,7 +4,6 @@
 #include "core/Renderer2D.h"
 
 #include <algorithm>
-#include <cmath>
 
 namespace
 {

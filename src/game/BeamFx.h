@@ -35,7 +35,6 @@ Palette BossPalette();
 // the laser of the white drone: white, cold
 Palette WhitePalette();
 // the band of fire
-Palette FirePalette();
 // the beam of the tactic CHARGE: violet, with a white core
 Palette VioletPalette();
 

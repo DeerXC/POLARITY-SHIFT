@@ -1,5 +1,4 @@
 #include "game/scene/SettingsScene.h"
-#include <cstdlib>
 #include "core/DisplaySystem.h"
 #include "core/GameAudio.h"
 #include "core/GameInput.h"
@@ -10,9 +9,7 @@
 #include "game/GameBackground.h"
 #include "game/GameSave.h"
 #include "game/GameState.h"
-#include "game/GameTypes.h"
 #include "ui/GameMenuUi.h"
-#include "ui/TextTheme.h"
 #include <Windows.h>
 #include <string>
 namespace

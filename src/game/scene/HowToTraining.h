@@ -14,6 +14,5 @@ void Reset();
 // once per update step while the page is shown. Returns true while the stage uses the key (ENTER restarts it when the training is done): the page must not act on it.
 void Update();
 void Draw(float alpha, float slide);
-bool Done();
 int Step(); // 0 .. 5 (5 = done)
 }

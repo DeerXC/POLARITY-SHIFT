@@ -1,4 +1,3 @@
-#include "rogue/Modules.h"
 #include "core/Rng.h"
 #include "game/GameEnemy.h"
 #include "game/GameState.h"
@@ -10,7 +9,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <cstdlib>
 
 // Challenge director: enemy hp / bullet speed per challenge level, extra elites, the wave route.
 namespace Mod

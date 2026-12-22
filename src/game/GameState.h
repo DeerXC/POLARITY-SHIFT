@@ -13,7 +13,6 @@ constexpr int PLAYER_MAX_HP = Balance::PLAYER_MAX_HP; // HP points, not lives (t
 constexpr int DEATH_ANIM_DURATION = 60;
 
 constexpr int COMBO_RANK_EFFECT_DURATION = 42;
-constexpr int BOSS_PHASE_CHANGE_DURATION = 75;
 
 constexpr int MAX_ENERGY = Balance::ENERGY_MAX;
 constexpr float ENERGY_PER_ABSORB = Balance::ABSORB_ENERGY; // before the chain and the modules

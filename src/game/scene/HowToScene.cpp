@@ -11,7 +11,6 @@
 #include "rogue/ModulesDrawInternal.h"
 #include "ui/DemoKit.h"
 #include "ui/GameMenuUi.h"
-#include "ui/TextTheme.h"
 #include "ui/UiKit.h"
 
 #include <Windows.h>

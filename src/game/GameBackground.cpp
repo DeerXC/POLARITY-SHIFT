@@ -19,7 +19,6 @@ namespace
 int g_StarFrame = 0;      // never reset: the stars do not jump when a run starts
 float g_TitleLook = 0.0f; // 0..1: the in-game layers (clouds, light shafts, streaks) while the title hands over to the game
 
-constexpr float PI = 3.1415926535f;
 constexpr float CUT_ANGLE = 0.60f; // the angle of the red / blue cut of the menus: the light shafts of the game run along it
 
 float Wrap(float value, float minimum, float range)

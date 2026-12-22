@@ -6,10 +6,8 @@
 
 #include <wrl/client.h>
 
-#include <cmath>
 #include <cstdio>
 #include <cstring>
-#include <string>
 #include <vector>
 
 using Microsoft::WRL::ComPtr;

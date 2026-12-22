@@ -9,7 +9,6 @@
 #include "ui/GameMenuUi.h"
 #include "ui/Wordmark.h"
 
-#include <algorithm>
 #include <cmath>
 
 // All in the virtual 1280 x 720 space of UiKit (y down).

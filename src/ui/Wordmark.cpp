@@ -1,6 +1,5 @@
 #include "ui/Wordmark.h"
 #include "core/Renderer2D.h"
-#include "ui/GameMenuUi.h"
 
 #include <cmath>
 #include <cstring>

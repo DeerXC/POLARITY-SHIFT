@@ -3,7 +3,6 @@
 #include "core/GameInput.h"
 #include "core/Renderer2D.h"
 #include "core/TextRenderer.h"
-#include "ui/SceneFx.h"
 #include "ui/UiKit.h"
 #include <algorithm>
 #include <chrono>
@@ -121,8 +120,6 @@ bool g_BackdropRed = false;
 int g_BackdropFlash = 100; // update steps since the last switch
 int g_BackdropClock = 0;
 GameMenuUi::Stage g_Stage = GameMenuUi::Stage::Title;
-
-constexpr float TILT_CUT = 0.60f; // angle of the red / blue cut (34 degrees): the one angle of the whole game
 
 const Color RED_FIELD = Rgba(0.30f, 0.035f, 0.050f, 0.92f);
 const Color BLUE_FIELD = Rgba(0.022f, 0.095f, 0.270f, 0.92f);

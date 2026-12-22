@@ -70,11 +70,6 @@ constexpr float HANGAR_TILE = 60.0f;
 constexpr float HANGAR_GAP = 12.0f; // (wide enough for the offset plates of the selected tile: they stay in the gap)
 constexpr float HANGAR_X = 222.0f;  // pixels in the virtual 1280x720 layout
 constexpr float HANGAR_Y = 150.0f;
-// title screen hint rectangle (normalized coordinates) - drawn by DrawTitleHint
-constexpr float HINT_LEFT = -0.9625f;
-constexpr float HINT_RIGHT = -0.5200f;
-constexpr float HINT_TOP = -0.7200f;
-constexpr float HINT_BOTTOM = -0.8100f;
 // mode selector (title screen, right of the START GAME row): virtual 1280x720 pixels
 constexpr float MODE_X = 486.0f;
 constexpr float MODE_W = 230.0f;
@@ -344,7 +339,6 @@ extern float g_TwinSpill;
 extern int g_TwinBothTimer;
 int TwinCap(bool red); // ... what a half holds
 void TwinSync();       // ... puts the halves right after the bar was changed without a colour
-bool TwinHalfFull(bool red);
 float ScaleAbsorbEnergy(float base);
 void FireEchoArc(float ox, float oy, float hits = -1.0f, bool jumps = true); // hits < 0: the damage of ECHO; jumps: ECHO jumps to more enemies
 int AegisAbsorbsNeeded();

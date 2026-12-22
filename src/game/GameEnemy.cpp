@@ -5,20 +5,15 @@
 #include "game/EnemyArt.h"
 #include "game/GameEffect.h"
 
-#include "core/Renderer2D.h"
-#include "core/AssetManager.h"
 #include "game/GameSpecialShot.h"
 #include "core/GameAudio.h"
 #include "game/ScreenShake.h"
 #include "game/GameState.h"
 #include "rogue/Balance.h"
-#include "rogue/Meta.h"
 #include "rogue/Modules.h"
-#include "core/GameTimer.h"
 
 #include <algorithm>
 #include <cmath>
-#include <cstdlib>
 
 // The cues for the telegraphs of the charger (the lane is locked) and the sniper (it takes aim): a pinging sound, the world is lowered for a moment. Set it to 0 to take them out.
 #ifndef GAME_AUDIO_TELEGRAPH_CUES

@@ -3,7 +3,6 @@
 #include "core/Renderer2D.h"
 #include "game/GameEffect.h"
 #include "game/GameVfx.h"
-#include "rogue/Balance.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>

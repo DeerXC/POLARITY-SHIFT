@@ -2,7 +2,6 @@
 #include "core/GameAudio.h"
 #include "core/GameInput.h"
 #include "game/scene/TitleScene.h"
-#include "rogue/Balance.h"
 #include "rogue/Meta.h"
 #include "rogue/ModulesDrawInternal.h"
 #include "rogue/ModulesInternal.h"

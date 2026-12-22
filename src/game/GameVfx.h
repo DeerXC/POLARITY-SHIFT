@@ -17,7 +17,6 @@ constexpr float ASPECT = 720.0f / 1280.0f;
 
 void Draw(Sprite sprite, float x, float y, float width, float height, float angle, float r, float g, float b, float a);
 void DrawRound(Sprite sprite, float x, float y, float size, float r, float g, float b, float a);
-void DrawStrip(Sprite sprite, float left, float top, float right, float bottom, float u0, float u1, float r, float g, float b, float a);
 void DrawAlpha(Sprite sprite, float x, float y, float width, float height, float angle, float r, float g, float b, float a);
 void DrawLine(float x1, float y1, float x2, float y2, float thickness, float r, float g, float b, float a);
 // a hard-edged bar (a solid quad, no soft ends): the lines of the effects in the style guide. additive = light, else paint

@@ -2,7 +2,6 @@
 #include "core/GameSettings.h"
 #include "rogue/Balance.h"
 
-#include <algorithm>
 #include <cstdlib>
 #include <fstream>
 #include <string>

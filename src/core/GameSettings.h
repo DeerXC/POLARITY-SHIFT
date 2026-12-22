@@ -84,7 +84,6 @@ Values& Edit(); // the settings page changes a value here; call GameSave::SaveSe
 void ResetKeys();
 void ResetMouse();
 void ResetPad();
-void ResetAudio(); // (the master volume, the cues, the heartbeat, the sound in the background)
 int DefaultKey(Action action);
 int DefaultMouseButton(Action action);
 int DefaultPadButton(Action action);

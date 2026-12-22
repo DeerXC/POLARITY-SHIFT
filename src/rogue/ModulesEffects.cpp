@@ -6,8 +6,6 @@
 #include "core/Collision.h"
 #include "core/GameAudio.h"
 #include "core/GameInput.h"
-#include "game/Combat.h"
-#include "game/EnemyArt.h"
 #include "game/GameEffect.h"
 #include "game/GamePlayer.h"
 #include "game/GameSpecialShot.h"
@@ -108,12 +106,6 @@ void TwinSync()
         second += (std::min)(left, TwinCap(redFuller) - second);
     }
     GameState::energy = g_TwinRed + g_TwinBlue;
-}
-
-bool TwinHalfFull(bool red)
-{
-    TwinSync();
-    return Has(Id::Twin) && (red ? g_TwinRed >= TwinCap(true) : g_TwinBlue >= TwinCap(false));
 }
 
 bool TwinBothColours()

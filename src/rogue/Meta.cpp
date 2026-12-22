@@ -361,22 +361,6 @@ int NextTarget(int& missing)
     return best;
 }
 
-// what has been bought: the tactics, and every level of a talent
-int UnlockedCount()
-{
-    int n = 0;
-    for (int i = 0; i < Mod::TACTIC_COUNT; ++i)
-        if (OwnsTactic(static_cast<Mod::Tactic>(i))) ++n;
-    for (int i = 0; i < Mod::TALENT_COUNT; ++i)
-        n += TalentLevel(static_cast<Mod::Talent>(i));
-    return n;
-}
-
-int UnlockTotal()
-{
-    return Mod::TACTIC_COUNT + Mod::TALENT_COUNT * Mod::TALENT_LEVELS;
-}
-
 int OverloadBreaks()
 {
     Ensure();

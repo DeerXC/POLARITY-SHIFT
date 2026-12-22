@@ -13,7 +13,6 @@
 #include <Windows.h>
 #include <algorithm>
 #include <cmath>
-#include <cstdlib>
 // Wave events, the module pick screen and the route screen (logic).
 namespace Mod
 {

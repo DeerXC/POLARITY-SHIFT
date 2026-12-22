@@ -58,8 +58,7 @@ void Line(float x0, float y0, float x1, float y1, float th, Color c);
 void Disc(float cx, float cy, float r, Color c);
 void Ring(float cx, float cy, float r, float th, Color c);
 void DashedRing(float cx, float cy, float r, float th, Color c, int dashes = 12);
-void Dia(float cx, float cy, float r, Color c); // a diamond
-void DiaOutline(float cx, float cy, float r, float th, Color c);
+void Dia(float cx, float cy, float r, Color c);                    // a diamond
 void Box(float x, float y, float w, float h, Color c);             // a filled rectangle (clipped)
 void Frame(float x, float y, float w, float h, float th, Color c); // a rectangle outline
 void Bolt(float x0, float y0, float x1, float y1, int seed, float th, Color c);

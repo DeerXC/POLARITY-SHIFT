@@ -3,24 +3,15 @@
 
 #include "boss/GameBoss.h"
 #include "core/GameSettings.h"
-#include "boss/BossMask.h"
 #include "game/BeamFx.h"
-#include "rogue/Balance.h"
 #include "rogue/Modules.h"
-#include "rogue/Meta.h"
 #include "game/GameState.h"
 #include "core/AssetManager.h"
-#include "core/Collision.h"
 #include "core/Renderer2D.h"
-#include "game/GameEffect.h"
-#include "core/GameAudio.h"
 #include "game/GameVfx.h"
-#include "game/GamePlayer.h"
 #include "core/GameTimer.h"
 #include <algorithm>
 #include <cmath>
-#include <cstdio>
-#include <cstdlib>
 #include "boss/BossInternal.h"
 
 using GameVfx::Sprite;

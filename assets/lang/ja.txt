@@ -14,8 +14,6 @@ SWITCH	切替
 ABSORB	吸収
 BREAK	突破
 SURVIVE	生存
-BASIC CONTROLS	操作
-CORE GAMEPLAY	ルール
 MOVE	移動
 SHOT	ショット
 SPECIAL	貫通ビーム
@@ -24,29 +22,13 @@ TACTICS	タクティクス
 PAUSE	ポーズ
 SWITCH POLARITY	極性切替
 SWITCH COLOR	極性切替
-PRESS C TO CHANGE BLUE OR RED	C キーで赤と青を切り替える
-RIGHT CLICK TO CHANGE BLUE OR RED	右クリックで赤と青を切り替える
-PRESS X TO CHANGE BLUE OR RED	X ボタンで赤と青を切り替える
 MATCH BULLET COLOR	同色吸収
 MATCH THE BULLET COLOR TO ABSORB IT	敵弾と同じ色なら吸収できる
-SAME COLOR = ABSORB ENERGY	同色：吸収してエネルギーに
-OTHER COLOR = TAKE DAMAGE	異色：被弾する
 WRONG COLOR HURTS	異色は被弾
 USE SPECIAL ATTACK	貫通ビームを撃つ
 FIRE SPECIAL	貫通ビーム発射
 ENERGY READY	エネルギー満タン
-WHITE BULLETS	白弾
-CANNOT BE ABSORBED: DODGE THEM	吸収できない。避けるしかない
-FIRED BY SNIPERS AND THE BOSS	スナイパーと裁定者が撃ってくる
-WHITE BEAM: BREAKS SHIELDS AND OVERLOADS	貫通ビーム：シールドを破り、オーバーロードを止める
-THE WHITE BEAM BREAKS THE SHIELD	貫通ビームでシールドを破れる
-ELITES	エリート
-GOLD CORNERS AND A SHIELD: SHOTS DO 25% LESS	金の縁取りとシールド：ショットのダメージ -25%
-ENTER TO START	ENTER で出撃
-LEFT CLICK TO START	左クリックで出撃
-PRESS A TO START	A ボタンで出撃
 ESC OR RIGHT CLICK TO BACK	ESC / 右クリックで戻る
-ESC OR RIGHT CLICK	ESC / 右クリックで戻る
 PRESS B TO BACK	B ボタンで戻る
 KEYBOARD	キーボード
 MOUSE	マウス
@@ -54,12 +36,8 @@ GAMEPAD	ゲームパッド
 CURSOR	カーソル
 LEFT CLICK	左クリック
 RIGHT CLICK	右クリック
-MIDDLE / SIDE 2	中クリック / サイド 2
-SIDE BUTTON 1	サイド 1
-PAUSE BUTTON	右上のボタン
 L STICK	L スティック
 DISPLAY	画面
-SOUND	サウンド
 DISPLAY MODE	表示モード
 RESOLUTION	解像度
 SUPERSAMPLED	スーパーサンプリング
@@ -72,7 +50,6 @@ SE VOLUME	SE 音量
 SHOW FPS	FPS 表示
 ON	オン
 OFF	オフ
-APPLY	適用
 BACK	戻る
 SETTINGS APPLIED	設定を反映しました
 CHANGES APPLY AT ONCE	変更はすぐに反映されます
@@ -80,18 +57,12 @@ DISPLAY CHANGE FAILED	画面設定を反映できませんでした
 
 # ---- records
 HIGH SCORE	ハイスコア
-PLAY COUNT	出撃回数
-CLEAR COUNT	クリア回数
 RUN LOG	出撃ログ
 NO RUNS YET	出撃記録はまだありません
 CLEARED	クリア
 DEFEATED	撃墜
 ABANDONED	途中離脱
 BOSS PHASE {0}	裁定者 フェーズ {0}
-DETAIL	詳細
-DATE	日付
-MODE	モード
-RESULT	結果
 HITS TAKEN	被弾数
 SELECT / PAGE	選択 / ページ
 BEST STREAK	最大コンボ
@@ -135,12 +106,6 @@ CHAIN {0}%	連続吸収 {0}%
 READY	READY
 ARBITER	裁定者
 PHASE {0}	フェーズ {0}
-AWAKENING	覚醒
-SPLIT	分離
-CORE	コア
-THE HULL ENDS THE PHASE	本体を破壊するとフェーズ終了
-SHOT-DOWN DRONES COME BACK	撃墜したドローンは再出撃する
-DOWN BOTH DRONES TO OPEN THE CORE	ドローン 2 機を撃墜するとコアのシェルが開く
 
 # ---- modules: pick screen
 MODULES	モジュール
@@ -171,14 +136,12 @@ SHOOT DOWN THE EXTRA ELITE: A BOON	追加のエリートを撃墜：ブースト
 NO ELITE BOONS	エリートのブーストなし
 ELITE REWARD: +1 BOON	エリート報酬：ブースト +1
 UPGRADE	強化
-UPGRADE TO LEVEL {0}	Lv.{0} に強化
 LEVEL {0} / {1}	Lv.{0} / {1}
 MAX LEVEL	最大レベル
 REROLL	リロール
 NO REROLL LEFT IN THIS RUN	このランのリロールは残っていません
 NEW CARDS. THE ONES ON OFFER DO NOT COME BACK	カードを引き直す。今のカードは再び出ない
 RESONANCE	共鳴
-2 / 3 OF A TYPE: A BONUS EACH	同系統を 2 つ / 3 つ揃えるとそれぞれボーナス
 SYNERGY	シナジー
 NEW SYNERGY	シナジー発見
 {0} SYNERGIES TO DISCOVER	未発見のシナジー {0}
@@ -211,7 +174,6 @@ A COLOR SWITCH RESETS IT	色を切り替えるとリセット
 EVERY 4 ABSORBS: AN ARC	4 回吸収ごとにアークを放つ
 THE ARC JUMPS TO 2 MORE ENEMIES	アークがさらに 2 体へ連鎖
 HALF DAMAGE ON YOUR OWN COLOR	同じ色の敵にはダメージ半減
-40%+ ENERGY: ABSORBS FIRE ARCS	エネルギー 40% 以上：吸収するたびアーク
 FULL BAR: ABSORBED BULLETS ARE STORED	満タン時、吸収した弾をストック
 EACH: NEXT BEAM +18% DAMAGE AND LENGTH	1 発ごとに次の貫通ビームの威力と長さ +18%
 A HIT SCATTERS THE STORE	被弾するとストックが散る
@@ -219,8 +181,6 @@ FIRE BAND AFTER SPECIAL	貫通ビームの跡に 2 秒間の炎の帯
 THE FIRE BURNS BULLETS INTO ENERGY	炎が敵弾を焼いてエネルギーに変える
 REVIVE ONCE WITH HALF THE HP	一度だけ HP 半分で復活
 AND A BLAST OVER THE WHOLE SCREEN	さらに全画面に衝撃波
-ENERGY RESETS	復活時にエネルギーが 0 に
-PULSE REACHES TWICE AS FAR	パルスの範囲が約 2 倍
 EACH ABSORB: FIRE RATE +5%, MAX +40%	吸収ごとに連射速度 +5%（最大 +40%）
 STACKS FADE AFTER 4 SECONDS	4 秒吸収しないとスタックが減っていく
 IGNORES ALL DAMAGE REDUCTION	すべてのダメージ軽減を無視
@@ -236,7 +196,6 @@ AFTER THE BEAM: FIRE RATE +40%	貫通ビームの後：連射速度 +40%
 AND SHOT DAMAGE +40% FOR 4 S	ショットの威力 +40%（4 秒間）
 HITS ON ONE TARGET: +6% EACH	同じ敵に当て続けると 1 発ごとに +6%
 UP TO +60%, RESET ON A NEW TARGET	最大 +60%、狙いを変えるとリセット
-FULL FOCUS: ANOTHER +25% DAMAGE	フォーカス最大：さらに威力 +25%
 UNDER HALF HP: ENERGY PAYS HALF OF A HIT	HP 半分以下：被弾の半分をエネルギーで肩代わり
 TACTIC KEY: DROP A DECOY	タクティクスキー：デコイを置く
 IT PULLS AND ABSORBS BULLETS OF YOUR COLOR	自機と同じ色の弾を引き寄せて吸収
@@ -244,35 +203,19 @@ TACTIC KEY: DASH WHERE YOU MOVE	タクティクスキー：移動方向へダッ
 INVINCIBLE WHILE DASHING, 2.5 S COOLDOWN	ダッシュ中は無敵、クールダウン 2.5 秒
 HOLD THE TACTIC KEY: CHARGE A BEAM	タクティクスキー長押し：ビームをチャージ
 A FULL CHARGE BREAKS AN OVERLOAD	フルチャージでオーバーロードを阻止
-MAX HP -15%	最大 HP -15%
-MAX HP -1	初期 HP -1
 MAX HP -20	初期 HP -20
-ABSORB ENERGY -10%	吸収エネルギー -10%
-ENERGY LEAKS WHEN IDLE	3 秒吸収しないとエネルギーが漏れる
-20 ABSORBS = +1 HP	20 回吸収で HP +1
-ONCE PER WAVE	1 WAVE に 1 回
 6 ENERGY FOR EACH POINT OF HP	ダメージ 1 につきエネルギー 6
 A LONGER BEAM DEALS MORE DAMAGE	長いビームほど高威力
 MORE TIME TO GET AWAY AFTER A HIT	被弾後に逃げる時間が増える
 AND THEY GIVE TRIPLE ENERGY	しかもエネルギー 3 倍
 
-# ---- modules: the numbers of an upgrade
-ARC DAMAGE	アークの威力
-DAMAGE TO THE BOSS	裁定者へのダメージ
-GRAZE ABSORB CHANCE	グレイズ吸収率
-
 # ---- synergies
 GRAVITY WELL	グラビティウェル
 THUNDERSTORM	サンダーストーム
-ARCS HIT BURNING ENEMIES TWICE	燃えている敵にアークが 2 回当たる
 POISED	満を持して
-STORED BULLETS POWER THE HALF BEAM TOO	ストック弾がハーフビームも強化
-NO FADING STACKS DURING THE AFTERGLOW	残光中はスタックが減らない
 WEAKPOINT LOCK	ウィークポイントロック
 UNYIELDING	不屈
-UNDER HALF HP: MEND WITHOUT THE WAIT	HP 半分以下：リペアが待ち時間なし
 REVENGE	リベンジ
-THE REVIVE BLAST TAKES WHITE BULLETS TOO	復活の衝撃波が白弾もエネルギーに変える
 
 # ---- tactics, talents, hangar
 TALENT	タレント
@@ -291,18 +234,14 @@ BLUE: ABSORB RANGE +6% / +12% / +18%	青：吸収範囲 +6% / +12% / +18%
 +1 / +2 / +3 REROLLS ON THE PICK SCREEN	カード選択のリロール +1 / +2 / +3
 SHARDS	シャード
 LOCKED	未解放
-UNLOCKED	解放済み
 UNLOCK	解放
 NOT ENOUGH SHARDS	シャードが足りない
 SELECT	選択
-UNLOCKED {0} / {1}	解放 {0} / {1}
 NEXT UNLOCK	次の解放目標
 READY: H ON TITLE	解放可能：タイトルで H キー
 {0} MORE SHARDS	あと {0} シャード
 ALL UNLOCKED	すべて解放済み
-FREE	無料
 EQUIPPED	装備中
-OWNED	所持
 PUT BACK	外す
 TAKE ALONG	装備する
 POINT AT A TILE	タイルを選ぶと詳細を表示
@@ -313,14 +252,11 @@ CHALLENGE {0}	チャレンジ {0}
 CHALLENGE BONUS	チャレンジボーナス
 CHALLENGE {0} UNLOCKED	チャレンジ {0} 解放
 BOSS PRACTICE	裁定者演習
-PRACTICE	演習
 BOSS FROM PHASE {0}	フェーズ {0} から開始
 USES YOUR LAST MODULES	前回のモジュールを使用
 NO SHARDS IN PRACTICE	演習ではシャードを得られない
-LEFT / RIGHT TO CHANGE	左 / 右で切替
 BULLETS +{0}%  SHARDS +{1}%	敵弾速度 +{0}%  シャード +{1}%
 MORE ELITES	エリート増加
-ELITES JOIN WAVES 3 AND 4	エリートが WAVE 3・4 に参戦
 CHOOSE YOUR ROUTE	ルートを選択
 CHOOSE YOUR REWARD	報酬を選択
 ROUTE	ルート
@@ -338,7 +274,6 @@ RES 2	2 つ
 RES 3	3 つ
 GAME	ゲーム
 AUDIO	サウンド
-CONTROLS	操作設定
 VSYNC	垂直同期
 FPS LIMIT	フレームレート上限
 NO LIMIT	制限なし
@@ -362,8 +297,6 @@ HINT FLASHES	被弾や演出の白いフラッシュと色収差の強さ。0 �
 HINT MOUSE STEERING	オフにすると自機はマウスに追従しません
 HINT RESET KEYS	すべての操作キーを初期値に戻します
 HINT KEY	ENTER の後に新しいキーを押す。重複時は入れ替え。ESC で取消
-OTHER DEVICES MOUSE	マウス：左=ショット　右=極性切替　中=貫通ビーム　サイド=タクティクス
-OTHER DEVICES PAD	パッド：A ショット　X 極性切替　Y 貫通ビーム　LT タクティクス
 CLEARS	クリア
 FASTEST CLEAR	最速クリア
 RECENT RUNS	最近の推移
@@ -371,16 +304,10 @@ OPEN	開く
 OTHER RUNS	別の記録へ
 
 
-# ---- training stage, hangar page, mouse / gamepad settings, synergies (this build)
-RULES	ルール
-HANGAR AND MODULES	ハンガーとモジュール
+# ---- training stage, hangar page, mouse / gamepad settings, synergies
 TRAINING	トレーニング
-PICK ONE OF THREE AFTER A WAVE: THEY ARE FREE	WAVE 後に 3 つから 1 つ選ぶ。モジュールは無料
-TWO OF A TYPE GIVE A BONUS, THREE A BIGGER ONE	同じ種類を 2 つでボーナス、3 つでさらに大きなボーナス
 BOUGHT ONCE WITH SHARDS IN THE HANGAR, ONE PER RUN	ハンガーでシャードを使って一度買えば、1 回の出撃に 1 つ持ち込める
 USE IT WITH {0}	{0} で使う
-STAY FOR EVERY RUN: THREE LEVELS EACH	すべての出撃で有効。各 3 段階
-SOME PAIRS OF MODULES COMBINE: FOUND ONES ARE LISTED	2 つのモジュールの組み合わせでシナジーが発動。発見済みはハンガーに表示
 PRESS {0} TO SWITCH RED / BLUE	{0} で赤と青を切り替え
 ENERGY FULL: PRESS {0}	エネルギー満タンで {0} を押す
 MOVE WITH {0}	{0} で移動
@@ -433,7 +360,7 @@ UNDER HALF HP: MEND'S WINDOW LASTS TWICE AS LONG	HP 半分以下：リペアの�
 THE REVIVE KEEPS HALF A BAR, AND ITS BLAST TAKES WHITE BULLETS TOO	復活時にエネルギーを半分保持。衝撃波は白弾もエネルギーに変える
 
 
-# ---- how to play (simplified), wave clear tag
+# ---- how to play, wave clear tag
 BASICS	基本
 {0}: RED / BLUE	{0}：赤と青を切り替え
 SAME: ABSORB	同色：吸収してエネルギーに
@@ -447,7 +374,7 @@ HOLD TO CHARGE: A FULL CHARGE BREAKS AN OVERLOAD	長押しでチャージ：満�
 REPAIR +{0}	修理 +{0}
 
 
-# ---- audio page (version 2 of the audio system)
+# ---- audio page
 MASTER VOLUME	マスター音量
 CUE EMPHASIS	警告音の強調
 LOW HP HEARTBEAT	低 HP の鼓動
@@ -461,7 +388,6 @@ HINT MUTE IN BACKGROUND	ON：ウィンドウが前面にないとき無音。OFF
 # ---- game over: how far the run came
 MISSION COMPLETE	任務達成率
 BOSS DOWN	裁定者を削った
-{0}% TO GO	あと {0}%
 WAVES	WAVE
 BOSS	裁定者
 {0} WAVES TO THE BOSS	裁定者まであと {0} WAVE
@@ -472,7 +398,7 @@ BEST {0}%	ベスト {0}%
 NEW BEST +{0}%	自己ベスト +{0}%
 NEW HIGH SCORE	ハイスコア更新
 
-# ---- version 11: the run report, the cards that lead, the routes, the modules that changed
+# ---- the run report, the cards that lead, the routes, the newer rules of the modules
 SWITCH COLOUR: A SHOCKWAVE, READY EVERY 4 S	色切替で衝撃波（4 秒ごとに準備完了）
 BULLETS TO ENERGY, BODY HITS -25%	敵弾をエネルギーに変換、体当たり -25%
 BLOCKS ONE HIT OF ANY KIND	どんな攻撃でも 1 回防ぐ

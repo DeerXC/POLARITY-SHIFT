@@ -1,7 +1,5 @@
-#include "rogue/Balance.h"
 #include "rogue/ModuleDefs.h"
 #include "rogue/ModulesInternal.h"
-#include <algorithm>
 
 namespace Mod
 {

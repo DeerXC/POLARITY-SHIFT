@@ -102,7 +102,6 @@ struct Bolt
     int atk;            // AtkId of the attack that fired it (the run log says what hurt the ship)
     int damage;         // HP the ship loses when it is hit by this bolt (0 = Balance::DMG_BOSS_BOLT, more in phase 3)
     bool white;         // a needle of drone 1: it cannot be absorbed
-    bool pulled;        // COLLAPSE: it is being pulled into the core
 };
 
 struct Ship

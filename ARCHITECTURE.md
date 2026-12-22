@@ -162,7 +162,6 @@ The game logic runs at a fixed 60 Hz step; rendering interpolates between the la
 | `make_wordmark.py` | the letters of the POLARITY SHIFT logo as convex polygons (`WordmarkGlyphs.h`), with a check that no two pieces of a letter overlap |
 | `make_icon.py` | the icon of the program (`res/icon.ico`) from the emblem of the game |
 | `fonts/subset_fonts.py` | cuts every font down to the characters that the game can show (all its text is in `assets/lang`) |
-| `add_pass15_module_icons.py` | **a one-time migration** of the module icon atlas (five new icons, four UI icons moved). It has been run; running it again would damage `module_icons.png` |
 
 The source images of the sprites (the models and their renders) are not in this repository.
 

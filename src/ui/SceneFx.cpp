@@ -3,7 +3,6 @@
 #include "core/Renderer2D.h"
 #include "ui/GameMenuUi.h"
 #include "ui/UiKit.h"
-#include <algorithm>
 #include <chrono>
 #include <cmath>
 

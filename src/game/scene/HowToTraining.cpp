@@ -10,7 +10,6 @@
 #include <Windows.h>
 #include <algorithm>
 #include <cmath>
-#include <cstdlib>
 #include <string>
 
 namespace HowToTraining
@@ -240,11 +239,6 @@ void Reset()
     g_DummyY = Y + H * 0.5f;
     g_Seed = 12345u;
     ClearBullets();
-}
-
-bool Done()
-{
-    return g_Step == STEP_DONE;
 }
 
 int Step()

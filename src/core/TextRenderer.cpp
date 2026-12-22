@@ -127,8 +127,7 @@ std::map<int, std::pair<float, float>> g_LineMetricsCache;
 
 // the families in use (resolved once the fonts are loaded)
 std::wstring g_LatinFamily = L"Segoe UI";
-bool g_LatinIsKenney = false; // the old display font: its X looks like an H, that letter is taken from Segoe UI
-std::wstring g_BodyCjk[2];    // 0 zh, 1 ja
+std::wstring g_BodyCjk[2]; // 0 zh, 1 ja
 std::wstring g_DisplayCjk[2];
 float g_DisplayCjkScale[2] = {1.0f, 1.0f};
 bool g_DisplayCjkFound[2] = {false, false};
@@ -217,8 +216,7 @@ void LoadFonts()
         if (!g_GdiFontPaths.empty()) SendMessageTimeoutW(HWND_BROADCAST, WM_FONTCHANGE, 0, 0, SMTO_ABORTIFHUNG, 1000, nullptr);
     }
 
-    g_LatinFamily = FirstFamily({L"Chakra Petch", L"Kenney Future", L"Segoe UI"});
-    g_LatinIsKenney = g_LatinFamily == L"Kenney Future";
+    g_LatinFamily = FirstFamily({L"Chakra Petch", L"Segoe UI"});
     g_BodyCjk[0] = FirstFamily({L"Noto Sans SC", L"PS CJK SC", L"Microsoft YaHei UI"});
     g_BodyCjk[1] = FirstFamily({L"M PLUS 1", L"Noto Sans JP", L"PS CJK JP", L"Yu Gothic UI"});
     g_DisplayCjkFound[0] = FamilyExists(L"Smiley Sans") || FamilyExists(L"\u5F97\u610F\u9ED1");
@@ -248,11 +246,6 @@ bool IsCjkCharacter(wchar_t c)
            || (c >= 0x3100 && c <= 0x31FF) || (c >= 0x3400 && c <= 0x4DBF) || (c >= 0x4E00 && c <= 0x9FFF) || (c >= 0xFE30 && c <= 0xFE4F) || (c >= 0xFF00 && c <= 0xFFEF);
 }
 
-bool IsKenneyX(wchar_t c)
-{
-    return g_LatinIsKenney && (c == L'X' || c == L'x');
-}
-
 // Puts a string that contains CJK characters on the same baseline / line height as the Latin font, then switches the CJK runs to the CJK
 // family of the language and the layer (display: heavy text at title size). Strings without CJK characters are left untouched.
 void ApplyCjkFormatting(IDWriteTextLayout* layout, IDWriteTextFormat* baseFormat, const std::wstring& text, float fontSize, int metricsKey, bool bold, bool display)
@@ -263,15 +256,11 @@ void ApplyCjkFormatting(IDWriteTextLayout* layout, IDWriteTextFormat* baseFormat
     }
 
     bool hasCjk = false;
-    bool hasX = false;
     for (const wchar_t c : text)
     {
-        if (IsCjkCharacter(c))
-            hasCjk = true;
-        else if (IsKenneyX(c))
-            hasX = true;
+        if (IsCjkCharacter(c)) hasCjk = true;
     }
-    if (!hasCjk && !hasX)
+    if (!hasCjk)
     {
         return;
     }
@@ -320,20 +309,6 @@ void ApplyCjkFormatting(IDWriteTextLayout* layout, IDWriteTextFormat* baseFormat
         layout->SetFontStyle(DWRITE_FONT_STYLE_NORMAL, range); // (Smiley Sans is an oblique face: the closest match is taken)
         layout->SetFontSize(fontSize * scale, range);
         layout->SetLocaleName(locale, range);
-    }
-
-    if (hasX)
-    {
-        for (UINT32 i = 0; i < length; i++)
-        {
-            if (!IsKenneyX(text[i])) continue;
-            DWRITE_TEXT_RANGE range{i, 1};
-            layout->SetFontCollection(nullptr, range);
-            layout->SetFontFamilyName(L"Segoe UI", range);
-            layout->SetFontWeight(DWRITE_FONT_WEIGHT_BOLD, range);
-            layout->SetFontSize(fontSize * 0.92f, range);
-            layout->SetLocaleName(L"en-us", range);
-        }
     }
 }
 
@@ -498,11 +473,6 @@ IDWriteTextFormat* GetTextFormat(float normalizedSize, bool bold)
     const wchar_t* fontFamily = g_LatinFamily.c_str();
 
     DWRITE_FONT_WEIGHT fontWeight = bold ? DWRITE_FONT_WEIGHT_BOLD : DWRITE_FONT_WEIGHT_MEDIUM;
-
-    if (g_LatinIsKenney)
-    {
-        fontWeight = DWRITE_FONT_WEIGHT_NORMAL; // (Kenney Future has one weight)
-    }
 
     HRESULT result = g_DWriteFactory->CreateTextFormat(fontFamily, CollectionFor(g_LatinFamily), fontWeight, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL, fontSize,
                                                        L"en-us", textFormat.GetAddressOf());

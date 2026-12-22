@@ -1,7 +1,6 @@
 #include "rogue/Meta.h"
 #include "rogue/ModulesDrawInternal.h"
 #include "ui/DemoKit.h"
-#include "ui/UiKit.h"
 
 #include <algorithm>
 #include <cmath>

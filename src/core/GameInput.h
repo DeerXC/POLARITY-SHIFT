@@ -36,7 +36,6 @@ void Initialize(HWND windowHandle);
 void Update();
 bool IsDown(int key);
 bool IsTriggered(int key);
-bool IsReleased(int key);
 // ---- the actions of the ship (the keys come from GameSettings: the player can rebind them) ----------------------------------------
 // An action is down when its key is down, or its mouse button, or its gamepad button: SHOOT = the key / left button / A / right trigger, SWITCH = the key /
 // right button / X / left bumper, SPECIAL = the key / middle button / side 2 / Y / right bumper, TACTIC = the key / side 1 / left trigger / B / stick click,

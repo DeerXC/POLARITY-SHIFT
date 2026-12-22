@@ -137,8 +137,6 @@ void SetBossPhase(int phase);
 void OnWindowActivate(bool active); // WM_ACTIVATE: the audio stops at once when the window is deactivated (Update() also notices it)
 void SetBgmEnabled(bool enabled);
 void SetSeEnabled(bool enabled);
-bool IsBgmEnabled();
-bool IsSeEnabled();
 // What the engine needs to know about the fight to score it, once per update step (Game_Update): the heartbeat and the muffled music of a ship that is nearly
 // lost, the tension of the music while an overload charges. `active`: the fight is running (not in a menu, not paused, not on the card screen).
 struct FightState
