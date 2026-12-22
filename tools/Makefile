@@ -39,7 +39,7 @@ TESTS     := $(SIM_TESTS) save_test display_test rank_test
 # Not in `make test`:
 #   layout_check     measures the texts with the real font (DirectWrite): Windows only, it is built by the Visual Studio solution of the game.
 
-.PHONY: all test sim sim-selftest audio-test clean
+.PHONY: all test sim sim-selftest audio-test audio-scenario clean
 all: test
 
 test: $(addprefix run-,$(TESTS)) sim-selftest audio-test
@@ -88,13 +88,49 @@ sim-selftest: $(BUILD)/sim
 	@mkdir -p $(BUILD)/run/sim
 	@cd $(BUILD)/run/sim && $(CURDIR)/$(BUILD)/sim --selftest
 
-audio-test:
-	$(CXX) -std=c++17 -O1 -Wall -Wextra -I $(SRC) audio/test_audio_logic.cpp -o $(BUILD)/test_audio_logic
-	$(BUILD)/test_audio_logic
-	$(CXX) -std=c++20 -O1 -Wall -Wextra -I $(SRC) audio/test_heat_floor.cpp -o $(BUILD)/test_heat_floor
-	$(BUILD)/test_heat_floor
+# ---- the audio: its arithmetic (headers and nothing else), and the real engine on a mock of XAudio2 that mixes. The groups of the engine test run side by side.
+ENGINE_TESTS := routing ducking heartbeat layers faces stinger settings loud
+audio-test: $(addprefix run-audio-,logic heat) $(addprefix run-engine-,$(ENGINE_TESTS))
+
+$(BUILD)/test_audio_logic: audio/test_audio_logic.cpp $(SRC)/core/AudioLogic.h
+	@mkdir -p $(BUILD)
+	$(CXX) -std=c++20 -O1 -Wall -Wextra -I $(SRC) $< -o $@
+$(BUILD)/test_heat_floor: audio/test_heat_floor.cpp $(SRC)/core/AudioHeat.h $(SRC)/core/AudioLogic.h
+	@mkdir -p $(BUILD)
+	$(CXX) -std=c++20 -O1 -Wall -Wextra -I $(SRC) $< -o $@
+run-audio-logic: $(BUILD)/test_audio_logic
+	@$<
+run-audio-heat: $(BUILD)/test_heat_floor
+	@$<
+
+ENGINE_FLAGS := -std=c++20 -O2 -Wall -Wno-unknown-pragmas -I audio/engine_test/mock -I $(SRC)
+ENGINE_OBJ   := $(addprefix $(BUILD)/engine/,GameAudio.o AudioFiles.o AudioLimiter.o OggDecode.o GameSettings.o mock_xaudio2.o ogg_cache.o stb_vorbis.o)
+$(BUILD)/engine/OggDecode.o: ENGINE_FLAGS += -DDecode=DecodeFile
+
+$(BUILD)/engine/%.o: $(SRC)/core/%.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(ENGINE_FLAGS) -MMD -MP -c $< -o $@
+$(BUILD)/engine/%.o: audio/engine_test/mock/%.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(ENGINE_FLAGS) -MMD -MP -c $< -o $@
+$(BUILD)/engine/%.o: audio/engine_test/%.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(ENGINE_FLAGS) -MMD -MP -c $< -o $@
+$(BUILD)/engine/stb_vorbis.o: $(SRC)/third_party/stb_vorbis.c
+	@mkdir -p $(dir $@)
+	$(CC) -O2 -w -c $< -o $@
+$(BUILD)/engine/test_engine $(BUILD)/engine/scenario: %: %.o $(ENGINE_OBJ)
+	$(CXX) $^ $(LDFLAGS) -o $@
+
+# (it reads the sound files of the game: it runs in the folder of the project)
+run-engine-%: $(BUILD)/engine/test_engine
+	@cd .. && $(CURDIR)/$< $*
+
+# the gains of the buses over 14 seconds of a boss fight, as a table
+audio-scenario: $(BUILD)/engine/scenario
+	@cd .. && $(CURDIR)/$< $(CURDIR)/$(BUILD)/scenario.csv && echo "$(BUILD)/scenario.csv"
 
 clean:
 	rm -rf $(BUILD)
 
--include $(shell find $(BUILD)/obj -name '*.d' 2>/dev/null)
+-include $(shell find $(BUILD)/obj $(BUILD)/engine -name '*.d' 2>/dev/null)

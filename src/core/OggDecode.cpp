@@ -1,6 +1,5 @@
 #include "core/OggDecode.h"
 
-#ifdef GAME_AUDIO_OGG
 #include <cstdlib>
 
 // stb_vorbis.c is its own translation unit, compiled as C (see GE_06.vcxproj). The one function that is used here:
@@ -28,4 +27,3 @@ bool Decode(const std::vector<std::uint8_t>& file, int& channels, int& sampleRat
     return true;
 }
 } // namespace OggDecode
-#endif

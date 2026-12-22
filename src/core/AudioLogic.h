@@ -493,7 +493,7 @@ inline float DangerAmount(float hpRate, bool alive)
 // A look-ahead peak limiter for the output of the game: the sum of many voices must never go over the ceiling (a clipped sum sounds harsh, and the
 // louder the fight the harsher). The signal is delayed by `lookahead` frames; in that time the gain falls (a ramp as long as the look-ahead) so that it
 // is exactly low enough when the peak arrives, and it comes back slowly (the release). Under the ceiling the signal passes untouched (gain 1).
-//   in the engine: an XAPO on the mastering voice (GameAudio.cpp, GAME_AUDIO_LIMITER); the test: tools/audio/test_audio_logic.cpp
+//   in the engine: an XAPO on the mastering voice (AudioLimiter.cpp); the test: tools/audio/test_audio_logic.cpp
 class LookaheadLimiter
 {
 public:

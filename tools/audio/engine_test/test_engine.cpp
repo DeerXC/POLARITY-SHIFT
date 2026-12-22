@@ -1,4 +1,4 @@
-// Runs the REAL GameAudio.cpp against a mock of XAudio2 that mixes (see mock/): the control logic of the engine is tested - the routing of the buses, the ducking, the
+// Runs the real audio engine (GameAudio.cpp, AudioLimiter.cpp, AudioFiles.cpp) against a mock of XAudio2 that mixes (see mock/): the control logic of the engine is tested - the routing of the buses, the ducking, the
 // priorities, the heartbeat, the music that waits for a bar, the stinger that waits for a beat, the limiter - and a loud scene is rendered to look at its peak.
 #include "core/GameAudio.h"
 #include "core/AudioLogic.h"
@@ -14,9 +14,6 @@
 #include <string>
 #include <vector>
 
-#ifndef GAME_AUDIO_LIMITER
-#define GAME_AUDIO_LIMITER 1 // (the same switch as in GameAudio.cpp)
-#endif
 using namespace MockXAudio2;
 static int g_Failed = 0, g_Passed = 0;
 #define CHECK(cond)                                                                                                                                                                \
@@ -139,9 +136,7 @@ static void TestRouting()
         CHECK(ui > 0 && player > 0 && world > 0 && alert > 0);
     }
     CHECK(Master() != nullptr);
-#if GAME_AUDIO_LIMITER
     CHECK(Master()->limiter != nullptr); // the limiter is on the mastering voice
-#endif
 }
 
 static void TestDuckingAndPriority()
@@ -569,34 +564,9 @@ static float PeakOf(size_t from, size_t to)
         p = std::fmax(p, std::fabs(g_Output[i]));
     return p;
 }
-static void WriteWav(const char* path, const std::vector<float>& s)
+static void TestLoudScene()
 {
-    std::ofstream f(path, std::ios::binary);
-    const unsigned n = static_cast<unsigned>(s.size());
-    unsigned data = n * 2, riff = 36 + data, fmt = 16, rate = 48000, avg = 48000 * 4;
-    unsigned short tag = 1, ch = 2, align = 4, bits = 16;
-    f.write("RIFF", 4);
-    f.write((char*)&riff, 4);
-    f.write("WAVEfmt ", 8);
-    f.write((char*)&fmt, 4);
-    f.write((char*)&tag, 2);
-    f.write((char*)&ch, 2);
-    f.write((char*)&rate, 4);
-    f.write((char*)&avg, 4);
-    f.write((char*)&align, 2);
-    f.write((char*)&bits, 2);
-    f.write("data", 4);
-    f.write((char*)&data, 4);
-    for (float x : s)
-    {
-        short v = (short)std::lround(std::fmax(-1.0f, std::fmin(1.0f, x)) * 32767.0f);
-        f.write((char*)&v, 2);
-    }
-}
-
-static void TestLoudScene(const char* label, const char* wavPath)
-{
-    std::printf("a loud scene (%s)\n", label);
+    std::printf("a loud scene: the limiter holds the ceiling\n");
     FreshEngine();
     GameAudio::SetSeVolume(1.0f); // the sliders at the top: the worst case
     GameAudio::SetBgmVolume(1.0f);
@@ -628,30 +598,34 @@ static void TestLoudScene(const char* label, const char* wavPath)
     }
     rms = std::sqrt(rms / std::max<size_t>(1, n));
     std::printf("  peak of the final mix %.3f (%.1f dBFS), rms %.1f dBFS\n", peak, 20 * std::log10(peak + 1e-9f), 20 * std::log10(rms + 1e-9f));
-    WriteWav(wavPath, std::vector<float>(g_Output.begin() + (long)start, g_Output.end()));
-    if (std::strcmp(label, "with the limiter") == 0) CHECK(peak <= 0.97f + 1e-4f);
+    CHECK(peak <= 0.97f + 1e-4f);
 }
 
 int main(int argc, char** argv)
 {
-    IndexAssets();
-    const bool onlyLoud = argc > 1 && std::strcmp(argv[1], "loud") == 0;
-    if (!onlyLoud)
+    // test_engine <name>: one group of the tests, so that they can run side by side; without a name all of them
+    struct Group
     {
-        TestRouting();
-        TestDuckingAndPriority();
-        TestHeartbeat();
-        TestQuantizedLayers();
-        TestPolarFaces();
-        TestStinger();
-        TestSettings();
+        const char* name;
+        void (*run)();
+    };
+    static const Group GROUPS[] = {
+        {"routing", TestRouting}, {"ducking", TestDuckingAndPriority}, {"heartbeat", TestHeartbeat}, {"layers", TestQuantizedLayers}, {"faces", TestPolarFaces},
+        {"stinger", TestStinger}, {"settings", TestSettings},          {"loud", TestLoudScene}};
+    IndexAssets();
+    bool known = false;
+    for (const Group& g : GROUPS)
+    {
+        if (argc > 1 && std::strcmp(argv[1], g.name) != 0) continue;
+        known = true;
+        g.run();
     }
-#if GAME_AUDIO_LIMITER
-    TestLoudScene("with the limiter", "loud_with_limiter.wav");
-#else
-    TestLoudScene("without the limiter", "loud_without_limiter.wav");
-#endif
-    std::printf("\n%d checks passed, %d failed\n", g_Passed, g_Failed);
+    if (!known)
+    {
+        std::printf("no such group: %s\n", argv[1]);
+        return 2;
+    }
+    std::printf("%d checks passed, %d failed\n", g_Passed, g_Failed);
     GameAudio::Finalize();
     return g_Failed == 0 ? 0 : 1;
 }

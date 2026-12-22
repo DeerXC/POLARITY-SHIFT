@@ -9,7 +9,7 @@ static void Step()
     GameAudio::Update();
     Advance(1);
 }
-int main()
+int main(int argc, char** argv)
 {
     GameSettings::Edit() = GameSettings::Values();
     GameSettings::ResetKeys();
@@ -28,7 +28,7 @@ int main()
         if (v->kind == Kind::Submix && v->stage == 0) music = v;
     }
     GameAudio::PlayLoop(GameSound::BossBgm);
-    FILE* f = fopen("scenario.csv", "w");
+    FILE* f = fopen(argc > 1 ? argv[1] : "scenario.csv", "w");
     fprintf(f, "t,ui,player,world,alert,music,filter,out_rms_db,out_peak_db,event\n");
     GameAudio::FightState fs;
     fs.active = true;

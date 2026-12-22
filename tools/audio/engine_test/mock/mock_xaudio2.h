@@ -1,7 +1,7 @@
 // Control and inspection of the mock engine (mock_xaudio2.cpp)
 #pragma once
 #include <xaudio2.h>
-#include <xapobase.h>
+#include <xapo.h>
 #include <string>
 #include <vector>
 

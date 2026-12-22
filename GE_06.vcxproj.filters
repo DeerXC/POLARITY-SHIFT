@@ -78,6 +78,12 @@
     <ClCompile Include="src\core\GameAudio.cpp">
       <Filter>src\core</Filter>
     </ClCompile>
+    <ClCompile Include="src\core\AudioFiles.cpp">
+      <Filter>src\core</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\AudioLimiter.cpp">
+      <Filter>src\core</Filter>
+    </ClCompile>
     <ClCompile Include="src\core\GameInput.cpp">
       <Filter>src\core</Filter>
     </ClCompile>
@@ -430,6 +436,15 @@
       <Filter>src\game</Filter>
     </ClInclude>
     <ClInclude Include="src\core\Rng.h">
+      <Filter>src\core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\AudioFiles.h">
+      <Filter>src\core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\AudioLimiter.h">
+      <Filter>src\core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\AudioTables.h">
       <Filter>src\core</Filter>
     </ClInclude>
     <ClInclude Include="src\game\RunStep.h">

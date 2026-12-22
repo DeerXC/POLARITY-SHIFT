@@ -18,7 +18,7 @@ python tools/audio/build_bgm.py stage_a title      # only these tracks
 python tools/audio/build_bgm.py --wav              # also write a stereo preview mix of each track
 ```
 
-The C++ tests of the audio system are in this folder too: `test_audio_logic.cpp` and `test_heat_floor.cpp` (the plain-C++ logic of the engine; `make -C tools audio-test`), and `engine_test/` (the real `GameAudio.cpp` against a mock of XAudio2; see `engine_test/build.sh`).
+The C++ tests of the audio system are in this folder too, and `make -C tools audio-test` runs them: `test_audio_logic.cpp` and `test_heat_floor.cpp` (the arithmetic of the engine), and `engine_test/` (the real `GameAudio.cpp` on a mock of XAudio2 that mixes: routing, ducking, the layers that wait for a bar, the limiter).
 
 ## The rules the sound follows
 

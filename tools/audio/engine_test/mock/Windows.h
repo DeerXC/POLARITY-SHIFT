@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
+#include <cwchar>
 typedef int HRESULT;
 typedef void* HWND;
 typedef unsigned int DWORD;
@@ -27,6 +28,8 @@ typedef const wchar_t* LPCWSTR;
 #define ZeroMemory(p, n) std::memset((p), 0, (n))
 #define CopyMemory(d, s, n) std::memcpy((d), (s), (n))
 #define STDMETHODCALLTYPE
+// (g++ on Windows has its own of these two)
+#undef __declspec
 #define __declspec(x)
 struct GUID
 {
@@ -37,8 +40,20 @@ struct GUID
 typedef GUID CLSID;
 typedef const GUID& REFCLSID;
 static const GUID GUID_NULL_ = {0, 0, 0, {0, 0, 0, 0, 0, 0, 0, 0}};
+#undef __uuidof
 #define __uuidof(x) GUID_NULL_
+typedef const GUID& REFIID;
+inline bool IsEqualIID(REFIID, REFIID)
+{
+    return true;
+}
 #define WAVE_FORMAT_PCM 1
+#define WAVE_FORMAT_IEEE_FLOAT 3
+#define WAVE_FORMAT_EXTENSIBLE 0xFFFE
+#define E_POINTER ((HRESULT)0x80004003u)
+#define E_NOINTERFACE ((HRESULT)0x80004002u)
+#define E_OUTOFMEMORY ((HRESULT)0x8007000Eu)
+#define E_INVALIDARG ((HRESULT)0x80070057u)
 #pragma pack(push, 1)
 struct WAVEFORMATEX
 {
@@ -51,8 +66,34 @@ struct WAVEFORMATEX
     WORD cbSize;
 };
 #pragma pack(pop)
+inline LONG InterlockedIncrement(volatile LONG* v)
+{
+    const LONG n = *v + 1;
+    *v = n;
+    return n;
+}
+inline LONG InterlockedDecrement(volatile LONG* v)
+{
+    const LONG n = *v - 1;
+    *v = n;
+    return n;
+}
+inline void* CoTaskMemAlloc(std::size_t n)
+{
+    return std::malloc(n);
+}
+#ifndef _WIN32
+template <std::size_t N> void wcscpy_s(wchar_t (&d)[N], const wchar_t* s)
+{
+    std::wcsncpy(d, s, N - 1);
+}
+#endif
 struct IUnknown
 {
+    virtual HRESULT QueryInterface(REFIID, void**)
+    {
+        return E_NOINTERFACE;
+    }
     virtual ULONG AddRef()
     {
         return 1;

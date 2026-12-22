@@ -55,7 +55,7 @@
     <ClCompile>
       <WarningLevel>Level4</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>GAME_AUDIO_OGG;_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
@@ -81,7 +81,7 @@
       <Optimization>MaxSpeed</Optimization>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>GAME_AUDIO_OGG;NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
@@ -119,6 +119,8 @@
     <ClCompile Include="src\core\DirectX.cpp" />
     <ClCompile Include="src\core\DisplaySystem.cpp" />
     <ClCompile Include="src\core\GameAudio.cpp" />
+    <ClCompile Include="src\core\AudioFiles.cpp" />
+    <ClCompile Include="src\core\AudioLimiter.cpp" />
     <ClCompile Include="src\core\GameInput.cpp" />
     <ClCompile Include="src\core\GameTimer.cpp" />
     <ClCompile Include="src\core\GameSettings.cpp" />
@@ -341,6 +343,9 @@
     <ClInclude Include="src\game\GameWave.h" />
     <ClInclude Include="src\game\ClearRank.h" />
     <ClInclude Include="src\core\Rng.h" />
+    <ClInclude Include="src\core\AudioFiles.h" />
+    <ClInclude Include="src\core\AudioLimiter.h" />
+    <ClInclude Include="src\core\AudioTables.h" />
     <ClInclude Include="src\game\RunStep.h" />
     <ClInclude Include="src\game\ScreenShake.h" />
     <ClInclude Include="src\game\scene\GameClearScene.h" />

@@ -1,50 +1,32 @@
 #include "core/GameAudio.h"
 #include "core/AudioLogic.h"
+#include "core/AudioFiles.h"
+#include "core/AudioLimiter.h"
 #include "core/AudioMap.h"
+#include "core/AudioTables.h"
 #include "core/GameSettings.h"
 #include <Windows.h>
 #include <xaudio2.h>
+#include <xaudio2fx.h>
 #include <array>
 #include "core/AudioHeat.h"
-#include "core/OggDecode.h"
 #include <atomic>
-#include <new>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
-#include <fstream>
 #include <string>
 #include <vector>
 
 #pragma comment(lib, "xaudio2.lib")
-
-// Two parts of the engine use more of XAudio2 than the rest: the reverb of the world bus (xaudio2fx.h) and the limiter on the output (an XAPO of our own: it
-// implements IXAPO from xapo.h directly - it does NOT use xapobase.lib, which clashes with the C runtime of a normal project: LNK2005 _setusermatherr / frexp).
-// Each has a switch: if one of them does not build with your SDK, set it to 0 here (the game then sounds as it did, without that part).
-#ifndef GAME_AUDIO_REVERB
-#define GAME_AUDIO_REVERB 1
-#endif
-#ifndef GAME_AUDIO_LIMITER
-#define GAME_AUDIO_LIMITER 1
-#endif
-#if GAME_AUDIO_REVERB
-#include <xaudio2fx.h>
-#endif
-#if GAME_AUDIO_LIMITER
-#include <objbase.h>
-#include <xapo.h>
-#include <cwchar>
-#ifndef XAPO_E_FORMAT_UNSUPPORTED
-#define XAPO_E_FORMAT_UNSUPPORTED static_cast<HRESULT>(0x88970001L) // (it is in xapo.h; the same value if your header does not have it)
-#endif
-#endif
 
 #ifndef XAUDIO2_VOICE_USEFILTER
 #define XAUDIO2_VOICE_USEFILTER 0x0080
 #endif
 
 using namespace AudioLogic;
+using namespace AudioTables;
+using AudioFiles::Pcm;
 
 namespace
 {
@@ -81,185 +63,11 @@ constexpr int LAYER_FADE_OUT = 150; // ... one that leaves 2.5 s
 constexpr int LAYER_FADE_PICK = 24; // the card screen cuts the layers quickly
 constexpr long long NEVER = -1000000;
 
-// ---------------------------------------------------------------------------------------------------------------------------------
-// The mix of the effects. One line per sound, in the order of GameSound (the music lines only mark the place: see MUSIC below).
-//   voices     how many copies can play at the same time (a new one takes the oldest when all are busy)
-//   gainDb     level of the sound in the mix (0 = the level of the file; the files are made to a level of their own, see tools/audio)
-//   cooldown   steps (1/60 s) that have to pass before the same sound can start again
-//   pitchVar   random pitch spread in semitones (+-): a sound that repeats does not sound like a machine gun
-//   duckDb     the music is lowered by this much while the sound plays (0 = no ducking), for duckFrames steps
-//   variants   how many files the sound has (name.wav, name_2.wav ...): one is picked at random, never the same twice in a row
-//   heat       how much this sound heats up the music (see AudioLogic::Director): kills, damage and big weapons raise the intensity
-// ---------------------------------------------------------------------------------------------------------------------------------
-struct SoundDef
-{
-    GameSound id;
-    const char* file;
-    bool music;
-    int voices;
-    float gainDb;
-    int cooldown;
-    float pitchVar;
-    bool chain; // the pitch climbs while the sound repeats quickly (and a chime plays on the 3rd and 5th)
-    float duckDb;
-    int duckFrames;
-    int variants;
-    float heat;
-};
-
-#define BGM(id) {GameSound::id, nullptr, true, 1, 0.0f, 0, 0.0f, false, 0.0f, 0, 1, 0.0f}
-#define SE(id, file, voices, gainDb, cooldown, pitchVar, variants, heat)                                                                                                           \
-    {GameSound::id, "assets/audio/se/" file, false, voices, gainDb, cooldown, pitchVar, false, 0.0f, 0, variants, heat}
-#define SE_DUCK(id, file, voices, gainDb, cooldown, pitchVar, variants, heat, duckDb, duckFrames)                                                                                  \
-    {GameSound::id, "assets/audio/se/" file, false, voices, gainDb, cooldown, pitchVar, false, duckDb, duckFrames, variants, heat}
-#define SE_CHAIN(id, file, voices, gainDb, cooldown, pitchVar, variants, heat)                                                                                                     \
-    {GameSound::id, "assets/audio/se/" file, false, voices, gainDb, cooldown, pitchVar, true, 0.0f, 0, variants, heat}
-
-const SoundDef SOUNDS[] = {
-    // ---- music (see MUSIC)
-    BGM(TitleBgm),
-    BGM(StageBgm),
-    BGM(BossBgm),
-    BGM(BossBerserkBgm),
-    BGM(ClearBgm),
-    BGM(GameOverBgm),
-    BGM(BossPhase2Bgm),
-    // ---- Version 7 ("MIRROR": the sound world of the music, tools/audio/build_sfx.py and tools/audio/sfx/). Every tone of every effect is D, E, G, A or C (the notes that all the keys of the
-    // music share), the big moments play the motto of the theme (A A D), blue is glass and red is ink. The LEVEL of every sound is set in the file (the class of the sound: LEVELS in
-    // build_sfx.py: alerts -18, hits -27, shots -31 dB A-weighted ...), so gainDb is 0 everywhere: to make a sound louder or quieter, change its class there or its gainDb here.
-    // The pitch spread of a sound that has four variants is small: the variants are four notes of the scale.
-    // ---- interface (the two colours fused; quiet, short, never in the way)
-    SE(MenuCursor, "cursor.wav", 2, 0.0f, 2, 0.0f, 1, 0.0f),
-    SE(MenuDecide, "decide.wav", 2, 0.0f, 0, 0.0f, 1, 0.0f),
-    SE(MenuMove, "menu_move.wav", 3, 0.0f, 2, 0.0f, 1, 0.0f),
-    SE(MenuAdjust, "menu_adjust.wav", 3, 0.0f, 2, 0.0f, 1, 0.0f),
-    SE(MenuApply, "menu_apply.wav", 2, 0.0f, 0, 0.0f, 1, 0.0f),
-    SE(MenuError, "menu_error.wav", 2, 0.0f, 6, 0.0f, 1, 0.0f),
-    SE(MenuOpen, "menu_open.wav", 2, 0.0f, 0, 0.0f, 1, 0.0f),
-    SE(UiHint, "ui_hint.wav", 1, 0.0f, 0, 0.0f, 1, 0.0f),
-    SE(Unlock, "unlock.wav", 1, 0.0f, 0, 0.0f, 1, 0.0f),
-    SE(SynergyFound, "synergy_found.wav", 1, 0.0f, 0, 0.0f, 1, 0.0f),
-    // ---- the ship: BLUE = glass, RED = ink
-    // (the four variants are four notes of the scale: the spread is only to keep a sound from being a machine)
-    SE(PlayerShotBlue, "player_shot_blue.wav", 5, 0.0f, 0, 0.12f, 4, 0.0f),
-    SE(PlayerShotRed, "player_shot_red.wav", 5, 0.0f, 0, 0.12f, 4, 0.0f),
-    SE(PolaritySwitchBlue, "polarity_switch_blue.wav", 2, 0.0f, 3, 0.0f, 1, 0.02f),
-    SE(PolaritySwitchRed, "polarity_switch_red.wav", 2, 0.0f, 3, 0.0f, 1, 0.02f),
-    SE(PerfectSwitch, "perfect_switch.wav", 1, 0.0f, 0, 0.0f, 1, 0.0f),
-    SE_CHAIN(AbsorbBlue, "absorb_blue.wav", 6, 0.0f, 2, 0.0f, 3, 0.010f),
-    SE_CHAIN(AbsorbRed, "absorb_red.wav", 6, 0.0f, 2, 0.0f, 3, 0.010f),
-    SE(AbsorbChime, "absorb_chime.wav", 3, 0.0f, 0, 0.0f, 1, 0.0f),
-    SE(EnergyFull, "energy_full.wav", 2, 0.0f, 0, 0.0f, 1, 0.0f),
-    SE_DUCK(PlayerDamage, "player_damage.wav", 2, 0.0f, 0, 0.0f, 1, 0.22f, -6.0f, 36),
-    SE_DUCK(PlayerDeath, "player_death.wav", 2, 0.0f, 0, 0.0f, 1, 0.0f, -12.0f, 70),
-    SE_DUCK(SpecialShot, "special_shot.wav", 2, 0.0f, 0, 0.0f, 1, 0.25f, -6.0f, 66),
-    SE(Heal, "heal.wav", 2, 0.0f, 0, 0.0f, 1, 0.0f),
-    SE(AegisBlock, "aegis_block.wav", 2, 0.0f, 0, 0.0f, 1, 0.02f),
-    SE_DUCK(BackupRevive, "backup_revive.wav", 1, 0.0f, 0, 0.0f, 1, 0.20f, -8.0f, 60),
-    SE(EchoArc, "echo_arc.wav", 3, 0.0f, 3, 0.35f, 1, 0.010f),
-    SE(TacticDecoy, "tactic_decoy.wav", 2, 0.0f, 0, 0.0f, 1, 0.0f),
-    SE(TacticDash, "tactic_dash.wav", 2, 0.0f, 0, 0.15f, 1, 0.0f),
-    SE(LowHpPulse, "low_hp_pulse.wav", 2, -2.0f, 0, 0.0f, 1, 0.0f), // (set by its peak, not by its loudness: it is felt more than heard)
-    // ---- enemies
-    SE(EnemyHitBlue, "enemy_hit_blue.wav", 6, 0.0f, 2, 0.15f, 4, 0.008f),
-    SE(EnemyHitRed, "enemy_hit_red.wav", 6, 0.0f, 2, 0.15f, 4, 0.008f),
-    SE(EliteHit, "elite_hit.wav", 6, 0.0f, 2, 0.35f, 3, 0.015f),
-    SE(EnemyHitArmor, "enemy_hit_armor.wav", 6, 0.0f, 2, 0.30f, 3, 0.015f),
-    SE(EnemyHitGlass, "enemy_hit_glass.wav", 6, 0.0f, 2, 0.30f, 3, 0.015f),
-    SE(EnemyHitClash, "enemy_hit_clash.wav", 6, 0.0f, 2, 0.30f, 3, 0.015f),
-    SE(EnemyExplosion, "enemy_explosion.wav", 8, 0.0f, 2, 0.30f, 3, 0.050f),
-    SE(KillChain, "kill_chain.wav", 4, 0.0f, 2, 0.0f, 1, 0.020f),
-    SE_DUCK(EliteExplosion, "elite_explosion.wav", 4, 0.0f, 0, 0.20f, 1, 0.160f, -3.0f, 18),
-    SE_DUCK(SniperLock, "sniper_lock.wav", 2, 0.0f, 0, 0.0f, 1, 0.0f, -2.0f, 24),
-    SE(SniperFire, "sniper_fire.wav", 3, 0.0f, 0, 0.0f, 1, 0.0f),
-    SE_DUCK(ChargerWarning, "charger_warning.wav", 2, 0.0f, 0, 0.0f, 1, 0.0f, -2.0f, 30),
-    SE(ChargerDash, "charger_dash.wav", 3, 0.0f, 0, 0.0f, 1, 0.0f),
-    SE_DUCK(RivalTwin, "rival_twin.wav", 1, 0.0f, 0, 0.0f, 1, 0.0f, -2.5f, 40),
-    // ---- the boss (the cues also lower the music for a moment: a cue must be heard through the music)
-    SE_DUCK(BossWarning, "boss_warning.wav", 1, 0.0f, 0, 0.0f, 1, 0.0f, -4.0f, 60),
-    SE_DUCK(BossPhase, "boss_phase.wav", 2, 0.0f, 0, 0.0f, 1, 0.0f, -3.0f, 24), // (the music must not cool down at a phase change)
-    SE_DUCK(BossBerserk, "boss_berserk.wav", 2, 0.0f, 0, 0.0f, 1, 0.0f, -3.0f, 30),
-    SE_DUCK(BossCannonCharge, "boss_cannon_charge.wav", 2, 0.0f, 0, 0.0f, 1, 0.0f, -2.0f, 24),
-    SE(BossCannonFire, "boss_cannon_fire.wav", 4, 0.0f, 2, 0.25f, 2, 0.020f),
-    SE_DUCK(BossCannonBreak, "boss_cannon_break.wav", 3, 0.0f, 0, 0.0f, 1, 0.0f, -5.0f, 40),
-    SE_DUCK(BossDashWarning, "boss_dash_warning.wav", 2, 0.0f, 0, 0.0f, 1, 0.0f, -2.5f, 24),
-    SE_DUCK(BossLaserCharge, "boss_laser_charge.wav", 2, 0.0f, 0, 0.0f, 1, 0.0f, -2.0f, 40),
-    SE_DUCK(BossLaserFire, "boss_laser_fire.wav", 2, 0.0f, 0, 0.0f, 1, 0.100f, -4.0f, 50),
-    SE(BossHit, "boss_hit.wav", 6, 0.0f, 3, 0.45f, 3, 0.008f),
-    SE(BossArmor, "boss_armor.wav", 4, 0.0f, 3, 0.45f, 3, 0.004f),
-    SE_DUCK(BossExplosion, "boss_explosion.wav", 4, 0.0f, 0, 0.0f, 1, 0.200f, -8.0f, 60),
-    SE_DUCK(BossFinalExplosion, "boss_final_explosion.wav", 2, 0.0f, 0, 0.0f, 1, 0.0f, -14.0f, 150),
-    SE(BossVent, "boss_vent.wav", 2, 0.0f, 0, 0.0f, 1, 0.0f),
-    SE(BossSwap, "boss_swap.wav", 2, 0.0f, 0, 0.0f, 1, 0.0f),
-    SE(BossFlip, "boss_flip.wav", 4, 0.0f, 4, 0.15f, 1, 0.0f),
-    SE_DUCK(WhiteWarn, "white_warn.wav", 2, 0.0f, 0, 0.0f, 1, 0.0f, -2.5f, 30),
-    SE_DUCK(OverloadAlarm, "overload_alarm.wav", 1, 0.0f, 0, 0.0f, 1, 0.0f, -2.0f, 40),
-    SE_DUCK(OverloadBreak, "overload_break.wav", 2, 0.0f, 0, 0.0f, 1, 0.12f, -6.0f, 30),
-    // ---- the flow of a run
-    SE_DUCK(WaveClear, "wave_clear.wav", 1, 0.0f, 0, 0.0f, 1, 0.0f, -2.5f, 40),
-    SE(CutInWave, "cutin_wave.wav", 1, 0.0f, 0, 0.0f, 1, 0.0f),
-};
-
-constexpr int SOUND_COUNT = static_cast<int>(GameSound::Count);
-static_assert(sizeof(SOUNDS) / sizeof(SOUNDS[0]) == SOUND_COUNT, "SOUNDS must have one line per GameSound");
-
-// ---------------------------------------------------------------------------------------------------------------------------------
-// The music. A track is `stems` files: name.wav (one layer) or name_s0.wav, name_s1.wav ... (layers, see tools/audio/music.py).
-// A sound with several tracks plays another one each time it starts. fadeIn / fadeOut in steps (60 = 1 s): a Stop() followed by a
-// PlayLoop() of another sound is a cross fade of these lengths. `boss`: the layers are the phases of the boss.
-// ---------------------------------------------------------------------------------------------------------------------------------
-struct TrackDef
-{
-    const char* name;
-    int stems;
-    float bpm = 0.0f; // the tempo (4 / 4): the layers come in on the next bar and a stinger lands on a beat. 0 = no clock (the music then behaves as before)
-    // The layers of a track with two faces (tools/audio/bgm6): s0 the foundation, s1 the BLUE face, s2 the RED face, s3 the peak (the title has no s3).
-    // 0 = the layers are the levels of the heat (as before), 1 = two faces, played from heat level 1 on, weighted by the colour (AudioLogic::PolarityMix), the peak from level 2,
-    // 2 = two faces, everything plays all the time (the title).
-    int polar = 0;
-};
-
-struct MusicDef
-{
-    GameSound id;
-    int fadeIn;
-    int fadeOut;
-    float gainDb;
-    bool boss;       // a boss theme: the music never falls below the second layer while it plays
-    bool startsBoss; // starting it also restarts the count of the boss phases (only the first phase does)
-    bool resume;     // a PlayLoop() while it is still fading out brings it back from where it is, it does not restart (the title)
-    int trackCount;
-    TrackDef tracks[4];
-};
-
-// The boss has ONE theme asked in three ways: boss_awaken (phase 1, 112 BPM: the motto alone, very low), boss_split (phase 2, 144: the theme and its mirror a bar apart, a canon) and
-// boss_core (phase 3, 168, a step higher: the theme twice as slow in the brass over fast arpeggios). SetBossPhase() switches between them: the new track comes in within 3 steps and starts
-// with a hit, the old one is gone in 14, so the change lands on the flash of the transformation instead of a hole in the music.
-const MusicDef MUSIC[] = {
-    // Version 6 ("MIRROR"): every track is the same theme said another way (tools/audio/bgm6/score.py; the command is tools/audio/build_bgm.py). The title has three layers (the foundation and the
-    // two faces, all the time), the stage and boss tracks four (s0, blue, red, peak). stage_a is 32 bars of 140 BPM (2,419,200 frames), stage_b 32 bars of 128 (2,646,000), stage_c 32 bars of 120
-    // (2,822,400); the boss tracks have 24 bars (112 / 144 / 168 BPM); the title 16 bars of 76; clear (12 bars) and gameover (10 bars) are one layer; every file loops from its first frame
-    // (loops.txt has no line for them).
-    {GameSound::TitleBgm, 45, 40, 0.0f, false, false, true, 1, {{"title", 3, 76.0f, 2}}},
-    {GameSound::StageBgm, 30, 40, 0.0f, false, false, false, 3, {{"stage_a", 4, 140.0f, 1}, {"stage_b", 4, 128.0f, 1}, {"stage_c", 4, 120.0f, 1}}},
-    {GameSound::BossBgm, 15, 14, 0.0f, true, true, false, 1, {{"boss_awaken", 4, 112.0f, 1}}},
-    {GameSound::BossBerserkBgm, 3, 30, 0.0f, true, false, false, 1, {{"boss_core", 4, 168.0f, 1}}},
-    {GameSound::ClearBgm, 6, 40, 0.0f, false, false, false, 1, {{"clear", 1}}},
-    {GameSound::GameOverBgm, 30, 40, 0.0f, false, false, false, 1, {{"gameover", 1}}},
-    {GameSound::BossPhase2Bgm, 3, 14, 0.0f, true, false, false, 1, {{"boss_split", 4, 144.0f, 1}}},
-};
-
 enum class MusicState
 {
     Idle,
     Playing,
     FadingOut
-};
-
-struct Pcm
-{
-    std::vector<std::uint8_t> data;
-    std::uint32_t frames = 0;
 };
 
 struct SfxData
@@ -379,115 +187,9 @@ const MusicDef* FindMusic(GameSound sound)
     return nullptr;
 }
 
-bool FourCC(const char value[4], char a, char b, char c, char d)
-{
-    return value[0] == a && value[1] == b && value[2] == c && value[3] == d;
-}
-
-// PCM wave file, 16 bit, one or two channels. Anything else is refused (the sound then stays silent).
-// name.wav -> name.ogg: when the .ogg is next to the .wav (and OggDecode can read it: GAME_AUDIO_OGG, see core/OggDecode.h) it is used instead; the result is the same PCM in
-// memory, frame for frame. The music of the game is shipped as .ogg (a tenth of the size); with no .ogg (or no decoder) nothing changes.
-bool LoadOggInstead(const std::string& wavName, WAVEFORMATEX& format, Pcm& pcm)
-{
-    if (wavName.size() < 5 || wavName.compare(wavName.size() - 4, 4, ".wav") != 0) return false;
-    std::ifstream file(wavName.substr(0, wavName.size() - 4) + ".ogg", std::ios::binary | std::ios::ate);
-    if (!file.is_open()) return false;
-    const std::streamoff size = file.tellg();
-    if (size <= 0 || size > 0x7FFFFFFF) return false;
-    std::vector<std::uint8_t> bytes(static_cast<std::size_t>(size));
-    file.seekg(0, std::ios::beg);
-    if (!file.read(reinterpret_cast<char*>(bytes.data()), static_cast<std::streamsize>(size))) return false;
-    int channels = 0;
-    int rate = 0;
-    std::vector<std::int16_t> samples;
-    if (!OggDecode::Decode(bytes, channels, rate, samples) || channels < 1 || channels > 2 || rate <= 0) return false;
-    const std::size_t frames = samples.size() / static_cast<std::size_t>(channels);
-    if (frames == 0) return false;
-    format = WAVEFORMATEX{};
-    format.wFormatTag = 1; // PCM
-    format.nChannels = static_cast<decltype(format.nChannels)>(channels);
-    format.nSamplesPerSec = static_cast<decltype(format.nSamplesPerSec)>(rate);
-    format.wBitsPerSample = 16;
-    format.nBlockAlign = static_cast<decltype(format.nBlockAlign)>(channels * 2);
-    format.nAvgBytesPerSec = static_cast<decltype(format.nAvgBytesPerSec)>(rate * channels * 2);
-    pcm.data.resize(frames * static_cast<std::size_t>(channels) * 2);
-    std::memcpy(pcm.data.data(), samples.data(), pcm.data.size());
-    pcm.frames = static_cast<std::uint32_t>(frames);
-    return true;
-}
-
-bool LoadWaveFile(const std::string& fileName, WAVEFORMATEX& format, Pcm& pcm)
-{
-    if (LoadOggInstead(fileName, format, pcm)) return true;
-    std::ifstream file(fileName, std::ios::binary);
-    if (!file.is_open()) return false;
-    char riffId[4]{};
-    std::uint32_t riffSize = 0;
-    char waveId[4]{};
-    file.read(riffId, 4);
-    file.read(reinterpret_cast<char*>(&riffSize), sizeof(riffSize));
-    file.read(waveId, 4);
-    if (file.fail() || !FourCC(riffId, 'R', 'I', 'F', 'F') || !FourCC(waveId, 'W', 'A', 'V', 'E')) return false;
-    bool formatFound = false;
-    bool dataFound = false;
-    while (file.good() && (!formatFound || !dataFound))
-    {
-        char chunkId[4]{};
-        std::uint32_t chunkSize = 0;
-        file.read(chunkId, 4);
-        file.read(reinterpret_cast<char*>(&chunkSize), sizeof(chunkSize));
-        if (file.fail()) break;
-        if (FourCC(chunkId, 'f', 'm', 't', ' '))
-        {
-            if (chunkSize < 16) return false;
-            std::vector<std::uint8_t> buffer(chunkSize);
-            file.read(reinterpret_cast<char*>(buffer.data()), chunkSize);
-            if (file.fail()) return false;
-            ZeroMemory(&format, sizeof(WAVEFORMATEX));
-            CopyMemory(&format, buffer.data(), chunkSize < sizeof(WAVEFORMATEX) ? chunkSize : sizeof(WAVEFORMATEX));
-            if (format.wFormatTag != WAVE_FORMAT_PCM || format.wBitsPerSample != 16) return false;
-            if (format.nChannels < 1 || format.nChannels > 2 || format.nBlockAlign == 0) return false;
-            format.cbSize = 0;
-            formatFound = true;
-        }
-        else if (FourCC(chunkId, 'd', 'a', 't', 'a'))
-        {
-            pcm.data.resize(chunkSize);
-            file.read(reinterpret_cast<char*>(pcm.data.data()), chunkSize);
-            if (file.fail()) return false;
-            dataFound = true;
-        }
-        else
-        {
-            file.seekg(chunkSize, std::ios::cur);
-        }
-        if (chunkSize % 2 != 0) file.seekg(1, std::ios::cur);
-    }
-    if (!formatFound || !dataFound || pcm.data.empty()) return false;
-    pcm.frames = static_cast<std::uint32_t>(pcm.data.size() / format.nBlockAlign);
-    return pcm.frames > 0;
-}
-
 bool SameFormat(const WAVEFORMATEX& a, const WAVEFORMATEX& b)
 {
     return a.nChannels == b.nChannels && a.nSamplesPerSec == b.nSamplesPerSec && a.wBitsPerSample == b.wBitsPerSample;
-}
-
-// assets/audio/bgm/loops.txt: "title<TAB>frames". A track that has a line plays the part before it once (the intro) and loops from there.
-std::uint32_t FindLoopBegin(const std::string& baseName)
-{
-    std::ifstream file("assets/audio/bgm/loops.txt");
-    std::string line;
-    while (std::getline(file, line))
-    {
-        if (!line.empty() && line.back() == '\r') line.pop_back();
-        const size_t tab = line.find('\t');
-        if (tab == std::string::npos || line[0] == '#') continue;
-        std::string key = line.substr(0, tab);
-        if (key.size() > 4 && key.compare(key.size() - 4, 4, ".wav") == 0) key.resize(key.size() - 4); // the old format listed the file
-        if (key == baseName) return static_cast<std::uint32_t>(std::strtoul(line.c_str() + tab + 1, nullptr, 10));
-    }
-    return 0;
 }
 
 void DestroyVoices(SfxData& data)
@@ -546,7 +248,7 @@ bool LoadSound(const SoundDef& def)
     {
         Pcm pcm;
         WAVEFORMATEX format{};
-        if (!LoadWaveFile(VariantFile(def.file, v), format, pcm))
+        if (!AudioFiles::Load(VariantFile(def.file, v), format, pcm))
         {
             if (v == 0) return false;
             continue; // a missing variant is skipped, the sound still plays with the others
@@ -596,7 +298,7 @@ bool LoadMusic(const MusicDef& def)
             path += def.tracks[t].stems == 1 ? std::string(".wav") : ("_s" + std::to_string(s) + ".wav");
             Pcm pcm;
             WAVEFORMATEX format{};
-            if (!LoadWaveFile(path, format, pcm))
+            if (!AudioFiles::Load(path, format, pcm))
             {
                 good = false;
                 break;
@@ -618,7 +320,7 @@ bool LoadMusic(const MusicDef& def)
         }
         if (good)
         {
-            track.loopBegin = FindLoopBegin(def.tracks[t].name);
+            track.loopBegin = AudioFiles::FindLoopBegin(def.tracks[t].name);
             if (track.loopBegin >= track.frames) track.loopBegin = 0;
             track.ok = true;
             if (static_cast<int>(track.stems.size()) > maxStems) maxStems = static_cast<int>(track.stems.size());
@@ -1161,147 +863,6 @@ void UpdateFocus()
     }
 }
 
-// ---- the limiter on the output: an XAPO of our own on the mastering voice -------------------------------------------------------------------
-// The sum of the voices must never clip (a clipped sum sounds harsh, and the louder the fight the harsher). The work is AudioLogic::LookaheadLimiter (tested in
-// tools/audio/test_audio_logic.cpp); this is only the shell that XAudio2 wants. It delays the sound by 1.5 ms and does nothing at all under the ceiling.
-#if GAME_AUDIO_LIMITER
-class __declspec(uuid("5C0A2F7E-6E44-4B8A-9C51-2D2B7B1F0A11")) OutputLimiterXapo : public IXAPO
-{
-public:
-    OutputLimiterXapo() = default;
-
-    // ---- IUnknown
-    STDMETHOD(QueryInterface)(REFIID iid, void** object) override
-    {
-        if (object == nullptr) return E_POINTER;
-        if (IsEqualIID(iid, __uuidof(IXAPO)) || IsEqualIID(iid, __uuidof(IUnknown)))
-        {
-            *object = static_cast<IXAPO*>(this);
-            AddRef();
-            return S_OK;
-        }
-        *object = nullptr;
-        return E_NOINTERFACE;
-    }
-    STDMETHOD_(ULONG, AddRef)() override
-    {
-        return static_cast<ULONG>(InterlockedIncrement(&m_Ref));
-    }
-    STDMETHOD_(ULONG, Release)() override
-    {
-        const LONG n = InterlockedDecrement(&m_Ref);
-        if (n == 0) delete this;
-        return static_cast<ULONG>(n);
-    }
-
-    // ---- IXAPO
-    STDMETHOD(GetRegistrationProperties)(XAPO_REGISTRATION_PROPERTIES** properties) override
-    {
-        if (properties == nullptr) return E_POINTER;
-        // (XAudio2 frees it with CoTaskMemFree)
-        *properties = static_cast<XAPO_REGISTRATION_PROPERTIES*>(CoTaskMemAlloc(sizeof(XAPO_REGISTRATION_PROPERTIES)));
-        if (*properties == nullptr) return E_OUTOFMEMORY;
-        std::memset(*properties, 0, sizeof(XAPO_REGISTRATION_PROPERTIES));
-        (*properties)->clsid = __uuidof(OutputLimiterXapo);
-        wcscpy_s((*properties)->FriendlyName, L"Output limiter");
-        wcscpy_s((*properties)->CopyrightInfo, L"-");
-        (*properties)->MajorVersion = 1;
-        (*properties)->MinorVersion = 0;
-        (*properties)->Flags = XAPO_FLAG_CHANNELS_MUST_MATCH | XAPO_FLAG_FRAMERATE_MUST_MATCH | XAPO_FLAG_BITSPERSAMPLE_MUST_MATCH | XAPO_FLAG_BUFFERCOUNT_MUST_MATCH
-                               | XAPO_FLAG_INPLACE_SUPPORTED;
-        (*properties)->MinInputBufferCount = 1;
-        (*properties)->MaxInputBufferCount = 1;
-        (*properties)->MinOutputBufferCount = 1;
-        (*properties)->MaxOutputBufferCount = 1;
-        return S_OK;
-    }
-    STDMETHOD(IsInputFormatSupported)(const WAVEFORMATEX*, const WAVEFORMATEX* requested, WAVEFORMATEX** supported) override
-    {
-        if (supported != nullptr) *supported = nullptr;
-        return FormatOk(requested);
-    }
-    STDMETHOD(IsOutputFormatSupported)(const WAVEFORMATEX*, const WAVEFORMATEX* requested, WAVEFORMATEX** supported) override
-    {
-        if (supported != nullptr) *supported = nullptr;
-        return FormatOk(requested);
-    }
-    STDMETHOD(Initialize)(const void*, UINT32) override
-    {
-        return S_OK;
-    }
-    STDMETHOD_(void, Reset)() override
-    {
-        m_Limiter.Reset();
-    }
-    STDMETHOD(LockForProcess)(UINT32 inputCount, const XAPO_LOCKFORPROCESS_PARAMETERS* inputParameters, UINT32 outputCount,
-                              const XAPO_LOCKFORPROCESS_PARAMETERS* outputParameters) override
-    {
-        if (inputCount != 1 || outputCount != 1 || inputParameters == nullptr || outputParameters == nullptr || inputParameters[0].pFormat == nullptr) return E_INVALIDARG;
-        const HRESULT hr = FormatOk(inputParameters[0].pFormat);
-        if (FAILED(hr)) return hr;
-        m_Limiter.Configure(static_cast<int>(inputParameters[0].pFormat->nChannels), static_cast<int>(inputParameters[0].pFormat->nSamplesPerSec));
-        return S_OK;
-    }
-    STDMETHOD_(void, UnlockForProcess)() override {}
-    STDMETHOD_(void, Process)(UINT32, const XAPO_PROCESS_BUFFER_PARAMETERS* inputParameters, UINT32, XAPO_PROCESS_BUFFER_PARAMETERS* outputParameters, BOOL isEnabled) override
-    {
-        outputParameters[0].ValidFrameCount = inputParameters[0].ValidFrameCount;
-        outputParameters[0].BufferFlags = inputParameters[0].BufferFlags;
-        if (inputParameters[0].BufferFlags == XAPO_BUFFER_SILENT)
-        {
-            m_Limiter.Reset(); // (the buffer of a silent frame is not to be read)
-            return;
-        }
-        if (outputParameters[0].pBuffer != inputParameters[0].pBuffer)
-        {
-            // (not in place: copy; the flag XAPO_FLAG_INPLACE_SUPPORTED lets XAudio2 give us one buffer, but it may give two)
-            std::memcpy(outputParameters[0].pBuffer, inputParameters[0].pBuffer, static_cast<size_t>(inputParameters[0].ValidFrameCount) * m_FrameBytes);
-        }
-        if (!isEnabled) return;
-        m_Limiter.Process(static_cast<float*>(outputParameters[0].pBuffer), static_cast<int>(inputParameters[0].ValidFrameCount));
-    }
-    STDMETHOD_(UINT32, CalcInputFrames)(UINT32 outputFrames) override
-    {
-        return outputFrames;
-    }
-    STDMETHOD_(UINT32, CalcOutputFrames)(UINT32 inputFrames) override
-    {
-        return inputFrames;
-    }
-
-private:
-    // the mixer of XAudio2 works in 32 bit float: that is all that the limiter takes
-    HRESULT FormatOk(const WAVEFORMATEX* format)
-    {
-        if (format == nullptr) return E_POINTER;
-        const bool isFloat = format->wFormatTag == WAVE_FORMAT_IEEE_FLOAT || format->wFormatTag == WAVE_FORMAT_EXTENSIBLE;
-        if (!isFloat || format->wBitsPerSample != 32 || format->nChannels < 1 || format->nChannels > static_cast<WORD>(AudioLogic::LookaheadLimiter::MAX_CHANNELS))
-            return XAPO_E_FORMAT_UNSUPPORTED;
-        m_FrameBytes = static_cast<size_t>(format->nChannels) * sizeof(float);
-        return S_OK;
-    }
-
-    volatile LONG m_Ref = 1;
-    size_t m_FrameBytes = 8;
-    AudioLogic::LookaheadLimiter m_Limiter;
-};
-
-bool AttachLimiter(UINT32 channels)
-{
-    if (g_MasteringVoice == nullptr) return false;
-    OutputLimiterXapo* xapo = new (std::nothrow) OutputLimiterXapo();
-    if (xapo == nullptr) return false;
-    XAUDIO2_EFFECT_DESCRIPTOR descriptor{};
-    descriptor.pEffect = static_cast<IXAPO*>(xapo);
-    descriptor.InitialState = TRUE;
-    descriptor.OutputChannels = channels;
-    XAUDIO2_EFFECT_CHAIN chain{1, &descriptor};
-    const HRESULT hr = g_MasteringVoice->SetEffectChain(&chain);
-    xapo->Release(); // (the voice holds it now)
-    return SUCCEEDED(hr);
-}
-#endif
-
 // ---- the buses of the effects -------------------------------------------------------------------------------------------------------------------
 // UI, PLAYER, WORLD and ALERT play into the sum of the effects (g_SfxBus, the slider). The world has a second send, to a reverb bus. If something cannot be made
 // everything falls back to the old way: the voices play straight into the sum of the effects.
@@ -1327,7 +888,6 @@ bool BuildEffectBuses()
         g_LastBusGain[b] = -1.0f;
     g_LastReverbSend = -1.0f;
     if (g_XAudio2 == nullptr || g_SfxBus == nullptr) return false;
-#if GAME_AUDIO_REVERB
     {
         IUnknown* reverb = nullptr;
         if (SUCCEEDED(XAudio2CreateReverb(&reverb)) && reverb != nullptr)
@@ -1367,7 +927,6 @@ bool BuildEffectBuses()
             reverb->Release();
         }
     }
-#endif
     for (int b = 0; b < BUS_COUNT; ++b)
     {
         XAUDIO2_SEND_DESCRIPTOR sends[2]{};
@@ -1545,9 +1104,7 @@ bool GameAudio::Initialize()
     if (FAILED(g_XAudio2->CreateSubmixVoice(&g_MusicBus, 2, g_BusRate, XAUDIO2_VOICE_USEFILTER, 0, nullptr, nullptr))) g_MusicBus = nullptr;
     if (FAILED(g_XAudio2->CreateSubmixVoice(&g_SfxBus, 2, g_BusRate, 0, STAGE_SFX))) g_SfxBus = nullptr;
     BuildEffectBuses(); // (the four buses of the effects and the reverb; false = the voices play into g_SfxBus as before)
-#if GAME_AUDIO_LIMITER
-    if (!AttachLimiter(details.InputChannels > 0 ? details.InputChannels : 2)) OutputDebugStringA("GameAudio: the limiter could not be attached.\n");
-#endif
+    if (!AudioLimiter::Attach(g_MasteringVoice, details.InputChannels > 0 ? details.InputChannels : 2)) OutputDebugStringA("GameAudio: the limiter could not be attached.\n");
     g_Frame = 0;
     g_Budget.Reset();
     g_ActiveVoices = 0;
