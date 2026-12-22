@@ -240,12 +240,10 @@ extern int g_WaveStartFrame;
 extern int g_RunAbsorbs;
 extern int g_RunHits;
 extern int g_BossFrames;
-extern int g_PerfectCount; // the perfect switches of this run
-extern int g_PerfectHold;  // steps the ship still has to keep its colour before a switch can count
-extern int g_SlowLeft;     // slow motion (SlowMotion): frames of the screen left ...
-extern int g_SlowTotal;    // ... of so many ...
-extern float g_SlowSpeed;  // ... starting at this speed of the world
-extern int g_PerfectFlash; // frames of the screen left of its ring and its word (PERFECT_FLASH_FRAMES at the start)
+extern int g_PerfectCount;    // the perfect switches of this run
+extern int g_PerfectHold;     // steps the ship still has to keep its colour before a switch can count
+extern int g_PerfectSlowWait; // frames of the screen until a perfect switch slows the world again
+extern int g_PerfectFlash;    // frames of the screen left of its ring and its word (PERFECT_FLASH_FRAMES at the start)
 constexpr int PERFECT_FLASH_FRAMES = 44;
 extern int g_WavesCleared;
 extern bool g_ReachedBoss;

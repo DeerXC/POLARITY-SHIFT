@@ -19,32 +19,32 @@ The bots are a yardstick for comparing versions. They do not predict what a cert
 
 | bot | clear | progress of 9 | hits | perfect switches | rank S / A / B / C of the clears |
 |---|---|---|---|---|---|
-| novice | 5 % (4–7) | 5.09 | 37.3 | 0.3 | 0 / 0 / 12 / 88 % |
-| average | 61 % (58–64) | 8.29 | 32.4 | 9.5 | 3 / 24 / 56 / 17 % |
-| expert | 98 % (97–99) | 8.98 | 16.9 | 13.3 | 46 / 36 / 15 / 3 % |
+| novice | 7 % (5–8) | 5.30 | 36.4 | 0.4 | 0 / 0 / 22 / 78 % |
+| average | 66 % (63–68) | 8.33 | 31.4 | 8.0 | 3 / 21 / 60 / 17 % |
+| expert | 98 % (97–99) | 8.97 | 16.7 | 11.7 | 46 / 36 / 16 / 2 % |
 
-What one module adds to a run without any other (baseline 3.65 for the average bot, 5.73 for the expert):
+What one module adds to a run without any other (baseline 3.69 for the average bot, 5.77 for the expert):
 
-| module | average (400–800 runs) | expert (1200–2000 runs) |
+| module | average (400–800 runs) | expert (1200–1600 runs) |
 |---|---|---|
-| BACKUP CORE | +0.92 ± 0.07 | +1.84 ± 0.08 |
-| AFTERGLOW | +0.54 ± 0.09 | +1.05 ± 0.09 |
-| TWIN | +0.51 ± 0.09 | +0.80 ± 0.09 |
-| EMBER | +0.49 ± 0.09 | +1.02 ± 0.09 |
-| ECHO | +0.47 ± 0.08 | +1.40 ± 0.09 |
-| MOMENTUM | +0.45 ± 0.09 | +1.33 ± 0.09 |
-| BACKWATER | +0.44 ± 0.08 | +1.33 ± 0.09 |
-| AEGIS | +0.44 ± 0.09 | +2.02 ± 0.09 |
-| FOCUS | +0.41 ± 0.09 | +1.22 ± 0.10 |
-| OVERFLOW | +0.41 ± 0.07 | +1.85 ± 0.09 |
-| MEND | +0.40 ± 0.08 | +1.34 ± 0.10 |
-| PULSE | +0.34 ± 0.07 | +1.34 ± 0.09 |
-| DEFLECT | +0.33 ± 0.08 | +0.64 ± 0.09 |
-| SIPHON | +0.25 ± 0.08 | +0.76 ± 0.09 |
-| BREACH | +0.21 ± 0.08 | +0.77 ± 0.10 |
+| BACKUP CORE | +0.98 ± 0.08 | +1.82 ± 0.09 |
+| AFTERGLOW | +0.61 ± 0.10 | +1.08 ± 0.09 |
+| TWIN | +0.49 ± 0.09 | +0.80 ± 0.09 |
+| ECHO | +0.49 ± 0.09 | +1.35 ± 0.09 |
+| MOMENTUM | +0.47 ± 0.09 | +1.28 ± 0.09 |
+| BACKWATER | +0.47 ± 0.08 | +1.36 ± 0.09 |
+| EMBER | +0.45 ± 0.10 | +0.96 ± 0.09 |
+| FOCUS | +0.42 ± 0.09 | +1.19 ± 0.10 |
+| AEGIS | +0.42 ± 0.09 | +1.92 ± 0.10 |
+| PULSE | +0.41 ± 0.08 | +1.31 ± 0.10 |
+| MEND | +0.37 ± 0.08 | +1.30 ± 0.10 |
+| OVERFLOW | +0.36 ± 0.10 | +1.91 ± 0.10 |
+| DEFLECT | +0.35 ± 0.08 | +0.55 ± 0.09 |
+| SIPHON | +0.17 ± 0.08 | +0.71 ± 0.09 |
+| BREACH | +0.14 ± 0.08 | +0.68 ± 0.09 |
 
 - BACKUP CORE is still the strongest card for the average bot, about twice the next one. It is a second life, and was left as it is.
-- BREACH is the weakest for the average bot and the first candidate for the next change.
+- BREACH and SIPHON are the weakest for the average bot and the first candidates for the next change.
 - AEGIS and OVERFLOW reward a ship that is rarely hit, which is why they gain so much for the expert.
 - DEFLECT pays for grazing white bullets. The bots avoid those, so its value for a person is probably higher.
 
@@ -52,11 +52,11 @@ HP lost in each formation of waves 2–4 (1500 runs per bot):
 
 | wave | average: formation 1 / 2 / 3 | expert: formation 1 / 2 / 3 |
 |---|---|---|
-| 2 | 24.1 / 21.5 / 25.7 | 8.6 / 10.2 / 10.3 |
-| 3 | 39.9 / 31.8 / 31.9 | 17.1 / 20.2 / 20.8 |
-| 4 | 25.6 / 25.6 / 26.7 | 14.1 / 12.9 / 13.5 |
+| 2 | 21.8 / 18.6 / 23.5 | 8.1 / 10.4 / 8.5 |
+| 3 | 39.8 / 32.9 / 31.8 | 18.4 / 18.6 / 20.1 |
+| 4 | 26.2 / 25.9 / 27.3 | 15.0 / 12.4 / 13.6 |
 
-Formation 1 of wave 3 costs the average bot about 8 HP more than the other two; the expert loses slightly less in it.
+Formation 1 of wave 3 costs the average bot about 7 HP more than the other two; for the expert the three are close.
 
 ## Changes and their measurements
 
@@ -123,17 +123,25 @@ With the old HP the novice gained +1.52, which was too much. With about 18 % mor
 
 ### The tide
 
-Waves 2–4 had no change of pace between the first ships and the big ones. Now five walls of bullets cross the screen there (`game/Tide.h`). They leave no gap, so the ship has to take the colour of each wall.
-In wave 2 a wall has one colour, in wave 3 it is split in the middle, wave 4 mixes both. The walls are 47 to 62 steps apart, longer than the 40 steps a perfect switch needs. A ship that takes every wall gains
-more than half an energy bar before the big ships arrive.
+Waves 2–4 had no change of pace between the first ships and the big ones. Now two emitters fly in there and push walls of bullets across the screen (`game/Tide.h`): three in wave 2, four in wave 3, five in
+wave 4. A wall leaves no gap, so the ship has to take its colour. In wave 2 a wall has one colour, in wave 3 it is split in the middle, wave 4 mixes both. The walls are 48 to 64 steps apart, longer than the
+40 steps a perfect switch needs. If no wall hurts the ship, the emitters burst for score and energy.
 
-| bot | change of progress | perfect switches a run, before → after |
-|---|---|---|
-| novice | −0.84 ± 0.11 | 0.4 → 0.3 |
-| average | −0.02 ± 0.07 | 4.9 → 9.5 |
-| expert | 0.00 ± 0.02 | 8.1 → 13.3 |
+The first version had no emitters: five walls came from the edge of the screen in every wave. In play nobody could tell where they came from or what they were for. The numbers had shown nothing wrong with it.
 
-The novice loses about what it had gained from the previous change. The tide does not come while a big ship is still on the field; formation 1 of wave 4, which opens with two of them, rarely has one.
+| bot | first version, change of progress | with emitters, change from the first version | perfect switches a run: before → first → now |
+|---|---|---|---|
+| novice | −0.84 ± 0.11 | +0.33 ± 0.12 | 0.4 → 0.3 → 0.4 |
+| average | −0.02 ± 0.07 | +0.02 ± 0.07 | 4.9 → 9.5 → 8.0 |
+| expert | 0.00 ± 0.02 | 0.00 ± 0.02 | 8.1 → 13.3 → 11.7 |
+
+The tide does not come while a big ship is still on the field; formation 1 of wave 4, which opens with two of them, rarely has one.
+
+### Slow motion and hit stop
+
+Slow motion used to skip steps of the world and draw nothing between them: at a quarter of the speed the picture changed 15 times a second and looked like a dropped frame rate. The world now has a clock that
+runs between two steps (`game/TimeFlow`), and every frame of the display shows a new position. Small ships no longer stop the world when they fall. The bots play the same with it, since only the time of the
+screen changed.
 
 ## Errors in the measurements
 

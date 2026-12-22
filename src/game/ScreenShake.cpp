@@ -71,7 +71,7 @@ void Apply()
 
     const float lifeRate = static_cast<float>(g_ScreenShakeTimer) / static_cast<float>(g_ScreenShakeDuration);
 
-    const float currentStrength = g_ScreenShakeStrength * lifeRate;
+    const float currentStrength = g_ScreenShakeStrength * lifeRate * (0.4f + 0.6f * lifeRate); // (hard at first, gone quickly)
 
     const int patternIndex = g_ScreenShakeTimer % 8;
 

@@ -101,6 +101,7 @@ void PlayLoop(GameSound) {}
 void Stop(GameSound) {}
 void StopAll() {}
 void SetPaused(bool) {}
+void SetSlowMotion(float) {}
 void SetPickScreen(bool) {}
 void SetFightState(const FightState&) {}
 void SetBossPhase(int) {}
@@ -144,7 +145,8 @@ float RenderAlpha()
 {
     return 1.0f;
 }
-void SetWorldAdvanced(bool) {}
+void SetWorldTime(float, float) {}
+void SetBackgroundAdvanced(bool) {}
 }
 
 // ---- input: the keys of the bot

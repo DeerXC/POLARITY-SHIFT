@@ -24,7 +24,6 @@ bool g_RerollFocus = false;
 int g_RerollShake = 0;
 int g_SlowT = 0;       // frames the pick / route screen has been open (also between two picks of the same wave)
 int g_ResumeTimer = 0; // frames left of the speed-up after a pick
-float g_StepAccumulator = 0.0f;
 Mote g_Motes[MOTE_MAX]{};
 
 void ResetPickUi()
@@ -38,7 +37,6 @@ void ResetPickUi()
     g_RerollShake = 0;
     g_SlowT = 0;
     g_ResumeTimer = 0;
-    g_StepAccumulator = 0.0f;
     for (Mote& m : g_Motes)
         m = Mote{};
 }
@@ -61,26 +59,14 @@ float TimeScale()
     {
         return Smooth(1.0f - static_cast<float>(g_ResumeTimer) / static_cast<float>(RESUME_FRAMES));
     }
-    if (g_SlowLeft > 0) // (SlowMotion) slow at once, back to full speed at the end
-    {
-        const float left = static_cast<float>(g_SlowLeft) / static_cast<float>(g_SlowTotal);
-        return 1.0f - (1.0f - g_SlowSpeed) * Smooth(left);
-    }
     return 1.0f;
 }
-}
-
-void SlowMotion(int frames, float speed)
-{
-    if (frames <= g_SlowLeft) return; // (the longer one wins)
-    g_SlowLeft = g_SlowTotal = frames;
-    g_SlowSpeed = speed;
 }
 
 // Called once per PlayScene update, whatever the speed of the world is.
 void UpdateUi()
 {
-    if (g_SlowLeft > 0) --g_SlowLeft;
+    if (g_PerfectSlowWait > 0) --g_PerfectSlowWait;
     if (g_PerfectFlash > 0) --g_PerfectFlash;
     // energy motes: bullets that were turned into energy fly to the ship
     for (Mote& m : g_Motes)
@@ -137,16 +123,10 @@ void UpdateUi()
 }
 
 // The world follows the time scale: it is slowed down (not frozen at once) when a pick screen opens and speeds up again
-// after the pick. Returns true when the world should run this update step.
-bool StepWorld()
+// after the pick.
+float MenuSpeed()
 {
-    g_StepAccumulator += TimeScale();
-    if (g_StepAccumulator >= 1.0f)
-    {
-        g_StepAccumulator -= 1.0f;
-        return true;
-    }
-    return false;
+    return TimeScale();
 }
 
 // the bullets that are still on the screen turn into energy (all of them when a wave is cleared; those of one colour: ShatterBullets)

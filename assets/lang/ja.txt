@@ -519,3 +519,4 @@ JUST BEFORE A HIT: BONUS ENERGY	被弾の直前に切替：ボーナスエネル
 PERFECT SWITCHES	ジャスト切替数
 BOSS TIME	裁定者戦タイム
 RANK {0}: {1} MORE	ランク {0} まであと {1}
+TAKE ITS COLOR AND ABSORB IT	同じ色に切り替えて吸収

@@ -16,6 +16,7 @@
 #include "game/GameState.h"
 #include "game/GameWave.h"
 #include "game/Tide.h"
+#include "game/TimeFlow.h"
 #include "rogue/Balance.h"
 #include "sim_input.h"
 #include <Windows.h>
@@ -236,7 +237,7 @@ static void TestTide()
     {
         for (int right = 0; right < 2; ++right)
         {
-            int energy = 0, hits = 0, runs = 0;
+            int energy = 0, hits = 0, runs = 0, counted = 0, bursts = 0;
             for (float y = -0.90f; y <= 0.91f; y += 0.06f, ++runs)
             {
                 Reset();
@@ -245,6 +246,7 @@ static void TestTide()
                 GameState::player = MakePlayer(y);
                 Player& p = GameState::player;
                 const int hp = GameState::playerHp;
+                TimeFlow::Reset();
                 float gained = 0.0f;
                 Tide::Begin(wave);
                 while (Tide::Active())
@@ -267,6 +269,7 @@ static void TestTide()
                     }
                 }
                 if (right == 1 && std::fabs(y) > 0.15f && GameState::playerHp < hp) ++hits;
+                if (right == 1 && std::fabs(y) > 0.15f) ++counted, bursts += GameState::score >= Balance::TIDE_SCORE ? 1 : 0;
                 energy += static_cast<int>(gained);
                 Tide::Reset();
             }
@@ -274,7 +277,8 @@ static void TestTide()
             {
                 std::printf("  (wave %d: %d energy for a ship that takes every wall)\n", wave, energy / runs);
                 Check(hits == 0, "a ship with the colour of the wall is not hurt");
-                Check(energy / runs >= 50, "... and fills at least half of the bar");
+                Check(energy / runs >= 9 * Tide::WallCount(wave), "... and every wall gives energy");
+                Check(bursts == counted && counted > 0, "... and the emitters burst at the end");
             }
             else
                 Check(hits == runs, "a ship with the other colour does not fit through, at any height");

@@ -9,7 +9,6 @@ Enemy enemies[ENEMY_MAX]{};
 EnemyBullet enemyBullets[ENEMY_BULLET_MAX]{};
 
 int shotCoolTime = 0;
-int hitStop = 0;
 
 int score = 0;
 int energy = 0;

@@ -50,7 +50,8 @@ Pose MakePose(const View& view);
 void VisualScale(EnemyType type, float& widthScale, float& heightScale);
 
 void Reset();                            // a new run: no particles
-void Update(Enemy enemies[], int count); // once per world step: the particles move, damaged enemies smoke and spark, heavies steam
+void UpdateParticles();                  // once per frame of the logic, also in a hit stop: the particles move
+void Update(Enemy enemies[], int count); // once per world step: damaged enemies smoke and spark, heavies steam
 
 // drawing, in this order for every enemy: DrawUnder (behind the hull), the hull, DrawGlow (the emissive layer), DrawOver (in front); DrawParticles once at the end
 void DrawUnder(const View& view, const Pose& pose);

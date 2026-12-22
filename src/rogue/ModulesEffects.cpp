@@ -1,6 +1,7 @@
 #include "rogue/Modules.h"
 #include "core/Rng.h"
 #include "game/GameEnemy.h"
+#include "game/TimeFlow.h"
 #include "boss/GameBoss.h"
 #include "core/Collision.h"
 #include "core/GameAudio.h"
@@ -693,7 +694,11 @@ static void CheckPerfectSwitch()
     }
     if (!danger) return;
     ++g_PerfectCount;
-    SlowMotion(Balance::PERFECT_SLOW_FRAMES, Balance::PERFECT_SLOW);
+    if (g_PerfectSlowWait <= 0) // (a row of perfect switches is one moment of slow motion, not a stutter of them)
+    {
+        TimeFlow::Slow(Balance::PERFECT_SLOW, Balance::PERFECT_SLOW_HOLD, Balance::PERFECT_SLOW_RECOVER);
+        g_PerfectSlowWait = Balance::PERFECT_SLOW_WAIT;
+    }
     g_PerfectFlash = PERFECT_FLASH_FRAMES;
     OnAbsorbBonus(Balance::PERFECT_ENERGY);
     GameState::score += Balance::PERFECT_SCORE * GameState::GetScoreMultiplier();
@@ -1009,7 +1014,7 @@ bool TryBackupCore()
     g_ReviveY = GameState::player.y;
     GameAudio::Play(GameSound::BackupRevive);
     ScreenShake::Start(20, 0.022f);
-    if (GameState::hitStop < 18) GameState::hitStop = 18;
+    TimeFlow::Blow(18, 24);
     LogEvent("backup_core", "");
     return true;
 }

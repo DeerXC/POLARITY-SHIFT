@@ -742,7 +742,7 @@ void EnemyArt::Reset()
     g_Cursor = 0;
 }
 
-void EnemyArt::Update(Enemy enemies[], int count)
+void EnemyArt::UpdateParticles()
 {
     for (Particle& p : g_Particles)
     {
@@ -774,7 +774,11 @@ void EnemyArt::Update(Enemy enemies[], int count)
             p.active = false;
         }
     }
-    // the emitters that belong to an enemy: damage and the steam of a heavy
+}
+
+// the emitters that belong to an enemy: damage and the steam of a heavy
+void EnemyArt::Update(Enemy enemies[], int count)
+{
     for (int i = 0; i < count; ++i)
     {
         const Enemy& e = enemies[i];

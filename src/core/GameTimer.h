@@ -22,13 +22,14 @@ struct FrameStats
 // Without interpolation every position would be drawn as it was after the last step: on a 144 Hz display a bullet then stands still for
 // one frame and jumps in the next. With interpolation an object is drawn between where it was one step ago and where it is now:
 //     drawn = previous + (current - previous) * RenderAlpha()
-// "Advanced" tells whether the last step really moved the world (false during the pause menu, hit stop and slow motion: nothing moves, so
-// nothing is interpolated).
+// The world can run slower than the clock (hit stop, slow motion: game/TimeFlow). Its alpha is then at + speed * RenderAlpha(): `at` is how far the time of the world has come since
+// the position before the last step, `speed` what this step of the clock adds. In slow motion it can pass 1 for a moment: the drawing goes on in a straight line until the next step.
 float RenderAlpha();                        // 0..1: how far the time has come between the last step and the next one
-void SetWorldAdvanced(bool advanced);       // Game_Update clears it, RunStep sets it when the world takes a step
+void SetWorldTime(float at, float speed);   // TimeFlow::Step, once per step of the clock
+void HoldWorld();                           // Game_Update, at the start of every step: the world stands still unless TimeFlow moves it (pause, menus)
 void SetBackgroundAdvanced(bool advanced);  // the same for the scrolling background (GameBackground::Update)
 float Blend(float previous, float current); // a position of the world (ship, bullets, enemies, boss)
-float BackgroundAlpha();                    // 0..1, or 1 when the background did not move in the last step
+float BackgroundAlpha();                    // the background moves on its own (menus), or with the world
 
 // The frame rate cap of the settings (GameSettings: fpsCap): waits until a frame has lasted 1 / cap seconds - a sleep for the first part, a short spin for the
 // last 1.5 ms, so the frames are even. Call it once per loop, after Present. Does nothing with no cap.

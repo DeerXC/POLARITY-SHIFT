@@ -175,9 +175,10 @@ bool Game_ShouldHideMouseCursor()
 
 void Game_Update()
 {
-    GameAudio::Update(); // fades of the music, ducking, the pause filter
+    GameAudio::Update();            // fades of the music, ducking, the pause filter
+    GameAudio::SetSlowMotion(0.0f); // (the play scene sets it)
     GameInput::SetPointerCaptured(false);
-    GameTimer::SetWorldAdvanced(false); // RunStep::Advance sets it again when the world really takes this step
+    GameTimer::HoldWorld(); // (RunStep::Advance moves it on)
     GameTimer::SetBackgroundAdvanced(false);
     if (GameInput::IsTriggered(VK_F3))
     {

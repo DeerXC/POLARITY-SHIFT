@@ -21,6 +21,7 @@
 #include "game/GameTypes.h"
 #include "game/GameWave.h"
 #include "game/Tide.h"
+#include "game/TimeFlow.h"
 #include "game/RunStep.h"
 #include "game/ScreenShake.h"
 #include "core/GameTimer.h"
@@ -215,6 +216,7 @@ void PlayScene::Update()
     Mod::UpdateUi(); // (before the cards: the clear rate of a wave is worked out here, and the WAVE CLEAR tag shows it)
     UpdateCutIns();
     const RunStep::Outcome outcome = RunStep::Advance();
+    GameAudio::SetSlowMotion(TimeFlow::Slowness());
 
     if (outcome == RunStep::Outcome::Dead)
     {
@@ -388,6 +390,11 @@ PostFx::Look StageLook()
         ++pulse;
         look.danger = danger * (0.75f + 0.25f * std::sin(static_cast<float>(pulse) * 0.08f));
     }
+    // slow motion looks different from normal speed: less colour, darker edges
+    const float slow = TimeFlow::Slowness();
+    look.saturation *= 1.0f - 0.35f * slow;
+    look.vignette += 0.14f * slow;
+    look.contrast += 0.05f * slow;
     return look;
 }
 }
@@ -400,6 +407,7 @@ void PlayScene::DrawWorld()
     DrawCombatBackgroundShade();
 
     ScreenShake::Apply();
+    Renderer2D_SetCameraZoom(1.0f + 0.022f * TimeFlow::Slowness()); // (slow motion leans in a little)
 
     GamePlayer::DrawUnder(GameState::player, GameState::playerHp, GameState::playerInvincibleTimer);
 
@@ -437,6 +445,7 @@ void PlayScene::DrawObjects()
     DrawScoreAndHp();
     DrawComboRankEffect();
     DrawWaveUI();
+    if (Tide::NoticeTimer() > 0) GameMenuUi::Notice(Loc::T("TAKE ITS COLOR AND ABSORB IT"), 640.0f, 150.0f, Tide::NoticeTimer(), Tide::NOTICE);
     CutIn::Draw();
     Mod::DrawChips();
 }

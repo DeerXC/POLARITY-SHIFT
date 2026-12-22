@@ -16,7 +16,7 @@ The ship is **red or blue** (`C` switches). Bullets of its own colour are **abso
 
 The colour also matters in attack. Big ships take 50 % more damage from the opposite colour, but their bullets hurt in that colour. When one is shot down, its bullets on the screen turn into energy.
 
-A run is five waves and a boss with three phases (ARBITER). Waves 2 to 4 have three formations each, so runs differ. In the middle of these waves, walls of bullets cross the whole screen; the only way through is to switch to the colour of each wall.
+A run is five waves and a boss with three phases (ARBITER). Waves 2 to 4 have three formations each, so runs differ. In the middle of these waves, two emitters push walls of bullets across the whole screen; the only way through is to switch to the colour of each wall.
 
 After each wave the player picks one of three modules, out of 15, some of which work together. Elites pay a smaller boost. Shards from a run buy permanent unlocks in the hangar. The boss can be practised separately. The game is available in Chinese, Japanese and English.
 
@@ -35,7 +35,7 @@ Keys, mouse and gamepad buttons can be rebound in the settings.
 - **Custom renderer (Direct3D 11).** A batched 2D renderer with premultiplied alpha, an HDR scene target with dual-filter bloom, and a 16:9 game area on any screen shape.
 - **Audio engine (XAudio2).** Four buses with ducking, voice priorities, a look-ahead limiter and recovery when the audio device is lost. The music has layers that follow the intensity of the fight and the colour of the ship.
 - **Generated audio.** Python scripts generate the music and all 64 sound effects. The tracks share one three-note motif, and the effects use only D, E, G, A and C, which fit every track.
-- **Hit feedback by weight (Impact).** Hit stop, shake, flash and sound of a kill are chosen in one place, by the size of the destroyed ship. Bullets stay visible through all of it.
+- **Hit feedback by weight (Impact, TimeFlow).** Hit stop, shake, flash and sound of a kill depend on the size of the destroyed ship. Slow motion interpolates between the steps of the logic, so it stays smooth at any speed.
 - **Beams (BeamFx).** One module draws every beam in the game. The hit zone is straight and fixed; the animation stays inside it and is dimmer than a bullet.
 - **Game logic that runs without a window.** Bots play thousands of runs with the real game code to measure a balance change. The results are in the [balance report](docs/balance-report.md). Automated tests cover the boss, the waves, the modules and the save files.
 

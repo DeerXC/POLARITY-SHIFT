@@ -67,6 +67,8 @@ inline float MissionProgress(int wave, int segment, bool bossReached, float boss
 // ---- damage that the ship takes (HP points)
 constexpr int DMG_BULLET[7] = {4, 5, 8, 7, 8, 13, 9}; // a bullet of: scout, sine, heavy, charger, turret, sniper, rival
 constexpr int DMG_TIDE = 8;                           // a wall of the tide (game/Tide.h)
+constexpr int TIDE_SCORE = 1500;                      // no wall has hurt the ship: the score, times the multiplier of the streak ...
+constexpr float TIDE_ENERGY = 24.0f;                  // ... and the energy of four bullets
 constexpr int DMG_RAM = 16;                           // an enemy flies into the ship
 constexpr int DMG_BOSS_BOLT = 8;
 constexpr int DMG_BOSS_BEAM = 18;         // the white beams of the boss
@@ -114,8 +116,10 @@ constexpr float PERFECT_PAD = 1.4f;     // ... the core counts as this much bigg
 constexpr float PERFECT_ENERGY = 12.0f; // it gives the energy of two bullets more (through the chain and the modules, like an absorb) ...
 constexpr int PERFECT_SCORE = 300;      // ... and this score, times the multiplier of the streak
 constexpr int PERFECT_HOLD = 40; // only a switch from a colour that was kept this long counts: a bot that mashed the key had three times the perfect switches of one that played
-constexpr int PERFECT_SLOW_FRAMES = 16; // the world is slow for this many frames of the screen ...
-constexpr float PERFECT_SLOW = 0.35f;   // ... it starts at this speed and comes back to 1
+constexpr float PERFECT_SLOW = 0.30f;    // slow motion: down to this speed ...
+constexpr int PERFECT_SLOW_HOLD = 10;    // ... for this many frames of the screen ...
+constexpr int PERFECT_SLOW_RECOVER = 20; // ... and back to full speed in these
+constexpr int PERFECT_SLOW_WAIT = 150;   // frames until a perfect switch slows the world again (energy and score come every time)
 
 // ---- the modules (they have no levels: a module is what its card says, the elites pay boons instead, see BOON_*)
 // absorb

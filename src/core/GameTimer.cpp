@@ -18,7 +18,8 @@ constexpr double STATS_WINDOW = 0.5; // seconds
 
 Clock::time_point g_PreviousTime{};
 double g_Accumulator = 0.0;
-bool g_WorldAdvanced = false;
+float g_WorldAt = 1.0f;
+float g_WorldSpeed = 0.0f;
 bool g_BackgroundAdvanced = false;
 
 // statistics
@@ -82,9 +83,21 @@ float GameTimer::RenderAlpha()
     return static_cast<float>(alpha < 0.0 ? 0.0 : (alpha > 1.0 ? 1.0 : alpha));
 }
 
-void GameTimer::SetWorldAdvanced(bool advanced)
+void GameTimer::SetWorldTime(float at, float speed)
 {
-    g_WorldAdvanced = advanced;
+    g_WorldAt = at;
+    g_WorldSpeed = speed;
+}
+
+void GameTimer::HoldWorld()
+{
+    g_WorldAt += g_WorldSpeed;
+    g_WorldSpeed = 0.0f;
+}
+
+static float WorldAlpha()
+{
+    return g_WorldAt + g_WorldSpeed * GameTimer::RenderAlpha();
 }
 
 void GameTimer::SetBackgroundAdvanced(bool advanced)
@@ -94,13 +107,12 @@ void GameTimer::SetBackgroundAdvanced(bool advanced)
 
 float GameTimer::Blend(float previous, float current)
 {
-    const float alpha = g_WorldAdvanced ? RenderAlpha() : 1.0f;
-    return previous + (current - previous) * alpha;
+    return previous + (current - previous) * WorldAlpha();
 }
 
 float GameTimer::BackgroundAlpha()
 {
-    return g_BackgroundAdvanced ? RenderAlpha() : 1.0f;
+    return g_BackgroundAdvanced ? RenderAlpha() : WorldAlpha();
 }
 
 void GameTimer::LimitFrameRate()

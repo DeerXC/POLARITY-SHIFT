@@ -344,6 +344,8 @@ BossStage g_Boss;
 PolarityMix g_Polar;        // the faces of the music: 0 blue .. 1 red
 bool g_PolarityRed = false; // the colour that the music follows (SetMusicPolarity)
 float g_PauseAmount = 0.0f; // 0 = playing, 1 = paused
+float g_SlowAmount = 0.0f;  // slow motion
+constexpr float SLOW_FILTER = 0.55f;
 bool g_PauseTarget = false;
 float g_PickAmount = 0.0f; // 0 = no card screen, 1 = card screen
 bool g_PickTarget = false;
@@ -1563,6 +1565,7 @@ bool GameAudio::Initialize()
     g_Director = Director();
     g_Boss = BossStage();
     g_PauseAmount = 0.0f;
+    g_SlowAmount = 0.0f;
     g_PauseTarget = false;
     g_PickAmount = 0.0f;
     g_PickTarget = false;
@@ -1680,7 +1683,7 @@ void GameAudio::Update()
         g_PickAmount = (std::max)(pickGoal, g_PickAmount - PICK_STEP);
     const float dangerAmount = g_Danger > 0.0f ? DANGER_FILTER_BASE + DANGER_FILTER_SPAN * g_Danger : 0.0f;
     const float tensionAmount = g_Tension > 0.0f ? TENSION_FILTER_BASE + TENSION_FILTER_SPAN * g_Tension : 0.0f;
-    const float filterAmount = (std::max)((std::max)(g_PauseAmount, g_PickAmount * PICK_CUTOFF_AMOUNT), (std::max)(dangerAmount, tensionAmount));
+    const float filterAmount = (std::max)({g_PauseAmount, g_PickAmount * PICK_CUTOFF_AMOUNT, dangerAmount, tensionAmount, g_SlowAmount * SLOW_FILTER});
     if (std::fabs(filterAmount - g_LastFilterAmount) > 0.002f || (filterAmount == 0.0f && g_LastFilterAmount != 0.0f))
     {
         ApplyBusFilter(filterAmount);
@@ -1831,6 +1834,11 @@ void GameAudio::StopAll()
         data.nextVoice = 0;
         StopMusicNow(g_Music[i]);
     }
+}
+
+void GameAudio::SetSlowMotion(float amount)
+{
+    g_SlowAmount = amount;
 }
 
 void GameAudio::SetPaused(bool paused)

@@ -15,6 +15,8 @@
 #include "game/GameTypes.h"
 #include "game/Impact.h"
 #include "game/ScreenShake.h"
+#include "game/Tide.h"
+#include "game/TimeFlow.h"
 #include "rogue/Modules.h"
 
 #include <algorithm>
@@ -260,10 +262,12 @@ bool HurtPlayer(int amount, const char* source)
     if (GameState::playerHp <= 0)
     {
         StartPlayerDeath();
+        TimeFlow::Blow(10, 30);
     }
     else
     {
         GameAudio::Play(GameSound::PlayerDamage);
+        TimeFlow::Blow(4, 12);
         GameState::playerInvincibleTimer = Mod::InvincibleFrames();
     }
 
@@ -389,6 +393,7 @@ void CheckPlayerEnemyBulletCollision()
         // (a white bullet is "white_<enemy>" in the run log: AEGIS stops these)
         char source[32];
         std::snprintf(source, sizeof source, "%s%s", enemyBullet.neutral ? "white_" : "", GameEnemy::OwnerName(enemyBullet.owner));
+        if (enemyBullet.owner == GameEnemy::OWNER_TIDE) Tide::OnHurt();
         HurtPlayer(enemyBullet.damage > 0 ? enemyBullet.damage : Balance::DMG_BULLET[0], source);
 
         return;

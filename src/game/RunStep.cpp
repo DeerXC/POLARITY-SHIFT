@@ -6,6 +6,7 @@
 #include "core/GameInput.h"
 #include "core/GameTimer.h"
 #include "game/Combat.h"
+#include "game/EnemyArt.h"
 #include "game/GameBackground.h"
 #include "game/GameEffect.h"
 #include "game/GameEnemy.h"
@@ -16,6 +17,7 @@
 #include "game/GameWave.h"
 #include "game/Impact.h"
 #include "game/ScreenShake.h"
+#include "game/TimeFlow.h"
 #include "rogue/Modules.h"
 
 namespace
@@ -38,6 +40,7 @@ void RunStep::Reset(Polarity startPolarity)
     GameState::ResetRun();
     ScreenShake::Reset();
     Impact::Reset();
+    TimeFlow::Reset();
     Mod::Reset();
     g_LastBossPhase = 1;
     g_BossDefeatShakePlayed = false;
@@ -47,34 +50,32 @@ void RunStep::Reset(Polarity startPolarity)
 RunStep::Outcome RunStep::Advance()
 {
     ScreenShake::Update(); // (in the time of the screen: a hit stop shakes)
-    if (GameState::hitStop > 0)
-    {
-        GameState::hitStop--;
-        GameInput::KeepTriggers();
-        return Outcome::Held;
-    }
+    // sparks, debris and flashes run in the time of the screen: they fly on while a hit stop holds the world
+    GameEffect::Update();
+    EnemyArt::UpdateParticles();
     // roguelite: the module pick screen slows the world down (about 0.4 s) until it stands still, and speeds it up again after the pick
     if (Mod::ChoiceOpen())
     {
         Mod::UpdateChoice();
     }
-    if (!Mod::StepWorld())
+    if (!TimeFlow::Step(Mod::MenuSpeed()))
     {
-        if (!Mod::ChoiceOpen()) GameInput::KeepTriggers();
-        GameBackground::Update();
+        if (Mod::ChoiceOpen())
+            GameBackground::Update(); // (behind the cards the stars go on)
+        else
+            GameInput::KeepTriggers();
         return Outcome::Held;
     }
     // this update step moves the world: remember the positions it starts from, the drawing blends from there (see GameTimer::Blend)
-    GameTimer::SetWorldAdvanced(true);
     GamePlayer::BeginStep(GameState::player);
     GamePlayerBullet::BeginStep();
     GameEnemy::BeginStep(GameState::enemies, GameState::ENEMY_MAX, GameState::enemyBullets, GameState::ENEMY_BULLET_MAX);
     Mod::Tick();
 
     GameBackground::Update();
+    if (!Mod::ChoiceOpen()) GameTimer::SetBackgroundAdvanced(false); // (it is drawn in the time of the world)
 
     Impact::Update();
-    GameEffect::Update();
 
     if (GameState::playerInvincibleTimer > 0)
     {
@@ -173,10 +174,7 @@ RunStep::Outcome RunStep::Advance()
     // ---- boss requests: hit stop, extra shakes, bullets turned into energy --------
     {
         const int hitStop = GameBoss::ConsumeHitStop();
-        if (hitStop > GameState::hitStop)
-        {
-            GameState::hitStop = hitStop;
-        }
+        TimeFlow::Blow(hitStop, hitStop * 2);
 
         int shakeDuration = 0;
         float shakeStrength = 0.0f;

@@ -12,6 +12,7 @@ int Renderer2D_LoadTexture(const wchar_t* fileName);
 void Renderer2D_SetBlendMode(Renderer2DBlendMode mode);
 Renderer2DBlendMode Renderer2D_GetBlendMode();
 void Renderer2D_SetCameraOffset(float offsetX, float offsetY);
+void Renderer2D_SetCameraZoom(float zoom); // about the middle of the screen; ClearCameraOffset sets it back to 1
 void Renderer2D_ClearCameraOffset();
 
 void Renderer2D_DrawQuad(float left, float top, float right, float bottom, float r, float g, float b, float a);

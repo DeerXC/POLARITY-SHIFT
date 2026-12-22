@@ -38,7 +38,6 @@ extern Enemy enemies[ENEMY_MAX];
 extern EnemyBullet enemyBullets[ENEMY_BULLET_MAX];
 
 extern int shotCoolTime;
-extern int hitStop; // frames the whole game is frozen for (boss hits, backup core)
 
 extern int score;
 extern int energy;

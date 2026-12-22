@@ -128,10 +128,11 @@ void PlayLoop(GameSound sound);
 void Stop(GameSound sound); // music fades out, effects stop at once
 void StopAll();             // at once
 void SetPaused(bool paused);
-void SetPickScreen(bool open); // the card / route screen is open: only the foundation of the music plays, a little muffled
-                               // 1..3: the boss has changed phase. The boss has ONE theme in three tempos (BossBgm, BossPhase2Bgm, BossBerserkBgm): the engine switches to the
-                               // track of the new phase at once, and every track starts with a hit, so the music lands on the flash of the transformation. Called by
-                               // GameBoss::BeginTransition. (Without it the engine counts the "boss phase" sounds, which is less exact.)
+void SetSlowMotion(float amount); // 0..1: the music is muffled while the world runs slowly (the play scene, every step)
+void SetPickScreen(bool open);    // the card / route screen is open: only the foundation of the music plays, a little muffled
+                                  // 1..3: the boss has changed phase. The boss has ONE theme in three tempos (BossBgm, BossPhase2Bgm, BossBerserkBgm): the engine switches to the
+                                  // track of the new phase at once, and every track starts with a hit, so the music lands on the flash of the transformation. Called by
+                                  // GameBoss::BeginTransition. (Without it the engine counts the "boss phase" sounds, which is less exact.)
 void SetBossPhase(int phase);
 void OnWindowActivate(bool active); // WM_ACTIVATE: the audio stops at once when the window is deactivated (Update() also notices it)
 void SetBgmEnabled(bool enabled);

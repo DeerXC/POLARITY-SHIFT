@@ -7,6 +7,7 @@
 #include "core/GameInput.h"
 #include "game/GamePlayer.h"
 #include "game/GameState.h"
+#include "game/TimeFlow.h"
 #include "rogue/Balance.h"
 #include "rogue/Modules.h"
 #include "rogue/ModulesInternal.h"
@@ -22,6 +23,7 @@ static void Check(bool ok, const char* what)
 
 static void Fresh()
 {
+    TimeFlow::Reset();
     GamePlayer::Initialize(GameState::player);
     GameState::player.polarity = Polarity::Blue;
     GameState::ResetRun();
@@ -62,20 +64,19 @@ int main()
         Switch();
         Check(Mod::PerfectSwitches() == 1, "a red bullet is about to hit the blue ship, it turns red: perfect");
         Check(GameState::energy > 0 && GameState::score == Balance::PERFECT_SCORE, "energy and score");
-        int steps = 0;
-        for (int i = 0; i < Balance::PERFECT_SLOW_FRAMES; ++i)
+        const int slow = Balance::PERFECT_SLOW_HOLD + Balance::PERFECT_SLOW_RECOVER + 4;
+        int steps = 0, longest = 0, wait = 0;
+        for (int i = 0; i < slow; ++i)
         {
-            Mod::UpdateUi();
-            if (Mod::StepWorld()) ++steps;
+            wait = TimeFlow::Step() ? 0 : wait + 1;
+            steps += wait == 0 ? 1 : 0;
+            longest = wait > longest ? wait : longest;
         }
-        Check(steps > 0 && steps < Balance::PERFECT_SLOW_FRAMES, "the world is slow, but it does not stop");
+        Check(steps > slow / 4 && steps < slow * 3 / 4 && longest <= 4, "the world is slow, but it does not stop");
         steps = 0;
-        for (int i = 0; i < 30; ++i)
-        {
-            Mod::UpdateUi();
-            if (Mod::StepWorld()) ++steps;
-        }
-        Check(steps == 30, "... and is back to full speed after it");
+        for (int i = 0; i < 60; ++i)
+            steps += TimeFlow::Step() ? 1 : 0;
+        Check(steps >= 58, "... and is back to full speed after it");
     }
 
     std::printf("2. a switch that saved nothing\n");
@@ -127,7 +128,31 @@ int main()
         Check(Mod::PerfectSwitches() == 0, "a new run starts from nothing");
     }
 
-    std::printf("4. a key pressed while the world is slow\n");
+    std::printf("4. hit stops\n");
+    {
+        auto held = [](int frames)
+        {
+            int n = 0;
+            for (int i = 0; i < frames; ++i)
+                n += TimeFlow::Step() ? 0 : 1;
+            return n;
+        };
+        TimeFlow::Reset();
+        Check(held(60) == 0, "without a blow every frame is a step");
+        TimeFlow::Blow(5, 10);
+        const int first = held(5);
+        Check(first == 5 && held(30) > 0 && held(60) <= 1, "five frames of stop, then the world picks up speed");
+        TimeFlow::Reset();
+        int stops = 0;
+        for (int i = 0; i < 240; ++i) // a heavy hit in every frame
+        {
+            TimeFlow::Blow(5, 10);
+            stops += TimeFlow::Step() ? 0 : 1;
+        }
+        Check(stops < 180, "a row of heavy hits does not freeze the game");
+    }
+
+    std::printf("5. a key pressed while the world is slow\n");
     {
         SimInput::Clear();
         SimInput::EndFrame();

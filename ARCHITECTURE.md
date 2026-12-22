@@ -26,7 +26,8 @@ main.cpp ─ Game (scene switch, frame loop, fixed 60 Hz step + render interpola
 │   GameEnemy (behaviour) + EnemyDraw (drawing) + EnemyArt (animation layer: anchors, wind-up light)
 │                                            7 enemy types; the logic and the drawing share EnemyInternal.h
 │   GameWave                                 wave script (a table)
-│   Tide                                     the walls of bullets between two segments of waves 2 to 4
+│   Tide                                     the emitters and their walls of bullets between two segments of waves 2 to 4
+│   TimeFlow                                 the clock of the world: hit stop and slow motion
 │   Combat                                   absorb / hurt / kill rules, the damage of a shot by its colour
 │   Impact                                   hit stop, shake, flash and sound of a kill or a beam, by the weight of the ship
 │   RunStep                                  one step of a run, called by the game and by the simulator
@@ -54,7 +55,9 @@ The two biggest systems, the boss and the enemies, are split in two: `GameBoss.c
 
 **Colour in attack.** `GameEnemy::IsBigShip` covers the heavy, the turret, the sniper, the elites and the rival. A shot of the opposite colour does `Balance::COUNTER_MUL` times the damage to them, and to the coloured drone of the boss. The piercing beam has no colour and ignores the rule. The colour used is `GameEnemy::ShownPolarity`, the one that is drawn: a turret changes colour before its third volley. When a big ship is destroyed, `Mod::ShatterBullets` turns the enemy bullets of its colour into energy motes.
 
-**Impact.** Shots, the beam and the modules can all destroy an enemy, and all of them call `Impact::Kill`. It decides hit stop, shake, flash, debris and sound together. `Impact` only stops or slows the world; it changes no rule. Slow motion goes through `Mod::SlowMotion` (the perfect switch and the last kill of a wave). A key pressed during hit stop or slow motion is kept for the next step of the world.
+**Impact.** Shots, the beam and the modules can all destroy an enemy, and all of them call `Impact::Kill`. It decides hit stop, shake, flash, debris and sound together. `Impact` changes no rule of the game.
+
+**Hit stop and slow motion.** `TimeFlow` decides how fast the world runs. A *blow* (a big ship falls, the beam fires, the ship is hit) stops it for 3 to 10 frames, then it picks up speed again. Small ships do not stop it: they fall too often, and a row of stops looks like a bad frame rate. A *slow* (the perfect switch, the last kill of a wave) ramps down, holds and ramps back; the camera moves in a little, the colours fade and the music is muffled, so that it reads as intended. Particles, flashes and the shake run in the time of the screen and go on during a stop. The world still moves in whole steps; the time between two steps is a fraction, and the drawing follows it (see below). A key pressed in a frame without a step is kept for the next one.
 
 ## The roguelite layer (`src/rogue`)
 
@@ -115,7 +118,7 @@ The look is made of vertex-coloured ribbons and polygons only, with no texture, 
 
 ## Simulation time and headless testing
 
-The game logic runs at a fixed 60 Hz step; rendering interpolates between the last two steps (`GameTimer::Blend`). The logic never reads the clock or the renderer, which is what lets `tools/balance_sim` run the real game code without a window. One step of a run is `RunStep::Advance` (no screens in it); its random numbers are `core/Rng.h`, so a seed is the same game on every platform.
+The game logic runs at a fixed 60 Hz step; rendering interpolates between the last two steps (`GameTimer::Blend`). In slow motion the steps are further apart and the interpolation is stretched with them, so every frame of the display still shows a new position. The logic never reads the clock or the renderer, which is what lets `tools/balance_sim` run the real game code without a window. One step of a run is `RunStep::Advance` (no screens in it); its random numbers are `core/Rng.h`, so a seed is the same game on every platform.
 
 ## Tools (`tools/`)
 

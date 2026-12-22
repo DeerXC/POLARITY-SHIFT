@@ -48,6 +48,7 @@ Renderer2DBlendMode g_CurrentBlendMode = Renderer2DBlendMode::Alpha;
 
 float g_CameraOffsetX = 0.0f;
 float g_CameraOffsetY = 0.0f;
+float g_CameraZoom = 1.0f;
 
 constexpr int TEXTURE_MAX = 64;
 
@@ -475,8 +476,8 @@ void AppendFan(std::vector<Vertex>& batch, const Renderer2DVertex* source, int c
     {
         const Renderer2DVertex& s = source[index];
         Vertex v{};
-        v.position[0] = s.x + g_CameraOffsetX;
-        v.position[1] = s.y + g_CameraOffsetY;
+        v.position[0] = s.x * g_CameraZoom + g_CameraOffsetX;
+        v.position[1] = s.y * g_CameraZoom + g_CameraOffsetY;
         v.position[2] = 0.0f;
         v.color[0] = s.r;
         v.color[1] = s.g;
@@ -512,9 +513,9 @@ void DrawVertices(const Vertex sourceVertices[4], ID3D11ShaderResourceView* text
     {
         vertices[i] = sourceVertices[i];
 
-        vertices[i].position[0] += g_CameraOffsetX;
+        vertices[i].position[0] = vertices[i].position[0] * g_CameraZoom + g_CameraOffsetX;
 
-        vertices[i].position[1] += g_CameraOffsetY;
+        vertices[i].position[1] = vertices[i].position[1] * g_CameraZoom + g_CameraOffsetY;
     }
 
     batch.push_back(vertices[0]);
@@ -717,8 +718,14 @@ void Renderer2D_SetCameraOffset(float offsetX, float offsetY)
     g_CameraOffsetY = offsetY;
 }
 
+void Renderer2D_SetCameraZoom(float zoom)
+{
+    g_CameraZoom = zoom;
+}
+
 void Renderer2D_ClearCameraOffset()
 {
+    g_CameraZoom = 1.0f;
     g_CameraOffsetX = 0.0f;
     g_CameraOffsetY = 0.0f;
 }
