@@ -375,6 +375,9 @@
     <ClInclude Include="src\game\GameWave.h">
       <Filter>src\game</Filter>
     </ClInclude>
+    <ClInclude Include="src\game\ClearRank.h">
+      <Filter>src\game</Filter>
+    </ClInclude>
     <ClInclude Include="src\game\ScreenShake.h">
       <Filter>src\game</Filter>
     </ClInclude>

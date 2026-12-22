@@ -4,6 +4,7 @@
 #include "core/Loc.h"
 #include "core/Renderer2D.h"
 #include "core/TextRenderer.h"
+#include "game/ClearRank.h"
 #include "game/GameBackground.h"
 #include "game/GameFlow.h"
 #include "game/GameSave.h"
@@ -23,24 +24,9 @@ int g_SelectedGameClearMenuItem = -1; // -1: nothing highlighted
 
 constexpr float GAME_CLEAR_MENU_Y[2] = {-0.36f, -0.52f};
 
-char GetClearRank()
+ClearRank::Points RankPoints()
 {
-    if (GameState::score >= 21000 && GameState::maxCombo >= 20)
-    {
-        return 'S';
-    }
-
-    if (GameState::score >= 14000 && GameState::maxCombo >= 10)
-    {
-        return 'A';
-    }
-
-    if (GameState::score >= 7000)
-    {
-        return 'B';
-    }
-
-    return 'C';
+    return ClearRank::Rate(Mod::RunHits(), Mod::PerfectSwitches(), Mod::BossSeconds(), Mod::IsPractice());
 }
 
 // dark variants of the rank colours: the letter sits on an ivory plate
@@ -110,6 +96,18 @@ void DrawStat(const std::string& label, const std::string& value, float x, float
     UiKit::Text(label, x + dx + 42.0f, y + h * 0.5f, 15.0f, UiKit::Rgba(0.66f, 0.72f, 0.84f, reveal), TextAlignment::Left, 240.0f, false);
     UiKit::Text(value, x + dx + w - 34.0f, y + h * 0.5f, 34.0f, UiKit::Rgba(valueColor.r, valueColor.g, valueColor.b, reveal), TextAlignment::Right, 260.0f, false);
 }
+
+// One part of the rank: the label, what was done, the points.
+void DrawRankPart(const std::string& label, const std::string& value, int points, float x, float y, float w, float reveal)
+{
+    const float h = 72.0f;
+    const float dx = (1.0f - reveal) * 60.0f;
+    GameMenuUi::Plate(x + dx, y, w, h, UiKit::Rgba(0.0f, 0.0f, 0.0f, 0.60f * reveal));
+    GameMenuUi::PlateLine(x + dx, y, w, h, GameMenuUi::Ivory(0.30f * reveal));
+    UiKit::Text(label, x + dx + 16.0f, y + 19.0f, UiKit::FitFontPx(label, 12.0f, w - 30.0f, 8.0f), UiKit::Rgba(0.66f, 0.72f, 0.84f, reveal), TextAlignment::Left, w - 24.0f, false);
+    UiKit::Text(value, x + dx + 16.0f, y + 48.0f, 26.0f, UiKit::Rgba(0.95f, 0.97f, 1.0f, reveal), TextAlignment::Left, 80.0f, false);
+    UiKit::Text("+" + std::to_string(points), x + dx + w - 16.0f, y + 50.0f, 15.0f, UiKit::Rgba(1.0f, 0.82f, 0.18f, reveal), TextAlignment::Right, 60.0f, false);
+}
 }
 
 void GameClearScene::Update()
@@ -148,7 +146,8 @@ void GameClearScene::Draw()
     Mod::DrawRunResult();
 
     const int timer = GameState::resultDisplayTimer;
-    const char clearRank = GetClearRank();
+    const ClearRank::Points points = RankPoints();
+    const char clearRank = ClearRank::Letter(points.Total());
     float rankRed = 1.00f;
     float rankGreen = 1.00f;
     float rankBlue = 1.00f;
@@ -191,9 +190,26 @@ void GameClearScene::Draw()
     // result list
     const float count = GameMenuUi::EaseOut(static_cast<float>(timer - 22) / 40.0f);
     const int shownScore = static_cast<int>(static_cast<float>(GameState::score) * count + 0.5f);
-    const int shownCombo = static_cast<int>(static_cast<float>(GameState::maxCombo) * count + 0.5f);
     DrawStat(Loc::T("SCORE"), std::to_string(shownScore), 346.0f, 190.0f, 430.0f, UiKit::Rgba(1.0f, 0.82f, 0.18f, 1.0f), Reveal(14, 12.0f));
-    DrawStat(Loc::T("MAX COMBO"), std::to_string(shownCombo), 346.0f, 266.0f, 430.0f, UiKit::Rgba(0.55f, 0.82f, 1.0f, 1.0f), Reveal(20, 12.0f));
+    UiKit::Text(Loc::T("MAX COMBO") + "  " + std::to_string(GameState::maxCombo), 500.0f, 221.0f, 12.0f, UiKit::Rgba(0.55f, 0.82f, 1.0f, Reveal(20, 12.0f)), TextAlignment::Left,
+                170.0f, false);
+    // the three parts of the rank: what was done, and the points it paid
+    const int bossSeconds = Mod::BossSeconds();
+    const std::string bossTime = std::to_string(bossSeconds / 60) + (bossSeconds % 60 < 10 ? ":0" : ":") + std::to_string(bossSeconds % 60);
+    DrawRankPart(Loc::T("HITS TAKEN"), std::to_string(Mod::RunHits()), points.hits, 346.0f, 262.0f, 138.0f, Reveal(20, 12.0f));
+    DrawRankPart(Loc::T("PERFECT SWITCHES"), std::to_string(Mod::PerfectSwitches()), points.perfect, 492.0f, 262.0f, 138.0f, Reveal(24, 12.0f));
+    DrawRankPart(Loc::T("BOSS TIME"), bossTime, points.time, 638.0f, 262.0f, 138.0f, Reveal(28, 12.0f));
+    if (clearRank != 'S')
+    {
+        std::string next = Loc::T("RANK {0}: {1} MORE");
+        const std::string parts[2] = {std::string(1, ClearRank::NextLetter(clearRank)), std::to_string(ClearRank::Missing(points.Total()))};
+        for (int i = 0; i < 2; ++i)
+        {
+            const size_t at = next.find("{" + std::to_string(i) + "}");
+            if (at != std::string::npos) next.replace(at, 3, parts[i]);
+        }
+        UiKit::Text(next, 776.0f, 357.0f, 13.0f, UiKit::Rgba(0.66f, 0.72f, 0.84f, Reveal(44, 10.0f)), TextAlignment::Right, 250.0f, false);
+    }
 
     // a new best is marked
     const GameRecordData& record = GameSave::GetRecordData();

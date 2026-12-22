@@ -34,8 +34,22 @@ constexpr bool PRACTICE_NEEDS_BOSS = false;
 
 // ---- score of the boss: it is paid while the boss bar goes down, so a fight that is lost is not worth 0
 constexpr int BOSS_SCORE_DAMAGE = 4000; // spread over the whole bar of the boss (phase 1 + 2 + 3, by their life): every share that is shot away pays at once
-constexpr int BOSS_SCORE_CLEAR = 1000;  // the last blow (4000 + 1000 = the 5000 that the kill alone used to give: the ranks of the clear screen stay where they were)
+constexpr int BOSS_SCORE_CLEAR = 1000;  // the last blow (4000 + 1000 = the 5000 that the kill alone used to give)
 constexpr int BOSS_SCORE_STEP = 10;     // paid in steps of this many points (the score on the HUD does not twitch with every shot)
+
+// ---- the rank of a cleared run (game/ClearRank.h): points for hits not taken, for perfect switches and for a short boss fight
+// (measured on 860 cleared runs of the bots, and held against real runs: an S is about 3 of 10 clears of the expert bot and 2 of 100 of the average one)
+constexpr int RANK_HITS_MAX = 90; // no hit at all ...
+constexpr int RANK_HIT_COST = 3;  // ... and what every hit takes away
+constexpr int RANK_HIT_COST_PRACTICE = 5;
+constexpr int RANK_PERFECT_EACH = 2;
+constexpr int RANK_PERFECT_MAX = 20;
+constexpr int RANK_TIME_ZERO_SECONDS = 130; // a boss fight of this length pays nothing, every 3 seconds less pay a point
+constexpr int RANK_TIME_SECONDS_PER_POINT = 3;
+constexpr int RANK_TIME_MAX = 20;
+constexpr int RANK_S = 80;
+constexpr int RANK_A = 55;
+constexpr int RANK_B = 25;
 
 // ---- how far the mission has come (the defeat screen says it as a percentage)
 constexpr float MISSION_WAVES_SHARE = 0.60f; // the five waves are this much of the mission, the boss is the rest

@@ -669,6 +669,21 @@ int PerfectSwitches()
     return g_PerfectCount;
 }
 
+int RunHits()
+{
+    return g_RunHits;
+}
+
+int BossSeconds()
+{
+    return g_BossFrames / 60;
+}
+
+bool IsPractice()
+{
+    return g_PracticePhase > 0;
+}
+
 // THE PERFECT SWITCH: the ship has just changed its colour. Was a bullet of the NEW colour about to hit it? Then the switch turned a hit into an absorb at the last moment: energy,
 // score, a moment of slow motion. A ship that cannot be hurt right now (the grace time after a hit, a dash, both colours of TWIN) was not in danger: it does not count.
 static void CheckPerfectSwitch()
@@ -818,6 +833,7 @@ void Tick()
     if (GameBoss::IsActive())
     {
         g_ReachedBoss = true;
+        if (!GameBoss::IsDefeated()) ++g_BossFrames;
         Meta::MarkBossSeen();
     }
     if (GameBoss::IsBattleStarted() && GameBoss::GetPhase() > g_MaxBossPhase) g_MaxBossPhase = GameBoss::GetPhase();

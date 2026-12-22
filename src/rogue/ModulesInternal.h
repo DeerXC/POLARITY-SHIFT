@@ -239,6 +239,7 @@ extern int g_RunFrames;
 extern int g_WaveStartFrame;
 extern int g_RunAbsorbs;
 extern int g_RunHits;
+extern int g_BossFrames;
 extern int g_PerfectCount; // the perfect switches of this run
 extern int g_PerfectHold;  // steps the ship still has to keep its colour before a switch can count
 extern int g_PerfectSlow;  // frames of the screen left of its slow motion

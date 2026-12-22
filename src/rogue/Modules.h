@@ -18,6 +18,9 @@ void DrawChoice();
 void DrawChips();
 void DrawWorld();
 void AfterPlayerUpdate();
+int RunHits();         // the hits that the ship took in this run
+int BossSeconds();     // how long the boss fight of this run has lasted
+bool IsPractice();     // boss practice: the run is the boss alone
 int PerfectSwitches(); // the perfect switches of this run: the ship took the colour of a bullet that was about to hit it
 // one absorbed bullet: energy through the chain (Balance::ChainScale) and the modules. source: the module that made it possible (SIPHON, DEFLECT: the run report)
 void OnAbsorb(float baseEnergy, int source = -1);

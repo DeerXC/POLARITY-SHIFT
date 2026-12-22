@@ -32,7 +32,7 @@ LOGIC_OBJ := $(addprefix $(BUILD)/obj/,$(LOGIC:.cpp=.o)) $(BUILD)/obj/stubs.o
 
 SIM_TESTS := mine_test abandon_test boss_break_test boss_hit_test boss_p2_test boss_score_test module_fx_test pick_test step_b_test boon_test perfect_test run_report_test
 # display_test needs no game logic at all (src/core/DisplayMath.h is plain C++); save_test links the real GameSave
-TESTS     := $(SIM_TESTS) save_test display_test
+TESTS     := $(SIM_TESTS) save_test display_test rank_test
 # Not in `make test`:
 #   layout_check     measures the texts with the real font (DirectWrite): Windows only, it is built by the Visual Studio solution of the game.
 
@@ -67,6 +67,10 @@ $(BUILD)/save_test: $(BUILD)/obj/test_save_test.o $(BUILD)/obj/game/GameSave.o
 
 # ---- the arithmetic of the display (how a 16:9 game fits a screen of any shape, the scale-down of a supersample): a header and nothing else
 $(BUILD)/display_test: $(BUILD)/obj/test_display_test.o
+	$(CXX) $^ -o $@
+
+# ---- the rank of a cleared run: headers and nothing else
+$(BUILD)/rank_test: $(BUILD)/obj/test_rank_test.o
 	$(CXX) $^ -o $@
 
 # every test runs in a scratch folder of its own (they write save files and logs)

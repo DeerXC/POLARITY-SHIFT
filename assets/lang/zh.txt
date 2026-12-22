@@ -515,3 +515,6 @@ REPAIRS	修复次数
 HITS PAID WITH ENERGY	用能量抵消的攻击
 PERFECT	精准切换
 JUST BEFORE A HIT: BONUS ENERGY	命中前一刻切换：额外能量
+PERFECT SWITCHES	精准切换次数
+BOSS TIME	Boss 战用时
+RANK {0}: {1} MORE	距离 {0} 级还差 {1} 分

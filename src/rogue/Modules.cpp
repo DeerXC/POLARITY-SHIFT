@@ -151,6 +151,7 @@ int g_PerfectSlow = 0;
 int g_PerfectFlash = 0;
 
 int g_RunHits = 0;
+int g_BossFrames = 0; // how long the boss fight of this run has lasted, from the warning to the last blow
 
 int g_WavesCleared = 0;
 
@@ -790,6 +791,7 @@ void Reset()
     g_PerfectSlow = 0;
     g_PerfectFlash = 0;
     g_RunHits = 0;
+    g_BossFrames = 0;
     g_WavesCleared = 0;
     g_ReachedBoss = false;
     g_MaxBossPhase = 1;

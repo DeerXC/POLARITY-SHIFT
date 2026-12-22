@@ -322,6 +322,7 @@
     <ClInclude Include="src\game\GameTypes.h" />
     <ClInclude Include="src\game\GameVfx.h" />
     <ClInclude Include="src\game\GameWave.h" />
+    <ClInclude Include="src\game\ClearRank.h" />
     <ClInclude Include="src\game\ScreenShake.h" />
     <ClInclude Include="src\game\scene\GameClearScene.h" />
     <ClInclude Include="src\game\scene\GameOverScene.h" />

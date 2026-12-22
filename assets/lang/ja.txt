@@ -515,3 +515,6 @@ REPAIRS	リペアの回数
 HITS PAID WITH ENERGY	エネルギーで肩代わりした被弾
 PERFECT	ジャスト切替
 JUST BEFORE A HIT: BONUS ENERGY	被弾の直前に切替：ボーナスエネルギー
+PERFECT SWITCHES	ジャスト切替数
+BOSS TIME	裁定者戦タイム
+RANK {0}: {1} MORE	ランク {0} まであと {1}
