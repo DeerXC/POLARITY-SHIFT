@@ -16,15 +16,16 @@ main.cpp ─ Game (scene switch, frame loop, fixed 60 Hz step + render interpola
 │   PostFx         HDR scene target -> bloom (5-level dual filter) -> grade / lens / danger -> back buffer; fills non-16:9 bars; scales a supersampled picture down
 │   TextRenderer   Direct2D / DirectWrite text over the picture
 │   DisplaySystem  windowed / full screen, resolutions
-│   GameAudio      XAudio2 engine; AudioLogic / AudioHeat / AudioMap are its plain C++ logic (see "Audio")
+│   GameAudio      XAudio2 engine; AudioTables (the mix), AudioFiles (reading), AudioLimiter; AudioLogic / AudioHeat / AudioMap are its plain C++ logic (see "Audio")
 │   OggDecode      Ogg Vorbis -> PCM, a thin wrapper round stb_vorbis
 │   GameInput, GameSettings, GameTimer, Loc (zh / ja / en tables), Collision, DebugOptions (config.ini)
 │
 ├─ src/game      the shooter
 │   Game / GameFlow / GameState / GameSave / scene/*   scenes: title, how to play, records, settings, play, pause, results; the save files
 │   GamePlayer, GamePlayerBullet, GameSpecialShot       the ship, its shots, the piercing beam
-│   GameEnemy (behaviour) + EnemyDraw (drawing) + EnemyArt (animation layer: anchors, wind-up light)
-│                                            7 enemy types; the logic and the drawing share EnemyInternal.h
+│   GameEnemy                                7 enemy types: a table of what each starts with, spawning, the update loop
+│     EnemyMoves, EnemyRival, EnemyBullets   what each type does; the duel with the rival; the bullets and mines
+│     EnemyDraw, EnemyArt                    the drawing; the animation layer (anchors, wind-up light, recoil)
 │   GameWave                                 wave script (a table)
 │   Tide                                     the emitters and their walls of bullets between two segments of waves 2 to 4
 │   TimeFlow                                 the clock of the world: hit stop and slow motion
@@ -34,12 +35,12 @@ main.cpp ─ Game (scene switch, frame loop, fixed 60 Hz step + render interpola
 │   BeamFx                                   every line of light (see "Beams")
 │   GameEffect, GameVfx, GameBackground, ScreenShake   effects in the hard-edged style; the sky
 │
-├─ src/boss      the three-phase boss ("ARBITER"): GameBoss (state machine, attacks, drones, rail gun) + BossDraw (drawing),
-│                sharing BossInternal.h; BossMask (hit masks)
+├─ src/boss      the three-phase boss ("ARBITER"): GameBoss (state machine, damage), BossPhases (the transformations), BossScheduler (which attack
+│                comes next), BossAttacks, BossDrones, BossBullets, BossGeometry + BossMask (where it can be hit), BossSim (what the tests ask), BossDraw
 │
 ├─ src/rogue     the roguelite layer (see "The roguelite layer"): modules, picks and routes, the books of what a module did, meta progression, balance tables
 │
-├─ src/ui        UI: GameHud (battle HUD), GameMenuUi (the menu language "THE SEAM": rows, headers, notices, backdrop),
+├─ src/ui        UI: GameHud (battle HUD), GameMenuUi (the menu language "THE SEAM": rows, headers, notices), MenuBackdrop,
 │                CutIn (WAVE CLEAR / WARNING cards), SceneFx (screen transitions), UiKit (virtual 1280 x 720 primitives)
 │
 └─ src/third_party   stb_vorbis
@@ -49,7 +50,7 @@ Dependencies point down: `ui` and `game` use `core`; apart from the entry point 
 
 ### Logic and drawing are separate files
 
-The two biggest systems, the boss and the enemies, are split in two: `GameBoss.cpp` / `GameEnemy.cpp` hold the behaviour and never draw; `BossDraw.cpp` / `EnemyDraw.cpp` draw and never change the game. What the two halves share (types, numbers, the few pieces of state that the drawing reads) is in `BossInternal.h` / `EnemyInternal.h`. The tests link the drawing too, with a renderer that draws nothing, so a change to either half is covered.
+The two biggest systems, the boss and the enemies, are split in two: the files of the behaviour never draw, `BossDraw.cpp` / `EnemyDraw.cpp` draw and never change the game. What the files of a system share (types, numbers, state) is in `BossInternal.h` / `EnemyInternal.h`. The tests link the drawing too, with a renderer that draws nothing, so a change to either half is covered.
 
 ## Combat rules and hit feedback
 
@@ -147,10 +148,8 @@ The game logic runs at a fixed 60 Hz step; rendering interpolates between the la
 | `run_report_test` | the books of the modules (damage, energy, HP: what each one did and what it only made bigger), PULSE on a switch of colour, the cards that lead to a synergy, every route and reward sequence |
 | `abandon_test`, `save_test` | a run that is left keeps its score; the real save code against files |
 | `display_test` | the display arithmetic on 19 monitor shapes (1366 x 768 to 5120 x 1440, 16:10, 21:9, portrait): the game rectangle, the sizes on offer, the mouse, and the filter of the scale-down |
-| `layout_check` | do the texts of the modules fit the cards, in every language |
 | `audio/test_audio_logic`, `audio/test_heat_floor` | the plain C++ part of the audio engine |
-| `audio/engine_test` | the real `GameAudio.cpp` against a mock of XAudio2 |
-| `preview_render` / `preview_enemies` | a software rasterizer for the `Renderer2D` API: renders enemies, menus, effects to images on any machine |
+| `audio/engine_test` | the real `GameAudio.cpp` on a mock of XAudio2 that mixes: routing, ducking, heartbeat, the layers that wait for a bar, the limiter |
 
 **Generators** (Python; the results are committed, so none of them is needed to build or play)
 
@@ -168,7 +167,7 @@ The source images of the sprites (the models and their renders) are not in this 
 ## Conventions
 
 - Coordinates: the world is normalized (-1..1, y up, `ASPECT = 9 / 16`); UI is virtual 1280 × 720 px (y down) mapped by `UiKit`.
-- Private state lives in an anonymous namespace in the `.cpp`; headers expose functions only. The one exception is what the logic and the drawing of the boss and of the enemies share (`BossInternal.h`, `EnemyInternal.h`).
+- Private state lives in an anonymous namespace in the `.cpp`; headers expose functions only. The one exception is what the files of the boss and of the enemies share (`BossInternal.h`, `EnemyInternal.h`).
 - Balance numbers and the switches of the game (for example `CHALLENGES_ENABLED`, `PRACTICE_SCORES`) live in `rogue/Balance.h`; asset paths in `core/AssetManager.cpp`; texts in `assets/lang/*.txt`.
 - Format: `clang-format` 22.1.3 with the `.clang-format` of the repository (Allman braces, 4 spaces, 180 columns); `.clang-format-ignore` lists `src/third_party` and the generated headers. CI checks it. Visual Studio formats with the same file (Ctrl+K, Ctrl+D).
 

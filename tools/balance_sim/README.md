@@ -32,7 +32,7 @@ What the measurements rest on:
 - a measurement stops when its interval is narrow enough (`--precision`), whatever the result is;
 - the stars of the module table are corrected for the number of modules (Holm).
 
-The simulator by hand: the options and the columns are at the top of `sim_main.cpp`. Also here: `layout_check.cpp` (do the module texts fit the cards, in every language).
+The simulator by hand: the options and the columns are at the top of `sim_main.cpp`.
 
 ## What the bots are (and are not)
 

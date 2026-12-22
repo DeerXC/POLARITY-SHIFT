@@ -6,9 +6,13 @@
 
 [English](README.md) | 简体中文 | [日本語](README.ja.md)
 
-![标题画面](docs/title.png)
+![标题画面](docs/title.jpg)
 
-一款从零开始用 C++20、Direct3D 11 和 XAudio2 写成的 2D 横版射击游戏，约 37,000 行 C++，没有使用游戏引擎。唯一的第三方代码是 `stb_vorbis`（公有领域）。
+| | |
+|---|---|
+| ![第 3 波](docs/wave.jpg) | ![Boss 第 2 阶段](docs/boss.jpg) |
+
+一款从零开始用 C++20、Direct3D 11 和 XAudio2 写成的 2D 横版射击游戏，约 40,000 行 C++，没有使用游戏引擎。唯一的第三方代码是 `stb_vorbis`（公有领域）。
 
 ## 玩法
 

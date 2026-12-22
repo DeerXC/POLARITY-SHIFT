@@ -6,9 +6,13 @@
 
 English | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
 
-![Title screen](docs/title.png)
+![Title screen](docs/title.jpg)
 
-A 2D horizontal shooter written from scratch in C++20 with Direct3D 11 and XAudio2. About 37,000 lines of C++ and no game engine. The only third-party code is `stb_vorbis` (public domain).
+| | |
+|---|---|
+| ![Wave 3](docs/wave.jpg) | ![The boss, phase 2](docs/boss.jpg) |
+
+A 2D horizontal shooter written from scratch in C++20 with Direct3D 11 and XAudio2. About 40,000 lines of C++ and no game engine. The only third-party code is `stb_vorbis` (public domain).
 
 ## Gameplay
 

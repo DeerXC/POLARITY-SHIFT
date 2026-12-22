@@ -4,7 +4,7 @@
 #   make -C tools test          build and run every test
 #   make -C tools test -j4      ... in parallel
 #   make -C tools sim           the balance simulator (measure with balance_sim/balance.py, which builds its own fast copy)
-#   make -C tools audio-test    the plain-C++ part of the audio system (AudioLogic.h)
+#   make -C tools audio-test    the audio: its arithmetic, and the real engine on a mock of XAudio2
 #   make -C tools clean
 #
 # The sound effects and the music are Python (tools/audio): `python tools/audio/build_sfx.py --check` and `python tools/audio/build_bgm.py --check`.
@@ -36,8 +36,6 @@ LOGIC_OBJ := $(addprefix $(BUILD)/obj/,$(LOGIC:.cpp=.o)) $(BUILD)/obj/stubs.o
 SIM_TESTS := mine_test abandon_test boss_break_test boss_hit_test boss_p2_test boss_score_test module_fx_test pick_test step_b_test boon_test perfect_test run_report_test
 # display_test needs no game logic at all (src/core/DisplayMath.h is plain C++); save_test links the real GameSave
 TESTS     := $(SIM_TESTS) save_test display_test rank_test
-# Not in `make test`:
-#   layout_check     measures the texts with the real font (DirectWrite): Windows only, it is built by the Visual Studio solution of the game.
 
 .PHONY: all test sim sim-selftest audio-test audio-scenario clean
 all: test

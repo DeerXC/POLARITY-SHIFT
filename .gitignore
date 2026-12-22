@@ -42,5 +42,5 @@ desktop.ini
 # backups left by patch tools
 *.bak
 
-# the demo package (tools: see docs)
+# the demo package and private notes
 dist/
