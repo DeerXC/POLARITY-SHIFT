@@ -26,7 +26,7 @@ DEPFLAGS = -MMD -MP -MT '$$(BUILD)/$(patsubst $(BUILD)/%,%,$@)'
 # the game logic that every simulation test links (the drawing of the boss and of the enemies is in it: its stand-ins draw nothing)
 LOGIC := boss/GameBoss.cpp boss/BossDraw.cpp boss/BossMask.cpp \
          core/Collision.cpp core/DebugOptions.cpp core/Loc.cpp \
-         game/BeamFx.cpp game/Combat.cpp game/Impact.cpp game/EnemyArt.cpp game/EnemyDraw.cpp game/GameEffect.cpp game/GameEnemy.cpp game/GamePlayer.cpp game/GamePlayerBullet.cpp \
+         game/BeamFx.cpp game/Combat.cpp game/Impact.cpp game/Tide.cpp game/EnemyArt.cpp game/EnemyDraw.cpp game/GameEffect.cpp game/GameEnemy.cpp game/GamePlayer.cpp game/GamePlayerBullet.cpp \
          game/GameSpecialShot.cpp game/GameState.cpp game/GameVfx.cpp game/GameWave.cpp game/RunStep.cpp game/ScreenShake.cpp \
          rogue/Meta.cpp rogue/Modules.cpp rogue/ModulesData.cpp rogue/ModulesDirector.cpp rogue/ModulesEffects.cpp rogue/ModulesPick.cpp rogue/ModulesStats.cpp
 LOGIC_OBJ := $(addprefix $(BUILD)/obj/,$(LOGIC:.cpp=.o)) $(BUILD)/obj/stubs.o

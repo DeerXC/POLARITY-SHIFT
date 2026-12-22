@@ -19,29 +19,29 @@ The bots are a yardstick for comparing versions. They do not predict what a cert
 
 | bot | clear | progress of 9 | hits | perfect switches | rank S / A / B / C of the clears |
 |---|---|---|---|---|---|
-| novice | 8 % (7–10) | 5.91 | 37.1 | 0.4 | 0 / 0 / 18 / 82 % |
-| average | 66 % (63–69) | 8.35 | 30.9 | 4.9 | 1 / 17 / 53 / 28 % |
-| expert | 98 % (97–98) | 8.97 | 16.3 | 8.1 | 40 / 41 / 16 / 3 % |
+| novice | 5 % (4–7) | 5.09 | 37.3 | 0.3 | 0 / 0 / 12 / 88 % |
+| average | 61 % (58–64) | 8.29 | 32.4 | 9.5 | 3 / 24 / 56 / 17 % |
+| expert | 98 % (97–99) | 8.98 | 16.9 | 13.3 | 46 / 36 / 15 / 3 % |
 
-What one module adds to a run without any other (baseline 3.73 for the average bot, 5.82 for the expert):
+What one module adds to a run without any other (baseline 3.65 for the average bot, 5.73 for the expert):
 
-| module | average (400–800 runs) | expert (1200–1600 runs) |
+| module | average (400–800 runs) | expert (1200–2000 runs) |
 |---|---|---|
-| BACKUP CORE | +1.06 ± 0.08 | +1.80 ± 0.09 |
-| ECHO | +0.56 ± 0.10 | +1.33 ± 0.09 |
-| MOMENTUM | +0.56 ± 0.10 | +1.26 ± 0.09 |
-| AFTERGLOW | +0.54 ± 0.09 | +0.98 ± 0.09 |
-| TWIN | +0.51 ± 0.09 | +0.72 ± 0.09 |
-| EMBER | +0.50 ± 0.09 | +0.97 ± 0.09 |
-| BACKWATER | +0.47 ± 0.08 | +1.31 ± 0.10 |
-| PULSE | +0.45 ± 0.09 | +1.27 ± 0.09 |
-| AEGIS | +0.44 ± 0.09 | +1.91 ± 0.09 |
-| FOCUS | +0.42 ± 0.09 | +1.22 ± 0.09 |
-| OVERFLOW | +0.41 ± 0.10 | +1.78 ± 0.10 |
-| MEND | +0.35 ± 0.07 | +1.25 ± 0.10 |
-| DEFLECT | +0.34 ± 0.07 | +0.51 ± 0.09 |
-| SIPHON | +0.27 ± 0.08 | +0.66 ± 0.09 |
-| BREACH | +0.20 ± 0.08 | +0.66 ± 0.10 |
+| BACKUP CORE | +0.92 ± 0.07 | +1.84 ± 0.08 |
+| AFTERGLOW | +0.54 ± 0.09 | +1.05 ± 0.09 |
+| TWIN | +0.51 ± 0.09 | +0.80 ± 0.09 |
+| EMBER | +0.49 ± 0.09 | +1.02 ± 0.09 |
+| ECHO | +0.47 ± 0.08 | +1.40 ± 0.09 |
+| MOMENTUM | +0.45 ± 0.09 | +1.33 ± 0.09 |
+| BACKWATER | +0.44 ± 0.08 | +1.33 ± 0.09 |
+| AEGIS | +0.44 ± 0.09 | +2.02 ± 0.09 |
+| FOCUS | +0.41 ± 0.09 | +1.22 ± 0.10 |
+| OVERFLOW | +0.41 ± 0.07 | +1.85 ± 0.09 |
+| MEND | +0.40 ± 0.08 | +1.34 ± 0.10 |
+| PULSE | +0.34 ± 0.07 | +1.34 ± 0.09 |
+| DEFLECT | +0.33 ± 0.08 | +0.64 ± 0.09 |
+| SIPHON | +0.25 ± 0.08 | +0.76 ± 0.09 |
+| BREACH | +0.21 ± 0.08 | +0.77 ± 0.10 |
 
 - BACKUP CORE is still the strongest card for the average bot, about twice the next one. It is a second life, and was left as it is.
 - BREACH is the weakest for the average bot and the first candidate for the next change.
@@ -52,9 +52,9 @@ HP lost in each formation of waves 2–4 (1500 runs per bot):
 
 | wave | average: formation 1 / 2 / 3 | expert: formation 1 / 2 / 3 |
 |---|---|---|
-| 2 | 16.6 / 14.3 / 17.9 | 6.1 / 9.2 / 8.0 |
-| 3 | 38.0 / 29.9 / 29.7 | 16.3 / 18.9 / 19.2 |
-| 4 | 26.1 / 26.5 / 27.5 | 13.3 / 13.0 / 13.2 |
+| 2 | 24.1 / 21.5 / 25.7 | 8.6 / 10.2 / 10.3 |
+| 3 | 39.9 / 31.8 / 31.9 | 17.1 / 20.2 / 20.8 |
+| 4 | 25.6 / 25.6 / 26.7 | 14.1 / 12.9 / 13.5 |
 
 Formation 1 of wave 3 costs the average bot about 8 HP more than the other two; the expert loses slightly less in it.
 
@@ -120,6 +120,20 @@ The colour of a shot had no effect before. A shot of the opposite colour now doe
 shot down, its bullets of the same colour turn into energy.
 
 With the old HP the novice gained +1.52, which was too much. With about 18 % more HP for the big ships: novice +0.67 ± 0.11, average +0.21 ± 0.07 (clears 57 → 66 %), expert 0.00 ± 0.02.
+
+### The tide
+
+Waves 2–4 had no change of pace between the first ships and the big ones. Now five walls of bullets cross the screen there (`game/Tide.h`). They leave no gap, so the ship has to take the colour of each wall.
+In wave 2 a wall has one colour, in wave 3 it is split in the middle, wave 4 mixes both. The walls are 47 to 62 steps apart, longer than the 40 steps a perfect switch needs. A ship that takes every wall gains
+more than half an energy bar before the big ships arrive.
+
+| bot | change of progress | perfect switches a run, before → after |
+|---|---|---|
+| novice | −0.84 ± 0.11 | 0.4 → 0.3 |
+| average | −0.02 ± 0.07 | 4.9 → 9.5 |
+| expert | 0.00 ± 0.02 | 8.1 → 13.3 |
+
+The novice loses about what it had gained from the previous change. The tide does not come while a big ship is still on the field; formation 1 of wave 4, which opens with two of them, rarely has one.
 
 ## Errors in the measurements
 

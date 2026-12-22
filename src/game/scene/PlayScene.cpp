@@ -20,6 +20,7 @@
 #include "game/GameState.h"
 #include "game/GameTypes.h"
 #include "game/GameWave.h"
+#include "game/Tide.h"
 #include "game/RunStep.h"
 #include "game/ScreenShake.h"
 #include "core/GameTimer.h"
@@ -414,6 +415,7 @@ void PlayScene::DrawWorld()
 
     Mod::DrawWorld();
 
+    Tide::Draw();
     GameEnemy::DrawBullets(GameState::enemyBullets, GameState::ENEMY_BULLET_MAX);
 
     // the ship is drawn last: bullets pass behind it, so it never gets lost in a dense pattern

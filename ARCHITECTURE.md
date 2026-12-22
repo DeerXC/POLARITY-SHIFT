@@ -25,7 +25,8 @@ main.cpp ─ Game (scene switch, frame loop, fixed 60 Hz step + render interpola
 │   GamePlayer, GamePlayerBullet, GameSpecialShot       the ship, its shots, the piercing beam
 │   GameEnemy (behaviour) + EnemyDraw (drawing) + EnemyArt (animation layer: anchors, wind-up light)
 │                                            7 enemy types; the logic and the drawing share EnemyInternal.h
-│   GameWave                                 wave script
+│   GameWave                                 wave script (a table)
+│   Tide                                     the walls of bullets between two segments of waves 2 to 4
 │   Combat                                   absorb / hurt / kill rules, the damage of a shot by its colour
 │   Impact                                   hit stop, shake, flash and sound of a kill or a beam, by the weight of the ship
 │   RunStep                                  one step of a run, called by the game and by the simulator
@@ -57,7 +58,7 @@ The two biggest systems, the boss and the enemies, are split in two: `GameBoss.c
 
 ## The roguelite layer (`src/rogue`)
 
-15 modules in three types (absorb, break, survive), with seven hidden pairs (synergies); an elite that is shot down pays a boon (a small run-wide boost, one of three). The run is five waves and a boss; waves 2, 3 and 4 come in one of three formations each (`GameWave`, a table), drawn when the wave begins; after every wave the ship picks a card.
+15 modules in three types (absorb, break, survive), with seven hidden pairs (synergies); an elite that is shot down pays a boon (a small run-wide boost, one of three). The run is five waves and a boss; waves 2, 3 and 4 come in one of three formations each (`GameWave`, a table), drawn when the wave begins, and the tide (`game/Tide`) after their first segment; after every wave the ship picks a card.
 
 **Linking cards.** When a card that completes a synergy with a module the ship owns exists, it is on the pick screen with the chance `Balance::LINK_CHANCE_PERCENT`, and always after the route CALIBRATION. The card says what it links to (`LINKS WITH ECHO`; the name of the synergy once it has been found). See `ModulesPick.cpp: PlaceLinkCard`.
 

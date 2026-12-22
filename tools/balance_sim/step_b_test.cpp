@@ -10,12 +10,12 @@
 #include "game/GameEnemy.h"
 #include "game/GamePlayerBullet.h"
 #include "game/GamePlayer.h"
-#include "game/GamePlayerBullet.h"
 #include "rogue/Modules.h"
 #include "rogue/ModulesInternal.h"
 #include "game/GameSpecialShot.h"
 #include "game/GameState.h"
 #include "game/GameWave.h"
+#include "game/Tide.h"
 #include "rogue/Balance.h"
 #include "sim_input.h"
 #include <Windows.h>
@@ -177,6 +177,8 @@ static void TestFormationDraw()
             GameWave::Update(GameState::enemies, GameState::ENEMY_MAX);
             for (Enemy& e : GameState::enemies)
                 e.active = false;
+            for (EnemyBullet& bullet : GameState::enemyBullets) // (the walls of the tide: no new ship comes while they fill the screen)
+                bullet.active = false;
         }
         runs.insert(code);
     }
@@ -222,6 +224,62 @@ static void TestGate()
     }
     Check(columns == 2 && broken == 0, "a gate is four ships at once, two of each colour");
     GameWave::ForceFormation(-1);
+}
+
+// the tide: once in waves 2, 3 and 4, walls without a hole, every one of them can be absorbed with one switch
+static void TestTide()
+{
+    std::printf("the tide\n");
+    for (int wave = 1; wave <= 5; ++wave)
+        Check(Tide::InWave(wave) == (wave >= 2 && wave <= 4), "the tide comes in waves 2, 3 and 4 only");
+    for (int wave = 2; wave <= 4; ++wave)
+    {
+        for (int right = 0; right < 2; ++right)
+        {
+            int energy = 0, hits = 0, runs = 0;
+            for (float y = -0.90f; y <= 0.91f; y += 0.06f, ++runs)
+            {
+                Reset();
+                GameState::ResetRun();
+                Mod::Reset();
+                GameState::player = MakePlayer(y);
+                Player& p = GameState::player;
+                const int hp = GameState::playerHp;
+                float gained = 0.0f;
+                Tide::Begin(wave);
+                while (Tide::Active())
+                {
+                    Tide::Update();
+                    Step(p);
+                    // the wall that is next: the ship has its colour (right), or the other one
+                    const EnemyBullet* next = nullptr;
+                    for (const EnemyBullet& b : GameState::enemyBullets)
+                        if (b.active && b.x > p.x - 0.15f && std::fabs(b.y - p.y) < 0.06f && (!next || b.x < next->x)) next = &b;
+                    if (next) p.polarity = (next->polarity == Polarity::Red) == (right == 1) ? Polarity::Red : Polarity::Blue;
+                    GameState::playerInvincibleTimer = 0;
+                    const float before = static_cast<float>(GameState::energy);
+                    Combat::CheckPlayerEnemyBulletCollision();
+                    gained += static_cast<float>(GameState::energy) - before;
+                    if (right == 0 && GameState::playerHp < hp)
+                    {
+                        ++hits;
+                        break;
+                    }
+                }
+                if (right == 1 && std::fabs(y) > 0.15f && GameState::playerHp < hp) ++hits;
+                energy += static_cast<int>(gained);
+                Tide::Reset();
+            }
+            if (right == 1)
+            {
+                std::printf("  (wave %d: %d energy for a ship that takes every wall)\n", wave, energy / runs);
+                Check(hits == 0, "a ship with the colour of the wall is not hurt");
+                Check(energy / runs >= 50, "... and fills at least half of the bar");
+            }
+            else
+                Check(hits == runs, "a ship with the other colour does not fit through, at any height");
+        }
+    }
 }
 
 static void TestMine()
@@ -999,6 +1057,7 @@ int main()
         TestWaves(f);
     TestFormationDraw();
     TestGate();
+    TestTide();
     TestMine();
     TestElites();
     TestRivalTwin();

@@ -2233,8 +2233,18 @@ void GameEnemy::SetTwinEnabled(bool enabled)
 
 const char* GameEnemy::OwnerName(int owner)
 {
-    static const char* const NAMES[7] = {"scout", "sine", "heavy", "charger", "turret", "sniper", "rival"};
-    return (owner >= 0 && owner < 7) ? NAMES[owner] : "enemy";
+    static const char* const NAMES[8] = {"scout", "sine", "heavy", "charger", "turret", "sniper", "rival", "tide"};
+    return (owner >= 0 && owner < 8) ? NAMES[owner] : "enemy";
+}
+
+bool GameEnemy::SpawnTideBullet(EnemyBullet enemyBullets[], int enemyBulletCount, float x, float y, float speed, Polarity polarity)
+{
+    g_ShooterType = static_cast<int>(EnemyType::Scout);
+    if (!SpawnEnemyBullet(enemyBullets, enemyBulletCount, x, y, PI, speed, polarity)) return false;
+    EnemyBullet& bullet = enemyBullets[g_LastBulletIndex];
+    bullet.owner = OWNER_TIDE;
+    bullet.damage = Balance::DMG_TIDE;
+    return true;
 }
 
 // First thing of every world step: remember where everything is, so that the drawing can blend from there to the new position.

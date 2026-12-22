@@ -66,6 +66,7 @@ inline float MissionProgress(int wave, int segment, bool bossReached, float boss
 
 // ---- damage that the ship takes (HP points)
 constexpr int DMG_BULLET[7] = {4, 5, 8, 7, 8, 13, 9}; // a bullet of: scout, sine, heavy, charger, turret, sniper, rival
+constexpr int DMG_TIDE = 8;                           // a wall of the tide (game/Tide.h)
 constexpr int DMG_RAM = 16;                           // an enemy flies into the ship
 constexpr int DMG_BOSS_BOLT = 8;
 constexpr int DMG_BOSS_BEAM = 18;         // the white beams of the boss

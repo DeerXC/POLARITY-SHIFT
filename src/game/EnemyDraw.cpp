@@ -3,6 +3,7 @@
 
 #include "game/GameEnemy.h"
 #include "game/GameVfx.h"
+#include "game/Tide.h"
 #include "game/EnemyArt.h"
 #include "game/Combat.h"
 #include "game/GameEffect.h"
@@ -1003,6 +1004,13 @@ void GameEnemy::DrawBullets(const EnemyBullet enemyBullets[], int enemyBulletCou
         const float bx = GameTimer::Blend(bullet.prevX, bullet.x);
         const float by = GameTimer::Blend(bullet.prevY, bullet.y);
         GameVfx::DrawEnemyBullet(bx, by, bullet.angle, bullet.polarity == Polarity::Red, bullet.isHoming, frame, bullet.speed, bullet.size, GameVfx::BulletNormal);
+        if (bullet.owner == OWNER_TIDE)
+        {
+            // the bullets of a wall hang on one line; where the ship has absorbed them, the line is open
+            float r, g, b;
+            VisualColor(bullet.polarity, r, g, b);
+            GameVfx::DrawBar(bx, by - Tide::ROW_STEP * 0.5f, bx, by + Tide::ROW_STEP * 0.5f, 0.004f, r, g, b, 0.45f);
+        }
         if (bullet.fuse > 0)
         {
             // a mine: a ring closes in on it as the fuse burns, and blinks over the last 40 steps (the burst is the danger, not the mine)

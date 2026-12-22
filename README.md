@@ -16,7 +16,7 @@ The ship is **red or blue** (`C` switches). Bullets of its own colour are **abso
 
 The colour also matters in attack. Big ships take 50 % more damage from the opposite colour, but their bullets hurt in that colour. When one is shot down, its bullets on the screen turn into energy.
 
-A run is five waves and a boss with three phases (ARBITER). Waves 2 to 4 have three formations each, so runs differ.
+A run is five waves and a boss with three phases (ARBITER). Waves 2 to 4 have three formations each, so runs differ. In the middle of these waves, walls of bullets cross the whole screen; the only way through is to switch to the colour of each wall.
 
 After each wave the player picks one of three modules, out of 15, some of which work together. Elites pay a smaller boost. Shards from a run buy permanent unlocks in the hangar. The boss can be practised separately. The game is available in Chinese, Japanese and English.
 

@@ -16,6 +16,10 @@ void Draw(const Enemy enemies[], int enemyCount);
 
 void DrawBullets(const EnemyBullet enemyBullets[], int enemyBulletCount);
 
+// a bullet of a wall of the tide (game/Tide.h): it flies straight to the left
+constexpr int OWNER_TIDE = 7; // EnemyBullet::owner, after the seven types of enemies
+bool SpawnTideBullet(EnemyBullet enemyBullets[], int enemyBulletCount, float x, float y, float speed, Polarity polarity);
+
 bool HasActiveEnemy(const Enemy enemies[], int enemyCount);
 // Spawn the ELITE version of a turret / sniper / heavy / charger (its template: more life, a shield, a faster beat, a move of its own).
 bool SpawnElite(Enemy enemies[], int enemyCount, EnemyType type, Polarity polarity, float spawnY, int groupId);

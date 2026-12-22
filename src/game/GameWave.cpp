@@ -3,6 +3,7 @@
 #include "core/Rng.h"
 #include "game/GameEnemy.h"
 #include "game/GameState.h"
+#include "game/Tide.h"
 #include "rogue/Balance.h"
 
 #include <cstdlib>
@@ -15,6 +16,7 @@
 // The next segment begins when every ship of this one has come and the field is nearly clear (or a while after the last ship came).
 // Waves 2, 3 and 4 have three FORMATIONS each: the same question of the wave, asked by other ships in another shape. One of them is drawn when the wave begins, so two runs
 // rarely look alike. They cost the ship about the same (`balance.py waves` measures it). Wave 1 is always the same: it teaches the game.
+// Between OPEN and COMBINE of these waves the TIDE comes (game/Tide.h), unless a big ship is still on the field.
 // To change the waves, change the table; the code below only plays it.
 namespace
 {
@@ -283,6 +285,11 @@ void UnitPlace(const Group& g, int k, int n, float& y, Polarity& pol)
 void UpdateSegment(Enemy enemies[], int enemyCount)
 {
     if (g_Segment >= 3) return;
+    if (Tide::Active())
+    {
+        Tide::Update();
+        return;
+    }
     if (g_SegmentGap > 0)
     {
         --g_SegmentGap;
@@ -340,8 +347,10 @@ void UpdateSegment(Enemy enemies[], int enemyCount)
     }
     if (clear || g_SegmentTimer - g_SpawnedLast >= SEGMENT_LINGER)
     {
+        const bool tide = g_Segment == 0 && Tide::InWave(g_CurrentWave) && ActiveCount(enemies, enemyCount, true) == 0;
         BeginSegment(g_Segment + 1);
         g_SegmentGap = SEGMENT_GAP;
+        if (tide) Tide::Begin(g_CurrentWave);
     }
 }
 
@@ -351,6 +360,7 @@ void BeginCurrentWave()
     g_State = WaveState::Starting;
     g_TransitionTimer = WAVE_START_DURATION;
     g_SegmentGap = 0;
+    Tide::Reset();
     // the two templates of the "any elite" groups: two different ones of the four
     static const EnemyType TEMPLATES[4] = {EnemyType::Turret, EnemyType::Sniper, EnemyType::Heavy, EnemyType::Charger};
     const int a = Rng::Next() % 4;
@@ -474,6 +484,7 @@ void GameWave::PrepareBossRetry()
     g_TransitionTimer = 0;
     g_Segment = 3;
     g_SegmentGap = 0;
+    Tide::Reset();
 }
 
 void GameWave::DebugFinishAllWaves()
@@ -482,4 +493,5 @@ void GameWave::DebugFinishAllWaves()
     g_State = WaveState::Finished;
     g_TransitionTimer = 0;
     g_Segment = 3;
+    Tide::Reset();
 }
