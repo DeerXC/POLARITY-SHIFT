@@ -34,7 +34,7 @@ constexpr bool PRACTICE_NEEDS_BOSS = false;
 
 // ---- score of the boss: it is paid while the boss bar goes down, so a fight that is lost is not worth 0
 constexpr int BOSS_SCORE_DAMAGE = 4000; // spread over the whole bar of the boss (phase 1 + 2 + 3, by their life): every share that is shot away pays at once
-constexpr int BOSS_SCORE_CLEAR = 1000;  // the last blow (4000 + 1000 = the 5000 that the kill alone used to give)
+constexpr int BOSS_SCORE_CLEAR = 1000;  // the last blow
 constexpr int BOSS_SCORE_STEP = 10;     // paid in steps of this many points (the score on the HUD does not twitch with every shot)
 
 // ---- the rank of a cleared run (game/ClearRank.h): points for hits not taken, for perfect switches and for a short boss fight
@@ -97,7 +97,7 @@ constexpr int ENERGY_MAX = 100;
 constexpr float ABSORB_ENERGY = 6.0f;      // per absorbed bullet, before the chain and the modules (a full bar = 17 bullets)
 constexpr float ABSORB_ENERGY_BOSS = 3.5f; // per absorbed boss bullet (the boss throws more of them)
 constexpr float CHAIN_ADD = 1.0f;          // heat of the chain per absorbed bullet
-constexpr float CHAIN_DECAY = 0.975f;      // per step: half of the heat is gone after 0.46 s (it cools faster than it did: 0.985)
+constexpr float CHAIN_DECAY = 0.975f;      // per step: half of the heat is gone after 0.46 s
 constexpr float CHAIN_SLOPE = 0.040f;
 constexpr float CHAIN_FLOOR = 0.55f;      // a net that never closes still gives this much per bullet
 constexpr float ABSORB_MUL_MINE = 3.0f;   // a mine of the heavy gives this many times the energy of a plain bullet ...
@@ -134,19 +134,16 @@ constexpr float ECHO_JUMP_FALLOFF[3] = {0.70f, 0.50f, 0.35f}; // ... and jumps t
 constexpr float ECHO_JUMP_RANGE = 0.70f;                      // ... when they are this close to the last one
 constexpr int ECHO_TARGETS = 3;                               // ... the first enemy and two jumps
 // ... and the arc has the colour of the ship: an enemy of the OTHER colour takes all of it, an enemy of the ship's colour only this much
-// (it was full damage on everything: the strongest card on its own by far, and it asked nothing of the player; now it asks for the colour that the enemies are not)
+// (with full damage on everything it would be the strongest card by far and ask nothing of the player)
 constexpr float ECHO_SAME_COLOUR = 0.5f;
 constexpr int OVERFLOW_STORE_MAX = 15;             // OVERFLOW: a full bar stores this many absorbed bullets at most ...
 constexpr float OVERFLOW_BOOST_PER_BULLET = 0.18f; // ... each makes the next full beam this much longer and harder; they circle the ship, and a hit scatters them all
-// (it was +8% with nothing to lose: the weakest card but one. The store is a bet now - fire the beam or keep it and stay clean - and pays for it: +0.38 of 9 progress
-// for the average bot (+0.13 before), +1.96 for the expert one)
-// MOMENTUM: fire rate per stack (was 0.08 with a tax of 15 % of the absorb energy: without the tax 0.08 books a fifth of ALL the damage of a run, twice what ECHO or FOCUS do) ...
+// (a bet: fire the beam now, or keep the store and stay clean)
+// MOMENTUM: fire rate per stack (at 0.08 it is a fifth of ALL the damage of a run, twice what ECHO or FOCUS do) ...
 constexpr float MOMENTUM_STEP = 0.05f;
 constexpr int MOMENTUM_MAX_STACKS = 8;    // ... up to this many stacks ...
 constexpr int MOMENTUM_HOLD_FRAMES = 240; // ... they start to fade after this long without an absorb
-// (MOMENTUM used to take 15 % of the energy of every absorb: a tax that nobody felt and that only made the beam slower. It has its price in the play now: the stacks are
-// kept by absorbing, and fade after MOMENTUM_HOLD_FRAMES without an absorb.)
-// DEFLECT: white bullets this much outside the box of the ship count as grazing it (the box itself was so small that it did nothing in six runs of ten)
+// DEFLECT: white bullets this much outside the box of the ship count as grazing it (with the box alone the card does nothing in six runs of ten)
 constexpr float DEFLECT_NET = 1.5f;
 constexpr float DEFLECT_CHANCE = 0.85f;    // DEFLECT: a white bullet that grazes the ship is absorbed with this chance ...
 constexpr float DEFLECT_ENERGY_MUL = 3.0f; // ... and a bullet that was absorbed that way gives this many times the energy
@@ -154,13 +151,12 @@ constexpr float DEFLECT_ENERGY_MUL = 3.0f; // ... and a bullet that was absorbed
 constexpr float BOSS_RESIST = 0.25f; // the boss takes this much less in phase 1 and 2 (not while it is staggered, never in phase 3) ...
 // BREACH ignores every damage reduction (the shields of the elites, the resistance of the boss)
 // TWIN: the bar is two halves, red and blue. Absorbing a colour (or a mote of a killed enemy of that colour) fills its half, and a half holds no more than half a bar.
-// A full half fires a half beam of that colour on its own; both halves full fire a two-colour beam that hits harder. (It was: half a bar fires a half beam - a way to
-// spend the bar in two parts, which had nothing to do with the two colours of the game, and the bot found it worth nothing.)
+// A full half fires a half beam of that colour on its own; both halves full fire a two-colour beam that hits harder.
 constexpr float TWIN_DAMAGE = 1.30f;     // a half beam lasts half as long and hits this hard (a tick of it) ...
 constexpr float TWIN_FULL_BONUS = 0.25f; // ... and the two-colour beam (both halves full) hits this much harder than a plain one
 constexpr int TWIN_BOTH_FRAMES = 180;    // the two-colour beam: for this many steps from its start the ship is both colours and absorbs either
-constexpr float TWIN_SPILL = 0.75f;   // energy of a colour whose half is full spills into the other half at this rate (at 0 a ship that kept one colour lost a third of its energy)
-constexpr int AFTERGLOW_FRAMES = 240; // AFTERGLOW: after the beam, for this long ...
+constexpr float TWIN_SPILL = 0.75f; // energy of a colour whose half is full spills into the other half at this rate (at 0 a ship that keeps one colour loses a third of its energy)
+constexpr int AFTERGLOW_FRAMES = 240;    // AFTERGLOW: after the beam, for this long ...
 constexpr float AFTERGLOW_BONUS = 0.40f; // ... the gun fires this much faster and each shot does this much more
 constexpr float FOCUS_STEP = 0.06f;      // FOCUS: every hit on the same target in a row adds this much damage ...
 constexpr int FOCUS_MAX_STACKS = 10;     // ... up to this many times ...

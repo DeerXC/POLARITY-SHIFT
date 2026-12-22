@@ -180,8 +180,7 @@ void DrawDefeatProgress(float reveal, float dx)
     // ... what it is, and what is left
     const float labelX = x0 + UiKit::TextWidth(big, 56.0f) + 20.0f;
     const float labelW = PROG_W - 104.0f - (labelX - x0);
-    // (it used to say "92% TO GO" here, and the same again as the bar and as "PHASE 2 IS 24% AWAY" below it: the number is 100 - the percentage, and the bar is the percentage.
-    // Now: what it is, and the ONE thing to do next)
+    // what it is, and the ONE thing to do next (the number and the bar already say how far it is)
     const std::string what = Loc::T(practice ? "BOSS DOWN" : "MISSION COMPLETE");
     const std::string step = NextStepLine();
     Txt(what, labelX, 364.0f, UiKit::FitFontPx(what, 15.0f, labelW, 10.0f), Alpha(WHITE, a), TextAlignment::Left, labelW);
@@ -511,8 +510,7 @@ void DrawHangarTile(int row, int col)
     const UiKit::Color tint = selected ? UiKit::Rgba(verbTint.r * 0.50f, verbTint.g * 0.50f, verbTint.b * 0.50f, 1.0f) : verbTint;
     if (selected)
     {
-        // THE SEAM: ivory on a hard offset in the colour of the polarity (P5), a glass line of the other colour over it (P3). The seam diamond sits INSIDE the tile (top left):
-        // it used to hang in the gap and covered the tile next to it.
+        // THE SEAM: ivory on a hard offset in the colour of the polarity (P5), a glass line of the other colour over it (P3). The seam diamond sits INSIDE the tile (top left).
         GameMenuUi::SelectTile(x, y, HANGAR_TILE, HANGAR_TILE, 1.0f, true);
     }
     else

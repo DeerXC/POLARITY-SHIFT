@@ -12,7 +12,7 @@
 //
 // Panels of the UI are hard-edged, no rounded corners, no glow. Colour is for polarity (red / blue) and for rewards (gold) only.
 //
-// Rectangles of the old API are in the game's normalized coordinates (-1..1), the primitives at the bottom are in virtual
+// Rectangles are in the game's normalized coordinates (-1..1), the primitives at the bottom are in virtual
 // 1280x720 pixels (origin top-left).
 namespace GameMenuUi
 {
@@ -26,7 +26,7 @@ enum class RowStyle
     Important // records: highlighted entry
 };
 
-// What the backdrop is drawn for. Every stage except Pause and Pick has a layout of its own (see LAYOUTS in GameMenuUi.cpp); when the
+// What the backdrop is drawn for. Every stage except Pause and Pick has a layout of its own (see LAYOUTS in MenuBackdrop.cpp); when the
 // stage changes, the shapes of the old layout turn and slide into the new one.
 enum class Stage
 {

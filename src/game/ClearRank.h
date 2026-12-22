@@ -2,8 +2,8 @@
 
 #include "rogue/Balance.h"
 
-// The rank of a cleared run: a sum of points for how the run was PLAYED. The score is not in it: it grows with the length of a run and with the modules, so nearly every clear
-// passed the old limits. Plain functions without a state: the clear screen shows every part of the sum, tools/balance_sim/rank_test.cpp checks them, the simulator prints them.
+// The rank of a cleared run: a sum of points for how the run was PLAYED. The score is not in it: it grows with the length of a run and with the modules, so it says
+// little about the play. Plain functions without a state: the clear screen shows every part of the sum, tools/balance_sim/rank_test.cpp checks them, the simulator prints them.
 namespace ClearRank
 {
 struct Points

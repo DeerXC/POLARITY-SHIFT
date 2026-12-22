@@ -9,7 +9,6 @@
 
 namespace BossInternal
 {
-// ------------------------------------------------------------------ pools
 void ClearBolts()
 {
     for (auto& b : g_Bolts)
@@ -125,7 +124,7 @@ void SpawnDebris(float x, float y, int kind, float vx, float vy, float size, flo
     }
 }
 
-// The shards of the hull are CRYSTALS now (GameEffect::SpawnCrystals): two thirds of the old number (at most 16), red and blue alternately (the boss has both
+// The shards of the hull are CRYSTALS (GameEffect::SpawnCrystals): two thirds of `count` (at most 16), red and blue alternately (the boss has both
 // colours), 0.33 - 0.6 s of life. The pool of the crystals is shared with the enemies: it never holds more than GameEffect::CRYSTAL_MAX.
 void BurstShards(float x, float y, int count, float speed, float size, GameEffect::CrystalTint tint)
 {

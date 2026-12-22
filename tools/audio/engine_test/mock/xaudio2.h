@@ -1,4 +1,4 @@
-// A stand-in for <xaudio2.h>: the same names and signatures as far as GameAudio.cpp uses them (as I know them from the documentation of XAudio2.9), and a small
+// A stand-in for <xaudio2.h>: the same names and signatures as far as GameAudio.cpp uses them (XAudio2.9), and a small
 // engine behind them (mock_xaudio2.cpp) that really mixes, so that the game's audio code can be run and measured offline.
 #pragma once
 #include <Windows.h>

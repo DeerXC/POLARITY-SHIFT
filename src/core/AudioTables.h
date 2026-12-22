@@ -50,7 +50,7 @@ const SoundDef SOUNDS[] = {
     BGM(ClearBgm),
     BGM(GameOverBgm),
     BGM(BossPhase2Bgm),
-    // ---- Version 7 ("MIRROR": the sound world of the music, tools/audio/build_sfx.py and tools/audio/sfx/). Every tone of every effect is D, E, G, A or C (the notes that all the keys of the
+    // ---- the effects (made by tools/audio/build_sfx.py). Every tone of every effect is D, E, G, A or C (the notes that all the keys of the
     // music share), the big moments play the motto of the theme (A A D), blue is glass and red is ink. The LEVEL of every sound is set in the file (the class of the sound: LEVELS in
     // build_sfx.py: alerts -18, hits -27, shots -31 dB A-weighted ...), so gainDb is 0 everywhere: to make a sound louder or quieter, change its class there or its gainDb here.
     // The pitch spread of a sound that has four variants is small: the variants are four notes of the scale.
@@ -160,7 +160,7 @@ struct MusicDef
 
 // The boss has ONE theme asked in three ways: boss_awaken (phase 1, 112 BPM: the motto alone, very low), boss_split (phase 2, 144: the theme and its mirror a bar apart, a canon) and
 // boss_core (phase 3, 168, a step higher: the theme twice as slow in the brass over fast arpeggios). SetBossPhase() switches between them: the new track comes in within 3 steps and starts
-// with a hit, the old one is gone in 14, so the change lands on the flash of the transformation instead of a hole in the music.
+// with a hit, the one before is gone in 14, so the change lands on the flash of the transformation instead of a hole in the music.
 const MusicDef MUSIC[] = {
     // Every track is the same theme said another way (tools/audio/bgm6/score.py; the command is tools/audio/build_bgm.py). The title has three layers (the foundation and the
     // two faces, all the time), the stage and boss tracks four (s0, blue, red, peak). stage_a is 32 bars of 140 BPM (2,419,200 frames), stage_b 32 bars of 128 (2,646,000), stage_c 32 bars of 120

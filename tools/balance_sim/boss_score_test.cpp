@@ -1,7 +1,7 @@
 // boss_score_test: the score of the boss and the progress numbers of the defeat screen (the real GameBoss / Mod / Balance).
 //   1. a boss that is not beaten pays: the score follows the bar that is shot away, in steps, never goes down, and is 0 before the first hit
 //   2. the progress at the end of phase 1 and 2 is the share of their life (GameBoss::GetProgress), and 1 once the boss is down
-//   3. a clear pays exactly BOSS_SCORE_DAMAGE + BOSS_SCORE_CLEAR (the 5000 that the kill alone used to give: the ranks of the clear screen do not move)
+//   3. a clear pays exactly BOSS_SCORE_DAMAGE + BOSS_SCORE_CLEAR (5000)
 //   4. boss practice scores like a run (Balance::PRACTICE_SCORES): the same 5000 for a boss that is shot down, and the score is not reset
 //   5. the mission percentage (Balance::MissionProgress) only rises with the run, is 0 at the start and 1 at the end, and the waves are MISSION_WAVES_SHARE of it
 //   boss_score_test returns 1 when a check fails

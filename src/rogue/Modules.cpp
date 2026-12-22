@@ -491,7 +491,7 @@ void HealPlayer(int amount)
     if (GameState::playerHp <= 0 || GameState::playerHp >= MaxHp() || amount <= 0) return;
     GameState::playerHp = (std::min)(MaxHp(), GameState::playerHp + amount);
     GameEffect::SpawnAbsorb(GameState::player.x, GameState::player.y, 0.12f, GameState::player.polarity);
-    GameAudio::Play(GameSound::Heal); // (it was EnergyFull: the sound of the bar of energy being full - a repair has its own)
+    GameAudio::Play(GameSound::Heal);
 }
 
 int RerollsLeft()

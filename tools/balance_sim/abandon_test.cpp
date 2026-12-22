@@ -1,5 +1,5 @@
 // abandon_test: a run that is left keeps its score (the real Mod::EndRun path, GameSave stubbed: stubs.cpp records what it was told).
-//   1. RESTART / TITLE after a minute of play with a score: GameSave::RecordAbandoned gets that score (it used to be written to the history only)
+//   1. RESTART / TITLE after a minute of play with a score: GameSave::RecordAbandoned gets that score
 //   2. the same run left twice (restart, then the window closes) reports once
 //   3. a run that was left within 20 seconds and had no score reports nothing worth a line, and nothing is awarded
 //   4. a dead run is not reported as abandoned (PlayScene records a defeat itself)

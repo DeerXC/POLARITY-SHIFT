@@ -22,7 +22,7 @@ inline constexpr float ASPECT = GameVfx::ASPECT;
 inline constexpr float PI = 3.1415926535f;
 inline constexpr float TWO_PI = 6.2831853f;
 inline constexpr float P1_HP = 235.0f;              // (phase 1 and 2 resist a quarter of every shot: Balance::BOSS_RESIST; phase 3 resists nothing)
-inline constexpr int DRONE_RESPAWN[2] = {900, 600}; // and when it is back (15 s / 10 s)
+inline constexpr int DRONE_RESPAWN[2] = {900, 600}; // phase 2 / phase 3: a drone that was shot down is back after this long (15 s / 10 s)
 inline constexpr int CORE_WINDOW = 420;             // phase 3: when the second drone goes down, both come back together after this long (6 s of open shell)
 inline constexpr int WHITE_COUNT[2] = {2, 3};       // the needles of a volley
 inline constexpr int LASER_WARN[2] = {51, 42};      // that is shown this long before it fires (0.85 s / 0.7 s)
@@ -30,7 +30,7 @@ inline constexpr int LASER_FIRE = 16;
 inline constexpr int WHITE_WARN[2] = {36, 40};
 inline constexpr float LASER_HALF = 0.030f; // half height of the laser (screen units, measured across it)
 inline constexpr float TEX_ASPECT = 301.0f / 342.0f;
-inline constexpr float VIS_H = 0.90f; // (the carrier hull: a little smaller than the old dreadnought, its drones bigger)
+inline constexpr float VIS_H = 0.90f;
 inline constexpr float VIS_W = VIS_H * TEX_ASPECT * ASPECT;
 inline constexpr float PX_W = VIS_W / 602.0f; // world width of one texture pixel
 inline constexpr float PX_H = VIS_H / 684.0f; // world height of one texture pixel
@@ -66,7 +66,7 @@ inline constexpr int DEFEAT_FRAMES = 150;
 
 inline constexpr float BATTLE_X = 0.64f;
 inline constexpr float CORE_BASE_X = 0.64f;
-inline constexpr float P2_BODY_HP = 280.0f; // (the ship does not have to get through the drones to the hull any more: a longer bar)
+inline constexpr float P2_BODY_HP = 280.0f; // (the drones do not shield the hull: a long bar)
 inline constexpr float P3_HP = 224.0f;
 // the rail gun (assets/textures/boss/rail.png, 236 x 64 hull px, its emitter at the left edge) lives in the central pod: it slides out of the
 // slot in the pod's front (u 196/602) for the beam attacks and back in afterwards. Every beam of the boss comes out of its emitter.

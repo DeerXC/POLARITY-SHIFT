@@ -270,7 +270,6 @@ void DrawFarSeam(float time, float look)
                                        {UiKit::NX(x0 - nx * h), UiKit::NY(y0 - ny * h), r, g, b, a}};
         Renderer2D_DrawPolygon(v, 4);
     }
-    // (no travelling diamonds on the line any more)
 }
 
 // Far wreckage: a few dark hard-edged plates drifting slowly far behind (parallax), lit on one edge - the remains of the fleet
@@ -468,7 +467,7 @@ void GameBackground::Update()
     g_FrameCounter++;
     g_StarFrame++;
     GameTimer::SetBackgroundAdvanced(true);
-    // (the backdrop of the game does not follow the colour of the ship any more, see Draw)
+    // (in the game the backdrop does not follow the colour of the ship, see Draw)
     GameMenuUi::UpdateBackdrop();
 }
 

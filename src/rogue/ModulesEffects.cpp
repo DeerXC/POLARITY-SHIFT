@@ -729,8 +729,7 @@ void AfterPlayerUpdate()
     }
 }
 
-// The score of the boss is paid while its bar goes down: every share of it that is shot away pays at once, so a fight that is lost is not worth 0, and the
-// whole of it (a clear) is what the single 5000 used to be. Boss practice scores the same way (Balance::PRACTICE_SCORES).
+// The score of the boss is paid while its bar goes down: every share of it that is shot away pays at once, so a fight that is lost is not worth 0. Boss practice scores the same way (Balance::PRACTICE_SCORES).
 void UpdateBossScore()
 {
     if ((g_PracticePhase > 0 && !Balance::PRACTICE_SCORES) || !g_ReachedBoss || !GameBoss::IsActive()) return;

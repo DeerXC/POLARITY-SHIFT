@@ -672,7 +672,7 @@ void GameMenuUi::SelectTile(float x, float y, float w, float h, float alpha, boo
     Panel(x + 5.0f, y + 4.0f, w, h, 0.0f, Accent(alpha), none);
     Panel(x, y, w, h, 0.0f, Ivory(0.98f * alpha), none);
     UiKit::Fill(x + 4.0f, y - 4.0f, w - 8.0f, 1.5f, Counter(0.9f * alpha));
-    if (mark) SeamDiamond(x + 8.0f, y + 8.0f, 4.5f, alpha); // (inside the corner: the diamond used to sit between two tiles and cover the one next to it)
+    if (mark) SeamDiamond(x + 8.0f, y + 8.0f, 4.5f, alpha); // (inside the corner: it must not cover the tile next to it)
 }
 
 void GameMenuUi::SectionTitle(const std::string& text, float x, float y, float width, float alpha)

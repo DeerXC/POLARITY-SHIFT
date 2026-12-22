@@ -200,8 +200,8 @@ void GameSave::Initialize()
     Load();
     LoadHistory();
 
-    // The best score and the best combo are also the best of the history: a run that was left used to be written to the history only, so the page showed
-    // "HIGH SCORE 0" under a run of 24000. (A practice run counts when Balance::PRACTICE_SCORES says so.) Repairs the saves of those versions once.
+    // The best score and the best combo are also the best of the history: early versions wrote a run that was left to
+    // the history only, this repairs their saves. (A practice run counts when Balance::PRACTICE_SCORES says so.)
     bool changed = false;
     for (const RunRecord& r : g_Runs)
     {

@@ -31,7 +31,7 @@ int g_BagPos = 0;
 
 // ------------------------------------------------------------------ attack tables
 // An overload that goes off takes this share of the maximum HP of the ship (a bit less than a third of it): AEGIS stops the beam, BACKUP CORE and the healing are what
-// carry the ship through a failure. (The piercing beam does not make the ship invulnerable any more: the only way to be safe from it is not to be there.)
+// carry the ship through a failure. (The piercing beam does not make the ship invulnerable.)
 int OverloadDamage(float rate)
 {
     return std::max(1, static_cast<int>(std::lround(static_cast<float>(Mod::MaxHp()) * rate)));
@@ -100,8 +100,7 @@ int IdleFrames()
     }
     else
     {
-        // phase 3 breathes a little more than it did (it was a quarter shorter than the others: hardly a pause between two patterns): the rhythm of the phase is
-        // pressure, rest, pressure. The heavy attacks add their own rest (FinishAttack).
+        // the rhythm of phase 3 is pressure, rest, pressure: the pauses are short, but they are pauses. The heavy attacks add their own rest (FinishAttack).
         base = 13.0f - 5.0f * P3Heat();
         return static_cast<int>((base + static_cast<float>(Rng::Next() % 6)) * 0.85f);
     }

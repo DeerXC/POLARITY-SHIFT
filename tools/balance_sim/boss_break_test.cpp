@@ -1,6 +1,6 @@
 // boss_break_test: the overload / break system of the boss (the real GameBoss).
 //   1. an overload is charged after a combo in every phase, and a piercing beam on the weak point while it charges BREAKS it: the finisher is cancelled,
-//      the boss is staggered (the HUD says so), and the shots that the boss takes then are not resisted any more
+//      the boss is staggered (the HUD says so), and the shots that the boss takes then are not resisted
 //   2. a beam that misses the weak point, or hits it while no overload charges, breaks nothing
 //   3. an overload that is not broken fires its finisher: in phase 1 and 3 a white beam
 //   4. the ram: the body charges along a lane that was shown; a ship in the lane is hit, a ship out of the lane is not

@@ -20,7 +20,7 @@ struct TextStyle
 
     bool bold = false;
     bool shadow = true;
-    // The font layer (see TextRenderer.cpp): -1 = decided by the old rule (bold text from DISPLAY_MIN_SIZE is display text); 0 = body (Chakra Petch Medium /
+    // The font layer (see TextRenderer.cpp): -1 = decided by the size (bold text from DISPLAY_MIN_SIZE is display text); 0 = body (Chakra Petch Medium /
     // Bold, Noto Sans SC / M PLUS 1); 1 = display (Chakra Petch Bold, Smiley Sans / Dela Gothic One). The rows of every menu say 1 in both states: a row that
     // is selected must not change its typeface, only its colour.
     int layer = -1;

@@ -284,9 +284,8 @@ void SpawnBlast(float x, float y, float size, int delay)
     }
 }
 
-// a shard of hull: steel, a little lighter or darker; every few are lit in the colour of the enemy (the emissive plating that broke off)
-// The debris of a dead enemy: CRYSTALS (GameEffect::SpawnCrystals), in the colour of its polarity - about half as many as the old steel shards (the call keeps
-// its numbers: they say how big the enemy is), at most 14, thrown a little faster and gone in 0.2 - 0.33 s.
+// The debris of a dead enemy: CRYSTALS (GameEffect::SpawnCrystals), in the colour of its polarity - half of `count`,
+// at most 14, gone in 0.2 - 0.33 s.
 void Debris(float x, float y, int count, float sizeLow, float sizeHigh, float speedLow, float speedHigh, float baseAngle, float spread, Polarity polarity)
 {
     const int n = std::max(4, std::min(14, count / 2));

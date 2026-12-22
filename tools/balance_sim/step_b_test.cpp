@@ -961,7 +961,7 @@ static void TestModulesAndTactics()
     Mod::Reset();
 }
 
-// the piercing beam does not make the ship invulnerable any more
+// the piercing beam does not make the ship invulnerable
 static void TestBeamNoShield()
 {
     std::printf("the beam does not protect the ship\n");

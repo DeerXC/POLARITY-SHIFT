@@ -312,7 +312,7 @@ void DrawCluster(const HudState& s, float alpha)
             ThinBar(x, ey, ew, 2.0f, Clamp01(g_EnergyShown / static_cast<float>(std::max(1, s.maxEnergy))), 0.0f, c, ready ? alpha : a);
         }
         Ticks(x, ey + 4.0f, ew, 10, a);
-        // OVERFLOW: the bullets that a full bar has stored for the next beam: small gold diamonds under the bar (they used to hang under the ship)
+        // OVERFLOW: the bullets that a full bar has stored for the next beam: small gold diamonds under the bar
         {
             const int stored = Mod::OverflowStored();
             const int most = std::max(1, Mod::OverflowStoredMax());

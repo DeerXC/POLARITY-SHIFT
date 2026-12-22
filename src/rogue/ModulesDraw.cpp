@@ -71,24 +71,10 @@ struct CardInk
     UiKit::Color gainIcon, gainText, costIcon, costText;
 };
 
-CardInk InkFor(bool selected)
-{
-    if (selected)
-    {
-        return {INK,
-                UiKit::Rgba(0.27f, 0.29f, 0.36f, 1.0f),
-                SIGNAL_RED,
-                GOLD_ON_LIGHT,
-                UiKit::Rgba(0.08f, 0.50f, 0.22f, 1.0f),
-                INK,
-                UiKit::Rgba(0.76f, 0.12f, 0.10f, 1.0f),
-                UiKit::Rgba(0.58f, 0.10f, 0.08f, 1.0f)};
-    }
-    return {UiKit::Rgba(1.0f, 1.0f, 1.0f, 0.94f),    DIM,
-            UiKit::Rgba(0.93f, 0.92f, 0.88f, 0.55f), GOLD,
-            UiKit::Rgba(0.45f, 1.00f, 0.66f, 1.0f),  UiKit::Rgba(0.90f, 0.97f, 1.0f, 0.97f),
-            UiKit::Rgba(1.00f, 0.50f, 0.46f, 1.0f),  UiKit::Rgba(1.0f, 0.80f, 0.76f, 0.97f)};
-}
+const CardInk CARD_INK = {UiKit::Rgba(1.0f, 1.0f, 1.0f, 0.94f),    DIM,
+                          UiKit::Rgba(0.93f, 0.92f, 0.88f, 0.55f), GOLD,
+                          UiKit::Rgba(0.45f, 1.00f, 0.66f, 1.0f),  UiKit::Rgba(0.90f, 0.97f, 1.0f, 0.97f),
+                          UiKit::Rgba(1.00f, 0.50f, 0.46f, 1.0f),  UiKit::Rgba(1.0f, 0.80f, 0.76f, 0.97f)};
 
 void PolarityRgb(Polarity polarity, float& r, float& g, float& b)
 {
@@ -134,7 +120,7 @@ UiKit::Color ModeColor(int mode)
 // AEGIS: while the shield is up a thin hexagon rings the ship, while it recharges a ring of segments fills up, and a hit that it took flashes out as a ring.
 // SHELL: while the plating is on, a thin amber hexagon rings the ship; a hit takes it off in a flash, and it is rebuilt segment by segment with the absorbed bullets.
 // The tactic around the ship: a thin violet ring fills while the tactic recharges (gone when it is ready); the charge of CHARGE grows a second ring.
-// (OVERFLOW: the stored bullets are shown in the HUD, under the energy bar: nothing hangs under the ship any more)
+// (OVERFLOW: the stored bullets are shown in the HUD, under the energy bar)
 void DrawShipMarks()
 {
     if (GameState::playerHp <= 0) return;
@@ -794,15 +780,15 @@ float DrawEffectRow(int iconCell, UiKit::Color iconColor, const char* key, UiKit
     return DrawEffectRowText(iconCell, iconColor, Loc::T(key), textColor, x, y, maxWidth, px);
 }
 
-float DrawGainRow(const char* key, float x, float y, float maxWidth, float px, bool onLight)
+float DrawGainRow(const char* key, float x, float y, float maxWidth, float px)
 {
-    const CardInk ink = InkFor(onLight);
+    const CardInk& ink = CARD_INK;
     return DrawEffectRow(ICON_PLUS, ink.gainIcon, key, ink.gainText, x, y, maxWidth, px);
 }
 
-float DrawNoteRow(const char* key, float x, float y, float maxWidth, float px, bool onLight)
+float DrawNoteRow(const char* key, float x, float y, float maxWidth, float px)
 {
-    const CardInk ink = InkFor(onLight);
+    const CardInk& ink = CARD_INK;
     GameMenuUi::DiamondFill(x + 9.0f, y, 4.0f, ink.sub);
     return DrawEffectRowText(-1, ink.sub, Loc::T(key), ink.sub, x, y, maxWidth, px);
 }
@@ -841,7 +827,7 @@ void DrawCardIcon(int iconCell, float cx, float cy, UiKit::Color tint, float sel
 void DrawBoonCard(int slot, int count, float x, float y, float w, float sel, float alpha)
 {
     const BoonInfo& boon = BOONS[g_Choice[slot]];
-    const CardInk ink = InkFor(false);
+    const CardInk& ink = CARD_INK;
     DrawCardFrame(x, y, w, CARD_H, sel, alpha, GOLD);
     UiKit::KeyCap(std::to_string(slot + 1), x + 18.0f, y + 18.0f, 26.0f, Alpha(UiKit::Rgba(0.85f, 0.92f, 1.0f, 0.85f), alpha));
     const std::string kind = Loc::T("BOON");
@@ -877,13 +863,11 @@ void DrawCard(int slot, int count)
     }
     const int module = g_Choice[slot];
     const Info& info = INFO[module];
-    const bool lit = false; // (a selected card stays dark: the ink of a card on a light plate is not used any more)
-    const CardInk ink = InkFor(lit);
-    const UiKit::Color verbTint = VerbColor(info.verb);
-    const UiKit::Color tint = lit ? UiKit::Rgba(verbTint.r * 0.50f, verbTint.g * 0.50f, verbTint.b * 0.50f, 1.0f) : verbTint;
+    const CardInk& ink = CARD_INK;
+    const UiKit::Color tint = VerbColor(info.verb);
     DrawCardFrame(x, y, w, h, sel, alpha, tint);
     // the key that picks the card, the type of the module
-    UiKit::KeyCap(std::to_string(slot + 1), x + 18.0f, y + 18.0f, 26.0f, Alpha(lit ? UiKit::Rgba(0.20f, 0.22f, 0.30f, 1.0f) : UiKit::Rgba(0.85f, 0.92f, 1.0f, 0.85f), alpha));
+    UiKit::KeyCap(std::to_string(slot + 1), x + 18.0f, y + 18.0f, 26.0f, Alpha(UiKit::Rgba(0.85f, 0.92f, 1.0f, 0.85f), alpha));
     const std::string verb = Loc::T(VERB_KEY[static_cast<int>(info.verb)]);
     const float verbPx = 13.0f;
     const float verbW = UiKit::TextWidth(verb, verbPx);
@@ -904,14 +888,14 @@ void DrawCard(int slot, int count)
     }
     if (Meta::VerbCount(g_Owned, info.verb) >= 1 && badgeEnd - badgeX > 60.0f)
     {
-        badgeX += Chip(badgeX, y + 54.0f, 22.0f, Loc::T("RESONANCE"), 11.0f, Alpha(ink.gold, alpha), badgeEnd - badgeX) + 6.0f;
+        Chip(badgeX, y + 54.0f, 22.0f, Loc::T("RESONANCE"), 11.0f, Alpha(ink.gold, alpha), badgeEnd - badgeX);
     }
     DrawCardIcon(module, x + w * 0.5f, y + 136.0f, tint, sel, alpha);
     const std::string name = Loc::T(info.name);
     {
         // the name in heavy letters with a hard offset in the colour of the polarity (THE SEAM)
         const float namePx = UiKit::FitFontPx(name, NAME_PX, w - 32.0f, 13.0f);
-        GameMenuUi::DrawHeavyText(name, x + w * 0.5f + 2.0f, y + 232.0f + 1.6f, namePx, GameMenuUi::Accent((lit ? 0.75f : 0.55f) * alpha), TextAlignment::Center, w - 24.0f);
+        GameMenuUi::DrawHeavyText(name, x + w * 0.5f + 2.0f, y + 232.0f + 1.6f, namePx, GameMenuUi::Accent(0.55f * alpha), TextAlignment::Center, w - 24.0f);
         GameMenuUi::DrawHeavyText(name, x + w * 0.5f, y + 232.0f, namePx, Alpha(ink.text, alpha), TextAlignment::Center, w - 24.0f);
     }
     UiKit::Fill(x + 24.0f, y + 258.0f, w - 48.0f, 1.0f, Alpha(ink.sub, 0.35f * alpha));
@@ -962,12 +946,10 @@ void DrawBranchCard(int slot)
     const float sel = locked ? 0.0f : g_BranchAnim[slot];
     y += (1.0f - rise) * 70.0f - 14.0f * sel;
     const float fade = (locked ? 0.45f : 1.0f) * rise;
-    const bool lit = false; // (a selected card stays dark)
-    const CardInk ink = InkFor(lit);
-    const UiKit::Color verbTint = route.tint;
-    const UiKit::Color tint = lit ? UiKit::Rgba(verbTint.r * 0.50f, verbTint.g * 0.50f, verbTint.b * 0.50f, 1.0f) : verbTint;
+    const CardInk& ink = CARD_INK;
+    const UiKit::Color tint = route.tint;
     DrawCardFrame(x, y, w, h, sel, fade, tint);
-    UiKit::KeyCap(std::to_string(slot + 1), x + 18.0f, y + 18.0f, 26.0f, Alpha(lit ? UiKit::Rgba(0.20f, 0.22f, 0.30f, 1.0f) : UiKit::Rgba(0.85f, 0.92f, 1.0f, 0.85f), fade));
+    UiKit::KeyCap(std::to_string(slot + 1), x + 18.0f, y + 18.0f, 26.0f, Alpha(UiKit::Rgba(0.85f, 0.92f, 1.0f, 0.85f), fade));
     const std::string routeLabel = Loc::T("ROUTE");
     const float routeW = UiKit::TextWidth(routeLabel, 13.0f);
     const float routeRight = x + w - 20.0f;
@@ -983,7 +965,7 @@ void DrawBranchCard(int slot)
     const std::string name = Loc::T(route.name);
     {
         const float namePx = UiKit::FitFontPx(name, NAME_PX, w - 32.0f, 13.0f);
-        GameMenuUi::DrawHeavyText(name, x + w * 0.5f + 2.0f, y + 232.0f + 1.6f, namePx, GameMenuUi::Accent((lit ? 0.75f : 0.55f) * fade), TextAlignment::Center, w - 24.0f);
+        GameMenuUi::DrawHeavyText(name, x + w * 0.5f + 2.0f, y + 232.0f + 1.6f, namePx, GameMenuUi::Accent(0.55f * fade), TextAlignment::Center, w - 24.0f);
         GameMenuUi::DrawHeavyText(name, x + w * 0.5f, y + 232.0f, namePx, Alpha(ink.text, fade), TextAlignment::Center, w - 24.0f);
     }
     UiKit::Fill(x + 24.0f, y + 258.0f, w - 48.0f, 1.0f, Alpha(ink.sub, 0.35f * fade));

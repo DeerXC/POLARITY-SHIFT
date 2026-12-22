@@ -4,7 +4,7 @@
 #include <cstdint>
 
 // The parts of the audio system that do not need the operating system: curves, fades, ducking, the pitch of a chain, the "director" that
-// decides which layers of the music play, a small random generator. GameAudio.cpp uses them; tools/audio/test_logic.cpp tests them alone.
+// decides which layers of the music play, a small random generator. GameAudio.cpp uses them; tools/audio/test_audio_logic.cpp tests them alone.
 namespace AudioLogic
 {
 constexpr float PI = 3.14159265f;
@@ -130,8 +130,7 @@ struct Chain
 };
 
 // The chain of absorbs climbs D E G A C D (semitones 0 2 5 7 10 12 above the D5 that the absorb sounds are made at): the five notes that EVERY key of the music has in
-// common (D dorian, G dorian, A dorian, D aeolian, E aeolian), so a chain is never a wrong note against the score. (It was the major pentatonic, 0 2 4 7 9 12: its F sharp
-// is a clash with every minor chord of the music.)
+// common (D dorian, G dorian, A dorian, D aeolian, E aeolian), so a chain is never a wrong note against the score.
 inline float ChainSemitones(int step)
 {
     static const float SCALE[6] = {0.0f, 2.0f, 5.0f, 7.0f, 10.0f, 12.0f};
@@ -333,7 +332,7 @@ inline void PolarLayerTargets(int layers, int level, bool pick, bool alwaysOpen,
 }
 
 // ======================================================================================================================================
-// Version 2 of the audio system: priorities and voice budget, the clock of the music (bars and beats), quantized actions, the heartbeat, the
+// Priorities and voice budget, the clock of the music (bars and beats), quantized actions, the heartbeat, the
 // density of the mix and a look-ahead limiter. Everything here is plain C++ (no operating system): tools/audio/test_audio_logic.cpp tests it.
 // ======================================================================================================================================
 

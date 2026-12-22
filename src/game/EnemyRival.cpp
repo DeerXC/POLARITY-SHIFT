@@ -421,7 +421,7 @@ void SpawnRivalWingman(const Enemy& primary)
     const float y = ClampFloat(primary.y >= 0.0f ? -0.45f : 0.45f, -0.62f, 0.62f);
     if (!GameEnemy::Spawn(g_EnemyList, g_EnemyListCount, EnemyType::Rival, pol, y, primary.groupId)) g_NextRivalRole = 0;
     Mod::LogEvent("rival_twin", "");
-    GameAudio::PlayAt(GameSound::RivalTwin, 0.6f); // (a low horn and a glass note: it used to be the whine of the boss cannon, 3 kHz and rising)
+    GameAudio::PlayAt(GameSound::RivalTwin, 0.6f); // (a low horn and a glass note)
 }
 
 void RivalReposition(Enemy& enemy, const Player& player, int tier)

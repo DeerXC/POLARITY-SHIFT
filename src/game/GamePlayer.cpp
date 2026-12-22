@@ -21,8 +21,7 @@ constexpr float ASPECT = GameVfx::ASPECT;
 constexpr float HORIZONTAL_SPEED_SCALE = ASPECT * 1.08f;
 constexpr float VERTICAL_SPEED_SCALE = 1.00f;
 // The hurt box: the core of the ship (half sizes, normalized units). The whole ship box absorbs bullets of its colour; only the core can be hurt.
-// (There is no precision mode any more: its key is the TACTIC key, see rogue/ModulesEffects.cpp.)
-constexpr float HURT_HALF_WIDTH = 0.034f; // (x 1.12, with the picture)
+constexpr float HURT_HALF_WIDTH = 0.034f;
 constexpr float HURT_HALF_HEIGHT = 0.045f;
 
 constexpr float SCREEN_LEFT = -1.00f;
@@ -369,7 +368,7 @@ void GamePlayer::Initialize(Player& player)
     g_IntroTimer = 0;
     player.x = INTRO_END_X;
     player.y = 0.0f;
-    player.halfWidth = 0.067f; // the box that absorbs bullets of its colour (x 1.12, with the picture)
+    player.halfWidth = 0.067f; // the box that absorbs bullets of its colour
     player.halfHeight = 0.090f;
     player.speed = 0.018f;
     player.polarity = Polarity::Blue;
@@ -611,7 +610,7 @@ void GamePlayer::DrawUnder(const Player& actualPlayer, int playerHp, int invinci
                                  1.0f, 1.0f);
     }
 
-    // the polarity ring: a hairline of the colour of the ship, hard-edged (it used to be a soft glow). It is a solid line on purpose: the dashed
+    // the polarity ring: a hairline of the colour of the ship, hard-edged. It is a solid line on purpose: the dashed
     // ellipse is the net of SIPHON, and the two must not be mistaken for each other.
     {
         constexpr int SEG = 40;

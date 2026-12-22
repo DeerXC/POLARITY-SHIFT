@@ -204,7 +204,7 @@ void CutIn::Trigger(Kind kind, const std::string& title, const std::string& subt
 
 void CutIn::Hold(bool hold)
 {
-    if (hold && !g_Held && g_Length > 0 && g_Kind == Kind::Clear) g_Length = 0; // the pick has opened: the tag is not needed any more (the pick slides its own header in)
+    if (hold && !g_Held && g_Length > 0 && g_Kind == Kind::Clear) g_Length = 0; // the pick has opened: the tag is not needed (the pick slides its own header in)
     if (g_Held && !hold) g_Docked = false;
     if (g_Held && !hold && g_Length > 0)
     {
@@ -367,7 +367,7 @@ void DrawBossIntro(float t, float len)
 namespace
 {
 // WAVE CLEAR: a small slanted tag under the wave counter. It opens from its middle, stays, and folds back into it; no band across the screen, no veil, nothing that
-// covers the field (it was a full-width band that slammed in at the middle of the screen, and the pick that followed hid it again a moment later).
+// covers the field.
 void DrawClearTag(float t, float len, const Rgb& acc, const Rgb& counter, Renderer2DBlendMode previous)
 {
     constexpr float IN = 14.0f, OUT = 12.0f;

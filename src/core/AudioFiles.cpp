@@ -105,7 +105,7 @@ std::uint32_t AudioFiles::FindLoopBegin(const std::string& baseName)
         const size_t tab = line.find('\t');
         if (tab == std::string::npos || line[0] == '#') continue;
         std::string key = line.substr(0, tab);
-        if (key.size() > 4 && key.compare(key.size() - 4, 4, ".wav") == 0) key.resize(key.size() - 4); // the old format listed the file
+        if (key.size() > 4 && key.compare(key.size() - 4, 4, ".wav") == 0) key.resize(key.size() - 4); // (a line may name the file with its extension)
         if (key == baseName) return static_cast<std::uint32_t>(std::strtoul(line.c_str() + tab + 1, nullptr, 10));
     }
     return 0;

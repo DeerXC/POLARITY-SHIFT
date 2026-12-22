@@ -9,7 +9,7 @@
 namespace BossInternal
 {
 // anchors on the hull (u, v = texture position 0..1): turret rings, muzzles of the mounted turrets, engine nozzles
-// (art_source/tools/boss3.py - ARBITER v6) phase 1: a gun pokes out of the leading edge of each blade (TURRET = its base, MUZZLE = its mouth).
+// Phase 1: a gun pokes out of the leading edge of each blade (TURRET = its base, MUZZLE = its mouth).
 // Phase 2 / 3: the barrels are gone and the RELAY in the gun port (= TURRET) lights while its drone lives (DrawHullExtras).
 constexpr float TURRET_U = 232.0f / 602.0f;
 constexpr float TURRET_V[2] = {205.0f / 684.0f, 479.0f / 684.0f};

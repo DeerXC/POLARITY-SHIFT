@@ -865,7 +865,7 @@ void UpdateFocus()
 
 // ---- the buses of the effects -------------------------------------------------------------------------------------------------------------------
 // UI, PLAYER, WORLD and ALERT play into the sum of the effects (g_SfxBus, the slider). The world has a second send, to a reverb bus. If something cannot be made
-// everything falls back to the old way: the voices play straight into the sum of the effects.
+// the voices play straight into the sum of the effects.
 void DestroyEffectBuses()
 {
     for (IXAudio2SubmixVoice*& bus : g_Bus)

@@ -221,7 +221,7 @@ struct Bot
             }
         }
         {
-            // (the piercing beam does not protect the ship any more: the lanes count while it fires, too)
+            // (the piercing beam does not protect the ship: the lanes count while it fires, too)
             // the white beams: a lane that is still charging follows the ship (and keeps its distance from the middle), so the lane is simulated along the plan
             for (const GameBoss::SimLane& lane : lanes)
             {

@@ -1,6 +1,6 @@
 // mine_test: the burst of a heavy's mine never puts bullets right in front of the ship. A heavy (and an elite heavy, with its minefield) fights a ship that stands
 // still at three distances; every bullet that appears within 0.22 of the ship and flies towards it is a hit the player could not react to.
-// (A mine used to stop about 0.1 from a ship that came close and burst at it; the minefield laid mines 0.12 from a ship at the edge of the screen.)
+// (Two ways it can go wrong: a mine that stops next to a ship that came close, and a minefield laid on a ship at the edge of the screen.)
 // mine_test returns 1 when a check fails
 #include "game/GameEnemy.h"
 #include "game/GamePlayer.h"

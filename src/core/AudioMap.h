@@ -3,7 +3,7 @@
 #include "core/GameAudio.h"
 
 // Which bus a sound plays on, how much it matters, whether it ducks the others, and whether it waits for a beat. One place for the opinions about the sounds of
-// the game, so that GameAudio.cpp stays a mechanism. (Plain C++: tools/audio/test_audio_map.cpp checks that every sound has an answer.)
+// the game, so that GameAudio.cpp stays a mechanism.
 //
 //   UI      menus, the card screen: never in the way, never ducked
 //   PLAYER  the ship: shots, absorbs, repairs, the tactics, the modules

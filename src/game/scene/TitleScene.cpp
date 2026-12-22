@@ -363,7 +363,7 @@ void TitleScene::Update()
         return;
     }
     // The phase only grows, it is never wrapped: every motion of the title is a sine of a multiple of it, and the multiples are not whole numbers, so a wrap
-    // at 2 pi (after 8.7 s) used to make all of them jump at once. A float keeps 0.0002 rad of precision after ten hours: more than enough.
+    // at 2 pi (after 8.7 s) would make all of them jump at once. A float keeps 0.0002 rad of precision after ten hours: more than enough.
     g_TitleShipOrbitAngle += 0.012f;
     const float shipDrawX = SHIP_X;
     const float shipDrawY = SHIP_Y + std::sin(g_TitleShipOrbitAngle * 0.55f) * 0.0045f;

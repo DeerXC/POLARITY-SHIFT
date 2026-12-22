@@ -13,7 +13,7 @@ enum class Id
     Momentum,   //  3 absorb : every absorbed bullet raises the fire rate for a while
     Deflect,    //  4 absorb : a white bullet that grazes the ship is absorbed with a chance, for three times the energy
     Ember,      //  5 break  : the piercing beam leaves a band of fire that burns enemies and turns bullets into energy
-    Breach,     //  6 break  : shots of the colour of an armoured enemy are not halved any more, the boss resists less
+    Breach,     //  6 break  : shots of the colour of an armoured enemy are not halved, the boss resists less
     Twin,       //  7 break  : the bar is a red and a blue half; a full half fires a half beam, both full a two-colour beam
     Afterglow,  //  8 break  : after the piercing beam the gun fires faster and harder for a while
     Focus,      //  9 break  : hits on the same target in a row do more and more damage

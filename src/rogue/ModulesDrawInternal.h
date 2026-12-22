@@ -48,6 +48,6 @@ void DrawModuleDemo(int hangarId, float x, float y, float w, float h, int frame)
 int HangarSynergyAt(float px, float py);
 int HangarSynergyStep(int current, int dRow, int dCol);
 int HangarSynergyFirst();
-float DrawGainRow(const char* key, float x, float y, float maxWidth, float px, bool onLight = false);
-float DrawNoteRow(const char* key, float x, float y, float maxWidth, float px, bool onLight = false); // a rule of a module: a small diamond, the text in the quiet ink
+float DrawGainRow(const char* key, float x, float y, float maxWidth, float px);
+float DrawNoteRow(const char* key, float x, float y, float maxWidth, float px); // a rule of a module: a small diamond, the text in the quiet ink
 }

@@ -134,7 +134,7 @@ bool g_DisplayCjkFound[2] = {false, false};
 
 constexpr float CJK_SIZE_SCALE = 0.94f;     // CJK glyphs fill the em more than Latin capitals: a little smaller looks the same size
 constexpr float DISPLAY_MIN_SIZE = 0.0111f; // heavy text from this size (about 24 px of 1280 x 720) uses the display layer
-// is this text display text? layer: -1 the old rule, 0 body, 1 display
+// is this text display text? layer: -1 by its weight and size, 0 body, 1 display
 inline bool IsDisplay(int layer, bool bold, float size)
 {
     return layer < 0 ? (bold && size >= DISPLAY_MIN_SIZE) : layer > 0;

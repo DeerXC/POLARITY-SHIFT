@@ -55,7 +55,7 @@ enum class GameSound
     SniperFire,
     ChargerWarning, // the charger locks its lane: the cue (a growl that rises)
     ChargerDash,
-    RivalTwin, // the second rival of the duel (wave 5) joins: a low horn and a glass note that meet (it was the whine of the boss cannon: far too sharp)
+    RivalTwin, // the second rival of the duel (wave 5) joins: a low horn and a glass note that meet
     // ---- the boss
     BossWarning,
     BossPhase,
@@ -91,7 +91,7 @@ enum class GameSound
 //   - effects: variants (name.wav, name_2.wav ...), a small random pitch spread (so that a sound that repeats does not machine-gun), a
 //     minimum time between two plays, panning to the position on the screen, a pitch that climbs while a sound repeats quickly (absorb).
 //   - the volume sliders of the settings page are curved (see AudioLogic::VolumeCurve).
-// Version 2 (see GameAudio.cpp, AudioMap.h, AudioLogic.h):
+// How it is mixed (GameAudio.cpp, AudioMap.h, AudioLogic.h):
 //   - four buses for the effects (UI, PLAYER, WORLD, ALERT) under one effects bus; the cues (ALERT) lower the player and the world for as long as they sound, so that
 //     they are always heard; the world has a small send to a reverb that grows in the boss fight; a limiter on the output (the sum never clips)
 //   - priorities (a burst of hits cannot push out a warning), the body of the fight steps back when many voices play (AudioLogic::DensityGain)
@@ -102,8 +102,8 @@ enum class GameSound
 //   - the ship, its shots, the hits on the light fighters, the absorb chain and the switch have a voice per colour (PlayPlayerShot, PlayEnemyHit(..., red), PlayAbsorb, PlayPolaritySwitch);
 //   - the music has two faces too: layers 1 and 2 of a battle track play the same notes in the glass and in the ink voices, and the engine cross-fades them with the colour of the ship
 //     (SetMusicPolarity, AudioLogic::PolarityMix: slowly, so that a player who switches all the time hears both);
-//   - the cues that were never played (a charger that locks its lane, a sniper that takes aim) are played now; the cues lower the music for a moment;
-//   - the music can be Ogg Vorbis (core/OggDecode.h).
+//   - a charger that locks its lane and a sniper that takes aim have a cue; the cues lower the music for a moment;
+//   - the music is Ogg Vorbis (core/OggDecode.h).
 namespace GameAudio
 {
 bool Initialize();

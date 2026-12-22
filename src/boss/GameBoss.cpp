@@ -29,7 +29,7 @@ namespace BossInternal
 constexpr int WARNING_FRAMES = 120;
 constexpr float START_X = 1.45f;
 constexpr float ENTER_SPEED = 0.0065f;
-constexpr float CORE_OPEN_MUL = 1.5f; // ... and the core takes this much more while both drones are down
+constexpr float CORE_OPEN_MUL = 1.5f; // phase 3: the core takes this much more while both drones are down
 constexpr float TOTAL_HP = P1_HP + P2_BODY_HP + P3_HP;
 
 // damage model

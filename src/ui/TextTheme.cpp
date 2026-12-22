@@ -61,7 +61,7 @@ TextStyle TextTheme::GetStyle(TextRole role)
 
     // THE ROWS OF EVERY MENU (title, pause, settings, results): ONE typeface in both states - the display layer (Chakra Petch Bold / Smiley Sans / Dela Gothic One) -
     // and ONE size. A row that is selected changes its colour (ivory plate: ink letters; at rest: pale letters) and nothing else: the letters never change shape,
-    // width or place. (They used to: the selected row was heavy display text and the others were body text, so the font jumped when the cursor arrived.)
+    // width or place.
     case TextRole::MenuLabel:
         return MenuRowStyle(0.0095f, 0.72f, 0.78f, 0.88f, 0.96f, TextAlignment::Left, 0.42f);
 

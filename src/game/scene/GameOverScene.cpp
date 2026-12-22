@@ -22,7 +22,7 @@ constexpr float GAME_OVER_MENU_Y[2] = {-0.36f, -0.52f};
 
 void ExecuteGameOverMenuItem(int menuItem)
 {
-    // 0 = play again, 1 = title. There is no free checkpoint retry any more.
+    // 0 = play again, 1 = title.
     if (menuItem == 0)
     {
         GameFlow::StartNewGame();
