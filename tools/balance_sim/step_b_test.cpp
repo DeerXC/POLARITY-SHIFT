@@ -69,10 +69,11 @@ static Enemy* Find(EnemyType type)
     return nullptr;
 }
 
-static void TestWaves()
+static void TestWaves(int formation)
 {
-    std::printf("waves\n");
+    std::printf("waves, formation %d\n", formation + 1);
     Reset();
+    GameWave::ForceFormation(formation);
     GameWave::Initialize();
     Player player = MakePlayer();
     std::set<int> seen[GameWave::WAVE_COUNT + 2];
@@ -139,10 +140,87 @@ static void TestWaves()
     Check(openSeen[1].size() == 1 && openSeen[1].count(static_cast<int>(EnemyType::Scout)), "wave 1 opens with scouts only");
     Check(elites[1] == 1 && seen[1].count(static_cast<int>(EnemyType::Turret)), "the test of wave 1 is one elite turret");
     Check(seen[2].count(static_cast<int>(EnemyType::Charger)), "wave 2 has chargers");
+    for (int w = 2; w <= 4; ++w)
+        Check(seen[w].count(static_cast<int>(EnemyType::Charger)) || w == 4, "waves 2 and 3 ask for a step aside in every formation");
+    Check(elites[2] == 1, "wave 2: one elite");
+    Check(seen[4].size() >= 5, "wave 4 brings all of it: five kinds of ships or more");
     Check(seen[3].count(static_cast<int>(EnemyType::Heavy)) && seen[3].count(static_cast<int>(EnemyType::Sniper)) && elites[3] == 2, "wave 3: heavies and snipers, two elites");
     Check(elites[4] == 2, "wave 4: two elites");
     Check(rivalFirstInLast, "wave 5: the rival is the first to come");
     Check(!rivalEarly, "no rival before wave 5");
+    GameWave::ForceFormation(-1);
+}
+
+// the draw: every formation comes, about equally often, and a wave without formations keeps its one
+static void TestFormationDraw()
+{
+    std::printf("the draw of the formations\n");
+    int drawn[5][GameWave::FORMATION_COUNT] = {};
+    std::set<int> runs;
+    constexpr int RUNS = 300;
+    for (int run = 0; run < RUNS; ++run)
+    {
+        Rng::Seed(static_cast<std::uint64_t>(run));
+        Reset();
+        GameWave::Initialize();
+        int last = 0, code = 0;
+        for (int frame = 0; frame < 60 * 60 * 6 && GameWave::GetCurrentWave() <= 4; ++frame)
+        {
+            const int wave = GameWave::GetCurrentWave();
+            if (wave != last)
+            {
+                last = wave;
+                ++drawn[wave][GameWave::GetFormation()];
+                code = code * GameWave::FORMATION_COUNT + GameWave::GetFormation();
+            }
+            GameWave::Update(GameState::enemies, GameState::ENEMY_MAX);
+            for (Enemy& e : GameState::enemies)
+                e.active = false;
+        }
+        runs.insert(code);
+    }
+    Check(drawn[1][0] == RUNS, "wave 1 is always the same");
+    bool even = true;
+    for (int w = 2; w <= 4; ++w)
+        for (int f = 0; f < GameWave::FORMATION_COUNT; ++f)
+            even = even && drawn[w][f] > RUNS / 3 - 41 && drawn[w][f] < RUNS / 3 + 41; // (5 sigma)
+    Check(even, "each of the three formations comes in about a third of the runs");
+    Check(runs.size() == 27, "all 27 combinations come up");
+}
+
+// a gate comes as a whole: four ships at once, two of each colour
+static void TestGate()
+{
+    std::printf("gates\n");
+    Reset();
+    GameWave::ForceFormation(1);
+    GameWave::Initialize();
+    int columns = 0, broken = 0;
+    for (int frame = 0; frame < 60 * 60 && GameWave::GetCurrentWave() <= 2; ++frame)
+    {
+        GameWave::Update(GameState::enemies, GameState::ENEMY_MAX);
+        int ships = 0, red = 0;
+        for (Enemy& e : GameState::enemies)
+            if (e.active) ++ships, red += e.polarity == Polarity::Red ? 1 : 0;
+        if (GameWave::GetCurrentWave() == 2 && GameWave::GetCurrentSegment() == 0)
+        {
+            static int since = 0;
+            since = ships > 0 ? since + 1 : 0;
+            if (since == 5) // (the four ships of a column come in four steps)
+            {
+                ++columns;
+                if (ships != 4 || red != 2) ++broken;
+                for (Enemy& e : GameState::enemies)
+                    e.active = false;
+                since = 0;
+            }
+        }
+        else
+            for (Enemy& e : GameState::enemies)
+                e.active = false;
+    }
+    Check(columns == 2 && broken == 0, "a gate is four ships at once, two of each colour");
+    GameWave::ForceFormation(-1);
 }
 
 static void TestMine()
@@ -865,7 +943,10 @@ static void TestBeamNoShield()
 
 int main()
 {
-    TestWaves();
+    for (int f = 0; f < GameWave::FORMATION_COUNT; ++f)
+        TestWaves(f);
+    TestFormationDraw();
+    TestGate();
     TestMine();
     TestElites();
     TestRivalTwin();

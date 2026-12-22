@@ -5,6 +5,7 @@ balance.py - everything that is measured with the simulator (needs Python 3.9, m
   python tools/balance_sim/balance.py skills                     how far the three bots come, what rank they get
   python tools/balance_sim/balance.py modules --skill expert     what every module is worth on its own, against a run without modules
   python tools/balance_sim/balance.py damage --skill average     who takes the HP of the ship, by wave and boss phase
+  python tools/balance_sim/balance.py waves --skill average      do the formations of a wave cost the ship the same
   python tools/balance_sim/balance.py compare --set PLAYER_MAX_HP=140 --set RANK_S=85      this version against the same one with other numbers (Balance.h)
   python tools/balance_sim/balance.py compare --ref HEAD~1       this version against an older one (from the commit that brought RunStep on)
   python tools/balance_sim/balance.py player x64/Release/run_log.csv     the runs of a person (the log of the game) next to the bots
@@ -67,19 +68,20 @@ def build(root, name):
 
 
 def other_version(args, folder):
-    """A copy of the project with another version of src/: --ref and / or --set. The tools are the ones of today."""
+    """A copy of the project with another version of src/: --ref and / or --set. An older version is played by its own simulator
+    (the bot and the columns that are compared have to be the same: check git diff of sim_bot.h when the numbers surprise you)."""
     copy = Path(folder) / 'project'
     if args.ref:
-        archive = subprocess.run(['git', 'archive', args.ref, 'src'], cwd=ROOT, capture_output=True)
+        archive = subprocess.run(['git', 'archive', args.ref, 'src', 'tools'], cwd=ROOT, capture_output=True)
         if archive.returncode != 0:
             sys.exit(archive.stderr.decode(errors='replace'))
         with tarfile.open(fileobj=io.BytesIO(archive.stdout)) as tar:
             tar.extractall(copy, filter='data') if hasattr(tarfile, 'data_filter') else tar.extractall(copy)
         if not (copy / 'src/game/RunStep.cpp').exists():
-            sys.exit(f'{args.ref} is older than game/RunStep: today\'s simulator cannot play it')
+            sys.exit(f'{args.ref} is older than game/RunStep: its simulator speaks another language')
     else:
         shutil.copytree(ROOT / 'src', copy / 'src')
-    shutil.copytree(ROOT / 'tools', copy / 'tools', ignore=shutil.ignore_patterns('build', 'audio', 'fonts', '__pycache__'))
+        shutil.copytree(ROOT / 'tools', copy / 'tools', ignore=shutil.ignore_patterns('build', 'audio', 'fonts', '__pycache__'))
     header = copy / 'src/rogue/Balance.h'
     text = header.read_text(encoding='utf-8')
     for change in args.set or []:
@@ -271,6 +273,26 @@ def damage(args, sim):
         print()
 
 
+def waves(args, sim):
+    """The formations are drawn by chance, so the runs that met one are a fair sample: no pairs are needed."""
+    runs = args.runs or 3000
+    for skill in args.skill or ['average', 'expert']:
+        rows, detail = sim.collect(sim.start(base_options(args, skill), 0, runs))
+        lost = defaultdict(int)
+        for d in detail:
+            if d[0] == 'hurt':
+                lost[int(d[1]), int(d[2])] += int(d[6])
+        print(f'{skill} bot, {len(rows)} runs\n{"wave":>4s} {"form.":>5s} {"runs":>5s}  {"HP lost (95%)":>14s}  {"died in it":>10s}  {"seconds":>7s}')
+        for wave in (2, 3, 4):
+            for form in sorted({r[f'formation_{wave}'] for r in rows} - {0}):
+                own = [r for r in rows if r[f'formation_{wave}'] == form]
+                hp = [lost[r['run'], wave] for r in own]
+                through = [(r[f'start_{wave + 1}'] - r[f'start_{wave}']) / 60 for r in own if r[f'start_{wave + 1}'] > 0]
+                died = sum(r['result'] == 0 and r['wave'] == wave for r in own) / len(own)
+                print(f'{wave:4d} {form:5d} {len(own):5d}  {mean(hp):6.1f} +-{1.96 * statistics.stdev(hp) / math.sqrt(len(hp)):4.1f}  {died:10.1%}  {mean(through):7.1f}')
+        print()
+
+
 def compare(args, sim):
     if not args.ref and not args.set:
         sys.exit('compare: say with what (--ref COMMIT and / or --set NAME=VALUE)')
@@ -334,7 +356,7 @@ def player(args, sim):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('command', choices=['skills', 'modules', 'damage', 'compare', 'player'])
+    p.add_argument('command', choices=['skills', 'modules', 'damage', 'waves', 'compare', 'player'])
     p.add_argument('log', nargs='?', default=str(ROOT / 'x64/Release/run_log.csv'), help='player: the run_log.csv')
     p.add_argument('--skill', action='append', choices=SKILLS, help='may be given more than once')
     p.add_argument('--runs', type=int)

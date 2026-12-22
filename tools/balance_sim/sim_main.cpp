@@ -58,6 +58,7 @@ struct Result
     int bossFrames = 0, phase2Frame = 0, phase3Frame = 0, coreOpenFrames = 0;
     int overloads = 0, breaks = 0, hpAtBoss = -1, hitsAtBoss = -1;
     int waveStart[Balance::BOSS_WAVE + 1] = {};
+    int formation[Balance::BOSS_WAVE + 1] = {}; // the formation of each wave, 1 .. (0 = the wave was not reached)
     int rankPoints = 0;
     bool operator==(const Result&) const = default;
 };
@@ -129,7 +130,7 @@ Result RunOne(const Options& o, int run)
             ++r.rivalFrames;
             r.rivalDamage += (std::max)(0, hpBefore - (std::max)(0, GameState::playerHp));
         }
-        if (wave >= 1 && wave <= Balance::BOSS_WAVE && r.waveStart[wave] == 0) r.waveStart[wave] = r.frames;
+        if (wave >= 1 && wave <= Balance::BOSS_WAVE && r.waveStart[wave] == 0) r.waveStart[wave] = r.frames, r.formation[wave] = GameWave::GetFormation() + 1;
         if (GameBoss::IsActive())
         {
             ++r.bossFrames;
@@ -162,6 +163,8 @@ void PrintHeader()
                 "overloads,breaks,hp_at_boss,hits_at_boss,rank_points");
     for (int w = 2; w <= Balance::BOSS_WAVE; ++w)
         std::printf(",start_%d", w);
+    for (int w = 2; w <= 4; ++w)
+        std::printf(",formation_%d", w);
     std::printf("\n");
 }
 
@@ -172,6 +175,8 @@ void Print(int run, const Result& r)
                 r.rankPoints);
     for (int w = 2; w <= Balance::BOSS_WAVE; ++w)
         std::printf(",%d", r.waveStart[w]);
+    for (int w = 2; w <= 4; ++w)
+        std::printf(",%d", r.formation[w]);
     std::printf("\n");
 }
 

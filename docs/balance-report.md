@@ -160,3 +160,9 @@ The bots do not aim for it: they switch when it is safer. How often a person get
 | expert | 97 % (96–98) | 8.96 | 18.6 | 28 / 43 / 22 / 6 % |
 
 What every module adds on its own for the average bot (400 pairs, ± 0.10): BACKUP CORE +0.92, then ECHO +0.54 down to FOCUS +0.31, BREACH +0.13. The order of the earlier tables stands.
+
+## December 23: formations
+
+Waves 2, 3 and 4 have three formations each, so a run has 27 openings and not one. The question of the wave stays, the shape changes: runs, *gates* (a column of four at once, the colour is a place)
+and *stairs* (the colour changes on the way up). `balance.py waves` measures what each costs the ship: 19–22 HP in wave 2, 35–44 in wave 3, 33–35 in wave 4 (average bot). Against the version
+with one formation the average bot comes as far as before (+0.06 ± 0.07 of 9), the expert too (+0.01 ± 0.02), the novice a little further (+0.41 ± 0.09).

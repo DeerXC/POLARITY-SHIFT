@@ -49,7 +49,7 @@ The two biggest systems, the boss and the enemies, are split in two: `GameBoss.c
 
 ## The roguelite layer (`src/rogue`)
 
-15 modules in three types (absorb, break, survive), with seven hidden pairs (synergies); an elite that is shot down pays a boon (a small run-wide boost, one of three). The run is five waves and a boss; after every wave the ship picks a card.
+15 modules in three types (absorb, break, survive), with seven hidden pairs (synergies); an elite that is shot down pays a boon (a small run-wide boost, one of three). The run is five waves and a boss; waves 2, 3 and 4 come in one of three formations each (`GameWave`, a table), drawn when the wave begins; after every wave the ship picks a card.
 
 **The picks lead.** A build is made of modules that work together, and a player cannot build what is never offered. When a card that completes a synergy with a module the ship owns exists, it is on the pick screen with the chance `Balance::LINK_CHANCE_PERCENT`, and always after the route CALIBRATION. The card says what it links to (`LINKS WITH ECHO`; the name of the synergy once it has been found), so the pick before it was the set-up and this one is the pay-off (`ModulesPick.cpp: PlaceLinkCard`).
 

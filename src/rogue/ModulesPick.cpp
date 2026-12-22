@@ -359,7 +359,8 @@ void UpdateWaveEvents()
         OnPhaseStart(false);
         g_WaveSpawned = 0;
         g_WaveKilled = 0;
-        LogEvent("wave_start", "");
+        const std::string formation = GameWave::FormationCount(GameWave::GetCurrentWave()) > 1 ? "formation=" + std::to_string(GameWave::GetFormation() + 1) : "";
+        LogEvent("wave_start", formation.c_str());
         if (GameWave::GetCurrentWave() == 1) // what the run was started with (the log says it once: the tactic and the levels of the talents)
         {
             std::string loadout = std::string("tactic=") + (g_Tactic >= 0 ? TACTICS[g_Tactic].code : "none");
