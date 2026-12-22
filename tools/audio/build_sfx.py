@@ -3,7 +3,7 @@
 
   python tools/audio/build_sfx.py                      write the whole pack (about 30 s)
   python tools/audio/build_sfx.py cursor decide        only these
-  python tools/audio/build_sfx.py --check              do not write: render, measure, and compare the pack with the table of the engine (GameAudio.cpp, SOUNDS)
+  python tools/audio/build_sfx.py --check              do not write: render, measure, and compare the pack with the table of the engine (AudioTables.h, SOUNDS)
   python tools/audio/build_sfx.py --preview PATH.mp3   also write a listening copy (every sound in the order of the game) and PATH_index.txt (where each one starts)
 
 THE LEVELS. The engine plays every effect at gainDb 0: the LEVEL of a sound is in its file. Every class of sound (LEVELS) has a loudness: the A-weighted RMS of the part of
@@ -98,8 +98,8 @@ def file_name(name, variant):
 
 
 def engine_table(root):
-    """{file stem: variants} from the SOUNDS table of GameAudio.cpp (None when the sources are not next to the tools)."""
-    path = os.path.join(root, "src", "core", "GameAudio.cpp")
+    """{file stem: variants} from the SOUNDS table of AudioTables.h (None when the sources are not next to the tools)."""
+    path = os.path.join(root, "src", "core", "AudioTables.h")
     if not os.path.exists(path):
         return None
     with open(path, encoding="utf-8") as f:

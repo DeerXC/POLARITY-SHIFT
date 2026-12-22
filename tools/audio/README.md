@@ -7,7 +7,7 @@ Needs Python 3.12 with `numpy`, `scipy` and `soundfile`. `ffmpeg` is optional (u
 ## Commands
 
 ```
-python tools/audio/build_sfx.py --check            # render and measure every effect, compare the pack with the engine's table (GameAudio.cpp)
+python tools/audio/build_sfx.py --check            # render and measure every effect, compare the pack with the engine's table (AudioTables.h)
 python tools/audio/build_sfx.py                    # write assets/audio/se   (64 sounds, 95 files, about 30 s)
 python tools/audio/build_sfx.py cursor decide      # only these sounds
 python tools/audio/build_sfx.py --preview out.mp3  # also write one listening file with every sound, and out_index.txt (where each one starts)
@@ -53,7 +53,7 @@ bgm6/
 ## Adding a sound
 
 1. Write a recipe in the module that fits (`@sfx("name", "class", variants)`; the function gets a random generator and the number of the variant and returns a mono array).
-2. Add the sound to the table of the engine: the `GameSound` enum (`src/core/GameAudio.h`), the `SOUNDS` table (`src/core/GameAudio.cpp`) and the bus (`src/core/AudioMap.h`).
+2. Add the sound to the table of the engine: the `GameSound` enum (`src/core/GameAudio.h`), the `SOUNDS` table (`src/core/AudioTables.h`) and the bus (`src/core/AudioMap.h`).
 3. `python tools/audio/build_sfx.py --check` compares the pack with the table and prints `MISSING` or `VARIANTS differ` if the two disagree.
 4. `python tools/audio/build_sfx.py name` writes the files.
 

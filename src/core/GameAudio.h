@@ -2,7 +2,7 @@
 
 enum class GameSound
 {
-    // ---- music (the layers and the tracks: GameAudio.cpp, MUSIC)
+    // ---- music (the layers and the tracks: AudioTables.h, MUSIC)
     TitleBgm,
     StageBgm,
     BossBgm,
@@ -82,7 +82,7 @@ enum class GameSound
     Count
 };
 
-// Audio. Two buses (music, sound effects) with their own volume, a table with the mix of every sound (GameAudio.cpp, SOUNDS and MUSIC):
+// Audio. Two buses (music, sound effects) with their own volume, a table with the mix of every sound (AudioTables.h, SOUNDS and MUSIC):
 //   - music: PlayLoop fades in, Stop fades out, so a Stop() followed by a PlayLoop() of another track is a cross fade. A track can have an
 //     intro that plays once and a loop part (assets/audio/bgm/loops.txt). A battle track is made of LAYERS (stems) that are faded in and
 //     out with the action (the "heat" of the sounds that are played; boss phases; the card screen). A sound that has several tracks
@@ -95,7 +95,7 @@ enum class GameSound
 //   - four buses for the effects (UI, PLAYER, WORLD, ALERT) under one effects bus; the cues (ALERT) lower the player and the world for as long as they sound, so that
 //     they are always heard; the world has a small send to a reverb that grows in the boss fight; a limiter on the output (the sum never clips)
 //   - priorities (a burst of hits cannot push out a warning), the body of the fight steps back when many voices play (AudioLogic::DensityGain)
-//   - the music has a clock: the layers come in on the next bar, a stinger lands on a beat (tempo table in GameAudio.cpp, MUSIC)
+//   - the music has a clock: the layers come in on the next bar, a stinger lands on a beat (tempo table in AudioTables.h, MUSIC)
 //   - a low HP: heartbeat and a muffled music; an overload: the music holds its breath (SetFightState)
 // The sound world (tools/audio: build_sfx.py + sfx/ for the effects, build_bgm.py + bgm6/ for the music) is ONE world with TWO faces:
 //   - BLUE (P3R): glass, bells, a soft attack and a long ring.  RED (P5R): a click, a blade, metal, a hard attack and no tail.  The interface fuses the two (a click that opens into a ring).
