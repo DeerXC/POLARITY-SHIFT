@@ -6,6 +6,7 @@
 //   5. the drones do not fire while the boss charges an overload
 //   boss_p2_test returns 1 when a check fails
 #include "boss/GameBoss.h"
+#include "core/Rng.h"
 #include "game/GameTypes.h"
 #include <cmath>
 #include <cstdio>
@@ -97,7 +98,7 @@ static void KillDrone(int i)
 static void TestPhase2Drones()
 {
     std::printf("phase 2: the drones\n");
-    std::srand(11);
+    Rng::Seed(11);
     Player player = MakePlayer();
     if (!ToPhase(2, player))
     {
@@ -163,7 +164,7 @@ static void TestPhase2Drones()
 static void TestHull()
 {
     std::printf("phase 2: the hull\n");
-    std::srand(12);
+    Rng::Seed(12);
     Player player = MakePlayer();
     if (!ToPhase(2, player))
     {
@@ -194,7 +195,7 @@ static void TestHull()
 static void TestShell()
 {
     std::printf("phase 3: the shell of the core\n");
-    std::srand(13);
+    Rng::Seed(13);
     Player player = MakePlayer();
     if (!ToPhase(3, player))
     {
@@ -241,7 +242,7 @@ static void TestShell()
     std::printf("  (the drones are back in %d / %d frames)\n", respawn0, respawn1);
     Check(respawn0 == respawn1 && respawn1 > 390 && respawn1 <= 420, "both drones down: they come back together, after 7 s");
     // the overload opens it
-    std::srand(14);
+    Rng::Seed(14);
     if (!ToPhase(3, player)) return;
     bool sawOverload = false, openInOverload = true, droneFiredInOverload = false;
     for (int i = 0; i < 60 * 60 && !sawOverload; ++i)
@@ -264,7 +265,7 @@ static void TestShell()
     Check(openInOverload, "the shell is open while it charges");
     Check(!droneFiredInOverload, "the drones are silent while it charges");
     // dying: under 25 % the shell is gone for good
-    std::srand(15);
+    Rng::Seed(15);
     if (!ToPhase(3, player)) return;
     KillDrone(0);
     KillDrone(1);

@@ -1,4 +1,5 @@
 #include "rogue/Modules.h"
+#include "core/Rng.h"
 #include "game/GameEnemy.h"
 #include "game/GameState.h"
 #include "game/GameTypes.h"
@@ -50,7 +51,7 @@ EnemyType EliteType(int wave, int index)
 {
     static const EnemyType TEMPLATES[4] = {EnemyType::Turret, EnemyType::Sniper, EnemyType::Heavy, EnemyType::Charger};
     if (wave == 1) return EnemyType::Charger;
-    return TEMPLATES[(std::rand() + index) % 4];
+    return TEMPLATES[(Rng::Next() + index) % 4];
 }
 
 bool IsEliteType(const Enemy& enemy)
@@ -119,7 +120,7 @@ void DirectorSpawnElites()
 
     const EnemyType type = EliteType(wave, g_ElitesSpawned);
     const float y = (static_cast<float>((g_ElitesSpawned * 2 + wave) % 3) - 1.0f) * 0.42f;
-    const Polarity polarity = (std::rand() % 2 == 0) ? Polarity::Red : Polarity::Blue;
+    const Polarity polarity = (Rng::Next() % 2 == 0) ? Polarity::Red : Polarity::Blue;
 
     if (GameEnemy::SpawnElite(GameState::enemies, GameState::ENEMY_MAX, type, polarity, y, 7000 + wave * 10 + g_ElitesSpawned))
     {

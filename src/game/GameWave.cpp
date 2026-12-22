@@ -1,4 +1,5 @@
 #include "game/GameWave.h"
+#include "core/Rng.h"
 #include "game/GameEnemy.h"
 #include "game/GameState.h"
 #include "rogue/Balance.h"
@@ -116,12 +117,12 @@ int ClampWaveIndex()
 
 float Rnd(float a, float b)
 {
-    return a + (b - a) * static_cast<float>(std::rand() % 1000) / 999.0f;
+    return a + (b - a) * static_cast<float>(Rng::Next() % 1000) / 999.0f;
 }
 
 Polarity RandomPolarity()
 {
-    return (std::rand() % 2 == 0) ? Polarity::Red : Polarity::Blue;
+    return (Rng::Next() % 2 == 0) ? Polarity::Red : Polarity::Blue;
 }
 
 Polarity Opposite(Polarity p)
@@ -282,8 +283,8 @@ void BeginCurrentWave()
     g_SegmentGap = 0;
     // the two templates of the "any elite" groups: two different ones of the four
     static const EnemyType TEMPLATES[4] = {EnemyType::Turret, EnemyType::Sniper, EnemyType::Heavy, EnemyType::Charger};
-    const int a = std::rand() % 4;
-    const int b = (a + 1 + std::rand() % 3) % 4;
+    const int a = Rng::Next() % 4;
+    const int b = (a + 1 + Rng::Next() % 3) % 4;
     g_EliteDraw[0] = TEMPLATES[a];
     g_EliteDraw[1] = TEMPLATES[b];
     BeginSegment(0);

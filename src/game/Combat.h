@@ -2,7 +2,7 @@
 #include "game/GameTypes.h"
 
 // Hits between the player, the player's shots, enemies and enemy bullets.
-// Called once per frame by PlayScene; the roguelite modules hook in through the Mod:: calls inside.
+// Called once per step by RunStep; the roguelite modules hook in through the Mod:: calls inside.
 namespace Combat
 {
 bool UsesHeavyEnemyAudio(EnemyType type);

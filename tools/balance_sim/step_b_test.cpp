@@ -5,6 +5,7 @@
 //   5. the rival twin: in the second half a wingman of the other colour joins; they keep apart and never dash together
 //   step_b_test returns 1 when a check fails
 #include "boss/GameBoss.h"
+#include "core/Rng.h"
 #include "game/Combat.h"
 #include "game/GameEnemy.h"
 #include "game/GamePlayer.h"
@@ -453,7 +454,7 @@ static void TestRivalRoles()
     for (unsigned seed = 1; seed <= 16; ++seed)
     {
         Reset();
-        std::srand(seed);
+        Rng::Seed(seed);
         GameEnemy::SetTwinEnabled(true);
         Player player = MakePlayer(0.0f);
         GameEnemy::Spawn(GameState::enemies, GameState::ENEMY_MAX, EnemyType::Rival, Polarity::Red, 0.0f, 1);

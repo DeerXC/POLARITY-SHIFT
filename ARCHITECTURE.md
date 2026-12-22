@@ -106,7 +106,7 @@ The look is made of vertex-coloured ribbons and polygons only, with no texture, 
 
 ## Simulation time and headless testing
 
-The game logic runs at a fixed 60 Hz step; rendering interpolates between the last two steps (`GameTimer::Blend`). The logic never reads the clock or the renderer, which is what lets `tools/balance_sim` run the real game code without a window.
+The game logic runs at a fixed 60 Hz step; rendering interpolates between the last two steps (`GameTimer::Blend`). The logic never reads the clock or the renderer, which is what lets `tools/balance_sim` run the real game code without a window. One step of a run is `RunStep::Advance` (no screens in it); its random numbers are `core/Rng.h`, so a seed is the same game on every platform.
 
 ## Tools (`tools/`)
 
@@ -116,8 +116,8 @@ The game logic runs at a fixed 60 Hz step; rendering interpolates between the la
 
 | tool | what it does |
 |---|---|
-| `balance_sim` (`sim_main`) | runs the real game logic with a bot: thousands of runs per minute, CSV of damage / energy / clear times per wave and module. With `SIM_STATS_FILE=stats.csv` it also writes what every module did in every run (the numbers of the game over page) |
-| `balance_sim/modvalue.py`, `boss_hits.py`, `variant.py` | analysis on top of the simulator: what each module is worth on its own (paired seeds, 95 % intervals); the HP lost per boss attack; apply a list of constant changes to a copy of the project, build it and measure the three skills of the bot |
+| `balance_sim` (`sim_main`, `sim_bot.h`) | plays whole runs with the real game logic and a bot. The step of a run is `game/RunStep`, the same code that `PlayScene` calls, not a copy. `sim --selftest` (in `make test`) checks what the measurements stand on: a run depends on its seed only, every hit has a source, neighbouring seeds are different games |
+| `balance_sim/balance.py` | every measurement in one tool: the three bots, the value of each module, who takes the HP of the ship, this version against other numbers or an older commit (paired seeds, 95 % intervals), a real player's log next to the bots |
 | `boss_hit_test`, `boss_p2_test`, `boss_score_test` | the real boss, frozen or driven: every phase can be hurt by plain shots; the drones of phase 2; the score that the boss pays by its bar |
 | `step_b_test`, `pick_test`, `boon_test`, `module_fx_test` | the waves, the elites and the twin rivals; the module picks; the boons; the state behind the module effects |
 | `rank_test` | the rank of a cleared run (`game/ClearRank.h`): the limits of the letters, and that playing better never costs points |

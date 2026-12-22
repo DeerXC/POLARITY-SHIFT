@@ -1,4 +1,5 @@
 #include "rogue/Modules.h"
+#include "core/Rng.h"
 #include "game/GameEnemy.h"
 #include "boss/GameBoss.h"
 #include "core/Collision.h"
@@ -50,10 +51,10 @@ void OnEnemyKilled(const Enemy& enemy)
             m.active = true;
             m.x = enemy.x;
             m.y = enemy.y;
-            const float a = static_cast<float>(std::rand() % 628) / 100.0f;
+            const float a = static_cast<float>(Rng::Next() % 628) / 100.0f;
             m.vx = std::cos(a) * 0.008f;
             m.vy = std::sin(a) * 0.008f / ASPECT_Y;
-            m.delay = 6 + std::rand() % 8;
+            m.delay = 6 + Rng::Next() % 8;
             m.polarity = enemy.polarity;
             m.value = n == motes - 1 ? left : energy / motes;
             left -= m.value;

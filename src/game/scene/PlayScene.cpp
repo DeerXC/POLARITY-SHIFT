@@ -1,4 +1,5 @@
 #include "game/scene/PlayScene.h"
+#include "core/Rng.h"
 #include "ui/CutIn.h"
 #include "boss/GameBoss.h"
 #include "core/DebugOptions.h"
@@ -19,6 +20,7 @@
 #include "game/GameState.h"
 #include "game/GameTypes.h"
 #include "game/GameWave.h"
+#include "game/RunStep.h"
 #include "game/ScreenShake.h"
 #include "core/GameTimer.h"
 #include "game/scene/GameClearScene.h"
@@ -35,9 +37,6 @@
 
 namespace
 {
-int g_LastBossPhase = 1;
-bool g_BossDefeatShakePlayed = false;
-int g_BossPhaseChangeTimer = 0;
 
 HudState MakeHudState()
 {
@@ -212,124 +211,61 @@ void PlayScene::Update()
     GameHud::Update(MakeHudState());
     Mod::UpdateUi(); // (before the cards: the clear rate of a wave is worked out here, and the WAVE CLEAR tag shows it)
     UpdateCutIns();
-    if (GameState::hitStop > 0)
+    const RunStep::Outcome outcome = RunStep::Advance();
+
+    if (outcome == RunStep::Outcome::Dead)
     {
-        GameState::hitStop--;
-        GameInput::KeepTriggers();
-        return;
-    }
-    // roguelite: the module pick screen slows the world down (about 0.4 s) until it stands still, and speeds it up again after the pick
-    if (Mod::ChoiceOpen())
-    {
-        Mod::UpdateChoice();
-    }
-    if (!Mod::StepWorld())
-    {
-        if (!Mod::ChoiceOpen()) GameInput::KeepTriggers();
-        GameBackground::Update();
-        return;
-    }
-    // this update step moves the world: remember the positions it starts from, the drawing blends from there (see GameTimer::Blend)
-    GameTimer::SetWorldAdvanced(true);
-    GamePlayer::BeginStep(GameState::player);
-    GamePlayerBullet::BeginStep();
-    GameEnemy::BeginStep(GameState::enemies, GameState::ENEMY_MAX, GameState::enemyBullets, GameState::ENEMY_BULLET_MAX);
-    Mod::Tick();
+        GameAudio::Stop(GameSound::StageBgm);
 
-    GameBackground::Update();
+        GameAudio::Stop(GameSound::BossBgm);
+        GameAudio::Stop(GameSound::BossBerserkBgm);
+        GameAudio::Stop(GameSound::GameOverBgm);
+        GameAudio::Stop(GameSound::ClearBgm);
 
-    ScreenShake::Update();
-
-    GameEffect::Update();
-
-    if (g_BossPhaseChangeTimer > 0)
-    {
-        g_BossPhaseChangeTimer--;
-    }
-
-    if (GameState::playerInvincibleTimer > 0)
-    {
-        GameState::playerInvincibleTimer--;
-    }
-
-    if (DebugOptions::GodMode())
-    {
-        GameState::playerInvincibleTimer = 2;
-    }
-
-    if (GameState::energyFlashTimer > 0)
-    {
-        GameState::energyFlashTimer--;
-    }
-
-    if (GameState::comboRankEffectTimer > 0)
-    {
-        GameState::comboRankEffectTimer--;
-    }
-
-    if (GameState::playerDeathTimer > 0)
-    {
-        GameState::playerDeathTimer--;
-
-        if (GameState::playerDeathTimer <= 0)
+        if (!GameState::resultRecorded)
         {
-            GameState::playerDeathTimer = 0;
+            GameSave::RecordGameOver(GameState::score, GameState::maxCombo);
 
-            GameAudio::Stop(GameSound::StageBgm);
-
-            GameAudio::Stop(GameSound::BossBgm);
-            GameAudio::Stop(GameSound::BossBerserkBgm);
-            GameAudio::Stop(GameSound::GameOverBgm);
-            GameAudio::Stop(GameSound::ClearBgm);
-
-            if (!GameState::resultRecorded)
-            {
-                GameSave::RecordGameOver(GameState::score, GameState::maxCombo);
-
-                GameState::resultRecorded = true;
-            }
-
-            GameOverScene::ResetSelection();
-            Mod::CaptureDeath();
-
-            GameBoss::FreezeForResult();
-            GameAudio::PlayLoop(GameSound::GameOverBgm);
-
-            GameState::scene = GameState::Scene::GameOver;
+            GameState::resultRecorded = true;
         }
 
+        GameOverScene::ResetSelection();
+        Mod::CaptureDeath();
+
+        GameBoss::FreezeForResult();
+        GameAudio::PlayLoop(GameSound::GameOverBgm);
+
+        GameState::scene = GameState::Scene::GameOver;
         return;
     }
 
-    if (!GameBoss::IsDefeated())
+    if (outcome == RunStep::Outcome::Cleared)
     {
-        GamePlayer::SetHold(GameBoss::IsArriving()); // (the WARNING: a short cut scene, the ship waits at its place)
-        GamePlayer::Update(GameState::player, GameState::shotCoolTime);
+        GameAudio::Stop(GameSound::BossBgm);
+        GameAudio::Stop(GameSound::BossBerserkBgm);
+        GameAudio::Stop(GameSound::GameOverBgm);
+        GameAudio::Stop(GameSound::ClearBgm);
 
-        Mod::AfterPlayerUpdate();
-
-        GamePlayerBullet::Update();
-
-        const bool specialShotActivated = !GamePlayer::IsHeld() && GameSpecialShot::TryActivate(GameState::player, GameState::energy, Mod::EnergyMax());
-
-        if (specialShotActivated)
+        if (!GameState::resultRecorded)
         {
-            Mod::OnSpecialActivated();
+            GameSave::RecordGameClear(GameState::score, GameState::maxCombo);
 
-            ScreenShake::Start(10, 0.009f);
+            GameState::resultRecorded = true;
         }
+
+        GameClearScene::ResetSelection();
+        Mod::LogEvent("boss_clear", "");
+
+        GameAudio::PlayLoop(GameSound::ClearBgm);
+
+        GameState::scene = GameState::Scene::GameClear;
+
+        return;
     }
-
-    const bool shouldApplySpecialDamage = GameSpecialShot::Update(GameState::player);
-
-    if (shouldApplySpecialDamage && !GameBoss::IsDefeated())
-    {
-        Combat::ApplySpecialShotDamage();
-    }
-
-    Mod::UpdateSpecial();
 
 #ifdef _DEBUG
+    if (outcome == RunStep::Outcome::Held) return;
+
     if (GameInput::IsTriggered('1'))
     {
         GameState::score = 5000;
@@ -377,7 +313,7 @@ void PlayScene::Update()
     if (GameInput::IsTriggered('O'))
     {
         static const EnemyType TEMPLATES[4] = {EnemyType::Turret, EnemyType::Sniper, EnemyType::Heavy, EnemyType::Charger}; // (debug: an elite of a random template)
-        GameEnemy::SpawnElite(GameState::enemies, GameState::ENEMY_MAX, TEMPLATES[std::rand() % 4], Polarity::Red, 0.0f, 992);
+        GameEnemy::SpawnElite(GameState::enemies, GameState::ENEMY_MAX, TEMPLATES[Rng::Next() % 4], Polarity::Red, 0.0f, 992);
     }
 
     if (GameInput::IsTriggered('M'))
@@ -386,148 +322,6 @@ void PlayScene::Update()
     }
 
 #endif
-
-    if (!GameBoss::IsDefeated())
-    {
-        GameWave::Update(GameState::enemies, GameState::ENEMY_MAX);
-
-        Mod::UpdateWaveEvents();
-
-        if (GameWave::IsAllFinished() && !GameBoss::IsActive())
-        {
-            GameAudio::Stop(GameSound::StageBgm);
-
-            GameAudio::Stop(GameSound::BossBgm);
-            GameAudio::Stop(GameSound::BossBerserkBgm);
-            GameAudio::Stop(GameSound::GameOverBgm);
-            GameAudio::Stop(GameSound::ClearBgm);
-
-            GameAudio::PlayLoop(GameSound::BossBgm);
-
-            GameBoss::Start();
-            Mod::LogEvent("boss_start", "");
-        }
-
-        GameEnemy::Update(GameState::enemies, GameState::ENEMY_MAX, GameState::enemyBullets, GameState::ENEMY_BULLET_MAX, GameState::player);
-    }
-
-    GameBoss::Update(GameState::player);
-
-    // ---- test switch (config.ini boss_phase=2|3): push the boss to that phase ----
-    if (DebugOptions::BossPhase() > 1 && GameBoss::IsBattleStarted() && !GameBoss::IsTransitioning() && GameBoss::GetPhase() < DebugOptions::BossPhase())
-    {
-        GameBoss::TakeDamage(9999);
-    }
-
-    // ---- boss requests: hit stop, extra shakes, bullets turned into energy --------
-    {
-        const int hitStop = GameBoss::ConsumeHitStop();
-        if (hitStop > GameState::hitStop)
-        {
-            GameState::hitStop = hitStop;
-        }
-
-        int shakeDuration = 0;
-        float shakeStrength = 0.0f;
-        while (GameBoss::ConsumeShake(shakeDuration, shakeStrength))
-        {
-            ScreenShake::Start(shakeDuration, shakeStrength);
-        }
-
-        GameState::energy += GameBoss::ConsumeEnergyReward();
-        if (GameState::energy > Mod::EnergyMax())
-        {
-            GameState::energy = Mod::EnergyMax();
-        }
-
-        static bool s_BerserkMusic = false;
-        const bool berserk = GameBoss::IsBerserk();
-        if (berserk && !s_BerserkMusic)
-        {
-            GameAudio::Stop(GameSound::BossBgm);
-            GameAudio::PlayLoop(GameSound::BossBerserkBgm);
-        }
-        s_BerserkMusic = berserk;
-    }
-
-    if (!GameBoss::IsDefeated())
-    {
-        Mod::UpdateZones();
-
-        Combat::CheckBulletEnemyCollision();
-
-        Bullet* playerBullets = GamePlayerBullet::GetBullets();
-
-        const int playerBulletCount = GamePlayerBullet::GetBulletCount();
-
-        GameBoss::CheckPlayerBullets(playerBullets, playerBulletCount); // (the score of the boss is paid while its bar goes down: Mod::UpdateBossScore)
-
-        if (GameState::playerHp > 0)
-        {
-            const bool playerIsInvincible = GameState::playerInvincibleTimer > 0; // (the piercing beam does not protect the ship)
-
-            const BossBulletHitResult bossHitResult = GameBoss::CheckPlayerCollision(GameState::player, playerIsInvincible);
-
-            if (bossHitResult == BossBulletHitResult::Absorbed)
-            {
-                GameEffect::SpawnAbsorb(GameState::player.x, GameState::player.y, 0.095f, GameState::player.polarity);
-
-                GameAudio::PlayAbsorb(GameState::player.polarity == Polarity::Red);
-
-                Mod::OnAbsorb(GameState::ENERGY_PER_ABSORB_BOSS);
-                Mod::FlushBossAbsorbBonus();
-            }
-            else if (bossHitResult == BossBulletHitResult::Damaged)
-            {
-                Combat::HurtPlayer(GameBoss::GetLastHitDamage(), GameBoss::GetLastHitSource());
-            }
-        }
-
-        Combat::CheckPlayerEnemyCollision();
-        Combat::CheckPlayerEnemyBulletCollision();
-    }
-
-    const int currentBossPhase = GameBoss::GetPhase();
-
-    if (GameBoss::IsBattleStarted() && currentBossPhase > g_LastBossPhase)
-    {
-        ScreenShake::Start(18, 0.018f);
-
-        g_BossPhaseChangeTimer = GameState::BOSS_PHASE_CHANGE_DURATION;
-
-        g_LastBossPhase = currentBossPhase;
-    }
-
-    if (GameBoss::IsDefeated() && !g_BossDefeatShakePlayed)
-    {
-        ScreenShake::Start(28, 0.028f);
-
-        g_BossDefeatShakePlayed = true;
-    }
-
-    if (GameBoss::IsDefeatAnimationFinished())
-    {
-        GameAudio::Stop(GameSound::BossBgm);
-        GameAudio::Stop(GameSound::BossBerserkBgm);
-        GameAudio::Stop(GameSound::GameOverBgm);
-        GameAudio::Stop(GameSound::ClearBgm);
-
-        if (!GameState::resultRecorded)
-        {
-            GameSave::RecordGameClear(GameState::score, GameState::maxCombo);
-
-            GameState::resultRecorded = true;
-        }
-
-        GameClearScene::ResetSelection();
-        Mod::LogEvent("boss_clear", "");
-
-        GameAudio::PlayLoop(GameSound::ClearBgm);
-
-        GameState::scene = GameState::Scene::GameClear;
-
-        return;
-    }
 }
 
 // The look of the picture (PostFx) for this moment of the run: every stage has its own light, the boss its own per phase, the overload
@@ -647,7 +441,4 @@ void PlayScene::Reset()
 {
     CutIn::Reset();
     g_CutWarn = g_CutClear = false;
-    g_BossPhaseChangeTimer = 0;
-    g_LastBossPhase = 1;
-    g_BossDefeatShakePlayed = false;
 }

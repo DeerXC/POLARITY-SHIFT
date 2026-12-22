@@ -138,7 +138,7 @@ inline float ChainSemitones(int step)
     return SCALE[step < 0 ? 0 : (step > 5 ? 5 : step)];
 }
 
-// xorshift: the audio has its own random numbers, so std::rand() of the game (waves, attack choices) is not disturbed by it
+// xorshift: the audio has its own random numbers, so the Rng of the game (waves, attack choices) is not disturbed by it
 struct Rng
 {
     uint32_t state = 2463534242u;

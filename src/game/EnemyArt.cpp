@@ -17,7 +17,7 @@ constexpr float TWO_PI = 6.2831853f;
 constexpr float ASPECT = GameVfx::ASPECT;
 
 // ---- helpers ------------------------------------------------------------------------------------------------------------------------------------------
-std::uint32_t g_Seed = 2463534242u; // xorshift: the art has its own random numbers, the game's std::rand() (waves, attacks) is not disturbed by it
+std::uint32_t g_Seed = 2463534242u; // xorshift: the art has its own random numbers, the game's Rng (waves, attacks) is not disturbed by it
 
 float Rnd()
 {

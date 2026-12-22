@@ -11,6 +11,12 @@ inline void Clear()
     for (int i = 0; i < 256; ++i)
         down[i] = false;
 }
+inline void ResetAll() // (a new run: no key is held from the last one)
+{
+    for (int i = 0; i < 256; ++i)
+        down[i] = prev[i] = kept[i] = false;
+    keep = false;
+}
 inline void EndFrame()
 {
     for (int i = 0; i < 256; ++i)

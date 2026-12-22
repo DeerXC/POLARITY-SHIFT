@@ -8,7 +8,7 @@
 // edge trim, the lenses and the lights of the engines. The game draws the emissive layer additively in the colour of the enemy (red / blue; white for the sniper, whose bullets
 // are white), so a glance at the plating tells which colour an enemy fires, and the layer can pulse, flow, flicker and flare with what the enemy is doing.
 //
-// Nothing here touches the logic: GameEnemy.cpp hands over what the enemy is doing, EnemyArt draws. The random numbers are its own (the game's std::rand() is not used).
+// Nothing here touches the logic: GameEnemy.cpp hands over what the enemy is doing, EnemyArt draws. The random numbers are its own (the game's Rng is not used).
 namespace EnemyArt
 {
 // The margin of the emissive picture, as a share of the sprite, on every side (tools: make_enemy_glow.py): the picture is 1 + 2 * GLOW_PAD times as large as the hull.

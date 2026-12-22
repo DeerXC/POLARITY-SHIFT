@@ -1,4 +1,5 @@
 #include "game/Game.h"
+#include "core/Rng.h"
 #include "boss/GameBoss.h"
 #include "core/GameAudio.h"
 #include "core/DirectX.h"
@@ -147,7 +148,7 @@ void DrawFpsOverlay()
 void Game_Initialize()
 {
     Loc::Initialize();
-    std::srand(static_cast<unsigned int>(GetTickCount64()));
+    Rng::Seed(GetTickCount64());
     GameSave::Initialize();
     SettingsScene::LoadSavedDisplaySettings();
     const GameRecordData& recordData = GameSave::GetRecordData();
@@ -176,7 +177,7 @@ void Game_Update()
 {
     GameAudio::Update(); // fades of the music, ducking, the pause filter
     GameInput::SetPointerCaptured(false);
-    GameTimer::SetWorldAdvanced(false); // PlayScene::Update sets it again when the world really takes this step
+    GameTimer::SetWorldAdvanced(false); // RunStep::Advance sets it again when the world really takes this step
     GameTimer::SetBackgroundAdvanced(false);
     if (GameInput::IsTriggered(VK_F3))
     {

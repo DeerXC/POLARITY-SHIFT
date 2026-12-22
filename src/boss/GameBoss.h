@@ -65,7 +65,7 @@ int GetPhase();
 float GetProgress(); // 0..1: how much of the whole bar (phase 1 + 2 + 3, by their life) has been shot away; 1 once the boss is down
 BossHudInfo GetHudInfo();
 
-// One-shot requests that PlayScene polls every frame.
+// One-shot requests that RunStep polls every frame.
 int ConsumeHitStop();                              // frames to freeze the game
 bool ConsumeShake(int& duration, float& strength); // false when the queue is empty
 int ConsumeAbsorbBonus();                          // homing bolts absorbed since the last call (each gives extra energy: Mod::FlushBossAbsorbBonus)

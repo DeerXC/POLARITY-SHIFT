@@ -8,6 +8,7 @@
 //      30 % of the HP of the ship, in every phase (the overload of phase 2 is the beam of the hull)
 //   boss_break_test returns 1 when a check fails
 #include "boss/GameBoss.h"
+#include "core/Rng.h"
 #include "game/GameTypes.h"
 #include "rogue/Modules.h"
 #include "rogue/ModulesInternal.h"
@@ -172,7 +173,7 @@ static void TestRam(int phase)
     for (int attempt = 0; attempt < 24; ++attempt)
     {
         const bool stayIn = (attempt % 2 == 1);
-        std::srand(100 + attempt);
+        Rng::Seed(100 + attempt);
         Player player = MakePlayer();
         if (!ToPhase(phase, player))
         {
@@ -251,7 +252,7 @@ static void TestBeamAngle()
     bool sideways = false, onLine = false, offLine = true;
     for (int attempt = 0; attempt < 10 && !sideways; ++attempt)
     {
-        std::srand(300 + attempt);
+        Rng::Seed(300 + attempt);
         Player player = MakePlayer();
         if (!ToPhase(1, player))
         {
@@ -302,7 +303,7 @@ static void TestBeamAngle()
 static void TestHullAlone()
 {
     std::printf("the hull of phase 2 moves and fights\n");
-    std::srand(77);
+    Rng::Seed(77);
     Player player = MakePlayer();
     if (!ToPhase(2, player))
     {
@@ -345,7 +346,7 @@ static void TestHullAlone()
 static void TestOverloadRules(int phase)
 {
     std::printf("overload rules, phase %d\n", phase);
-    std::srand(500 + phase);
+    Rng::Seed(500 + phase);
     Player player = MakePlayer();
     if (!ToPhase(phase, player))
     {
@@ -408,7 +409,7 @@ static void TestOverloadRules(int phase)
     {
         for (int attempt = 0; attempt < 6 && dmgBeam == 0; ++attempt)
         {
-            std::srand(600 + attempt);
+            Rng::Seed(600 + attempt);
             Player p = MakePlayer();
             if (!ToPhase(phase, p)) return;
             bool fired = false;

@@ -12,6 +12,7 @@
 #include "game/GameSpecialShot.h"
 #include "game/GameState.h"
 #include "game/GameWave.h"
+#include "game/RunStep.h"
 #include "game/ScreenShake.h"
 #include "game/scene/PauseMenu.h"
 #include "game/scene/PlayScene.h"
@@ -55,25 +56,11 @@ void GameFlow::ResetGameData()
 {
     GameHud::Reset();
 
-    GamePlayer::Initialize(GameState::player);
-    GameState::player.polarity = g_StartPolarity;
-    GamePlayerBullet::Initialize();
-    GameSpecialShot::Initialize();
-    GameEffect::Initialize();
-
-    GameEnemy::Initialize(GameState::enemies, GameState::ENEMY_MAX, GameState::enemyBullets, GameState::ENEMY_BULLET_MAX);
-
-    GameWave::Initialize();
-    GameBoss::Initialize();
-
-    GameState::ResetRun();
-
     PlayScene::Reset();
     GameBackground::Reset();
-    ScreenShake::Reset();
     PauseMenu::Reset();
 
-    Mod::Reset();
+    RunStep::Reset(g_StartPolarity);
 
     Renderer2D_ClearCameraOffset();
 }

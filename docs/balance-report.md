@@ -1,7 +1,8 @@
 # Balance report: what each module is worth (December 2026)
 
 Measured with the headless simulator (`tools/balance_sim`), which runs the real game logic with a bot at the keys.
-Reproduce with `python tools/balance_sim/modvalue.py tools/build/sim average 1000` (and `expert 500`).
+Reproduce with `python tools/balance_sim/balance.py modules --skill average --skill expert` (the numbers of this report up to December 23 come from the tool before that one:
+see the last section).
 
 ## Method
 
@@ -69,7 +70,7 @@ they were not pushed further on the bot's word alone, so that they do not oversh
 ## December 22: four cards that ask something of the player
 
 Four cards were numbers the player did not feel. Each now has a rule that changes how it is played, and its numbers were tuned with paired seeds
-(`tools/balance_sim/modvalue.py`, 800–1000 runs per build) until it sat among the other cards for both bots.
+(the tool of that time, `modvalue.py`, 800–1000 runs per build) until it sat among the other cards for both bots.
 
 | module | now | average before → after | expert after |
 |---|---|---|---|
@@ -141,3 +142,21 @@ The reward does not move the difficulty: it is a feeling and a score, not a powe
 than the bot that played (30 a run against 9 for the expert). So the ship must have kept its colour for 40 steps before a switch can count (`PERFECT_HOLD`).
 
 The bots do not aim for it: they switch when it is safer. How often a person gets one is in `run_log.csv` (the event `perfect`).
+
+## December 23: a new measuring tool, and what the old one got wrong
+
+- **The simulator had its own copy of the update step** and it had drifted (it let the beam fire while the boss arrives). The step is now `RunStep`, called by the game and by the simulator.
+- **Runs were not independent.** `rand()` of Windows starts almost the same for neighbouring seeds, and the bag of attacks of the boss, its last combo and the state of the rival
+  were not reset between runs. The second one was a bug of the game too: the second run of a session was not quite a new one. `sim --selftest` guards both.
+- **Two scripts still took wave 5 for the boss** (it is wave 6 since the rival got a wave of its own), so their tables of the boss were empty or wrong.
+- **Pairs stay pairs**: the random numbers start again at every wave and before the cards, so two versions meet the same waves even after they have diverged. In a comparison of
+  400 runs that was worth 3.9 times as many unpaired runs.
+- **Speed**: a run of the expert takes 54 ms, it took 270 (two thirds of it was opening the log file for every line, which the game did too). 3000 runs of the three bots: 13 seconds.
+
+| bot (1000 runs, random cards) | clear | progress of 9 | hits | rank S / A / B / C of the clears |
+|---|---|---|---|---|
+| novice | 3 % (2–5) | 4.83 | 36.7 | 0 / 0 / 24 / 76 % |
+| average | 50 % (47–53) | 7.96 | 34.5 | 1 / 12 / 44 / 43 % |
+| expert | 97 % (96–98) | 8.96 | 18.6 | 28 / 43 / 22 / 6 % |
+
+What every module adds on its own for the average bot (400 pairs, ± 0.10): BACKUP CORE +0.92, then ECHO +0.54 down to FOCUS +0.31, BREACH +0.13. The order of the earlier tables stands.

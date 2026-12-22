@@ -373,6 +373,7 @@ void GamePlayer::Initialize(Player& player)
     g_PolarityFlashTimer = 0;
     g_SwitchLock = 0;
     g_MoveInputX = 0.0f;
+    g_MoveInputY = 0.0f;
     g_Tilt = 0.0f;
     g_VisualTimer = 0;
     g_MuzzleFlash = 0;

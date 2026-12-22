@@ -1,4 +1,5 @@
 #include "rogue/Modules.h"
+#include "core/Rng.h"
 #include "core/GameAudio.h"
 #include "core/GameInput.h"
 #include "rogue/Balance.h"
@@ -159,10 +160,10 @@ void ConvertBulletsToMotes()
             m.active = true;
             m.x = bullet.x;
             m.y = bullet.y;
-            const float a = static_cast<float>(std::rand() % 628) / 100.0f;
+            const float a = static_cast<float>(Rng::Next() % 628) / 100.0f;
             m.vx = std::cos(a) * 0.006f;
             m.vy = std::sin(a) * 0.006f / ASPECT_Y;
-            m.delay = 8 + std::rand() % 10;
+            m.delay = 8 + Rng::Next() % 10;
             m.polarity = bullet.polarity;
             ++made;
             break;
@@ -185,7 +186,7 @@ static void PlaceLinkCard(int pool[], int poolCount)
     if (g_ChoiceCount < 2) return;
     const int wave = GameWave::GetCurrentWave();
     const bool calibrated = g_CalibrateOn && (wave == ROUTE_WAVE || wave == ROUTE_WAVE + 1 || g_RouteStage == 2);
-    if (!calibrated && std::rand() % 100 >= Balance::LINK_CHANCE_PERCENT) return;
+    if (!calibrated && Rng::Next() % 100 >= Balance::LINK_CHANCE_PERCENT) return;
     for (int i = 0; i < g_ChoiceCount; ++i)
         if (LinksToOwned(pool[i])) return; // already there
     int link = -1;
@@ -193,7 +194,7 @@ static void PlaceLinkCard(int pool[], int poolCount)
         if (LinksToOwned(pool[i])) link = i;
     if (link < 0) return;
     // it takes the card of a verb that is not alone on the screen if there is one, so that the three do not become the same type
-    int slot = std::rand() % g_ChoiceCount;
+    int slot = Rng::Next() % g_ChoiceCount;
     for (int attempt = 0; attempt < g_ChoiceCount; ++attempt)
     {
         const int candidate = (slot + attempt) % g_ChoiceCount;
@@ -226,7 +227,7 @@ void RollChoices()
         for (int i = 0; i < BOON_COUNT; ++i)
             boons[i] = i;
         for (int i = BOON_COUNT - 1; i > 0; --i)
-            std::swap(boons[i], boons[std::rand() % (i + 1)]);
+            std::swap(boons[i], boons[Rng::Next() % (i + 1)]);
         g_ChoiceCount = 3;
         for (int i = 0; i < g_ChoiceCount; ++i)
         {
@@ -257,9 +258,9 @@ void RollChoices()
     for (int attempt = 0; attempt < 24; ++attempt)
     {
         for (int i = freshCount - 1; i > 0; --i)
-            std::swap(fresh[i], fresh[std::rand() % (i + 1)]);
+            std::swap(fresh[i], fresh[Rng::Next() % (i + 1)]);
         for (int i = staleCount - 1; i > 0; --i)
-            std::swap(stale[i], stale[std::rand() % (i + 1)]);
+            std::swap(stale[i], stale[Rng::Next() % (i + 1)]);
         for (int i = 0; i < freshCount; ++i)
             pool[i] = fresh[i];
         for (int i = 0; i < staleCount; ++i)

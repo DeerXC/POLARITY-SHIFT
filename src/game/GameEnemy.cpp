@@ -1,4 +1,5 @@
 #include "game/GameEnemy.h"
+#include "core/Rng.h"
 #include "game/EnemyInternal.h"
 #include "game/GameVfx.h"
 #include "game/EnemyArt.h"
@@ -126,7 +127,7 @@ void InitializeEnemyByType(Enemy& enemy, EnemyType type)
         enemy.hp = 1;
         enemy.maxHp = 1;
 
-        enemy.shotTimer = 32 + std::rand() % 28;
+        enemy.shotTimer = 32 + Rng::Next() % 28;
 
         enemy.scoreValue = 100;
         break;
@@ -143,7 +144,7 @@ void InitializeEnemyByType(Enemy& enemy, EnemyType type)
         enemy.hp = 2;
         enemy.maxHp = 2;
 
-        enemy.shotTimer = 28 + std::rand() % 25;
+        enemy.shotTimer = 28 + Rng::Next() % 25;
 
         enemy.scoreValue = 200;
         break;
@@ -715,7 +716,7 @@ bool TryBeginRivalEvade(Enemy& enemy)
     enemy.specialShotReactionUsed = true;
     const bool isPhaseTwo = IsRivalPhaseTwo(enemy);
     const int evadeChance = isPhaseTwo ? 75 : 55;
-    const int randomValue = std::rand() % 100;
+    const int randomValue = Rng::Next() % 100;
     if (randomValue >= evadeChance)
     {
         return false;
@@ -728,7 +729,7 @@ bool TryBeginRivalEvade(Enemy& enemy)
     }
     else if (std::fabs(enemy.y - shotCenterY) < 0.025f)
     {
-        evadeDirection = std::rand() % 2 == 0 ? 1.0f : -1.0f;
+        evadeDirection = Rng::Next() % 2 == 0 ? 1.0f : -1.0f;
     }
     const float evadeDistance = isPhaseTwo ? 0.36f : 0.30f;
     enemy.targetX = ClampFloat(enemy.x + 0.05f, 0.28f, 0.72f);
@@ -784,7 +785,7 @@ void SelectRivalRepositionTarget(Enemy& enemy, const Player& player)
     }
     else
     {
-        enemy.targetX = 0.42f + static_cast<float>(std::rand() % 4) * 0.07f;
+        enemy.targetX = 0.42f + static_cast<float>(Rng::Next() % 4) * 0.07f;
     }
 
     if (enemy.targetX < MIN_X)
@@ -812,7 +813,7 @@ void SelectRivalRepositionTarget(Enemy& enemy, const Player& player)
         verticalDistance = 0.36f;
     }
 
-    const bool moveAbovePlayer = std::rand() % 2 == 0;
+    const bool moveAbovePlayer = Rng::Next() % 2 == 0;
 
     if (moveAbovePlayer)
     {
@@ -823,7 +824,7 @@ void SelectRivalRepositionTarget(Enemy& enemy, const Player& player)
         enemy.targetY = player.y - verticalDistance;
     }
 
-    const float randomOffset = static_cast<float>(std::rand() % 5 - 2) * 0.035f;
+    const float randomOffset = static_cast<float>(Rng::Next() % 5 - 2) * 0.035f;
 
     enemy.targetY += randomOffset;
 
@@ -944,7 +945,7 @@ void RivalWeights(const Enemy& enemy, const Player& player, int tier, bool allow
 Polarity RivalColour(const Player& player, int tier)
 {
     const int chanceOpposite = tier >= 3 ? 60 : (tier == 2 ? 50 : 35);
-    return std::rand() % 100 < chanceOpposite ? OppositeOf(player.polarity) : player.polarity;
+    return Rng::Next() % 100 < chanceOpposite ? OppositeOf(player.polarity) : player.polarity;
 }
 
 void SelectRivalAttack(Enemy& enemy, const Player& player, bool chained = false)
@@ -957,7 +958,7 @@ void SelectRivalAttack(Enemy& enemy, const Player& player, bool chained = false)
     {
         sum += w[k];
     }
-    int roll = std::rand() % (sum > 0 ? sum : 1);
+    int roll = Rng::Next() % (sum > 0 ? sum : 1);
     int pick = 0;
     for (int k = 0; k < RIVAL_MOVE_COUNT; ++k)
     {
@@ -1074,7 +1075,7 @@ void UpdateScout(Enemy& enemy, EnemyBullet enemyBullets[], int enemyBulletCount)
 
     enemy.attackPatternIndex++;
 
-    enemy.shotTimer = 72 + std::rand() % 36;
+    enemy.shotTimer = 72 + Rng::Next() % 36;
 }
 
 void UpdateSine(Enemy& enemy, EnemyBullet enemyBullets[], int enemyBulletCount, const Player& player)
@@ -1100,7 +1101,7 @@ void UpdateSine(Enemy& enemy, EnemyBullet enemyBullets[], int enemyBulletCount, 
         {
             SpawnHomingShot(enemyBullets, enemyBulletCount, startX, enemy.y, player, 0.0075f, enemy.polarity);
 
-            enemy.shotTimer = 95 + std::rand() % 35;
+            enemy.shotTimer = 95 + Rng::Next() % 35;
         }
         else
         {
@@ -1108,7 +1109,7 @@ void UpdateSine(Enemy& enemy, EnemyBullet enemyBullets[], int enemyBulletCount, 
 
             SpawnFanShot(enemyBullets, enemyBulletCount, startX, enemy.y, aimedAngle, PI * 0.12f, 3, 0.0105f, enemy.polarity);
 
-            enemy.shotTimer = 62 + std::rand() % 28;
+            enemy.shotTimer = 62 + Rng::Next() % 28;
         }
 
         enemy.attackPatternIndex++;
@@ -1271,7 +1272,7 @@ void UpdateHeavy(Enemy& enemy, EnemyBullet enemyBullets[], int enemyBulletCount,
         }
         if (enemy.pendingAttackType != EnemyAttackType::Minefield) enemy.attackPatternIndex++;
         enemy.state = EnemyState::Wait;
-        enemy.stateTimer = ScaledWait(enemy, 45 + std::rand() % 20);
+        enemy.stateTimer = ScaledWait(enemy, 45 + Rng::Next() % 20);
         enemy.warningTimer = 0;
         break;
     }
@@ -1308,7 +1309,7 @@ void UpdateTurret(Enemy& enemy, EnemyBullet enemyBullets[], int enemyBulletCount
         {
             enemy.pendingAttackType = EnemyAttackType::CrossNet;
             enemy.warningTimer = CROSSNET_WARN;
-            enemy.aux = static_cast<float>(std::rand() % 5) - 2.0f; // where the gap is (in bullets from the line to the ship)
+            enemy.aux = static_cast<float>(Rng::Next() % 5) - 2.0f; // where the gap is (in bullets from the line to the ship)
         }
         else
         {
@@ -1376,7 +1377,7 @@ void UpdateTurret(Enemy& enemy, EnemyBullet enemyBullets[], int enemyBulletCount
             enemy.attackPatternIndex = 0;
             ++enemy.cycle;
             enemy.state = EnemyState::Wait;
-            enemy.stateTimer = ScaledWait(enemy, 65 + std::rand() % 21);
+            enemy.stateTimer = ScaledWait(enemy, 65 + Rng::Next() % 21);
             enemy.shotTimer = 0;
             enemy.warningTimer = 0;
         }
@@ -1451,9 +1452,9 @@ void UpdateSniper(Enemy& enemy, EnemyBullet enemyBullets[], int enemyBulletCount
         ++enemy.cycle;
         enemy.attackPatternIndex = 0;
         {
-            const int positionIndex = std::rand() % 5;
+            const int positionIndex = Rng::Next() % 5;
             constexpr float REPOSITION_Y[5] = {0.58f, 0.30f, 0.00f, -0.30f, -0.58f};
-            enemy.targetX = 0.58f + static_cast<float>(std::rand() % 3) * 0.08f;
+            enemy.targetX = 0.58f + static_cast<float>(Rng::Next() % 3) * 0.08f;
             enemy.targetY = REPOSITION_Y[positionIndex];
             for (int k = 0; k < 5; k++) // the first height (from the random one on) that no other elite occupies
             {
@@ -1484,7 +1485,7 @@ void UpdateSniper(Enemy& enemy, EnemyBullet enemyBullets[], int enemyBulletCount
             enemy.x = enemy.targetX;
             enemy.y = enemy.targetY;
             enemy.state = EnemyState::Wait;
-            enemy.stateTimer = ScaledWait(enemy, 28 + std::rand() % 18);
+            enemy.stateTimer = ScaledWait(enemy, 28 + Rng::Next() % 18);
         }
         break;
     }
@@ -1605,7 +1606,7 @@ void UpdateRival(Enemy& enemy, EnemyBullet enemyBullets[], int enemyBulletCount,
         {
             enemy.x = 0.58f;
             enemy.state = EnemyState::Observe;
-            enemy.decisionTimer = 16 + std::rand() % 10;
+            enemy.decisionTimer = 16 + Rng::Next() % 10;
         }
         break;
     case EnemyState::Observe:
@@ -1897,14 +1898,14 @@ void UpdateRival(Enemy& enemy, EnemyBullet enemyBullets[], int enemyBulletCount,
         // In the second half it sometimes chains a second move without a pause (never twice in a row, never a dash): the warning of the second move is still whole.
         const bool wasChained = enemy.comboLeft > 0;
         enemy.comboLeft = 0;
-        if (!wasChained && tier >= 2 && move != EnemyAttackType::Counter && std::rand() % 100 < (tier >= 3 ? 40 : 25))
+        if (!wasChained && tier >= 2 && move != EnemyAttackType::Counter && Rng::Next() % 100 < (tier >= 3 ? 40 : 25))
         {
             SelectRivalAttack(enemy, player, true);
             enemy.shotTimer = 0;
             break;
         }
         enemy.state = EnemyState::Observe;
-        enemy.decisionTimer = tier >= 3 ? 4 + std::rand() % 4 : (two ? 6 + std::rand() % 5 : 9 + std::rand() % 6); // (the duel was too calm: the pauses are shorter again)
+        enemy.decisionTimer = tier >= 3 ? 4 + Rng::Next() % 4 : (two ? 6 + Rng::Next() % 5 : 9 + Rng::Next() % 6); // (the duel was too calm: the pauses are shorter again)
         enemy.shotTimer = 0;
         enemy.warningTimer = 0;
         break;
@@ -1994,7 +1995,7 @@ void UpdateCharger(Enemy& enemy, EnemyBullet enemyBullets[], int enemyBulletCoun
         }
         ++enemy.cycle;
         enemy.state = EnemyState::Wait;
-        enemy.stateTimer = ScaledWait(enemy, 70 + std::rand() % 20);
+        enemy.stateTimer = ScaledWait(enemy, 70 + Rng::Next() % 20);
         break;
     }
 
@@ -2105,6 +2106,15 @@ void GameEnemy::Initialize(Enemy enemies[], int enemyCount, EnemyBullet enemyBul
 {
     EnemyArt::Reset();
     g_RivalSeen = false;
+    g_RivalWingmanOut = false;
+    g_RivalFrame = -1;
+    g_RivalPrevPX = g_RivalPrevPY = 0.0f;
+    g_RivalVelX = g_RivalVelY = 0.0f;
+    g_UpdateFrame = 0;
+    g_ShooterType = 0;
+    g_LastBulletIndex = -1;
+    for (Rail& rail : g_Rails)
+        rail = {};
     for (auto& v : g_MuzzleVisuals)
         v = {};
 

@@ -1,4 +1,5 @@
 #include "rogue/Modules.h"
+#include "core/Rng.h"
 #include "boss/GameBoss.h"
 #include "core/DebugOptions.h"
 #include "core/GameAudio.h"
@@ -399,7 +400,7 @@ float DeflectEnergyMul()
 bool TryDeflect()
 {
     const float chance = DeflectChance();
-    return chance > 0.0f && static_cast<float>(std::rand() % 1000) < chance * 1000.0f;
+    return chance > 0.0f && static_cast<float>(Rng::Next() % 1000) < chance * 1000.0f;
 }
 
 // a body that flies into the ship: an enemy ("ram") or the hull of the boss ("boss_body_...")
@@ -582,16 +583,31 @@ std::string ModuleCodes(char separator)
     return text;
 }
 
+LogSink g_LogSink = nullptr;
+
+void SetLogSink(LogSink sink)
+{
+    g_LogSink = sink;
+}
+
 void WriteLogRow(const char* event, const char* note)
 {
-    const char* path = "run_log.csv";
-    bool needHeader = true;
+    if (g_LogSink != nullptr)
     {
-        std::ifstream probe(path, std::ios::binary);
-        needHeader = !(probe.good() && probe.peek() != std::ifstream::traits_type::eof());
+        g_LogSink(event, note);
+        return;
     }
-    std::ofstream file(path, std::ios::app);
-    if (!file) return;
+    // (the file stays open during the game: to open it for every line took 4 ms, a quarter of a frame, whenever the ship was hit)
+    static std::ofstream file;
+    bool needHeader = false;
+    if (!file.is_open())
+    {
+        std::ifstream probe("run_log.csv", std::ios::binary);
+        needHeader = !(probe.good() && probe.peek() != std::ifstream::traits_type::eof());
+        probe.close();
+        file.open("run_log.csv", std::ios::app);
+    }
+    if (!file.is_open()) return;
     if (needHeader)
     {
         file << "run_id,event,wave,run_seconds,wave_seconds,hp,score,absorbs,hits,modules,note\n";
@@ -600,6 +616,7 @@ void WriteLogRow(const char* event, const char* note)
     file << g_RunId << ',' << event << ',' << wave << ',' << std::fixed << std::setprecision(1) << static_cast<double>(g_RunFrames) / 60.0 << ','
          << static_cast<double>(g_RunFrames - g_WaveStartFrame) / 60.0 << ',' << GameState::playerHp << ',' << GameState::score << ',' << g_RunAbsorbs << ',' << g_RunHits << ','
          << ModuleCodes('|') << ',' << note << '\n';
+    file.flush(); // (a line is on the disk even if the game is closed the hard way)
 }
 
 // ---------------------------------------------------------------- run history (records page)

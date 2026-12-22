@@ -4,7 +4,7 @@
 #include <algorithm>
 
 // What the modules did in a run. A roguelite is learned from its runs: "why was this one strong" needs a number next to every module, so the game over page and the clear page
-// show one (Mod::DrawModuleReport), and the simulator prints the same numbers (tools/balance_sim/sim_main.cpp: SIM_STATS_FILE) to find the cards that do nothing.
+// show one (Mod::DrawModuleReport), and the simulator prints the same numbers (tools/balance_sim: sim --detail) to find the cards that do nothing.
 //
 // THE RULE OF THE BOOKS. A module is credited with what would NOT have happened without it:
 //   - what it does itself: the damage of an arc of ECHO, of the fire of EMBER, of the blast of BACKUP CORE; the energy that PULSE, SIPHON or DEFLECT put into the bar; the HP that MEND

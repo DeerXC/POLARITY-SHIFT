@@ -7,6 +7,7 @@
 //   5. the routes: every reward is one pick as a base; the forge makes two upgrades, the wager a module and an upgrade, an elite that was shot down adds an upgrade
 //   run_report_test returns 1 when a check fails
 #include "game/Combat.h"
+#include "core/Rng.h"
 #include "game/GamePlayer.h"
 #include "game/GameState.h"
 #include "rogue/Balance.h"
@@ -47,7 +48,7 @@ static int ID(Mod::Id id)
 
 int main()
 {
-    std::srand(11);
+    Rng::Seed(11);
 
     std::printf("1. the books of damage\n");
     {

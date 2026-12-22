@@ -5,6 +5,7 @@
 //   (the highlight of the cards and the mouse belong to GameMenuUi::UpdateMenu, which is a stand-in here, see stubs.cpp)
 //   pick_test returns 1 when a check fails
 #include "game/GameState.h"
+#include "core/Rng.h"
 #include "game/GamePlayer.h"
 #include "rogue/Meta.h"
 #include "rogue/Modules.h"
@@ -57,7 +58,7 @@ static bool Same(const int a[3], int na, const int b[3], int nb)
 
 int main()
 {
-    std::srand(7);
+    Rng::Seed(7);
     {
         std::printf("R rerolls once\n");
         Open();

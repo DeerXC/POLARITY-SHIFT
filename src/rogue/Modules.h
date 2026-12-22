@@ -77,6 +77,8 @@ void OnSpecialActivated();
 void UpdateSpecial();
 void UpdateWaveEvents();
 void LogEvent(const char* event, const char* note);
+using LogSink = void (*)(const char* event, const char* note);
+void SetLogSink(LogSink sink); // the events go to this function and not to run_log.csv (the simulator)
 void CaptureDeath();
 void DrawRunResult();
 void DrawGameOverSummary(float reveal); // reveal 0..1: slides in from the left

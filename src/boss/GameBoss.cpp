@@ -11,6 +11,7 @@
 //   Phase 3  CORE      : the timing - the reactor is exposed but SHELLED while a drone is up; downing both drones (or an overload) opens it. Under 25 % of its
 //                        life the shell breaks for good and the drones go wild.
 #include "boss/GameBoss.h"
+#include "core/Rng.h"
 #include "boss/BossInternal.h"
 #include "core/GameSettings.h"
 #include "boss/BossMask.h"
@@ -186,6 +187,7 @@ AtkId g_Bag[8]{};
 int g_BagSize = 0;
 int g_BagPos = 0;
 int g_BagPhase = 0;
+int g_LastCombo = -1; // the combo that ended the last bag
 
 Beam g_Beam[2]{};
 float g_BeamHalf = BEAM_HALF_H; // half height of the beam that is on (the rail strike is thinner than the overload beam)
@@ -201,7 +203,7 @@ Shock g_Shocks[SHOCK_MAX]{};
 float g_PX = -0.75f;
 float g_PY = 0.0f;
 
-// one-shot request queues polled by PlayScene
+// one-shot request queues polled by RunStep
 int g_HitStopRequest = 0;
 int g_AbsorbBonus = 0; // homing bolts that were absorbed (they give more energy): ConsumeAbsorbBonus
 int g_ShakeCount = 0;
@@ -234,7 +236,7 @@ float EaseOut(float t)
 }
 float Rnd01()
 {
-    return static_cast<float>(std::rand() % 10000) / 9999.0f;
+    return static_cast<float>(Rng::Next() % 10000) / 9999.0f;
 }
 float RndRange(float a, float b)
 {
@@ -347,7 +349,7 @@ void ConvertBoltsToMotes()
             const float a = RndRange(0.0f, TWO_PI);
             m.vx = std::cos(a) * 0.006f;
             m.vy = std::sin(a) * 0.006f / ASPECT;
-            m.delay = 10 + std::rand() % 10;
+            m.delay = 10 + Rng::Next() % 10;
             m.polarity = b.polarity;
             ++converted;
             break;
@@ -798,9 +800,9 @@ int IdleFrames()
         // phase 3 breathes a little more than it did (it was a quarter shorter than the others: hardly a pause between two patterns): the rhythm of the phase is
         // pressure, rest, pressure. The heavy attacks add their own rest (FinishAttack).
         base = 13.0f - 5.0f * P3Heat();
-        return static_cast<int>((base + static_cast<float>(std::rand() % 6)) * 0.85f);
+        return static_cast<int>((base + static_cast<float>(Rng::Next() % 6)) * 0.85f);
     }
-    return static_cast<int>(base) + std::rand() % 6;
+    return static_cast<int>(base) + Rng::Next() % 6;
 }
 
 // the attacks that fill the screen or ask for the most (phase 3 never runs two of them one after the other: it takes a longer breath after each, see FinishAttack)
@@ -821,7 +823,6 @@ void FillBag()
         {AtkId::ColorHelix, AtkId::SplitBloom}, {AtkId::PolarityFan, AtkId::CombSweep}, {AtkId::TwinBurst, AtkId::Ram}, {AtkId::PolarityStorm, AtkId::PolarityFan}};
     static const Combo p2[4] = {{AtkId::Ram, AtkId::PolarityStorm}, {AtkId::Sweep, AtkId::DoubleSpiral}, {AtkId::Ram, AtkId::NovaRings}, {AtkId::Sweep, AtkId::PolarityStorm}};
     static const Combo p3[3] = {{AtkId::DoubleSpiral, AtkId::RailShot}, {AtkId::PrismRing, AtkId::Collapse}, {AtkId::NovaRings, AtkId::Ram}};
-    static int lastCombo = -1;
     const Combo* src = g_Phase == 1 ? p1 : (g_Phase == 2 ? p2 : p3);
     const int count = g_Phase == 3 ? 3 : 4;
     int order[4] = {0, 1, 2, 3};
@@ -830,8 +831,8 @@ void FillBag()
     for (int attempt = 0; attempt < 40; ++attempt)
     {
         for (int i = count - 1; i > 0; --i)
-            std::swap(order[i], order[std::rand() % (i + 1)]);
-        bool fit = order[0] != lastCombo && src[order[0]].a != g_LastId;
+            std::swap(order[i], order[Rng::Next() % (i + 1)]);
+        bool fit = order[0] != g_LastCombo && src[order[0]].a != g_LastId;
         if (g_Phase >= 3 && IsHeavyAttack(g_LastId) && IsHeavyAttack(src[order[0]].a)) fit = false;
         for (int i = 0; i + 1 < count && fit; ++i)
         {
@@ -841,7 +842,7 @@ void FillBag()
         }
         if (fit) break;
     }
-    lastCombo = order[count - 1];
+    g_LastCombo = order[count - 1];
     g_BagSize = count * 2;
     for (int i = 0, slot = 0; i < count; ++i, slot += 2)
     {
@@ -1335,7 +1336,7 @@ void BeginAttack(AtkId id)
     g_AT = 0;
     g_AStep = 0;
     g_AFa = g_AFb = 0.0f;
-    g_APol = (std::rand() % 2 == 0) ? Polarity::Red : Polarity::Blue;
+    g_APol = (Rng::Next() % 2 == 0) ? Polarity::Red : Polarity::Blue;
 
     switch (id)
     {
@@ -1363,7 +1364,7 @@ void BeginAttack(AtkId id)
         break;
     case AtkId::Ram:
         g_AFa = Clamp(g_Y, -RAM_LANE_LIMIT, RAM_LANE_LIMIT); // the lane starts where the body is and then follows the ship
-        g_RamM = (std::rand() % 100 < 55) ? RndRange(RAM_SLANT_MIN, RAM_SLANT_MAX) : 0.0f;
+        g_RamM = (Rng::Next() % 100 < 55) ? RndRange(RAM_SLANT_MIN, RAM_SLANT_MAX) : 0.0f;
         g_RamXL = g_PX;
         g_RamSlope = 0.0f;
         GameAudio::Play(GameSound::BossDashWarning);
@@ -1372,7 +1373,7 @@ void BeginAttack(AtkId id)
         GameAudio::Play(GameSound::BossLaserCharge);
         break;
     case AtkId::Sweep:
-        g_AFa = (std::rand() % 2 == 0) ? 1.0f : -1.0f; // +1: from the top to the bottom
+        g_AFa = (Rng::Next() % 2 == 0) ? 1.0f : -1.0f; // +1: from the top to the bottom
         GameAudio::Play(GameSound::BossDashWarning);
         break;
     default:
@@ -2468,6 +2469,9 @@ using namespace BossInternal;
 void GameBoss::Initialize()
 {
     ResetAll();
+    // what the last fight left behind: the second run of a session is a new one like the first
+    g_BagPhase = 0;
+    g_LastCombo = -1;
 }
 
 void GameBoss::Start()

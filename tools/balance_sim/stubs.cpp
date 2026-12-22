@@ -7,6 +7,7 @@
 #include "core/TextRenderer.h"
 #include "core/GameTimer.h"
 #include "core/Renderer2D.h"
+#include "game/GameBackground.h"
 #include "game/GameSave.h"
 #include "sim_input.h"
 #include "ui/GameMenuUi.h"
@@ -125,6 +126,12 @@ float GetSeVolume()
 }
 }
 
+// ---- background: nothing moves
+namespace GameBackground
+{
+void Update() {}
+}
+
 // ---- time: the drawing is never interpolated
 namespace GameTimer
 {
@@ -136,6 +143,7 @@ float RenderAlpha()
 {
     return 1.0f;
 }
+void SetWorldAdvanced(bool) {}
 }
 
 // ---- input: the keys of the bot

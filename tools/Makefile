@@ -3,7 +3,7 @@
 #
 #   make -C tools test          build and run every test
 #   make -C tools test -j4      ... in parallel
-#   make -C tools sim           the balance simulator (200 runs of a bot, prints one line per run)
+#   make -C tools sim           the balance simulator (measure with balance_sim/balance.py, which builds its own fast copy)
 #   make -C tools audio-test    the plain-C++ part of the audio system (AudioLogic.h)
 #   make -C tools clean
 #
@@ -26,7 +26,7 @@ DEPFLAGS := -MMD -MP
 LOGIC := boss/GameBoss.cpp boss/BossDraw.cpp boss/BossMask.cpp \
          core/Collision.cpp core/DebugOptions.cpp core/Loc.cpp \
          game/BeamFx.cpp game/Combat.cpp game/EnemyArt.cpp game/EnemyDraw.cpp game/GameEffect.cpp game/GameEnemy.cpp game/GamePlayer.cpp game/GamePlayerBullet.cpp \
-         game/GameSpecialShot.cpp game/GameState.cpp game/GameVfx.cpp game/GameWave.cpp game/ScreenShake.cpp \
+         game/GameSpecialShot.cpp game/GameState.cpp game/GameVfx.cpp game/GameWave.cpp game/RunStep.cpp game/ScreenShake.cpp \
          rogue/Meta.cpp rogue/Modules.cpp rogue/ModulesData.cpp rogue/ModulesDirector.cpp rogue/ModulesEffects.cpp rogue/ModulesPick.cpp rogue/ModulesStats.cpp
 LOGIC_OBJ := $(addprefix $(BUILD)/obj/,$(LOGIC:.cpp=.o)) $(BUILD)/obj/stubs.o
 
@@ -36,10 +36,10 @@ TESTS     := $(SIM_TESTS) save_test display_test rank_test
 # Not in `make test`:
 #   layout_check     measures the texts with the real font (DirectWrite): Windows only, it is built by the Visual Studio solution of the game.
 
-.PHONY: all test sim audio-test clean
+.PHONY: all test sim sim-selftest audio-test clean
 all: test
 
-test: $(addprefix run-,$(TESTS)) audio-test
+test: $(addprefix run-,$(TESTS)) sim-selftest audio-test
 
 # ---- objects
 $(BUILD)/obj/%.o: $(SRC)/%.cpp
@@ -56,22 +56,22 @@ $(BUILD)/obj/test_%.o: $(SIM)/%.cpp
 
 # ---- the simulation tests: the logic, the stand-ins and the test itself
 $(addprefix $(BUILD)/,$(SIM_TESTS)): $(BUILD)/%: $(BUILD)/obj/test_%.o $(LOGIC_OBJ)
-	$(CXX) $^ -o $@
+	$(CXX) $^ $(LDFLAGS) -o $@
 
 $(BUILD)/sim: $(BUILD)/obj/test_sim_main.o $(LOGIC_OBJ)
-	$(CXX) $^ -o $@
+	$(CXX) $^ $(LDFLAGS) -o $@
 
 # ---- the save file: the real GameSave against files in a scratch folder
 $(BUILD)/save_test: $(BUILD)/obj/test_save_test.o $(BUILD)/obj/game/GameSave.o
-	$(CXX) $^ -o $@
+	$(CXX) $^ $(LDFLAGS) -o $@
 
 # ---- the arithmetic of the display (how a 16:9 game fits a screen of any shape, the scale-down of a supersample): a header and nothing else
 $(BUILD)/display_test: $(BUILD)/obj/test_display_test.o
-	$(CXX) $^ -o $@
+	$(CXX) $^ $(LDFLAGS) -o $@
 
 # ---- the rank of a cleared run: headers and nothing else
 $(BUILD)/rank_test: $(BUILD)/obj/test_rank_test.o
-	$(CXX) $^ -o $@
+	$(CXX) $^ $(LDFLAGS) -o $@
 
 # every test runs in a scratch folder of its own (they write save files and logs)
 run-%: $(BUILD)/%
@@ -80,8 +80,10 @@ run-%: $(BUILD)/%
 	@cd $(BUILD)/run/$* && $(CURDIR)/$(BUILD)/$*  > output.txt 2>&1; code=$$?; tail -n 3 output.txt; exit $$code
 
 sim: $(BUILD)/sim
+
+sim-selftest: $(BUILD)/sim
 	@mkdir -p $(BUILD)/run/sim
-	cd $(BUILD)/run/sim && $(CURDIR)/$(BUILD)/sim --runs 200 --seed 1 --skill average --unlock all
+	@cd $(BUILD)/run/sim && $(CURDIR)/$(BUILD)/sim --selftest
 
 audio-test:
 	$(CXX) -std=c++17 -O1 -Wall -Wextra -I $(SRC) audio/test_audio_logic.cpp -o $(BUILD)/test_audio_logic
