@@ -44,7 +44,7 @@ jobs:
         run: python tools/audio/build_bgm.py --check
 
   windows-build:
-    name: "Game build (MSVC, x64 Release)"
+    name: "Game build (MSVC, x64)"
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -56,14 +56,16 @@ jobs:
           $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
           $toolsets = @(Get-ChildItem "$vs\MSBuild\Microsoft\VC\*\Platforms\x64\PlatformToolsets\*" -Directory | Select-Object -ExpandProperty Name)
           $env:_CL_ = '/WX'   # appended to every cl.exe command line: C++ warnings are errors
-          $msbuildArgs = @('GE_06.vcxproj', '-p:Configuration=Release', '-p:Platform=x64', '-m', '-nologo', '-v:m')
+          $msbuildArgs = @('GE_06.vcxproj', '-p:Platform=x64', '-m', '-nologo', '-v:m')
           if ($toolsets -notcontains 'v145') {
             $fallback = @($toolsets | Where-Object { $_ -match '^v1\d\d$' } | Sort-Object -Descending)[0]
             Write-Host "v145 is not installed on this runner; building with $fallback"
             $msbuildArgs += "-p:PlatformToolset=$fallback"
           }
-          msbuild @msbuildArgs
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($configuration in 'Debug', 'Release') {
+            msbuild @msbuildArgs "-p:Configuration=$configuration"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
       - name: "Upload the playable build"
         uses: actions/upload-artifact@v4
         with:

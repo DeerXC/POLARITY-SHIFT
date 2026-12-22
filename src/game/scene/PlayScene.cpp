@@ -2,9 +2,11 @@
 #include "ui/CutIn.h"
 #include "boss/GameBoss.h"
 #include "core/GameAudio.h"
+#include "core/GameInput.h" // (Debug build: the test keys)
 #include "core/Loc.h"
 #include "core/PostFx.h"
 #include "core/Renderer2D.h"
+#include "core/Rng.h" // (Debug build)
 #include "core/TextRenderer.h"
 #include "game/GameBackground.h"
 #include "game/GameEffect.h"
