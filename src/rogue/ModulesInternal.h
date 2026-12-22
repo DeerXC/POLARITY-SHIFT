@@ -244,7 +244,7 @@ extern int g_PerfectCount;    // the perfect switches of this run
 extern int g_PerfectHold;     // steps the ship still has to keep its colour before a switch can count
 extern int g_PerfectSlowWait; // frames of the screen until a perfect switch slows the world again
 extern int g_PerfectFlash;    // frames of the screen left of its ring and its word (PERFECT_FLASH_FRAMES at the start)
-constexpr int PERFECT_FLASH_FRAMES = 44;
+constexpr int PERFECT_FLASH_FRAMES = 20;
 extern int g_WavesCleared;
 extern bool g_ReachedBoss;
 extern int g_MaxBossPhase;

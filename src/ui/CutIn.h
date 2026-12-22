@@ -10,7 +10,6 @@
 //   Clear    "WAVE CLEAR" + the clear rate and the repair   a small quiet tag under the wave counter (it opens, stays about a second, folds away)
 //   Warning  the boss is coming          red (P5): jagged edge, halftone, the band shakes
 //   Phase    a boss phase starts         phase 1 red, 2 blue, 3 orange
-//   Break    an overload broken          gold slash across the whole screen, short and loud
 //
 // Trigger() replaces the card that is showing. Update() once per game step (it keeps running in a hit stop), Draw() in the world pass
 // (the band is in the HDR picture, so it glows), the texts are queued for the text pass.
@@ -21,8 +20,7 @@ enum class Kind
     Wave,
     Clear,
     Warning,
-    Phase,
-    Break
+    Phase
 };
 
 enum Accent
@@ -35,7 +33,6 @@ enum Accent
 };
 
 // Trigger(): if a card is showing, it leaves first (a short exit) and this one comes after it - two cards never cut into each other.
-// A BREAK cuts in at once (it is the answer to the player's hit).
 void Trigger(Kind kind, const std::string& title, const std::string& subtitle, int accent);
 // While a menu covers the game (the module pick), the cards stand still and are not drawn; when it closes, the card plays its entrance again.
 void Hold(bool hold);

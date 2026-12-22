@@ -598,25 +598,6 @@ bool GameInput::IsPointerCaptured()
     return g_PointerCaptured;
 }
 
-std::string GameInput::RebindText(const std::string& text)
-{
-    const std::string c = PromptLabel("C"); // the bound key, or the bound pad button while the pad is in use
-    const std::string vv = PromptLabel("V");
-    if (c == "C" && vv == "V") return text;
-    std::string out;
-    for (size_t i = 0; i < text.size(); ++i)
-    {
-        const char ch = text[i];
-        const bool before = i == 0 || text[i - 1] == ' ' || static_cast<unsigned char>(text[i - 1]) >= 0x80;
-        const bool after = i + 1 >= text.size() || text[i + 1] == ' ' || static_cast<unsigned char>(text[i + 1]) >= 0x80 || text[i + 1] == ',' || text[i + 1] == '.';
-        if ((ch == 'C' || ch == 'V') && before && after)
-            out += ch == 'C' ? c : vv;
-        else
-            out += ch;
-    }
-    return out;
-}
-
 std::string GameInput::ActionLabel(GameSettings::Action action)
 {
     const GameSettings::Values& v = GameSettings::Get();

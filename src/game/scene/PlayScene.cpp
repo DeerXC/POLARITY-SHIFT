@@ -445,7 +445,6 @@ void PlayScene::DrawObjects()
     DrawScoreAndHp();
     DrawComboRankEffect();
     DrawWaveUI();
-    if (Tide::NoticeTimer() > 0) GameMenuUi::Notice(Loc::T("TAKE ITS COLOR AND ABSORB IT"), 640.0f, 150.0f, Tide::NoticeTimer(), Tide::NOTICE);
     CutIn::Draw();
     Mod::DrawChips();
 }

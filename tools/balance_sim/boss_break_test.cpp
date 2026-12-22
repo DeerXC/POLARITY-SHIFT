@@ -100,7 +100,7 @@ static void TestPhase(int phase, Player& player)
     Beam(wy + 0.55f, 0.01f);
     int left = 0;
     Check(GameBoss::GetInterruptWindowForSim(left), "a beam that misses the weak point does not break the overload");
-    Check(!GameBoss::GetHudInfo().overheated, "... and the boss is not staggered");
+    Check(GameBoss::GetHudInfo().vent <= 0.0f, "... and the boss is not staggered");
     Check(GameBoss::GetHudInfo().overload, "the HUD says that the overload charges");
     int overloads = 0, breaks = 0;
     GameBoss::GetBreakStatsForSim(overloads, breaks);
@@ -116,7 +116,7 @@ static void TestPhase(int phase, Player& player)
     GameBoss::GetBreakStatsForSim(overloads, breaks);
     Check(breaks == breaksBefore + 1, "a beam on the weak point breaks the overload");
     Check(!GameBoss::GetInterruptWindowForSim(left), "the charge is gone");
-    Check(GameBoss::GetHudInfo().overheated, "the boss is staggered (the HUD shows the window)");
+    Check(GameBoss::GetHudInfo().vent > 0.0f, "the boss is staggered (the HUD shows the window)");
     Check(GameBoss::GetAttackForSim() == 0, "no finisher is running");
     // the window lasts, and it does not end at once
     for (int i = 0; i < 60; ++i)
@@ -124,7 +124,7 @@ static void TestPhase(int phase, Player& player)
         player.y = 0.85f;
         GameBoss::Update(player);
     }
-    Check(GameBoss::GetHudInfo().overheated, "... and it is still open a second later");
+    Check(GameBoss::GetHudInfo().vent > 0.0f, "... and it is still open a second later");
     // 2. a second beam while it is staggered is not a break (nothing charges)
     GameBoss::GetBreakStatsForSim(overloads, breaks);
     const int breaksMid = breaks;
@@ -137,7 +137,7 @@ static void TestPhase(int phase, Player& player)
         player.y = 0.85f;
         GameBoss::Update(player);
     }
-    Check(!GameBoss::GetHudInfo().overheated, "the window ends");
+    Check(GameBoss::GetHudInfo().vent <= 0.0f, "the window ends");
     // 3. an overload that is left alone fires its finisher
     Check(WaitForOverload(player, 60 * 40), "the next overload comes");
     bool fired = false;
@@ -331,7 +331,7 @@ static void TestHullAlone()
             float wx = 0.0f;
             const float wy = WeakY(wx);
             Beam(wy, 0.10f);
-            if (GameBoss::GetHudInfo().overheated) broke = true;
+            if (GameBoss::GetHudInfo().vent > 0.0f) broke = true;
         }
     }
     Check(ram, "the hull alone rams");

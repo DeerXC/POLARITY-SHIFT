@@ -315,23 +315,25 @@ void DrawSlantLane(float lane, float laneX, float half, float r, float g, float 
 }
 
 // The overload charges: the weak point is framed, and a second frame closes in on it as the charge fills. A piercing beam that reaches the weak point before the
-// frames meet breaks the overload.
+// frames meet breaks the overload. Without a full energy bar only the first frame stays, dim, and the ring is red.
 void DrawBreakCue(float p)
 {
     const float pulse = Pulse(0.5f);
     const float k = 1.8f - 0.8f * p;
+    const bool ready = GameState::energy >= Mod::EnergyMax();
+    const float g = ready ? 0.90f : 0.25f, b = ready ? 0.40f : 0.20f;
     if (p > 0.80f) // the last fifth of the charge: a ring runs out of the weak point, faster and brighter until the beam goes off
     {
         const float q = (p - 0.80f) / 0.20f;
         float cx, cy;
         GameBoss::GetTargetPosition(cx, cy);
-        Ring(cx, cy, 0.10f + 0.50f * std::fmod(q * 3.0f, 1.0f), 1.0f, 0.90f, 0.40f, 0.35f + 0.45f * q);
-        Glow(cx, cy, 0.30f + 0.20f * q, 1.0f, 0.85f, 0.30f, 0.10f + 0.20f * q);
+        Ring(cx, cy, 0.10f + 0.50f * std::fmod(q * 3.0f, 1.0f), 1.0f, g, b, 0.35f + 0.45f * q);
+        Glow(cx, cy, 0.30f + 0.20f * q, 1.0f, g, b, 0.10f + 0.20f * q);
     }
     auto mark = [&](float x, float y, float halfW, float halfH)
     {
-        Brackets(x, y, halfW * k, halfH * k, 0.045f, 1.0f, 0.90f, 0.40f, 0.45f + 0.40f * pulse);
-        Brackets(x, y, halfW, halfH, 0.03f, 1.0f, 1.0f, 1.0f, 0.55f + 0.30f * pulse);
+        if (ready) Brackets(x, y, halfW * k, halfH * k, 0.045f, 1.0f, g, b, 0.45f + 0.40f * pulse);
+        Brackets(x, y, halfW, halfH, 0.03f, 1.0f, 1.0f, 1.0f, ready ? 0.55f + 0.30f * pulse : 0.20f);
     };
     if (g_Phase == 1)
     {

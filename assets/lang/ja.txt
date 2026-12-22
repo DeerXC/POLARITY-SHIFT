@@ -34,11 +34,7 @@ OTHER COLOR = TAKE DAMAGE	異色：被弾する
 WRONG COLOR HURTS	異色は被弾
 USE SPECIAL ATTACK	貫通ビームを撃つ
 FIRE SPECIAL	貫通ビーム発射
-ENERGY FULL = PRESS V	エネルギー満タンで V キー
-ENERGY FULL = MIDDLE CLICK / SIDE 2	エネルギー満タンで中クリック / サイド 2
-ENERGY FULL = PRESS Y	エネルギー満タンで Y ボタン
 ENERGY READY	エネルギー満タン
-ENERGY NOT FULL: DODGE IT	エネルギー不足：まずは回避
 WHITE BULLETS	白弾
 CANNOT BE ABSORBED: DODGE THEM	吸収できない。避けるしかない
 FIRED BY SNIPERS AND THE BOSS	スナイパーと裁定者が撃ってくる
@@ -142,10 +138,6 @@ PHASE {0}	フェーズ {0}
 AWAKENING	覚醒
 SPLIT	分離
 CORE	コア
-OVERLOAD	オーバーロード · 貫通ビームで阻止
-BREAK THE OVERLOAD = DAMAGE WINDOW	貫通ビームでオーバーロードを阻止：ダメージ 1.5 倍
-BREAK!	ブレイク！
-BROKEN	ブレイク中 · ダメージ 1.5 倍
 SHELL CLOSED: SHOOT THE DRONES	シェル閉鎖中：先にドローンを撃墜
 THE HULL ENDS THE PHASE	本体を破壊するとフェーズ終了
 SHOT-DOWN DRONES COME BACK	撃墜したドローンは再出撃する
@@ -514,9 +506,7 @@ BULLETS TURNED	変換した弾
 HITS BLOCKED	防いだ攻撃
 REPAIRS	リペアの回数
 HITS PAID WITH ENERGY	エネルギーで肩代わりした被弾
-PERFECT	ジャスト切替
 JUST BEFORE A HIT: BONUS ENERGY	被弾の直前に切替：ボーナスエネルギー
 PERFECT SWITCHES	ジャスト切替数
 BOSS TIME	裁定者戦タイム
 RANK {0}: {1} MORE	ランク {0} まであと {1}
-TAKE ITS COLOR AND ABSORB IT	同じ色に切り替えて吸収

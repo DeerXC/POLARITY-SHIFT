@@ -1,6 +1,7 @@
 #include "game/Tide.h"
 
 #include "core/GameAudio.h"
+#include "core/GameTimer.h"
 #include "core/Rng.h"
 #include "game/GameEffect.h"
 #include "game/GameEnemy.h"
@@ -149,11 +150,6 @@ void Tide::OnHurt()
     g_Hurt = true;
 }
 
-int Tide::NoticeTimer()
-{
-    return g_Timer >= 0 && g_Timer < NOTICE ? NOTICE - g_Timer : 0;
-}
-
 namespace
 {
 // one emitter: a dark wedge that points to the middle of the screen, a hard edge and a core in the colour of the coming wall
@@ -177,11 +173,42 @@ void DrawEmitter(float x, float y, float side, float r, float g, float b, float 
     GameVfx::DrawDiamond(x, midY, 0.008f + 0.006f * charge, 0.0f, 1.0f, 1.0f, 1.0f, 0.4f + 0.6f * charge);
     GameVfx::DrawRound(GameVfx::Sprite::Glow, x, tipY, 0.10f + 0.10f * charge, r, g, b, 0.20f + 0.45f * charge);
 }
+
+// What to do, without words: while the next wall has another colour than the ship at its height, a ring in the colour of the wall closes in on the ship. It is gone as soon as
+// the colour is right, and it touches the hull when the wall does.
+void DrawAnswer()
+{
+    constexpr float SEEN = 0.80f; // the distance from which the ring shows
+    const Player& ship = GameState::player;
+    if (GameState::playerHp <= 0) return;
+    for (int i = 0; i < g_Next; ++i)
+    {
+        const float x = Tide::WALL_X - Tide::SPEED * static_cast<float>(g_Timer - g_Walls[i].at);
+        const float away = GameTimer::Blend(x + Tide::SPEED, x) - ship.x;
+        if (away < 0.0f) continue; // it has passed
+        const Polarity colour = ship.y > 0.0f ? g_Walls[i].top : g_Walls[i].bottom;
+        if (away > SEEN || colour == ship.polarity) return;
+        const float near = 1.0f - away / SEEN;
+        const float radius = 0.085f + 0.20f * (1.0f - near);
+        float r, g, b;
+        GameVfx::GetPolarityColor(colour == Polarity::Red, r, g, b);
+        constexpr int PARTS = 4, STEPS = 9; // four arcs with a gap between them
+        for (int k = 0; k < PARTS * STEPS; ++k)
+        {
+            const float a0 = 6.2831853f * (static_cast<float>(k / STEPS) + 0.10f + 0.80f * static_cast<float>(k % STEPS) / STEPS) / PARTS;
+            const float a1 = a0 + 6.2831853f * 0.80f / (PARTS * STEPS);
+            GameVfx::DrawBar(ship.x + std::cos(a0) * radius, ship.y + std::sin(a0) * radius / ASPECT, ship.x + std::cos(a1) * radius, ship.y + std::sin(a1) * radius / ASPECT,
+                             0.0035f + 0.0045f * near, r, g, b, 0.25f + 0.70f * near);
+        }
+        return;
+    }
+}
 }
 
 void Tide::Draw()
 {
     if (g_Timer < 0 || g_Burst) return;
+    DrawAnswer();
     const float in = Smooth(static_cast<float>(g_Timer) / static_cast<float>(ARRIVE));
     const float out = g_Leaving < 0 ? 0.0f : Smooth(static_cast<float>(g_Leaving) / static_cast<float>(LEAVE));
     const float kick = static_cast<float>(g_Kick) / static_cast<float>(KICK);

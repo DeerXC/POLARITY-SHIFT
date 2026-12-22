@@ -2830,7 +2830,7 @@ BossHudInfo GameBoss::GetHudInfo()
                                                                  : 0.0f;
     }
     info.shellClosed = g_Phase == 3 && g_State == State::Battle && !CoreExposed();
-    info.overheated = g_Vent > 0;
+    info.vent = static_cast<float>(g_Vent) / static_cast<float>(VENT_FRAMES);
     info.overload = Interruptible();
     info.overloadHint = Meta::OverloadBreaks() < 3;
     info.overloadRate = info.overload ? 1.0f - static_cast<float>(g_ATimer) / static_cast<float>(TelegraphFrames(g_Id)) : 0.0f;

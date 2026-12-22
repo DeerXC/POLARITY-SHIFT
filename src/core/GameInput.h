@@ -79,7 +79,4 @@ void SetPointerCaptured(bool captured);
 bool IsPointerCaptured();
 // Text of a key prompt: the keyboard label ("C", "WASD", "SPACE" ...) or, when the gamepad is in use, the gamepad button.
 std::string PromptLabel(const std::string& keyboardLabel);
-// A sentence written for the default keys ("PRESS C TO CHANGE ..." / the same sentence in Chinese or Japanese): the single letters C and V (a word of their own) are replaced by the keys / pad buttons
-// that the player has bound to the polarity and the beam. Texts for the mouse or the pad are not touched (they do not contain those letters as words).
-std::string RebindText(const std::string& text);
 }

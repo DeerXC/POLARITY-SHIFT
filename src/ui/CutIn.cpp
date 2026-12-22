@@ -50,15 +50,10 @@ int LengthOf(CutIn::Kind kind)
         return 150;
     case CutIn::Kind::Phase:
         return 112;
-    case CutIn::Kind::Break:
-        return 40; // (a short tag, the fight goes on)
     }
     return 96;
 }
-int OutFrames(CutIn::Kind kind)
-{
-    return kind == CutIn::Kind::Break ? 10 : 14;
-}
+constexpr int OUT_FRAMES = 14;
 
 void Start(CutIn::Kind kind, const std::string& title, const std::string& subtitle, int accent)
 {
@@ -192,14 +187,14 @@ void Teeth(float xl, float xr, float cy, float h, const Rgb& c, float a, int see
 
 void CutIn::Trigger(Kind kind, const std::string& title, const std::string& subtitle, int accent)
 {
-    if (g_Length <= 0 || kind == Kind::Break)
+    if (g_Length <= 0)
     {
         g_HasNext = false;
         Start(kind, title, subtitle, accent);
         return;
     }
     // a card is showing: it starts to leave now (if it is not leaving already), the new one waits for it
-    const int exitAt = g_Length - OutFrames(g_Kind);
+    const int exitAt = g_Length - OUT_FRAMES;
     if (g_T < exitAt) g_T = exitAt;
     g_HasNext = true;
     g_NextKind = kind;
@@ -215,7 +210,7 @@ void CutIn::Hold(bool hold)
     if (g_Held && !hold && g_Length > 0)
     {
         // the menu has closed: the card that was showing slams in again (it would otherwise pop up mid-way); a card that was leaving is dropped
-        if (g_T >= g_Length - OutFrames(g_Kind))
+        if (g_T >= g_Length - OUT_FRAMES)
             g_Length = 0;
         else
             g_T = 0;
@@ -414,7 +409,6 @@ void CutIn::Draw()
     // THE SEAM: every card has both halves. The hard band (P5) is the accent of the card; the glass lines (P3) are the other polarity colour.
     const bool hard = g_Accent == AccentRed || g_Accent == AccentOrange || g_Accent == AccentGold; // red side: teeth on the hard band
     const Rgb counter = (g_Accent == AccentBlue || g_Accent == AccentWhite) ? ACCENT[AccentRed] : ACCENT[AccentBlue];
-    const bool brk = g_Kind == Kind::Break;
     if (g_Kind == Kind::Warning)
     {
         DrawBossIntro(t, len);
@@ -427,8 +421,8 @@ void CutIn::Draw()
     }
 
     // timing: in (slam), hold, out (the band snaps shut and leaves to the left)
-    const float inT = brk ? 6.0f : 10.0f;
-    const float outT = brk ? 10.0f : 14.0f;
+    const float inT = 10.0f;
+    const float outT = static_cast<float>(OUT_FRAMES);
     const bool clear = g_Kind == Kind::Clear;
     const float in = EaseOut(t / inT);
     // WAVE CLEAR does not leave: it docks - the band flattens, narrows and rises to the top left, where it becomes the header of the
@@ -437,8 +431,8 @@ void CutIn::Draw()
     const float out = clear ? 0.0f : EaseIn((t - (len - outT)) / outT);
     SKEW = -0.10f * (1.0f - dock);
 
-    float cy = brk ? 360.0f : 300.0f;
-    float h = (brk ? 84.0f : 112.0f) * (1.0f - out);
+    float cy = 300.0f;
+    float h = 112.0f * (1.0f - out);
     float xr = 1400.0f - 1500.0f * out; // leaves to the left
     float xl = 1400.0f - 1520.0f * in;  // comes in from the right
     if (clear)
@@ -447,39 +441,6 @@ void CutIn::Draw()
         h = h + (60.0f - h) * dock;
         xl = xl + (-40.0f - xl) * dock;
         xr = xr + (760.0f - xr) * dock;
-    }
-    if (brk)
-    {
-        // BREAK!: the answer to a hit that the player has just made, in the middle of a fight - so it is small and short. No veil, no flash,
-        // no band across the screen: a short gold slash through the weak point, and a compact tag in the upper right (over the boss's side
-        // of the screen, away from the ship and the bullets) that slides in, stays a moment and folds away.
-        const float s = EaseOut(t / 4.0f);
-        const float fade = 1.0f - Clamp01((t - 6.0f) / 10.0f);
-        Renderer2D_SetBlendMode(Renderer2DBlendMode::Alpha);
-        if (fade > 0.0f)
-        {
-            const float x0 = 940.0f, y0 = 430.0f, x1 = x0 + 220.0f * s, y1 = y0 - 150.0f * s;
-            Quad(x0 - 3.0f, y0, x1 - 3.0f, y1, x1 + 3.0f, y1, x0 + 3.0f, y0, acc, 0.90f * fade);
-        }
-        const float tagY = 112.0f, tagH = 40.0f, right = 1236.0f;
-        const float width = 250.0f * in;
-        const float x1 = right - (right - (right - width)) * out; // (leaving: the tag folds towards its right edge)
-        const float x0 = (right - width) + (x1 - (right - width)) * out;
-        if (x1 - x0 > 4.0f)
-        {
-            // a slanted tag (the top edge leans right by 10 px), the accent offset under it, a white hairline on top
-            auto tag = [&](float dx, float dy, const Rgb& c, float al)
-            {
-                Quad(x0 + dx + 10.0f, tagY - tagH * 0.5f + dy, x1 + dx + 10.0f, tagY - tagH * 0.5f + dy, x1 + dx, tagY + tagH * 0.5f + dy, x0 + dx, tagY + tagH * 0.5f + dy, c, al);
-            };
-            tag(6.0f, 5.0f, acc, 0.92f);
-            tag(0.0f, 0.0f, black, 0.95f);
-            Quad(x0 + 10.0f, tagY - tagH * 0.5f, x1 + 10.0f, tagY - tagH * 0.5f, x1 + 10.0f, tagY - tagH * 0.5f + 2.0f, x0 + 10.0f, tagY - tagH * 0.5f + 2.0f, white, 0.85f);
-        }
-        const float ta = Clamp01((t - 3.0f) / 3.0f) * (1.0f - out);
-        if (ta > 0.0f) Title(g_Title, (x0 + x1) * 0.5f, tagY + 1.0f, 26.0f, acc, black, ta, 2.0f);
-        Renderer2D_SetBlendMode(previous);
-        return;
     }
     const float deco = 1.0f - dock; // the halftone, the glass lines and the subtitle fade while it docks
     // ... and its accent turns into the colour of the polarity, the accent of the header it becomes
@@ -491,21 +452,6 @@ void CutIn::Draw()
     }
 
     Renderer2D_SetBlendMode(Renderer2DBlendMode::Alpha);
-    // a dim veil over the world while the card is up (only the loud ones)
-    if (brk) UiKit::Fill(0.0f, 0.0f, 1280.0f, 720.0f, UiKit::Rgba(0.0f, 0.0f, 0.0f, 0.28f * in * (1.0f - out)));
-
-    if (brk)
-    {
-        // the slash: a gold blade across the screen, then the white flash
-        const float s = EaseOut(t / 5.0f);
-        const float x0 = -80.0f, y0 = 760.0f, x1 = -80.0f + 1460.0f * s, y1 = 760.0f - 860.0f * s;
-        const float w = 10.0f * (1.0f - out);
-        Quad(x0 - w, y0, x1 - w, y1, x1 + w, y1, x0 + w, y0, acc, 0.95f * (1.0f - out));
-        Renderer2D_SetBlendMode(Renderer2DBlendMode::Additive);
-        UiKit::Fill(0.0f, 0.0f, 1280.0f, 720.0f, UiKit::Rgba(1.0f, 0.95f, 0.85f, 0.30f * Clamp01(1.0f - t / 6.0f)));
-        Renderer2D_SetBlendMode(Renderer2DBlendMode::Alpha);
-    }
-
     // the accent band behind, offset down-right (P5), and the glass lines of the other colour gliding in a beat later (P3)
     if (h > 1.0f)
     {
@@ -535,7 +481,7 @@ void CutIn::Draw()
     if (textA <= 0.0f) return;
     float tx = CX - 70.0f * (1.0f - EaseOut((t - inT * 0.5f) / 12.0f)) - 260.0f * out;
     float ty = cy + 2.0f;
-    float px = brk ? 66.0f : 58.0f;
+    float px = 58.0f;
     if (clear && dock > 0.0f) // the title glides to where the pick's header puts it
     {
         const float headPx = UiKit::FitFontPx(g_Title, 42.0f, 560.0f, 16.0f);
@@ -544,9 +490,8 @@ void CutIn::Draw()
         tx = tx + (headCx - tx) * dock;
         ty = cy;
     }
-    const Rgb face = brk ? acc : white;
     const Rgb shadow = accD;
-    Title(g_Title, tx, ty, px, face, shadow, textA, 5.0f - 2.0f * dock);
+    Title(g_Title, tx, ty, px, white, shadow, textA, 5.0f - 2.0f * dock);
     if (deco > 0.0f)
     {
         // the seam diamond (half red / half blue) at the left of the title

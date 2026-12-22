@@ -21,10 +21,10 @@ struct BossHudInfo
     bool shipAlive[2] = {false, false};
     float shipRespawn[2] = {0.0f, 0.0f}; // ... a drone that is down: 0..1, how far it is from coming back
     bool shellClosed = false;            // phase 3: the shell of the core is closed (shoot the drones)
-    bool overheated = false;             // the boss is staggered (a broken overload): it does not resist a shot
+    float vent = 0.0f;                   // 1..0: what is left of the stagger after a broken overload (the boss does not resist a shot), 0: none
     bool overload = false;               // the overload charges: a piercing beam on the weak point breaks it
     float overloadRate = 0.0f;           // 0..1: how far the charge has come
-    bool overloadHint = false;           // the player has broken fewer than three overloads in all: the HUD says what to do
+    bool overloadHint = false;           // the player has broken fewer than three overloads in all: the HUD shows the key
     bool berserk = false;
     bool transition = false;
     int bannerPhase = 0; // > 0 while the phase banner is visible

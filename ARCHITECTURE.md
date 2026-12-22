@@ -40,7 +40,7 @@ main.cpp ─ Game (scene switch, frame loop, fixed 60 Hz step + render interpola
 ├─ src/rogue     the roguelite layer (see "The roguelite layer"): modules, picks and routes, the books of what a module did, meta progression, balance tables
 │
 ├─ src/ui        UI: GameHud (battle HUD), GameMenuUi (the menu language "THE SEAM": rows, headers, notices, backdrop),
-│                CutIn (WAVE CLEAR / WARNING / BREAK cards), SceneFx (screen transitions), UiKit (virtual 1280 x 720 primitives)
+│                CutIn (WAVE CLEAR / WARNING cards), SceneFx (screen transitions), UiKit (virtual 1280 x 720 primitives)
 │
 └─ src/third_party   stb_vorbis
 ```
@@ -58,6 +58,15 @@ The two biggest systems, the boss and the enemies, are split in two: `GameBoss.c
 **Impact.** Shots, the beam and the modules can all destroy an enemy, and all of them call `Impact::Kill`. It decides hit stop, shake, flash, debris and sound together. `Impact` changes no rule of the game.
 
 **Hit stop and slow motion.** `TimeFlow` decides how fast the world runs. A *blow* (a big ship falls, the beam fires, the ship is hit) stops it for 3 to 10 frames, then it picks up speed again. Small ships do not stop it: they fall too often, and a row of stops looks like a bad frame rate. A *slow* (the perfect switch, the last kill of a wave) ramps down, holds and ramps back; the camera moves in a little, the colours fade and the music is muffled, so that it reads as intended. Particles, flashes and the shake run in the time of the screen and go on during a stop. The world still moves in whole steps; the time between two steps is a fraction, and the drawing follows it (see below). A key pressed in a frame without a step is kept for the next one.
+
+**Signs in place of text.** What the player has to do in the middle of a fight is shown by the picture, not by a sentence:
+
+| moment | sign | code |
+|---|---|---|
+| the boss charges an overload | light along the edges of the screen meets in the middle when the charge is full. Gold with chevrons in front of the ship: fire the beam. Red: not enough energy, dodge. The key stands next to the ship until three overloads are broken | `GameHud::DrawOverloadCue`, `DrawBreakCue` in `BossDraw.cpp` |
+| the overload is broken | the bar of the boss turns gold; a gold line under it shows the time left | `GameHud::DrawBossBar` |
+| a perfect switch | a white ring and four rays outside the coloured ring of a normal switch | `Mod::DrawWorld` |
+| a wall of the tide | while the ship has the wrong colour, a ring in the right one closes in on it and touches it together with the wall | `DrawAnswer` in `Tide.cpp` |
 
 ## The roguelite layer (`src/rogue`)
 

@@ -5,7 +5,7 @@
 #include "rogue/Meta.h"
 #include "rogue/Modules.h"
 #include "core/Loc.h"
-#include "ui/CutIn.h"
+#include "game/GameState.h"
 #include "ui/UiKit.h"
 #include "ui/GameMenuUi.h"
 #include "core/Renderer2D.h"
@@ -33,9 +33,6 @@ const Color INK = Rgba(0.05f, 0.06f, 0.09f, 1.00f);
 const Color WHITE = Rgba(1.00f, 1.00f, 1.00f, 1.00f);
 
 constexpr float PI = 3.1415926535f;
-
-// The big banner in the middle of the screen when a boss phase begins ("PHASE 1 / AWAKENING / BREAK THE OVERLOAD = DAMAGE WINDOW"). It covers the
-// fight, so it is off. Set to true to get it back.
 
 Color PolarityColor(Polarity p)
 {
@@ -361,6 +358,7 @@ void DrawCombo(const HudState& s, float alpha)
 // ------------------------------------------------------------------ boss bar
 Color SegmentColor(int index, const BossHudInfo& info)
 {
+    if (info.vent > 0.0f && index == info.phase - 1) return GOLD; // staggered: every hit counts more
     if (index == 2 && info.berserk)
     {
         const float pulse = 0.5f + 0.5f * std::sin(static_cast<float>(g_DrawTick) * 0.3f);
@@ -400,33 +398,36 @@ void DrawDroneBars(const BossHudInfo& info, float x, float y, float w, float alp
             DrawPill(bx, y, bw, bh, info.shipRespawn[s], tint, 0.28f * alpha);
         if (info.shellClosed && info.shipAlive[s])
         {
-            UiKit::ImageRotated(Id::Chevron, s == 0 ? bx - 10.0f : bx + bw + 10.0f, y + bh * 0.5f, 12.0f, 12.0f, s == 0 ? 0.0f : PI, Mul(GOLD, alpha));
+            UiKit::ImageRotated(Id::Chevron, s == 0 ? bx - 10.0f : bx + bw + 10.0f, y + bh * 0.5f, 12.0f, 12.0f, s == 0 ? PI : 0.0f, Mul(GOLD, alpha));
         }
     }
 }
 
-// The overload of the boss is charging: the edges of the screen light up, the word says what it is, and the line under it says what to do. The energy bar is
-// read off the HUD state, so the cue also says "not yet" when the bar is not full: then there is nothing to do but to get out of the way (the overload takes a third of the HP).
-void DrawOverloadCue(float rate, bool hint, const HudState& s, float alpha)
+// The overload of the boss is charging. No words: light runs along the edges of the screen and meets in the middle when the charge is full. With a full energy bar it is gold,
+// and chevrons run from the ship along the line of the beam; the first few times the key stands next to the ship. Without the energy it is red: get out of the way.
+void DrawOverloadCue(float rate, bool hint, const HudState& s)
 {
     const float pulse = 0.5f + 0.5f * std::sin(static_cast<float>(g_DrawTick) * 0.35f);
     const bool ready = s.energy >= s.maxEnergy;
-    const float edge = (0.10f + 0.26f * rate) * (0.65f + 0.35f * pulse) * alpha;
-    UiKit::Fill(0.0f, 0.0f, 1280.0f, 7.0f, Mul(GOLD, edge));
-    UiKit::Fill(0.0f, 713.0f, 1280.0f, 7.0f, Mul(GOLD, edge));
-    UiKit::Fill(0.0f, 0.0f, 5.0f, 720.0f, Mul(GOLD, edge * 0.7f));
-    UiKit::Fill(1275.0f, 0.0f, 5.0f, 720.0f, Mul(GOLD, edge * 0.7f));
-    const float y = 104.0f;
-    UiKit::Text(Loc::T("OVERLOAD"), 640.0f, y, 22.0f, Mul(GOLD, (0.80f + 0.20f * pulse) * alpha), TextAlignment::Center, 760.0f, false);
-    if (!ready)
+    const Color tint = ready ? GOLD : RED;
+    const float glow = (0.35f + 0.40f * rate) * (0.70f + 0.30f * pulse);
+    const float run = 640.0f * Clamp01(rate);
+    for (int side = 0; side < 2; ++side)
     {
-        UiKit::Text(Loc::T("ENERGY NOT FULL: DODGE IT"), 640.0f, y + 24.0f, 14.0f, Mul(TEXT_BRIGHT, 0.95f * alpha), TextAlignment::Center, 760.0f, false);
+        const float y = side == 0 ? 0.0f : 715.0f;
+        UiKit::Fill(0.0f, y, run, 5.0f, Mul(tint, glow));
+        UiKit::Fill(1280.0f - run, y, run, 5.0f, Mul(tint, glow));
+        UiKit::Fill(side == 0 ? 0.0f : 1275.0f, 0.0f, 5.0f, 720.0f, Mul(tint, glow * 0.7f));
     }
-    else if (hint)
+    if (!ready || GameState::playerHp <= 0) return;
+    const float x = (GameState::player.x + 1.0f) * 640.0f, y = (1.0f - GameState::player.y) * 360.0f;
+    constexpr int CHEVRONS = 4;
+    for (int i = 0; i < CHEVRONS; ++i)
     {
-        UiKit::Text(GameInput::RebindText(Loc::T("ENERGY FULL = PRESS V")), 640.0f, y + 24.0f, 14.0f, Mul(TEXT_BRIGHT, 0.95f * alpha), TextAlignment::Center, 760.0f, false);
+        const float t = std::fmod(static_cast<float>(i) / CHEVRONS + static_cast<float>(g_DrawTick) * 0.014f, 1.0f);
+        UiKit::ImageRotated(Id::Chevron, x + 80.0f + 200.0f * t, y, 16.0f, 16.0f, PI, Mul(GOLD, 0.85f * std::sin(t * PI)));
     }
-    UiKit::Fill(640.0f - 110.0f, y + 36.0f, 220.0f * Clamp01(1.0f - rate), 4.0f, Mul(GOLD, alpha));
+    if (hint) UiKit::KeyCap("V", x - 14.0f, y < 130.0f ? y + 52.0f : y - 80.0f, 28.0f, Mul(Mix(GOLD, WHITE, pulse * 0.5f), 0.70f + 0.30f * pulse));
 }
 
 void DrawBossBar(const BossHudInfo& info, float alpha)
@@ -440,8 +441,8 @@ void DrawBossBar(const BossHudInfo& info, float alpha)
     UiKit::Text(Loc::Fmt("PHASE {0}", info.phase), x + w, y - 12.0f, 10.0f, Mul(INKL, 0.6f * a), TextAlignment::Right, 200.0f, false);
     DrawDroneBars(info, x, y + h + 8.0f, w, a);
     const float noteY = y + h + (info.phase >= 2 ? 26.0f : 16.0f);
-    if (info.overheated && !info.overload)
-        UiKit::Text(Loc::T("BROKEN"), 640.0f, noteY, 12.0f, Mul(GOLD, (0.60f + 0.40f * pulse) * alpha), TextAlignment::Center, 300.0f, false);
+    if (info.vent > 0.0f) // the time that is left of the stagger: a gold line that closes towards its middle
+        UiKit::Fill(640.0f - w * 0.5f * info.vent, noteY - 1.0f, w * info.vent, 3.0f, Mul(GOLD, (0.70f + 0.30f * pulse) * alpha));
     else if (info.shellClosed)
         UiKit::Text(Loc::T("SHELL CLOSED: SHOOT THE DRONES"), 640.0f, noteY, 11.0f, Mul(INKL, 0.7f * a), TextAlignment::Center, 420.0f, false);
 }
@@ -667,14 +668,6 @@ void GameHud::Draw(const HudState& s)
 {
     ++g_DrawTick;
     const BossHudInfo boss = GameBoss::GetHudInfo();
-    // the cut-ins of the boss fight (ui/CutIn): a new phase, a broken overload
-    {
-        // (no card when the boss changes its phase: the change itself is the show)
-        static int s_LastBreaks = 0;
-        if (boss.breaks > s_LastBreaks) CutIn::Trigger(CutIn::Kind::Break, Loc::T("BREAK!"), "", CutIn::AccentGold);
-        s_LastBreaks = boss.breaks;
-    }
-
     // the corners slide in one after the other when a run starts (UiKit::SetOrigin moves everything that is drawn meanwhile)
     const float inScore = Intro(3.0f, 16.0f);
     const float inTop = Intro(6.0f, 16.0f);
@@ -693,18 +686,7 @@ void GameHud::Draw(const HudState& s)
         DrawWaveLabel(s, inTop);
         UiKit::SetOrigin(0.0f, 0.0f);
     }
-    {
-        float cueRate = 0.0f;
-        bool hint = false;
-        bool cue = false;
-        if (boss.visible && boss.overload)
-        {
-            cue = true;
-            cueRate = boss.overloadRate;
-            hint = boss.overloadHint;
-        }
-        if (cue) DrawOverloadCue(cueRate, hint, s, 1.0f);
-    }
+    if (boss.visible && boss.overload) DrawOverloadCue(boss.overloadRate, boss.overloadHint, s);
     UiKit::SetOrigin(-(1.0f - inCluster) * 150.0f, 0.0f);
     DrawCluster(s, g_Fade[FadeCluster] * inCluster);
     UiKit::SetOrigin((1.0f - inCombo) * 150.0f, 0.0f);

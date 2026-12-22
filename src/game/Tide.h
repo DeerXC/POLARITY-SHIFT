@@ -22,10 +22,8 @@ bool InWave(int wave); // does this wave have a tide?
 int WallCount(int wave);
 void Reset();
 void Begin(int wave);
-void Update();     // once per step of the world
-bool Active();     // from the first emitter on the screen until they are gone
-void OnHurt();     // a bullet of a wall has hurt the ship
-int NoticeTimer(); // steps left of the line of text that says what to do (0: none), out of NOTICE
-constexpr int NOTICE = 150;
-void Draw(); // the emitters and the thread between them
+void Update(); // once per step of the world
+bool Active(); // from the first emitter on the screen until they are gone
+void OnHurt(); // a bullet of a wall has hurt the ship
+void Draw();   // the emitters, the thread between them and the ring round a ship of the wrong colour
 }
