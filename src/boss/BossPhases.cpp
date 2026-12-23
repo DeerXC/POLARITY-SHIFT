@@ -13,7 +13,6 @@ constexpr float DYING_RATE = 0.25f; // phase 3: under this much of its life the 
 constexpr int FRENZY_FRAMES = 480;  // ... and the drones fire twice as often for this long
 constexpr int TRANS_1_TO_2 = 110;
 constexpr int TRANS_2_TO_3 = 130;
-int g_DefeatBlastIndex = 0;
 float g_PodFromX[2] = {0, 0}; // where the gunboats left the hull
 float g_PodFromY[2] = {0, 0};
 
@@ -113,6 +112,8 @@ void UpdateTransition()
             GameAudio::Play(GameSound::BossCannonBreak);
             PushShake(Shake::Blow);
             g_FlashAlpha = 0.35f;
+            BreakRing(7);
+            if (PiecesGone() == 0) TearNext();
         }
         if (t > UNDOCK_AT)
         {
@@ -158,12 +159,15 @@ void UpdateTransition()
         HullPoint(240.0f / 602.0f, 544.0f / 684.0f, x, y);
         SpawnShock(x, y, 1.0f, 0.70f, 0.30f, 0.50f, 34);
         BurstShards(x, y, 14, 0.030f, 0.11f);
+        TearPiece(PIECE_TIP_UP);
+        TearPiece(PIECE_TIP_DOWN);
         PushShake(Shake::Blow);
         GameAudio::Play(GameSound::BossCannonBreak);
     }
     if (t == 62) // the reactor ignites (the berserk hull is drawn from here on)
     {
         g_FlashAlpha = 1.0f;
+        BreakRing(17);
         SpawnShock(WeakX(), g_Y, 1.0f, 1.0f, 1.0f, 1.0f, 52);
         BurstShards(WeakX(), g_Y, 20, 0.030f, 0.11f);
         GameAudio::Play(GameSound::BossPhase);
@@ -194,51 +198,98 @@ void UpdateTransition()
     }
 }
 
+// The last hit. The world stands still on it, and everything that sounds stops (BossLastHit silences the rest): the picture that stays is the core, broken.
 void BeginDefeat()
 {
     g_State = State::Defeated;
     g_DefeatTimer = DEFEAT_FRAMES;
-    g_DefeatBlastIndex = 0;
-    g_FinalBlast = false;
     g_Beam[0].active = g_Beam[1].active = false;
     g_AState = AtkState::Idle;
     g_Id = AtkId::None;
-    g_HitStopRequest = std::max(g_HitStopRequest, 12);
+    g_Vent = 0;
+    g_Laser.state = 0;
+    g_WhiteWarn = 0;
+    g_HitStopRequest = std::max(g_HitStopRequest, 32);
+    PushShake(Shake::Blow);
     for (auto& b : g_Bolts)
     {
         if (!b.active) continue;
-        BurstSparks(b.x, b.y, 2, 0.01f, 1.0f, 0.9f, 0.6f);
+        BurstSparks(b.x, b.y, 1, 0.006f, 1.0f, 0.9f, 0.6f);
         b.active = false;
     }
-    GameAudio::Play(GameSound::BossExplosion);
+    GameAudio::Play(GameSound::BossLastHit);
+}
+
+// The blasts of the chain: when, where on the hull (px), and the piece that goes with it (-1: none). They come faster and run from the outside to the core.
+struct ChainBlast
+{
+    int at;
+    float px, py;
+    int piece;
+};
+constexpr ChainBlast CHAIN[] = {{DEFEAT_CHAIN, 130, 90, PIECE_TIP_UP},
+                                {52, 550, 500, PIECE_FIN_DOWN},
+                                {67, 130, 600, PIECE_TIP_DOWN},
+                                {79, 555, 180, PIECE_FIN_UP},
+                                {88, 300, 190, -1},
+                                {95, 320, 500, -1},
+                                {101, 500, 350, -1},
+                                {106, 180, 330, -1},
+                                {110, 440, 400, -1},
+                                {113, 280, 340, -1}};
+
+// the hull is gone: eight chunks of it fly off, away from the core
+void BlowApart()
+{
+    constexpr float CENTRE[CHUNK_COUNT][2] = {{210, 150}, {370, 200}, {210, 534}, {370, 484}, {150, 342}, {510, 342}, {530, 220}, {530, 464}};
+    for (int i = 0; i < CHUNK_COUNT; ++i)
+    {
+        const float dx = CENTRE[i][0] - 357.0f, dy = 342.0f - CENTRE[i][1];
+        const float len = std::sqrt(dx * dx + dy * dy);
+        const float speed = 0.0075f + 0.003f * GameVfx::Hash(700 + i);
+        NewLoose(LOOSE_CHUNK + i, CENTRE[i][0], CENTRE[i][1], dx / len * speed, dy / len * speed / ASPECT, (GameVfx::Hash(720 + i) - 0.5f) * 0.07f, DEFEAT_FRAMES - DEFEAT_BLAST);
+    }
 }
 
 void UpdateDefeat()
 {
     if (g_DefeatTimer > 0) --g_DefeatTimer;
-    const int t = DEFEAT_FRAMES - g_DefeatTimer;
-    if (t > 4 && t < 120 && t % 8 == 0)
+    const int t = DefeatTime();
+    if (t < DEFEAT_BLAST) g_Y -= 0.0006f; // it sinks
+    int n = 0;
+    for (const ChainBlast& blast : CHAIN)
     {
+        ++n;
+        if (blast.at != t) continue;
         float x, y;
-        HullPoint(RndRange(0.14f, 0.96f), RndRange(0.08f, 0.92f), x, y); // the whole hull comes apart
-        GameEffect::SpawnExplosion(x, y, RndRange(0.08f, 0.15f));
-        ++g_DefeatBlastIndex;
+        HullPoint(blast.px / 602.0f, blast.py / 684.0f, x, y);
+        GameEffect::SpawnExplosion(x, y, 0.10f + 0.008f * static_cast<float>(n));
+        BurstSparks(x, y, 5, 0.020f, 1.0f, 0.80f, 0.50f);
+        if (blast.piece >= 0) TearPiece(blast.piece);
+        PushShake(n % 2 == 1 ? Shake::Blow : Shake::Tick);
+        GameAudio::PlayStep(GameSound::BossExplosion, n / 2);
     }
-    if (t > 4 && t < 120 && t % 22 == 0)
+    if (t == DEFEAT_INHALE) GameAudio::Play(GameSound::BossInhale);
+    if (t == DEFEAT_BLAST)
     {
-        float r, g, b;
-        Colour((t / 22) % 2 == 0 ? Polarity::Red : Polarity::Blue, r, g, b);
-        SpawnShock(WeakX(), g_Y, r, g, b, 0.50f, 34);
-    }
-    if (t == 128 && !g_FinalBlast)
-    {
-        g_FinalBlast = true;
-        g_FlashAlpha = 1.0f;
-        GameEffect::SpawnExplosion(WeakX(), g_Y, 0.30f);
-        SpawnShock(WeakX(), g_Y, 1.0f, 1.0f, 1.0f, 1.40f, 64);
-        SpawnShock(WeakX(), g_Y, 1.0f, 0.62f, 0.22f, 1.00f, 50);
-        BurstShards(WeakX(), g_Y, 30, 0.035f, 0.12f);
+        for (int i = 0; i < PIECE_COUNT; ++i)
+            g_PieceGone[i] = true;
+        BlowApart();
+        BreakRing(RING_SEGMENTS);
+        g_FlashAlpha = 0.8f;
+        g_HitStopRequest = std::max(g_HitStopRequest, 6);
+        GameEffect::SpawnExplosion(WeakX(), g_Y, 0.34f);
+        SpawnShock(WeakX(), g_Y, 1.0f, 1.0f, 1.0f, 2.60f, 80);
+        SpawnShock(WeakX(), g_Y, 1.0f, 0.70f, 0.34f, 1.40f, 56);
+        BurstShards(WeakX(), g_Y, 24, 0.040f, 0.12f);
+        BurstSparks(WeakX(), g_Y, 40, 0.045f, 1.0f, 0.82f, 0.52f);
+        PushShake(Shake::Huge);
         GameAudio::Play(GameSound::BossFinalExplosion);
+    }
+    if (t > DEFEAT_BLAST && t < DEFEAT_FRAMES - 60 && t % 3 == 0) // embers hang in the light
+    {
+        const float a = RndRange(0.0f, TWO_PI), d = RndRange(0.05f, 0.55f);
+        SpawnDebris(WeakX() + std::cos(a) * d, g_Y + std::sin(a) * d / ASPECT, 2, std::cos(a) * 0.0012f, std::sin(a) * 0.0012f + 0.0006f, 0.018f, 70.0f, 1.0f, 0.72f, 0.40f, 0.0f);
     }
 }
 

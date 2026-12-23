@@ -50,8 +50,10 @@ void DrawRail()
     const float e = g_RailExt * g_RailExt * (3.0f - 2.0f * g_RailExt); // eased
     const float tipU = RAIL_IN_U + (EMITTER_U - RAIL_IN_U) * e;
     const float w = RAIL_W_PX * PX_W, h = RAIL_H_PX * PX_H;
-    const float x = g_X + (tipU - 0.5f) * VIS_W + w * 0.5f;
-    Renderer2D_DrawTextureEx(tex, x, g_Y, w, h, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f);
+    float x, y;
+    HullPoint(tipU + 0.5f * w / VIS_W, 0.5f, x, y);
+    const float shade = HullShade();
+    Renderer2D_DrawTextureEx(tex, x, y, w, h, g_DrawLean, shade, shade, shade, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f);
 }
 
 // which version of the hull is on screen
@@ -73,12 +75,6 @@ bool BerserkArt()
     if (g_State == State::Transition) return g_TransT >= 62;
     return true;
 }
-
-// cracks of the citadel (phase 1), u / v on the hull texture; the lower half mirrors the upper half
-constexpr int CRACK_COUNT = 6;
-constexpr float CRACKS[CRACK_COUNT][4][2] = {{{0.48f, 0.49f}, {0.51f, 0.45f}, {0.50f, 0.42f}, {0.54f, 0.38f}}, {{0.62f, 0.49f}, {0.60f, 0.44f}, {0.64f, 0.41f}, {0.62f, 0.37f}},
-                                             {{0.72f, 0.49f}, {0.70f, 0.45f}, {0.73f, 0.42f}, {0.71f, 0.39f}}, {{0.48f, 0.51f}, {0.51f, 0.55f}, {0.50f, 0.58f}, {0.54f, 0.62f}},
-                                             {{0.62f, 0.51f}, {0.60f, 0.56f}, {0.64f, 0.59f}, {0.62f, 0.63f}}, {{0.72f, 0.51f}, {0.70f, 0.55f}, {0.73f, 0.58f}, {0.71f, 0.61f}}};
 
 float Time()
 {
@@ -337,11 +333,15 @@ void DrawPlates(float p)
     {
         if (g_PlateHp[i] <= 0.0f) continue;
         const float life = g_PlateHp[i] / Balance::OVERLOAD_PLATE_HP;
-        const float flash = static_cast<float>(g_PlateFlash[i]) / 5.0f;
-        const float alpha = life < 0.45f ? 0.65f + 0.35f * Pulse(1.3f, static_cast<float>(i)) : 1.0f;
+        const float hit = static_cast<float>(g_PlateFlash[i]) / 5.0f;
+        const float age = static_cast<float>(TelegraphFrames(AtkId::OverloadBeam) - g_ATimer - i * PLATE_STEP);
+        if (age <= 0.0f) continue;                                                                 // (it has not come out yet)
+        const float lock = Clamp01(1.0f - std::fabs(age - static_cast<float>(PLATE_LOCK)) / 6.0f); // it snaps into its place: a flash
+        const float alpha = Clamp01(age / 6.0f) * (life < 0.45f ? 0.65f + 0.35f * Pulse(1.3f, static_cast<float>(i)) : 1.0f);
+        const float flash = std::max(hit, lock);
         float x, y, angle;
         PlatePoint(i, x, y, angle);
-        x += 0.010f * flash; // (a hit pushes it)
+        x += 0.010f * hit; // (a hit pushes it)
         const float tx = -std::sin(angle) * HALF, ty = std::cos(angle) * HALF / ASPECT;
         const float thick = 0.014f + 0.016f * life;
         Glow(x, y, 0.22f, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b, (0.25f + 0.30f * flash) * alpha);
@@ -597,7 +597,7 @@ void DrawEngines(float alpha)
             thrust = 1.30f;
         const float vx = g_X - g_PrevX;
         thrust += -vx * 30.0f + std::fabs(g_Y - g_PrevY) * 30.0f;
-        if (g_AState == AtkState::Vent) thrust = 0.25f;
+        if (g_AState == AtkState::Vent) thrust = 2.0f * EngineLight() - 1.0f; // (they are out, and flare up when they come back)
         thrust = Clamp(thrust, 0.25f, 2.4f);
         float x, y;
         HullPoint(NOZZLE_U, NOZZLE_V[i], x, y);
@@ -639,31 +639,6 @@ void DrawPodEngines()
             GameVfx::Draw(Sprite::Flame, x + length * 0.30f, y, length * 0.55f, height * 0.40f, PI, 1.0f, 1.0f, 1.0f, 0.90f);
             Glow(x, y, height * 2.1f, r, g, b, 0.45f);
         }
-    }
-}
-
-void DrawCracks(float alpha)
-{
-    if (g_Phase != 1) return;
-    for (int c = 0; c < CRACK_COUNT; ++c)
-    {
-        const float rate = g_P1Hp / P1_HP;
-        const float reveal = Clamp01((1.0f - rate) * 6.5f - static_cast<float>(c) * 0.75f);
-        if (reveal <= 0.0f) continue;
-        const float flicker = 0.78f + 0.22f * std::sin(Time() * 0.12f + static_cast<float>(c) * 1.3f);
-        const float a = reveal * flicker * alpha;
-        float px[4], py[4];
-        for (int k = 0; k < 4; ++k)
-        {
-            HullPoint(CRACKS[c][k][0], CRACKS[c][k][1], px[k], py[k]);
-        }
-        for (int seg = 0; seg < 3; ++seg)
-        {
-            Line(px[seg], py[seg], px[seg + 1], py[seg + 1], 0.0040f, 1.0f, 0.78f, 0.45f, a);
-            Line(px[seg], py[seg], px[seg + 1], py[seg + 1], 0.0014f, 1.0f, 1.0f, 1.0f, a * 0.90f);
-        }
-        for (int k = 0; k < 4; ++k)
-            Glow(px[k], py[k], 0.020f, 1.0f, 0.78f, 0.45f, a * 0.5f);
     }
 }
 
@@ -837,20 +812,18 @@ void DrawBodyOverlays(int tex)
     if (tex < 0) return;
     const Renderer2DBlendMode prev = Renderer2D_GetBlendMode();
     Renderer2D_SetBlendMode(Renderer2DBlendMode::Additive);
+    if (g_Vent > 0) DrawHullBody(tex, g_X, g_Y, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b, 0.20f + 0.14f * Pulse(0.35f)); // gold: now
     if (g_Phase == 1)
     {
-        const bool venting = (g_Vent > 0);
-        if (g_BodyFlash > 0)
-            Renderer2D_DrawTextureEx(tex, g_X, g_Y, VIS_W, VIS_H, 0.0f, 1.0f, 0.93f, 0.82f, Clamp01(static_cast<float>(g_BodyFlash) / 4.0f) * 0.55f, 0.0f, 0.0f, 1.0f, 1.0f);
-        if (venting) Renderer2D_DrawTextureEx(tex, g_X, g_Y, VIS_W, VIS_H, 0.0f, 1.0f, 0.62f, 0.16f, 0.16f + 0.12f * Pulse(0.35f), 0.0f, 0.0f, 1.0f, 1.0f);
+        if (g_BodyFlash > 0) DrawHullBody(tex, g_X, g_Y, 1.0f, 0.93f, 0.82f, Clamp01(static_cast<float>(g_BodyFlash) / 4.0f) * 0.55f);
     }
     else if (g_Phase == 2 && g_BodyFlash > 0)
     {
-        Renderer2D_DrawTextureEx(tex, g_X, g_Y, VIS_W, VIS_H, 0.0f, 1.0f, 0.93f, 0.82f, Clamp01(static_cast<float>(g_BodyFlash) / 4.0f) * 0.45f, 0.0f, 0.0f, 1.0f, 1.0f);
+        DrawHullBody(tex, g_X, g_Y, 1.0f, 0.93f, 0.82f, Clamp01(static_cast<float>(g_BodyFlash) / 4.0f) * 0.45f);
     }
     else if (g_Phase == 3 && g_CoreFlash > 0)
     {
-        Renderer2D_DrawTextureEx(tex, g_X, g_Y, VIS_W, VIS_H, 0.0f, 1.0f, 0.93f, 0.82f, Clamp01(static_cast<float>(g_CoreFlash) / 4.0f) * 0.40f, 0.0f, 0.0f, 1.0f, 1.0f);
+        DrawHullBody(tex, g_X, g_Y, 1.0f, 0.93f, 0.82f, Clamp01(static_cast<float>(g_CoreFlash) / 4.0f) * 0.40f);
     }
     Renderer2D_SetBlendMode(prev);
 }
@@ -975,27 +948,18 @@ void DrawHullExtras()
     }
 }
 
-// the berserk hull comes apart (phase 3 defeat): it shakes, flickers and is gone with the final blast
+// the hull after the last hit: dark, leaning, shaken by the blasts of the chain; with the last one it is gone (its chunks: DrawLooseParts)
 void DrawDefeatedHull()
 {
-    const int t = DEFEAT_FRAMES - g_DefeatTimer;
-    if (t >= 128) return;
-    const float shakeX = std::sin(Time() * 2.9f) * 0.006f;
-    const float shakeY = std::cos(Time() * 3.4f) * 0.006f;
-    const int tex = TexBerserk();
+    const int t = DefeatTime();
+    if (t >= DEFEAT_BLAST) return;
+    const float shaken = t < DEFEAT_CHAIN ? 0.0f : (t < DEFEAT_INHALE ? 0.003f + 0.004f * Clamp01(static_cast<float>(t - DEFEAT_CHAIN) / 80.0f) : 0.009f);
     const float savedX = g_X, savedY = g_Y;
-    g_X += shakeX;
-    g_Y += shakeY;
-    if (tex >= 0)
-    {
-        Renderer2D_DrawTextureEx(tex, g_X, g_Y, VIS_W, VIS_H, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f);
-        const Renderer2DBlendMode prev = Renderer2D_GetBlendMode();
-        Renderer2D_SetBlendMode(Renderer2DBlendMode::Additive);
-        Renderer2D_DrawTextureEx(tex, g_X, g_Y, VIS_W, VIS_H, 0.0f, 1.0f, 0.75f, 0.45f, 0.18f + 0.18f * Pulse(0.9f), 0.0f, 0.0f, 1.0f, 1.0f);
-        Renderer2D_SetBlendMode(prev);
-    }
-    Glow(WeakX(), g_Y, 0.40f + 0.10f * Pulse(0.7f), 1.0f, 0.80f, 0.40f, 0.35f);
-    Glow(WeakX(), g_Y, 0.14f, 1.0f, 1.0f, 1.0f, 0.70f);
+    g_X += std::sin(Time() * 2.9f) * shaken;
+    g_Y += std::cos(Time() * 3.4f) * shaken;
+    const float shade = HullShade();
+    DrawHullBody(TexBerserk(), g_X, g_Y, shade, shade, shade, 1.0f);
+    DrawDamage();
     g_X = savedX;
     g_Y = savedY;
 }
@@ -1031,18 +995,19 @@ void DrawHullPhases()
 
     const Renderer2DBlendMode prev = Renderer2D_GetBlendMode();
     Renderer2D_SetBlendMode(Renderer2DBlendMode::Alpha);
-    DrawEngines(1.0f);
+    if (EngineLight() > 0.0f) DrawEngines(std::min(1.0f, EngineLight()));
     const int tex = BerserkArt() ? TexBerserk() : (TurretsMounted() ? TexFull() : TexBare());
     if (tex >= 0)
     {
         // hard drop shadow: the same hull in black, shifted down and to the right
-        Renderer2D_DrawTextureEx(tex, g_X + 0.016f, g_Y - 0.030f, VIS_W, VIS_H, 0.0f, 0.0f, 0.0f, 0.0f, 0.55f, 0.0f, 0.0f, 1.0f, 1.0f);
+        DrawHullBody(tex, g_X + 0.016f, g_Y - 0.030f, 0.0f, 0.0f, 0.0f, 0.55f);
         DrawRail(); // (under the hull: it slides out of the pod)
-        Renderer2D_DrawTextureEx(tex, g_X, g_Y, VIS_W, VIS_H, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f);
+        const float shade = HullShade();
+        DrawHullBody(tex, g_X, g_Y, shade, shade, shade, 1.0f);
     }
     DrawBodyOverlays(tex);
     Renderer2D_SetBlendMode(Renderer2DBlendMode::Alpha);
-    DrawCracks(1.0f);
+    DrawDamage();
     DrawHullExtras();
     DrawCoreShell();
     // the drones are in front of the hull
@@ -1055,19 +1020,6 @@ void DrawHullPhases()
     Renderer2D_SetBlendMode(prev);
     g_X = savedX;
     g_Y = savedY;
-}
-
-// ---------------------------------------------------------------- phase 3 core
-
-void DrawDefeatFlash()
-{
-    if (g_State != State::Defeated) return;
-    const int t = DEFEAT_FRAMES - g_DefeatTimer;
-    if (t < 120) return;
-    const float f = Clamp01(static_cast<float>(t - 120) / 10.0f);
-    const float fade = Clamp01(static_cast<float>(g_DefeatTimer) / 14.0f);
-    Glow(WeakX(), g_Y, 0.4f + 1.6f * f, 1.0f, 0.82f, 0.55f, 0.85f * fade);
-    Glow(WeakX(), g_Y, 0.2f + 0.8f * f, 1.0f, 1.0f, 1.0f, fade);
 }
 
 void DrawScreenFlash()
@@ -1099,15 +1051,20 @@ void GameBoss::Draw()
     const Renderer2DBlendMode previous = Renderer2D_GetBlendMode();
     Renderer2D_SetBlendMode(Renderer2DBlendMode::Alpha);
 
+    DrawDefeatDark();
     DrawFlipLine();
     DrawTelegraphs();
     DrawPull();
     DrawBeams();
+    g_DrawLean = HullLean();
     DrawHullPhases();
+    DrawBackfire();
+    DrawLooseParts();
+    g_DrawLean = 0.0f;
     if (Interruptible()) DrawPlates(TelegraphProgress()); // (over the hull: the wings must not hide them)
     DrawDroneLaser();
     DrawWhiteWarning();
-    DrawDefeatFlash();
+    DrawDefeatLight();
     DrawShocks();
     DrawDebris();
     DrawBolts();

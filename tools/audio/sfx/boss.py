@@ -171,28 +171,64 @@ def boss_explosion(rng, v):
     return room(m.out(), 1.0, 0.25)
 
 
+@sfx("boss_last_hit", "boss_big")
+def boss_last_hit(rng, v):
+    """the hit that decides the fight: one dry crack through steel and glass, a drop into the depth, and a thin high note that is left alone in the silence."""
+    dur = 1.15
+    m = Mix(dur)
+    m.add(crack(0.10, rng, 1200, 12000, 0.012), 0, 1.0)
+    m.add(thump(190, 30, 0.8, 0.16, 0.9, rng), 0, 1.0)
+    m.add(modal(P("D", 4), 0.5, PLATE, rng, 0.8), 0.004, 0.45)
+    for _ in range(9):
+        st = rng.uniform(0.0, 0.10)
+        m.add(glass(float(np.exp(rng.uniform(np.log(2500), np.log(7500)))), 0.25, rng, tau=0.12), st, rng.uniform(0.06, 0.16))
+    m.add(glass(P("A", 6), 1.1, rng, tau=0.9), 0.02, 0.14)
+    return room(m.out(), 0.5, 0.10)
+
+
+@sfx("boss_inhale", "big")
+def boss_inhale(rng, v):
+    """the light goes back into the core: a rush of air that climbs and closes, cut off just before the blast (18 steps: 0.3 s)."""
+    dur = 0.30
+    m = Mix(dur)
+    m.add(moving_band(noise(dur, rng), (300, 5200)) * env(dur, 0.24, None, 0.03) ** 2, 0, 1.0)
+    f = sweep(P("D", 3), P("D", 5), dur)
+    m.add(lp(drive(harm(f, dur, saw_amps(12)), 1.6), 2600) * env(dur, 0.25, None, 0.03) ** 2, 0, 0.45)
+    return m.out()
+
+
 @sfx("boss_final_explosion", "boss_final")
 def boss_final_explosion(rng, v):
-    """the end of the boss: three blasts that grow, the big one, a long rumble, and out of it a bell chord in D MAJOR (the clear music is in the light)."""
-    dur = 3.2
+    """the end of the boss: the big blast at once, a long rumble, steel that rains down, and out of it a bell chord in D MAJOR (the clear music is in the light)."""
+    dur = 3.6
     m = Mix(dur)
-    for t, g in [(0.0, 0.6), (0.28, 0.75), (0.56, 0.9)]:
-        m.add(thump(130, 32, 0.6, 0.15, 0.8, rng), t, g)
-        m.add(moving_band(noise(0.4, rng), (5000, 300)) * env(0.4, 0.002, 0.12, 0.06), t, 0.6 * g)
-        m.add(crack(0.08, rng, 1200, 8000, 0.012), t, 0.6 * g)
-    m.add(thump(100, 24, 2.0, 0.5, 1.0, rng), 0.95, 1.0)
-    m.add(moving_band(noise(1.6, rng), (6000, 120)) * env(1.6, 0.003, 0.5, 0.3), 0.95, 0.9)
-    m.add(crack(0.15, rng, 800, 9000, 0.03), 0.95, 0.8)
-    for _ in range(24):
-        m.add(modal(float(np.exp(rng.uniform(np.log(600), np.log(5000)))), 0.5, PLATE, rng, 0.5), rng.uniform(0.0, 1.8), rng.uniform(0.06, 0.2))
-    for name, octave, delay in [("D", 5, 0.0), ("A", 5, 0.1), ("D", 6, 0.2)]:
-        m.add(bell(P(name, octave), 1.8, rng, 1.2), 1.5 + delay, 0.28)
+    m.add(thump(120, 22, 2.4, 0.55, 1.0, rng), 0, 1.1)
+    m.add(moving_band(noise(2.0, rng), (7000, 110)) * env(2.0, 0.002, 0.55, 0.4), 0, 1.0)
+    m.add(crack(0.18, rng, 700, 10000, 0.035), 0, 0.9)
+    m.add(thump(80, 26, 1.2, 0.3, 0.9, rng), 0.16, 0.6)
+    for _ in range(26):
+        m.add(modal(float(np.exp(rng.uniform(np.log(600), np.log(5000)))), 0.5, PLATE, rng, 0.5), rng.uniform(0.05, 1.7), rng.uniform(0.05, 0.17))
+    for name, octave, delay in [("D", 5, 0.0), ("A", 5, 0.14), ("D", 6, 0.28)]:
+        m.add(bell(P(name, octave), 2.2, rng, 1.5), 1.05 + delay, 0.30)
     f_sharp6 = 440.0 * 2.0 ** ((12 * 7 + 6 - 69) / 12.0)                                           # the F sharp that makes the chord D MAJOR (the only note outside the palette)
-    m.add(glass(f_sharp6, 1.6, rng, tau=1.5), 1.75, 0.25)
-    m.add(formant_pad(P("D", 4), 1.4, rng, "a", 4, 0.5, 0.6), 1.4, 0.4)
-    m.add(formant_pad(P("A", 4), 1.2, rng, "a", 3, 0.55, 0.6), 1.5, 0.28)
-    m.add(shimmer(1.4, rng, 3500, 10000, 26, 0.8, 0.1), 1.5, 1.0)
-    return room(m.out(), 1.6, 0.3, damp=0.8)
+    m.add(glass(f_sharp6, 1.9, rng, tau=1.6), 1.47, 0.25)
+    m.add(formant_pad(P("D", 4), 2.2, rng, "a", 4, 0.5, 0.9), 1.0, 0.4)
+    m.add(formant_pad(P("A", 4), 2.0, rng, "a", 3, 0.55, 0.9), 1.15, 0.28)
+    m.add(shimmer(2.0, rng, 3500, 10000, 32, 0.8, 0.1), 1.1, 1.0)
+    return room(m.out(), 1.8, 0.3, damp=0.8)
+
+
+@sfx("boss_restart", "ui")
+def boss_restart(rng, v):
+    """the engines catch again after the stagger: two coughs, then the turbine climbs back to its note. It says: the chance is nearly over."""
+    m = Mix(0.62)
+    for t, g in [(0.0, 0.5), (0.10, 0.7)]:
+        m.add(thump(95, 50, 0.12, 0.04, 0.6, rng), t, g)
+        m.add(moving_band(noise(0.08, rng), (900, 300)) * env(0.08, 0.004, 0.03, 0.02), t, 0.5)
+    f = sweep(P("D", 2), P("D", 4), 0.40)
+    m.add(lp(drive(harm(f, 0.40, saw_amps(12)), 1.8), 2000) * env(0.40, 0.22, None, 0.12), 0.18, 0.55)
+    m.add(moving_band(noise(0.40, rng), (500, 4200)) * env(0.40, 0.25, None, 0.12), 0.18, 0.45)
+    return room(m.out(), 0.4, 0.12)
 
 
 @sfx("boss_vent", "ui")

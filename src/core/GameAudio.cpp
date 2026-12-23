@@ -1319,6 +1319,11 @@ void GameAudio::PlayKillChain(int step, float x)
     PlayPitched(GameSound::KillChain, x, ChainSemitones(step));
 }
 
+void GameAudio::PlayStep(GameSound sound, int step)
+{
+    PlayPitched(sound, 0.0f, ChainSemitones(step));
+}
+
 // The two colours sound different (version 3 / 4)
 void GameAudio::PlayPolaritySwitch(bool toRed, float x)
 {

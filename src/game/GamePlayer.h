@@ -16,6 +16,7 @@ void SetHold(bool hold);
 bool IsHeld(); // the ship is still flying in
 
 void Update(Player& player, int& shotCoolTime);
+void Coast(Player& player); // the fight is over: the ship moves, it does not fire and does not switch
 // Render interpolation: BeginStep() first in every world step; the ship is drawn between the last two positions.
 void BeginStep(const Player& player);
 float GetRenderX(const Player& player);

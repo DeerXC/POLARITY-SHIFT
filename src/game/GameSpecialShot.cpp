@@ -112,6 +112,11 @@ bool GameSpecialShot::Update(const Player& player)
     return shouldApplyDamage;
 }
 
+void GameSpecialShot::End()
+{
+    if (g_ActiveTimer > FADE_FRAMES) g_ActiveTimer = FADE_FRAMES;
+}
+
 void GameSpecialShot::Draw(const Player& player)
 {
     const float drawStartX = GamePlayer::GetRenderX(player) + player.halfWidth + SHOT_START_OFFSET;

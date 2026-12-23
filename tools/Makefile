@@ -25,7 +25,7 @@ DEPFLAGS = -MMD -MP -MT '$$(BUILD)/$(patsubst $(BUILD)/%,%,$@)'
 
 # the game logic that every simulation test links (the drawing of the boss and of the enemies is in it: its stand-ins draw nothing)
 LOGIC := boss/GameBoss.cpp boss/BossGeometry.cpp boss/BossBullets.cpp boss/BossDrones.cpp boss/BossScheduler.cpp boss/BossAttacks.cpp \
-         boss/BossPhases.cpp boss/BossSim.cpp boss/BossDraw.cpp boss/BossMask.cpp \
+         boss/BossPhases.cpp boss/BossSim.cpp boss/BossDraw.cpp boss/BossWreck.cpp boss/BossWreckDraw.cpp boss/BossMask.cpp \
          core/Collision.cpp core/DebugOptions.cpp core/Loc.cpp \
          game/BeamFx.cpp game/Combat.cpp game/Impact.cpp game/Tide.cpp game/TideGate.cpp game/Wrecks.cpp game/WreckBelt.cpp game/Cruiser.cpp game/CruiserDraw.cpp game/Dock.cpp game/DockDraw.cpp game/Rift.cpp game/RiftDraw.cpp game/FieldSigns.cpp game/TimeFlow.cpp game/EnemyArt.cpp \
          game/EnemyBullets.cpp game/EnemyDraw.cpp game/EnemyMoves.cpp game/EnemyRival.cpp game/GameEffect.cpp game/GameEnemy.cpp game/GamePlayer.cpp game/GamePlayerBullet.cpp \

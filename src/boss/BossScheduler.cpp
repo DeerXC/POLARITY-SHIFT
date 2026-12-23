@@ -289,7 +289,59 @@ void StartVent()
     g_Id = AtkId::None;
     g_SinceBeam = 0;
     g_Beam[0].active = g_Beam[1].active = false;
-    GameAudio::Play(GameSound::BossVent);
+}
+
+// The stagger, step by step: the charge that has nowhere to go goes off inside the hull and tears a piece out of it, the lights are out and the hull hangs there, and in the end the
+// engines catch again. All of it lies inside the window in which the boss resists nothing.
+void UpdateStagger()
+{
+    const int age = VENT_FRAMES - g_ATimer;
+    float x, y;
+    if (age == VENT_BACKFIRE)
+    {
+        HullPoint(0.24f, 0.5f, x, y); // (the rail gun is still out)
+        GameEffect::SpawnExplosion(x, y, 0.15f);
+        BurstSparks(x, y, 12, 0.026f, 1.0f, 0.80f, 0.45f);
+        BurstShards(x, y, 10, 0.024f, 0.08f);
+        g_RailExt = 0.0f;
+        g_X += 0.045f; // thrown back
+        TearNext();
+        BreakRing(g_RingBroken + 2);
+        PushShake(Shake::Blow);
+        GameAudio::Play(GameSound::BossCannonBreak);
+    }
+    if (age == 22) GameAudio::Play(GameSound::BossVent);
+    if (age > 14 && g_ATimer > VENT_RESTART && age % 13 == 0) // sparks out of the dead hull
+    {
+        HullPoint(RndRange(0.30f, 0.90f), RndRange(0.36f, 0.64f), x, y);
+        BurstSparks(x, y, 4, 0.013f, 1.0f, 0.85f, 0.55f);
+    }
+    if (g_ATimer == VENT_RESTART)
+    {
+        for (float v : NOZZLE_V)
+        {
+            HullPoint(NOZZLE_U, v, x, y);
+            SpawnShock(x, y, 0.90f, 0.94f, 1.0f, 0.24f, 20);
+        }
+        GameAudio::Play(GameSound::BossRestart);
+    }
+}
+
+// a plate comes apart: its two halves fly off
+void ShatterPlate(int i)
+{
+    float x, y, angle;
+    PlatePoint(i, x, y, angle);
+    for (int half = -1; half <= 1; half += 2)
+    {
+        const float side = static_cast<float>(half);
+        LoosePart* part = NewLoose(LOOSE_PLATE, 0.0f, 0.0f, -0.010f - 0.004f * RndRange(0.0f, 1.0f), side * 0.012f + std::sin(angle) * 0.010f, side * RndRange(0.10f, 0.22f), 34);
+        if (part == nullptr) return;
+        part->x = part->prevX = x - std::sin(angle) * side * 0.026f;
+        part->y = part->prevY = y + std::cos(angle) * side * 0.026f / ASPECT;
+        part->rot = part->prevRot = angle + PI * 0.5f;
+    }
+    g_X += 0.008f; // (the hull feels it)
 }
 
 void FinishAttack()
@@ -330,13 +382,18 @@ void BreakOverload(float hx, float hy)
     ++g_StatBreaks;
     Mod::LogEvent("overload", "boss_break");
     g_LastId = g_Id;
+    for (int i = 0; i < Balance::OVERLOAD_PLATES; ++i) // (a piercing beam takes all that still stand at once)
+    {
+        if (g_PlateHp[i] > 0.0f) ShatterPlate(i);
+        g_PlateHp[i] = 0.0f;
+    }
     StartVent(); // the window: VENT_FRAMES without resistance (it also clears the finisher and the beams)
     ConvertBoltsToMotes();
     SpawnShock(hx, hy, 1.0f, 1.0f, 1.0f, 0.95f, 40);
     SpawnShock(hx, hy, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b, 0.55f, 30);
     BurstShards(hx, hy, 18, 0.026f, 0.10f);
-    PushShake(Shake::Blow);
-    g_HitStopRequest = std::max(g_HitStopRequest, 8);
+    PushShake(Shake::Heavy);
+    g_HitStopRequest = std::max(g_HitStopRequest, 10);
     GameAudio::Play(GameSound::OverloadBreak);
 }
 
@@ -360,11 +417,11 @@ float OverloadHalfHeight()
     return BEAM_HALF_H * (Balance::OVERLOAD_THIN + (1.0f - Balance::OVERLOAD_THIN) * OverloadShare());
 }
 
-// where a plate stands: on an arc in front of the weak point, from the top to the bottom. They close in on it when the charge begins.
+// where a plate stands: on an arc in front of the weak point, from the top to the bottom. They come out of the wings one after the other and lock in their places.
 void PlatePoint(int i, float& x, float& y, float& angle)
 {
     const float age = static_cast<float>(TelegraphFrames(AtkId::OverloadBeam) - g_ATimer);
-    const float radius = 0.185f + 0.12f * (1.0f - EaseOut(Clamp01(age / 16.0f)));
+    const float radius = 0.185f + 0.16f * (1.0f - EaseOut(Clamp01((age - static_cast<float>(i * PLATE_STEP)) / static_cast<float>(PLATE_LOCK))));
     angle = PI + (static_cast<float>(i) - 0.5f * static_cast<float>(Balance::OVERLOAD_PLATES - 1)) * 0.62f;
     x = WeakX() + std::cos(angle) * radius;
     y = g_Y + std::sin(angle) * radius / ASPECT;
@@ -399,6 +456,7 @@ void HitPlates(float amount, float hy)
             BurstSparks(nearX, nearY, 2, 0.012f, 1.0f, 0.90f, 0.60f);
             return;
         }
+        ShatterPlate(near);
         g_PlateHp[near] = 0.0f;
         if (PlatesLeft() == 0)
         {
@@ -408,7 +466,7 @@ void HitPlates(float amount, float hy)
         BurstShards(nearX, nearY, 7, 0.018f, 0.06f);
         SpawnShock(nearX, nearY, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b, 0.26f, 18);
         PushShake(Shake::Tick);
-        GameAudio::Play(GameSound::PlateBreak);
+        GameAudio::PlayStep(GameSound::PlateBreak, Balance::OVERLOAD_PLATES - 1 - PlatesLeft()); // (every plate a note higher: the last one is near)
     }
 }
 
@@ -501,10 +559,8 @@ void TickScheduler()
         break;
     case AtkState::Telegraph:
     {
-        const float progress = 1.0f - static_cast<float>(g_ATimer) / static_cast<float>(TelegraphFrames(g_Id));
         if (g_Id == AtkId::OverloadBeam) TrackBeamLane(0.0045f, true); // the lane follows the ship while the beam charges
         if (g_Id == AtkId::Ram) TrackRamLane();
-        (void)progress;
         if (--g_ATimer <= 0)
         {
             g_AState = AtkState::Fire;
@@ -518,6 +574,7 @@ void TickScheduler()
         FireTick();
         break;
     case AtkState::Vent:
+        UpdateStagger();
         if (g_Phase == 1 && g_ATimer % 6 == 0)
         {
             SpawnDebris(WeakX(), g_Y + 0.05f, 2, RndRange(-0.002f, 0.001f), 0.004f, 0.06f, 28.0f, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b, 0.0f);

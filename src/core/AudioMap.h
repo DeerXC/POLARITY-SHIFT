@@ -45,6 +45,7 @@ inline Bus BusOf(GameSound s)
     case GameSound::WhiteWarn:
     case GameSound::OverloadAlarm:
     case GameSound::OverloadBreak:
+    case GameSound::BossLastHit: // (it silences the two buses below it)
         return Bus::Alert;
     case GameSound::EnemyHitBlue:
     case GameSound::EnemyHitRed:
@@ -82,6 +83,8 @@ inline Bus BusOf(GameSound s)
     case GameSound::BossExplosion:
     case GameSound::BossFinalExplosion:
     case GameSound::BossArmor:
+    case GameSound::BossInhale:
+    case GameSound::BossRestart:
     case GameSound::BossVent:
     case GameSound::BossSwap:
     case GameSound::BossFlip:
@@ -108,6 +111,7 @@ inline AudioLogic::Priority PriorityOf(GameSound s)
     case GameSound::WhiteWarn:
     case GameSound::OverloadAlarm:
     case GameSound::OverloadBreak:
+    case GameSound::BossLastHit:
     case GameSound::BackupRevive:
         return P::Critical;
     case GameSound::PolaritySwitchRed:
@@ -134,6 +138,8 @@ inline AudioLogic::Priority PriorityOf(GameSound s)
     case GameSound::PlateBreak:
     case GameSound::BossDash:
     case GameSound::BossExplosion:
+    case GameSound::BossInhale:
+    case GameSound::BossRestart:
     case GameSound::EliteExplosion:
     case GameSound::TideCharge:
     case GameSound::TideWall:
@@ -176,6 +182,8 @@ inline float CueDuckPlayerDb(GameSound s)
     case GameSound::OverloadAlarm:
     case GameSound::OverloadBreak:
         return -2.5f;
+    case GameSound::BossLastHit:
+        return -36.0f;
     case GameSound::BossLaserCharge:
     case GameSound::BossDashWarning:
     case GameSound::BossCannonCharge:
@@ -195,6 +203,8 @@ inline float CueDuckWorldDb(GameSound s)
     case GameSound::OverloadAlarm:
     case GameSound::OverloadBreak:
         return -4.5f;
+    case GameSound::BossLastHit:
+        return -36.0f;
     case GameSound::BossLaserCharge:
     case GameSound::BossDashWarning:
     case GameSound::BossCannonCharge:

@@ -42,6 +42,12 @@
     <ClCompile Include="src\boss\BossGeometry.cpp">
       <Filter>src\boss</Filter>
     </ClCompile>
+    <ClCompile Include="src\boss\BossWreck.cpp">
+      <Filter>src\boss</Filter>
+    </ClCompile>
+    <ClCompile Include="src\boss\BossWreckDraw.cpp">
+      <Filter>src\boss</Filter>
+    </ClCompile>
     <ClCompile Include="src\boss\BossBullets.cpp">
       <Filter>src\boss</Filter>
     </ClCompile>

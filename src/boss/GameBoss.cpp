@@ -76,7 +76,6 @@ float g_FlashAlpha = 0.0f;
 int g_BannerT = 0;
 int g_BannerPhase = 0;
 int g_DefeatTimer = 0;
-bool g_FinalBlast = false;
 
 // attack scheduler
 AtkState g_AState = AtkState::Idle;
@@ -263,7 +262,6 @@ void ResetAll()
     g_BannerT = 0;
     g_BannerPhase = 0;
     g_DefeatTimer = 0;
-    g_FinalBlast = false;
     g_LastId = AtkId::None;
     g_FlipAlpha = 0.0f;
     g_HitStopRequest = 0;
@@ -274,6 +272,7 @@ void ResetAll()
     ResetScheduler(60);
     ClearBolts();
     ClearEffects();
+    ResetWreck();
     SyncShipsToBody();
 }
 }
@@ -318,6 +317,7 @@ void GameBoss::Update(const Player& player)
     }
     ++g_Tick;
     UpdateEffects();
+    UpdateWreck();
 
     switch (g_State)
     {

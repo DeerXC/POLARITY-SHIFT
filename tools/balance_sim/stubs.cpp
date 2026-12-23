@@ -93,6 +93,7 @@ void PlayAt(GameSound s, float)
 }
 void PlayEnemyHit(int, bool, float, bool, bool) {}
 void PlayKillChain(int, float) {}
+void PlayStep(GameSound, int) {}
 void PlayPolaritySwitch(bool, float) {}
 void PlayAbsorb(bool) {}
 void PlayPlayerShot(bool) {}

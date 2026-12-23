@@ -43,7 +43,8 @@ main.cpp ─ Game (scene switch, frame loop, fixed 60 Hz step + render interpola
 │   GameEffect, GameVfx, GameBackground, ScreenShake   effects in the hard-edged style; the sky
 │
 ├─ src/boss      the three-phase boss ("ARBITER"): GameBoss (state machine, damage), BossPhases (the transformations), BossScheduler (which attack
-│                comes next), BossAttacks, BossDrones, BossBullets, BossGeometry + BossMask (where it can be hit), BossSim (what the tests ask), BossDraw
+│                comes next), BossAttacks, BossDrones, BossBullets, BossGeometry + BossMask (where it can be hit), BossSim (what the tests ask), BossDraw,
+│                BossWreck + BossWreckDraw (the damage that stays, the ring behind the boss, its end)
 │
 ├─ src/rogue     the roguelite layer (see "The roguelite layer"): modules, picks and routes, the books of what a module did, meta progression, balance tables
 │
@@ -68,6 +69,12 @@ The two biggest systems, the boss and the enemies, are split in two: the files o
 **Hit stop and slow motion.** `TimeFlow` decides how fast the world runs. The ship stands in that time too, so slowing it takes the ship out of the hands of the player. A *blow* (a big ship falls, the beam fires, the ship is hit) stops the world for 3 to 10 frames (18 for the revive of BACKUP CORE) and is over 6 frames later, the same for all. Small ships do not stop it: they fall too often, and a row of stops looks like a bad frame rate. A *slow* comes only with the last kill of a wave, when there is nothing left to dodge; the camera moves in a little, the colours fade and the music is muffled. What the player does (a switch) and what an enemy begins (a charge) never touches the time. Particles, flashes and the shake run in the time of the screen and go on during a stop. The world still moves in whole steps; the time between two steps is a fraction, and the drawing follows it (see below). A key pressed in a frame without a step is kept for the next one.
 
 **The overload.** After every round of attacks the boss charges a beam for `Balance::OVERLOAD_CHARGE_FRAMES`. Shots that hit the hull wear down the plate next to them (`HitPlates` in `BossScheduler.cpp`), so it takes no exact aim and no energy. All plates broken: the beam is cancelled and the boss is staggered. Some left: the beam is thinner and hurts less by their share. A full piercing beam breaks all of them at once.
+
+A broken overload is one sequence of 110 steps (`UpdateStagger`), inside the window in which the boss resists nothing: the beam runs back into the gun, the charge goes off in the hull (step 7), a piece is torn out, the lights fail and the hull hangs at an angle; 24 steps before the end the engines catch again.
+
+**The damage stays.** `BossWreck.cpp` keeps what the fight leaves behind until the next one. The hull is drawn as a mesh, so a wing tip or a fin can be cut off along a jagged edge and fly away as its own piece; the test for hits leaves out the same area (`PieceGoneAt`). Cracks, burns and smoke open at fixed shares of the life of the boss. Behind the fight stands a ring of 24 segments; every phase and every broken overload breaks some of them.
+
+**The last hit.** `UpdateDefeat` runs in the time of the world: a stop of 32 frames, silence in slow motion, ten blasts that come faster and run to the core, a breath in, the blast, two seconds of afterglow. It is the only place of the fight with slow motion, because the fight is decided. The ship can still move, it does not fire.
 
 **The dock (wave 1).** The first wave teaches absorbing and the switch without a word. Fields of light, hung with bullets of one colour, stand across the launch tunnel. The first has the colour of the ship and runs into it as energy. The next one has the other colour: it holds the ship and does not hurt it, and the lesson waits until the ship has switched. At the end the outer door is shut. It sends more fields, which fill the bar, and its lock breaks under plain shots or at once under the beam. A field goes out after 8 seconds and the door opens after 22, so nothing here can stop a run.
 
@@ -105,7 +112,7 @@ The two biggest systems, the boss and the enemies, are split in two: the files o
 | moment | sign | code |
 |---|---|---|
 | the boss charges an overload | four bright plates close in round its weak point; a plate that is hit flashes, one that is nearly broken is thin and flickers. With every plate that breaks, the lane of the beam gets narrower. White light along the edges of the screen meets in the middle when the charge is full | `DrawPlates` in `BossDraw.cpp`, `GameHud::DrawOverloadCue` |
-| the overload is broken | the bar of the boss turns gold; a gold line under it shows the time left | `GameHud::DrawBossBar` |
+| the overload is broken | the hull leans over with its lights out and a gold wash; the bar of the boss turns gold and a gold line under it shows the time left; the engines light up again just before the end | `BossWreckDraw.cpp`, `GameHud::DrawBossBar` |
 | the core is behind its shell (phase 3) | a gold frame round the drones that hold the shell; it moves to the core when the shell opens | `DrawCoreShell` in `BossDraw.cpp` |
 | a perfect switch | a gold ring and four rays outside the coloured ring of a normal switch | `Mod::DrawWorld` |
 | a wall of the tide | while the ship has the wrong colour, a ring in the right one closes in on it and touches it together with the wall | `FieldSigns::Answer` |

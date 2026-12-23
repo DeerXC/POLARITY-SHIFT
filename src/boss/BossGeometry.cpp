@@ -122,6 +122,11 @@ void HullPoint(float u, float v, float& x, float& y)
 {
     x = g_X + (u - 0.5f) * VIS_W;
     y = g_Y + (0.5f - v) * VIS_H;
+    if (g_DrawLean == 0.0f) return;
+    const float dx = x - g_X, dy = (y - g_Y) * ASPECT;
+    const float c = std::cos(g_DrawLean), s = std::sin(g_DrawLean);
+    x = g_X + dx * c - dy * s;
+    y = g_Y + (dx * s + dy * c) / ASPECT;
 }
 
 // the centre of the turret ring (top turret = 0 = red, bottom turret = 1 = blue)
@@ -224,7 +229,7 @@ bool MaskSolid(const char* const* rows, float u, float v)
     const int cx = static_cast<int>(u * 602.0f / BossMask::CELL);
     const int cy = static_cast<int>(v * 684.0f / BossMask::CELL);
     if (cx >= BossMask::WIDTH || cy >= BossMask::HEIGHT) return false;
-    return rows[cy][cx] == '#';
+    return rows[cy][cx] == '#' && !PieceGoneAt(u * 602.0f, v * 684.0f);
 }
 
 // is there hull at this world position? (the hull of the current phase, at its current position)
@@ -249,7 +254,7 @@ bool HullInBand(float x0, float x1, float yc, float hh, float& hitX)
         if (y1 < yc - hh || y0 > yc + hh) continue;
         for (int cx = 0; cx < BossMask::WIDTH; ++cx)
         {
-            if (rows[cy][cx] != '#') continue;
+            if (rows[cy][cx] != '#' || PieceGoneAt((static_cast<float>(cx) + 0.5f) * BossMask::CELL, (static_cast<float>(cy) + 0.5f) * BossMask::CELL)) continue;
             const float c0 = left + static_cast<float>(cx) * cw;
             if (c0 + cw < x0 || c0 > x1) continue;
             if (!found || c0 < hitX) hitX = c0;

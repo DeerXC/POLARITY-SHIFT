@@ -87,6 +87,9 @@ enum class GameSound
     BossArmor,
     BossExplosion,
     BossFinalExplosion,
+    BossLastHit, // the hit that decides the fight: one crack, and everything else is silent
+    BossInhale,  // the breath before the last blast
+    BossRestart, // the engines catch again after a broken overload
     BossVent,
     BossSwap,
     BossFlip,
@@ -136,6 +139,7 @@ void PlayEnemyHit(int enemyType, bool elite, float x, bool red = false, bool cou
 // chain of that colour (the pitch climbs, the chime on the 3rd and 5th). PlayPlayerShot: the colour of the ship.
 // kills in quick succession: step 0 is the second one; the pitch climbs the same scale as the absorbs
 void PlayKillChain(int step, float x);
+void PlayStep(GameSound sound, int step); // one of a series: every step a note higher (the plates of an overload, the blasts of the end)
 void PlayPolaritySwitch(bool toRed, float x = 0.0f);
 void PlayAbsorb(bool red);
 void PlayPlayerShot(bool red);

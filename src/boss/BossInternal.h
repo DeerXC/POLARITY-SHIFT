@@ -9,7 +9,8 @@
 //   BossDrones.cpp     the two drones of phase 2 and 3
 //   BossBullets.cpp    its bullets, debris, shock rings
 //   BossGeometry.cpp   the anchors on the hull, the beams, the silhouette of the armour
-//   BossDraw.cpp       how all of it is drawn
+//   BossWreck.cpp      what the fight leaves on it: torn pieces, parts that fly away, the broken ring behind it
+//   BossDraw.cpp       how all of it is drawn (BossWreckDraw.cpp: the damage, the stagger, its end)
 //   BossSim.cpp        what the tests and the simulator read
 
 #include "rogue/Balance.h"
@@ -65,7 +66,11 @@ inline constexpr float SWEEP_X = 0.36f; // the hull glides at this distance from
 inline constexpr float FLIP_X = 0.10f;
 inline constexpr float BEAM_HALF_H = 0.095f;
 inline constexpr float RAIL_HALF_H = 0.065f; // the rail strike is thinner than the overload beam
-inline constexpr int DEFEAT_FRAMES = 150;
+// Its end, in steps from the last hit (the world stands still at 0, see BeginDefeat): silence, a chain of blasts that runs to the core, a breath in, the blast, the afterglow
+inline constexpr int DEFEAT_CHAIN = 34;
+inline constexpr int DEFEAT_INHALE = 120;
+inline constexpr int DEFEAT_BLAST = 138;
+inline constexpr int DEFEAT_FRAMES = 275;
 
 inline constexpr float BATTLE_X = 0.64f;
 inline constexpr float CORE_BASE_X = 0.64f;
@@ -78,7 +83,11 @@ inline constexpr float RAIL_IN_U = 236.0f / 602.0f; // ... and when it is in (hi
 inline constexpr float POD_Y = 0.44f;               // the gunboats hover above and below the middle
 inline constexpr float POD_X = 0.50f;
 inline constexpr float HULL_P2_X = 0.80f;      // the empty hull drifts to the right edge
+inline constexpr int PLATE_STEP = 5;           // the plates of the overload come one after the other ...
+inline constexpr int PLATE_LOCK = 12;          // ... and are in their places after so long
 inline constexpr int VENT_FRAMES = 110;        // length of the break window
+inline constexpr int VENT_BACKFIRE = 7;        // ... the charge goes off inside the hull this long after the last plate
+inline constexpr int VENT_RESTART = 24;        // ... and the engines come back this long before its end
 inline constexpr float RAM_CHASE = 0.012f;     // the lane follows the ship at this speed (the ship is faster: 0.018)
 inline constexpr float RAM_LANE_LIMIT = 0.45f; // the lane of the hull / core never goes further from the middle than this (the hull is 0.3 high on each side of it)
 inline constexpr float BEAM_MIN_SEP = 0.30f;
@@ -186,6 +195,32 @@ struct Beam
     float xl; // which is this column (the ship at the moment the lane was set)
 };
 
+// the pieces that can be torn off the hull, in the order in which broken overloads take them
+enum Piece
+{
+    PIECE_FIN_UP,
+    PIECE_TIP_DOWN,
+    PIECE_FIN_DOWN,
+    PIECE_TIP_UP,
+    PIECE_COUNT
+};
+inline constexpr int LOOSE_PLATE = PIECE_COUNT;     // half of a plate of the overload
+inline constexpr int LOOSE_CHUNK = PIECE_COUNT + 1; // ... and from here on the chunks of the last blast
+inline constexpr int CHUNK_COUNT = 8;
+inline constexpr int LOOSE_MAX = 20;
+inline constexpr int RING_SEGMENTS = 24;
+
+// a part of the boss that flies away
+struct LoosePart
+{
+    int kind;     // a Piece, LOOSE_PLATE, or LOOSE_CHUNK + n
+    float px, py; // the point of the hull texture it turns round
+    float x, y, vx, vy, rot, spin;
+    float prevX, prevY, prevRot;
+    int life, maxLife;
+    int phase; // which hull it was cut from
+};
+
 extern State g_State;
 extern int g_Phase;
 extern float g_X;
@@ -238,7 +273,6 @@ extern int g_BeamQuiet;
 extern bool g_ShellWasOpen;
 extern int g_BannerT;
 extern int g_BannerPhase;
-extern bool g_FinalBlast;
 extern AtkId g_LastId;
 extern int g_StatOverloads;
 extern int g_StatBreaks;
@@ -307,6 +341,39 @@ void SpawnShock(float x, float y, float r, float g, float b, float size, int dur
 void UpdateEffects();
 void UpdateBolts();
 
+// ---- BossWreck.cpp
+extern bool g_PieceGone[PIECE_COUNT];
+extern int g_PieceAge[PIECE_COUNT]; // steps since it was torn off (the edge cools down)
+extern LoosePart g_Loose[LOOSE_MAX];
+extern int g_RingAge[RING_SEGMENTS]; // steps since this segment of the ring broke, 0: whole
+extern int g_RingBroken;
+extern float g_RingLook; // 0..1: the ring has come out of the dark
+extern float g_RingTurn;
+float PieceCut(int piece, float x);        // the torn edge at this column (px of the texture, measured from the edge of the picture that the piece lies at)
+int PieceCutColumns(int piece, float* xs); // the columns of its corners
+bool PieceGoneAt(float px, float py);      // there is nothing left of the hull here
+LoosePart* NewLoose(int kind, float px, float py, float vx, float vy, float spin, int life);
+void TearPiece(int piece);
+void TearNext();
+int PiecesGone();
+void BreakRing(int upTo); // so many segments are broken now
+float DamageDone();       // 0..1 of its whole life
+int DefeatTime();         // steps since the last hit, -1: it lives
+float HullLean();         // radians
+void ResetWreck();
+void UpdateWreck();
+
+// ---- BossWreckDraw.cpp
+extern float g_DrawLean; // the lean of the hull while it is drawn (HullPoint turns with it); 0 in the game itself
+void DrawHullBody(int texture, float x, float y, float r, float g, float b, float a);
+float HullShade();   // 1 = lit, less while its lights are out
+float EngineLight(); // the same for its engines, over 1 when they come back
+void DrawDamage();
+void DrawLooseParts();
+void DrawBackfire();
+void DrawDefeatDark();
+void DrawDefeatLight();
+
 // ---- BossDrones.cpp
 void DroneHome(int i, float& x, float& y);
 void SyncShipsToBody();
@@ -326,6 +393,7 @@ float OverloadShare();
 float OverloadHalfHeight();
 void PlatePoint(int i, float& x, float& y, float& angle);
 void HitPlates(float amount, float hy);
+void ShatterPlate(int i);
 int ScaledHit(int damage, float phase3Mul);
 const char* AtkName(int id);
 int TelegraphFrames(AtkId id);
@@ -333,6 +401,7 @@ bool BodyBeamBusy();
 void ResetScheduler(int idleFrames);
 void FinishAttack();
 bool Interruptible();
+void UpdateStagger();
 void BreakOverload(float hx, float hy);
 void TickScheduler();
 

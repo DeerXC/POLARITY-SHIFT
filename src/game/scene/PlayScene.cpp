@@ -417,6 +417,7 @@ void PlayScene::DrawWorld()
     Rift::DrawBack();
     TideGate::Draw();
     WreckBelt::Draw();
+    GameBoss::DrawRing();
     DrawCombatBackgroundShade();
 
     ScreenShake::Apply();

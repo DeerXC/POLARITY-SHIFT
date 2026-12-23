@@ -39,6 +39,7 @@ void Initialize();
 void Start();
 void Update(const Player& player);
 void Draw();
+void DrawRing(); // the ring far behind the fight, before the shade of the field
 
 bool CheckPlayerBullets(Bullet bullets[], int bulletCount);
 // scale: the beam that is on (TWIN, OVERFLOW)

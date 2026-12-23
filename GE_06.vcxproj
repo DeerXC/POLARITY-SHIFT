@@ -105,6 +105,8 @@
   <ItemGroup>
     <ClCompile Include="src\boss\BossDraw.cpp" />
     <ClCompile Include="src\boss\BossMask.cpp" />
+    <ClCompile Include="src\boss\BossWreck.cpp" />
+    <ClCompile Include="src\boss\BossWreckDraw.cpp" />
     <ClCompile Include="src\boss\GameBoss.cpp" />
     <ClCompile Include="src\boss\BossGeometry.cpp" />
     <ClCompile Include="src\boss\BossBullets.cpp" />

@@ -489,6 +489,14 @@ void GamePlayer::Update(Player& player, int& shotCoolTime)
     }
 }
 
+void GamePlayer::Coast(Player& player)
+{
+    g_VisualTimer++;
+    if (g_MuzzleFlash > 0) --g_MuzzleFlash;
+    if (g_PolarityFlashTimer > 0) --g_PolarityFlashTimer;
+    UpdateMovement(player);
+}
+
 void GamePlayer::Draw(const Player& actualPlayer, int playerHp, int playerDeathTimer, int invincibleTimer)
 {
     Player player = actualPlayer; // drawn between the position of the last step and the new one

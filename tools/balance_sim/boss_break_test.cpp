@@ -7,6 +7,7 @@
 //   5. the overload comes after a round of four attacks, every time; it spills no energy; the boss does not hang in the air while it charges; an overload that goes off takes
 //      30 % of the HP of the ship, in every phase (the overload of phase 2 is the beam of the hull)
 //   boss_break_test returns 1 when a check fails
+#include "boss/BossInternal.h"
 #include "boss/GameBoss.h"
 #include "core/Rng.h"
 #include "game/GameTypes.h"
@@ -503,6 +504,55 @@ static void TestPlates(int phase)
     }
 }
 
+// what the fight leaves on the boss: it stays until the next fight, and where a piece is gone there is nothing to hit
+static void TestWreck()
+{
+    namespace B = BossInternal;
+    std::printf("the damage stays\n");
+    Player player = MakePlayer();
+    if (!ToPhase(1, player) || !WaitForOverload(player, 60 * 40))
+    {
+        Check(false, "an overload of phase 1");
+        return;
+    }
+    Check(B::PiecesGone() == 0 && B::g_RingBroken == 0, "the boss arrives whole");
+    float x = 0.0f, y = 0.0f;
+    B::HullPoint(560.0f / 602.0f, 168.0f / 684.0f, x, y); // (the upper fin)
+    Check(B::HullSolidAt(x, y), "a shot can hit the upper fin");
+    float wx = 0.0f;
+    Beam(WeakY(wx), 0.10f);
+    Check(B::PiecesGone() == 0, "the last plate is gone: the hull holds for a moment");
+    for (int i = 0; i < B::VENT_BACKFIRE + 2; ++i)
+        GameBoss::Update(player);
+    Check(B::PiecesGone() == 1 && B::g_RingBroken > 0, "the backfire tears a piece out of the hull and breaks the ring");
+    B::HullPoint(560.0f / 602.0f, 168.0f / 684.0f, x, y);
+    Check(!B::HullSolidAt(x, y), "where the fin was there is nothing to hit");
+    for (int phase = 2; phase <= 3; ++phase)
+    {
+        const int before = B::PiecesGone();
+        GameBoss::TakeDamage(9999);
+        for (int i = 0; i < 3000 && GameBoss::IsTransitioning(); ++i)
+            GameBoss::Update(player);
+        Check(B::PiecesGone() >= before, phase == 2 ? "phase 2 keeps the damage" : "phase 3 keeps the damage");
+    }
+    Check(B::g_PieceGone[B::PIECE_TIP_UP] && B::g_PieceGone[B::PIECE_TIP_DOWN] && B::g_RingBroken >= 17, "phase 3: both wings are torn, most of the ring is broken");
+    for (int i = 0; i < 40000 && !GameBoss::IsDefeated(); ++i)
+    {
+        GameBoss::TakeDamage(50);
+        GameBoss::Update(player);
+    }
+    Check(GameBoss::IsDefeated() && GameBoss::ConsumeHitStop() > 20, "the last hit holds the world");
+    int frames = 0;
+    for (; frames < 1000 && !GameBoss::IsDefeatAnimationFinished(); ++frames)
+    {
+        GameBoss::Update(player);
+        if (B::DefeatTime() == B::DEFEAT_BLAST - 1) Check(B::PiecesGone() == B::PIECE_COUNT, "the chain has torn off every piece before the blast");
+    }
+    Check(frames <= B::DEFEAT_FRAMES && B::g_RingBroken == B::RING_SEGMENTS, "the end runs its course");
+    GameBoss::Initialize();
+    Check(B::PiecesGone() == 0 && B::g_RingBroken == 0 && B::HullLean() == 0.0f, "the next fight begins with a whole boss");
+}
+
 int main()
 {
     for (int phase = 1; phase <= 3; ++phase)
@@ -520,6 +570,7 @@ int main()
     TestOverloadRules(1);
     TestOverloadRules(2);
     TestOverloadRules(3);
+    TestWreck();
     std::printf(g_Failures == 0 ? "all checks passed\n" : "%d check(s) FAILED\n", g_Failures);
     return g_Failures == 0 ? 0 : 1;
 }

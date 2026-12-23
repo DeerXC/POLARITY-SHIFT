@@ -28,7 +28,7 @@
 namespace
 {
 int g_LastBossPhase = 1;
-bool g_BossDefeatShakePlayed = false;
+bool g_BossDown = false;
 bool g_BerserkMusic = false;
 
 void CountDown(int& timer)
@@ -123,8 +123,16 @@ void CheckCollisions()
     Combat::CheckPlayerEnemyBulletCollision();
 }
 
-// a new phase and the defeat shake the screen
-void ShakeForBoss()
+// after the last hit: the ship may fly on, but there is nothing left to shoot at
+void UpdateAfterBattle()
+{
+    GamePlayer::Coast(GameState::player);
+    GamePlayerBullet::Update();
+}
+
+// A new phase shakes the screen. With the last hit the music is cut off and the world goes on slowly, until the hull begins to come apart (the fight is decided: this is the one
+// place in it where time is slow).
+void FollowBoss()
 {
     const int phase = GameBoss::GetPhase();
     if (GameBoss::IsBattleStarted() && phase > g_LastBossPhase)
@@ -132,10 +140,13 @@ void ShakeForBoss()
         ScreenShake::Start(Shake::Heavy);
         g_LastBossPhase = phase;
     }
-    if (GameBoss::IsDefeated() && !g_BossDefeatShakePlayed)
+    if (GameBoss::IsDefeated() && !g_BossDown)
     {
-        ScreenShake::Start(Shake::Huge);
-        g_BossDefeatShakePlayed = true;
+        g_BossDown = true;
+        GameAudio::Stop(GameSound::BossBgm);
+        GameAudio::Stop(GameSound::BossBerserkBgm);
+        GameSpecialShot::End();
+        TimeFlow::Slow(0.40f, 46, 30);
     }
 }
 }
@@ -156,7 +167,7 @@ void RunStep::Reset(Polarity startPolarity)
     TimeFlow::Reset();
     Mod::Reset();
     g_LastBossPhase = 1;
-    g_BossDefeatShakePlayed = false;
+    g_BossDown = false;
     g_BerserkMusic = false;
 }
 
@@ -194,7 +205,10 @@ RunStep::Outcome RunStep::Advance()
         return GameState::playerDeathTimer == 0 ? Outcome::Dead : Outcome::Running;
     }
 
-    if (!GameBoss::IsDefeated()) UpdatePlayer();
+    if (!GameBoss::IsDefeated())
+        UpdatePlayer();
+    else
+        UpdateAfterBattle();
 
     const bool specialHits = GameSpecialShot::Update(GameState::player);
     if (specialHits && !GameBoss::IsDefeated()) Combat::ApplySpecialShotDamage();
@@ -213,7 +227,7 @@ RunStep::Outcome RunStep::Advance()
         Mod::UpdateZones();
         CheckCollisions();
     }
-    ShakeForBoss();
+    FollowBoss();
 
     return GameBoss::IsDefeatAnimationFinished() ? Outcome::Cleared : Outcome::Running;
 }
