@@ -6,6 +6,7 @@
 #include "core/GameInput.h"
 #include "core/GameTimer.h"
 #include "game/Combat.h"
+#include "game/Cruiser.h"
 #include "game/EnemyArt.h"
 #include "game/GameBackground.h"
 #include "game/GameEffect.h"
@@ -112,6 +113,7 @@ void CheckBossHitsPlayer()
 void CheckCollisions()
 {
     Wrecks::Collide();
+    Cruiser::StopBullets();
     Combat::CheckBulletEnemyCollision();
     GameBoss::CheckPlayerBullets(GamePlayerBullet::GetBullets(), GamePlayerBullet::GetBulletCount()); // (its score is paid while its bar goes down: Mod::UpdateBossScore)
     if (GameState::playerHp > 0) CheckBossHitsPlayer();

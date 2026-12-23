@@ -7,6 +7,7 @@
 #include "boss/GameBoss.h"
 #include "core/Rng.h"
 #include "game/Combat.h"
+#include "game/Cruiser.h"
 #include "game/GameEnemy.h"
 #include "game/GamePlayerBullet.h"
 #include "game/GamePlayer.h"
@@ -229,13 +230,12 @@ static void TestGate()
     GameWave::ForceFormation(-1);
 }
 
-// the tide: once in waves 2, 3 and 4, walls without a hole, every one of them can be absorbed with one switch
+// the tide of wave 2: walls without a hole, every one of them can be absorbed with one switch
 static void TestTide()
 {
     std::printf("the tide\n");
     for (int wave = 1; wave <= 5; ++wave)
-        Check(Tide::InWave(wave) == (wave == 2 || wave == 4), "the tide comes in waves 2 and 4 only");
-    for (int wave = 2; wave <= 4; wave += 2)
+        Check(Tide::InWave(wave) == (wave == 2), "the tide comes in wave 2 only");
     {
         for (int right = 0; right < 2; ++right)
         {
@@ -250,7 +250,7 @@ static void TestTide()
                 const int hp = GameState::playerHp;
                 TimeFlow::Reset();
                 float gained = 0.0f;
-                Tide::Begin(wave);
+                Tide::Begin();
                 while (Tide::Active())
                 {
                     Tide::Update(false);
@@ -277,10 +277,10 @@ static void TestTide()
             }
             if (right == 1)
             {
-                std::printf("  (wave %d: %d energy for a ship that takes every wall)\n", wave, energy / runs);
+                std::printf("  (%d energy for a ship that takes both walls)\n", energy / runs);
                 Check(hits == 0, "a ship with the colour of the wall is not hurt");
-                Check(energy / runs >= 9 * Tide::WallCount(wave), "... and every wall gives energy");
-                Check(bursts == (Tide::HasGate(wave) ? 0 : counted) && counted > 0, "... and the emitters burst at the end (those of the gate stay)");
+                Check(energy / runs >= 9 * Tide::LEARN_WALLS, "... and every wall gives energy");
+                Check(bursts == 0 && counted > 0, "... and the emitters stay");
             }
             else
                 Check(hits == runs, "a ship with the other colour does not fit through, at any height");
@@ -299,7 +299,7 @@ static void TestTideGate()
         Mod::Reset();
         TimeFlow::Reset();
         GameState::player = MakePlayer(0.5f);
-        Tide::Begin(2);
+        Tide::Begin();
         Bullet shot{};
         shot.x = Tide::WALL_X, shot.y = Tide::EMITTER_Y, shot.halfWidth = shot.halfHeight = 0.02f;
         Check(!Tide::HitByShot(shot), "a shot goes past an emitter while the gate shows its first walls");
@@ -455,6 +455,96 @@ static void TestWrecks()
         Wrecks::Update();
     Check(steps < 60 * 8, "a wall that nobody opens is over too");
     Wrecks::Reset();
+}
+
+// the cruiser of wave 4: its turrets, the deck, and the order in which the bridge falls
+static void TestCruiser()
+{
+    std::printf("the cruiser\n");
+    auto fresh = []
+    {
+        Reset();
+        GameState::ResetRun();
+        GameState::playerHp = Mod::MaxHp();
+        Mod::Reset();
+        TimeFlow::Reset();
+        GameState::player = MakePlayer(0.5f);
+        Cruiser::Reset();
+        Cruiser::Begin();
+        for (int i = 0; i < 300; ++i)
+            Cruiser::Update();
+    };
+    auto shotAt = [](float x, float y, Polarity polarity)
+    {
+        Bullet shot{};
+        shot.active = true, shot.x = x, shot.y = y, shot.halfWidth = shot.halfHeight = 0.01f, shot.polarity = polarity;
+        return Cruiser::HitByShot(shot);
+    };
+    auto clearBullets = []
+    {
+        for (EnemyBullet& b : GameState::enemyBullets)
+            b.active = false;
+    };
+    fresh();
+    Check(Cruiser::Turrets() == 0 && ActiveBullets() == 0, "the hull rises without a turret");
+    Player low = MakePlayer(-0.9f);
+    GamePlayer::ClampToScreen(low);
+    Check(std::fabs(low.y - Cruiser::Floor()) < 0.001f && low.y > -0.70f, "the ship cannot go through the deck");
+    GameState::enemyBullets[0] = {};
+    GameState::enemyBullets[0].active = true, GameState::enemyBullets[0].y = -0.80f;
+    GameState::enemyBullets[1] = GameState::enemyBullets[0];
+    GameState::enemyBullets[1].y = -0.60f;
+    Cruiser::StopBullets();
+    Check(!GameState::enemyBullets[0].active && GameState::enemyBullets[1].active, "a bullet ends on the deck, not above it");
+    clearBullets();
+
+    Cruiser::Lesson();
+    int fired = 0, steps = 0;
+    bool red = false, blue = false;
+    for (; steps < 3000 && Cruiser::Active(); ++steps)
+    {
+        Cruiser::Update();
+        for (EnemyBullet& b : GameState::enemyBullets)
+            if (b.active) ++fired, (b.polarity == Polarity::Red ? red : blue) = true, b.active = false;
+    }
+    Check(steps < 60 * 10 && fired >= 12 && red && blue && Cruiser::Standing(), "the lesson: turrets of both colours fire, then the ships may come");
+
+    for (const bool counter : {false, true})
+    {
+        fresh();
+        Cruiser::Bridge();
+        for (int i = 0; i < 400; ++i)
+            Cruiser::Update();
+        clearBullets();
+        float x = 0.0f, y = 0.0f;
+        int shots = 0;
+        const bool shielded = Cruiser::Turrets() == Cruiser::BRIDGE_TURRETS && shotAt(0.77f, -0.11f, Polarity::Red) && Cruiser::Active();
+        while (Cruiser::Turrets() > 0 && shots < 500 && Cruiser::NextTarget(x, y))
+        {
+            // (both colours in turn: one of them is the other colour of the turret)
+            if (counter || shots % 2 == 0) shotAt(x, y, Polarity::Red);
+            if (counter || shots % 2 != 0) shotAt(x, y, Polarity::Blue);
+            ++shots;
+        }
+        Check(shielded && Cruiser::Turrets() == 0, "the shield of the reactor holds until the last of the four turrets is down");
+        int core = 0;
+        while (core < 200 && Cruiser::NextTarget(x, y) && shotAt(x, y, Polarity::Red))
+            ++core;
+        Check(core == Balance::CRUISER_CORE_HP && Cruiser::Active(), "... then plain shots destroy the reactor");
+        int sinking = 0;
+        for (; sinking < 1000 && Cruiser::Active(); ++sinking)
+            Cruiser::Update();
+        Check(sinking > 60 && sinking < 180, "... and the hull sinks before the wave is won");
+        for (int i = 0; i < 300; ++i)
+            Cruiser::Update();
+        Check(Cruiser::Floor() < -1.0f, "... and is gone");
+    }
+    fresh();
+    Cruiser::Bridge();
+    for (steps = 0; steps < 5000 && Cruiser::Active(); ++steps)
+        Cruiser::Update();
+    Check(steps <= Cruiser::BRIDGE_TIME + 1, "a bridge that nobody attacks dives away");
+    Cruiser::Reset();
 }
 
 static void TestMine()
@@ -1202,6 +1292,7 @@ int main()
     TestTide();
     TestTideGate();
     TestWrecks();
+    TestCruiser();
     TestMine();
     TestElites();
     TestRivalTwin();

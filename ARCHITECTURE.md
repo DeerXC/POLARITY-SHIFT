@@ -27,10 +27,11 @@ main.cpp ─ Game (scene switch, frame loop, fixed 60 Hz step + render interpola
 │     EnemyMoves, EnemyRival, EnemyBullets   what each type does; the duel with the rival; the bullets and mines
 │     EnemyDraw, EnemyArt                    the drawing; the animation layer (anchors, wind-up light, recoil)
 │   GameWave                                 wave script (a table)
-│   Tide                                     the emitters and their walls of bullets in waves 2 and 4
+│   Tide                                     the emitters and their walls of bullets in wave 2
 │   TideGate                                 the scenery of wave 2: the gate that carries the emitters
 │   Wrecks                                   the pieces of hull and the fuel cells of wave 3: what they stop, how they break
 │   WreckBelt                                the scenery of wave 3, and the shapes of the pieces
+│   Cruiser, CruiserDraw                     the ship of wave 4: its deck, its turrets, its bridge
 │   TimeFlow                                 the clock of the world: hit stop and slow motion
 │   Combat                                   absorb / hurt / kill rules, the damage of a shot by its colour
 │   Impact                                   hit stop, shake, flash and sound of a kill or a beam, by the weight of the ship
@@ -69,6 +70,8 @@ The two biggest systems, the boss and the enemies, are split in two: the files o
 
 **The wreck belt (wave 3).** Pieces of dead hull drift through the fight and are solid for both sides: they stop shots, bullets and the rail of the elite sniper, and a charger that dashes into one breaks. A fuel cell bursts when it is shot. Its blast breaks the hull round it, sweeps bullets away, hurts enemies and sets off the next cell or mine `Wrecks::CHAIN_DELAY` steps later. It never hurts the ship. The wave has the same five parts as the gate: a few pieces while the first ships fly; a cell in a nest of hull and a row of four cells, with no ships; ships between wrecks and cells; the elites; a wall of hull across the whole screen, with a chain of cells in front that opens it. The cells of the scripted parts cannot be set off before they are well on the screen.
 
+**The cruiser (wave 4).** An enemy ship lies along the lower edge of the screen. Its deck is solid: the ship slides along it unhurt (`Cruiser::Floor`), and bullets end on it. The turrets on it are not entries of the enemy array but belong to `Cruiser`; they are red or blue and follow the rule of the big ships, so a shot of the other colour hurts them more and their bullets can be absorbed. The wave has five parts again: ships while the hull rises; a red turret, a blue one and a pair, with no ships; ships and a turret now and then; the elites; the bridge. The bridge has four turrets that fire in turn. While one of them stands, a shield covers the reactor; then the reactor can be shot, blasts run along the hull and it breaks and sinks. A bridge that nobody attacks dives away after 24 seconds, so the wave cannot hang.
+
 **Only what is on the screen can be hit.** Shots, the beam and the modules all ask `GameEnemy::CanBeHit`, which is false until the middle of an enemy is on the screen.
 
 **What a colour means in a fight.** The same colour has the same meaning everywhere. The values are in `core/GameColor.h`, one for each meaning:
@@ -101,11 +104,13 @@ The two biggest systems, the boss and the enemies, are split in two: the files o
 | a wall was absorbed | the rest of it runs into the ship as light, from both ends | `DrawSweep` in `Tide.cpp` |
 | a fuel cell can be shot (wave 3) | four gold corners and a bright core; a cell that is not armed yet is dark. A line of light runs from a blast to the next link, and a gold ring opens to where the blast reaches | `Wrecks.cpp`, `WreckBelt.cpp` |
 | a piece of hull is about to break | bright cracks grow out of its middle | `WreckBelt.cpp` |
+| a turret of the cruiser is about to fire (wave 4) | a light in its colour grows at the muzzle; on the bridge only the next one glows | `CruiserDraw.cpp` |
+| what holds the shield of the reactor | a thin line runs to every turret that still stands; when the last one falls the shield breaks and four gold corners appear | `CruiserDraw.cpp` |
 | an emitter can be broken | four gold corners round it; its core shrinks with every hit, and a broken one takes its half of the wall and of the gate with it | `Tide.cpp`, `TideGate.cpp` |
 
 ## The roguelite layer (`src/rogue`)
 
-15 modules in three types (absorb, break, survive), with seven hidden pairs (synergies); an elite that is shot down pays a boon (a small run-wide boost, one of three). The run is five waves and a boss; waves 2, 3 and 4 come in one of three formations each (`GameWave`, a table), drawn when the wave begins, and after the first segment comes the tide in waves 2 and 4 (`game/Tide`; in wave 2 it stays to the end) and the lesson of the wreck belt in wave 3 (`game/Wrecks`); after every wave the ship picks a card.
+15 modules in three types (absorb, break, survive), with seven hidden pairs (synergies); an elite that is shot down pays a boon (a small run-wide boost, one of three). The run is five waves and a boss; waves 2, 3 and 4 come in one of three formations each (`GameWave`, a table), drawn when the wave begins, and each of these three has a place of its own that shows what it does after the first segment and ends the wave (`game/Tide`, `game/Wrecks`, `game/Cruiser`); after every wave the ship picks a card.
 
 **Linking cards.** When a card that completes a synergy with a module the ship owns exists, it is on the pick screen with the chance `Balance::LINK_CHANCE_PERCENT`, and always after the route CALIBRATION. The card says what it links to (`LINKS WITH ECHO`; the name of the synergy once it has been found). See `ModulesPick.cpp: PlaceLinkCard`.
 

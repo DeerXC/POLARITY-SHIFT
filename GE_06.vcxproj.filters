@@ -135,6 +135,12 @@
     <ClCompile Include="src\game\TimeFlow.cpp">
       <Filter>src\game</Filter>
     </ClCompile>
+    <ClCompile Include="src\game\Cruiser.cpp">
+      <Filter>src\game</Filter>
+    </ClCompile>
+    <ClCompile Include="src\game\CruiserDraw.cpp">
+      <Filter>src\game</Filter>
+    </ClCompile>
     <ClCompile Include="src\game\EnemyArt.cpp">
       <Filter>src\game</Filter>
     </ClCompile>
@@ -406,6 +412,12 @@
       <Filter>src\game</Filter>
     </ClInclude>
     <ClInclude Include="src\game\TimeFlow.h">
+      <Filter>src\game</Filter>
+    </ClInclude>
+    <ClInclude Include="src\game\Cruiser.h">
+      <Filter>src\game</Filter>
+    </ClInclude>
+    <ClInclude Include="src\game\CruiserInternal.h">
       <Filter>src\game</Filter>
     </ClInclude>
     <ClInclude Include="src\game\EnemyArt.h">

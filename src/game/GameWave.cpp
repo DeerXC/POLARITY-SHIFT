@@ -1,6 +1,7 @@
 #include "game/GameWave.h"
 #include "game/Impact.h"
 #include "core/Rng.h"
+#include "game/Cruiser.h"
 #include "game/GameEnemy.h"
 #include "game/GameState.h"
 #include "game/Tide.h"
@@ -17,10 +18,10 @@
 // The next segment begins when every ship of this one has come and the field is nearly clear (or a while after the last ship came).
 // Waves 2, 3 and 4 have three FORMATIONS each: the same question of the wave, asked by other ships in another shape. One of them is drawn when the wave begins, so two runs
 // rarely look alike. They cost the ship about the same (`balance.py waves` measures it). Wave 1 is always the same: it teaches the game.
-// Between OPEN and COMBINE of waves 2 and 4 the TIDE comes (game/Tide.h), unless a big ship is still on the field.
-// Wave 3 is the WRECK BELT (game/Wrecks.h): pieces of hull drift through it; between OPEN and COMBINE its fuel cells show what they do, and a wall of hull ends the wave.
-// Wave 2 is the TIDE GATE: its tide stays. The gate nears during OPEN, shows two walls alone, then sends walls between the ships of COMBINE and TEST; if it still stands when the
-// ships are gone, it ends the wave with a surge.
+// Waves 2, 3 and 4 have a place of their own. It nears during OPEN, shows what it does without any ship before COMBINE, stays, and ends the wave with a finale:
+//   2  the TIDE GATE (game/Tide.h)    walls of bullets between the ships; a surge
+//   3  the WRECK BELT (game/Wrecks.h) pieces of hull and fuel cells; a wall of hull
+//   4  the CRUISER (game/Cruiser.h)   turrets on its deck; its bridge
 // To change the waves, change the table; the code below only plays it.
 namespace
 {
@@ -289,7 +290,7 @@ void UnitPlace(const Group& g, int k, int n, float& y, Polarity& pol)
 void UpdateSegment(Enemy enemies[], int enemyCount)
 {
     if (g_Segment >= 3) return;
-    if (Tide::Active() || Wrecks::Active()) return; // (they have the field to themselves)
+    if (Tide::Active() || Wrecks::Active() || Cruiser::Active()) return; // (they have the field to themselves)
     if (g_SegmentGap > 0)
     {
         --g_SegmentGap;
@@ -347,17 +348,22 @@ void UpdateSegment(Enemy enemies[], int enemyCount)
             Tide::Surge();
         else if (Wrecks::Standing()) // the belt closes: a wall of hull
             Wrecks::Barrier();
+        else if (Cruiser::Standing()) // the bridge of the cruiser
+            Cruiser::Bridge();
         else
             BeginSegment(3);
         return;
     }
     if (clear || g_SegmentTimer - g_SpawnedLast >= SEGMENT_LINGER)
     {
-        const bool tide = g_Segment == 0 && Tide::InWave(g_CurrentWave) && (ActiveCount(enemies, enemyCount, true) == 0 || Tide::HasGate(g_CurrentWave));
         BeginSegment(g_Segment + 1);
         g_SegmentGap = SEGMENT_GAP;
-        if (tide) Tide::Begin(g_CurrentWave);
-        if (g_Segment == 1) Wrecks::Lesson();
+        if (g_Segment == 1) // the wave shows what it is about, without ships
+        {
+            if (Tide::InWave(g_CurrentWave)) Tide::Begin();
+            Wrecks::Lesson();
+            Cruiser::Lesson();
+        }
     }
 }
 
@@ -369,7 +375,7 @@ void BeginCurrentWave()
     g_SegmentGap = 0;
     Tide::Reset();
     TideGate::Reset();
-    if (Tide::HasGate(g_CurrentWave)) TideGate::Approach();
+    if (Tide::InWave(g_CurrentWave)) TideGate::Approach();
     Wrecks::Reset();
     WreckBelt::Reset();
     if (Wrecks::InWave(g_CurrentWave))
@@ -377,6 +383,8 @@ void BeginCurrentWave()
         Wrecks::Begin();
         WreckBelt::Approach();
     }
+    Cruiser::Reset();
+    if (Cruiser::InWave(g_CurrentWave)) Cruiser::Begin();
     // the two templates of the "any elite" groups: two different ones of the four
     static const EnemyType TEMPLATES[4] = {EnemyType::Turret, EnemyType::Sniper, EnemyType::Heavy, EnemyType::Charger};
     const int a = Rng::Next() % 4;
@@ -416,6 +424,7 @@ void GameWave::Update(Enemy enemies[], int enemyCount)
     Tide::Update(g_Segment == 2);
     WreckBelt::Update();
     Wrecks::Update();
+    Cruiser::Update();
     switch (g_State)
     {
     case WaveState::Starting:
@@ -437,6 +446,7 @@ void GameWave::Update(Enemy enemies[], int enemyCount)
             Impact::WaveWon();
             TideGate::Pass();
             Wrecks::Pass();
+            Cruiser::Pass();
         }
         break;
 
@@ -510,6 +520,7 @@ void GameWave::PrepareBossRetry()
     TideGate::Reset();
     Wrecks::Reset();
     WreckBelt::Reset();
+    Cruiser::Reset();
 }
 
 void GameWave::DebugFinishAllWaves()
@@ -522,4 +533,5 @@ void GameWave::DebugFinishAllWaves()
     TideGate::Reset();
     Wrecks::Reset();
     WreckBelt::Reset();
+    Cruiser::Reset();
 }

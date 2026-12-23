@@ -61,6 +61,9 @@ inline Bus BusOf(GameSound s)
     case GameSound::WreckBreak:
     case GameSound::CellBlast:
     case GameSound::HullGroan:
+    case GameSound::TurretFire:
+    case GameSound::CruiserHorn:
+    case GameSound::CruiserBreak:
     case GameSound::PlateBreak:
     case GameSound::BossDash:
     case GameSound::RivalTwin:
@@ -132,6 +135,8 @@ inline AudioLogic::Priority PriorityOf(GameSound s)
     case GameSound::EmitterBreak:
     case GameSound::CellBlast:
     case GameSound::HullGroan:
+    case GameSound::CruiserHorn:
+    case GameSound::CruiserBreak:
         return P::High;
     case GameSound::PlayerShotBlue:
     case GameSound::PlayerShotRed:

@@ -138,10 +138,10 @@ The first version had no emitters: five walls came from the edge of the screen i
 | average | −0.02 ± 0.07 | +0.02 ± 0.07 | 4.9 → 9.5 → 8.0 |
 | expert | 0.00 ± 0.02 | 0.00 ± 0.02 | 8.1 → 13.3 → 11.7 |
 
-The tide does not come while a big ship is still on the field; formation 1 of wave 4, which opens with two of them, rarely has one.
+These are the numbers of the time when it was made. Since then waves 3 and 4 have got something of their own (below), and the tide is only in wave 2.
 
 **The tide gate.** In wave 2 the tide is now the whole wave: two walls alone, then walls between the ships, and four fast ones at the end if the gate still stands. An emitter takes 12 shots or one
-piercing beam, and its half of the walls is gone with it. More walls cost the novice too much (−0.46 ± 0.32 of progress, 300 runs), so a wall does 6 damage instead of 8, in waves 3 and 4 too. A wall that is absorbed gives
+piercing beam, and its half of the walls is gone with it. More walls cost the novice too much (−0.46 ± 0.32 of progress, 300 runs), so a wall does 6 damage instead of 8. A wall that is absorbed gives
 6 energy more.
 
 | bot | change of progress | runs |
@@ -162,6 +162,17 @@ change is within the error. Flying into a piece costs 8 HP; the average bot lose
 | expert | +0.01 ± 0.02 | 200 |
 
 The bots do not know that a wreck is cover, and they aim at a cell only when no ship is there.
+
+**The cruiser.** Wave 4 has no tide any more. A deck with red and blue turrets closes off the lower edge of the screen, and a bridge with four turrets and a reactor ends the wave (`game/Cruiser.h`). A turret on the deck
+has 6 HP, one of the bridge 9, the reactor 20; their bullets do 6 damage. Every change is within the error. The average bot loses 30 to 32 HP in the wave, which lasts 52 to 56 seconds and is the longest of waves 2 to 4.
+
+| bot | change of progress | runs |
+|---|---|---|
+| novice | −0.18 ± 0.22 | 400 |
+| average | +0.01 ± 0.12 | 400 |
+| expert | +0.01 ± 0.03 | 400 |
+
+The bots aim at a turret only when no ship is there, so more turrets of the deck pass them than a person would let pass.
 
 ### Slow motion and hit stop
 

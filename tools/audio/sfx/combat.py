@@ -349,6 +349,50 @@ def hull_groan(rng, v):
     return room(m.out(), 0.7, 0.20)
 
 
+@sfx("turret_fire", "hit", 2)
+def turret_fire(rng, v):
+    """a deck gun of the cruiser: small for the size of the ship, it is heard often. A knock, a bolt that falls, the recoil of the mount."""
+    m = Mix(0.26)
+    impact(rng, dur=0.24, snap=(1200, 7000, 0.006, 0.80), body=([170, 150][v], 60, 0.040, 0.80), bolt=([1500, 1320][v], 260, 0.10, "saw", 0.30), m=m)
+    m.add(modal([420.0, 380.0][v], 0.12, PLATE, rng, 0.2), 0.05, 0.16)
+    return fit(m.out(), 0.24) * env(0.24, 0.0005, None, 0.06)
+
+
+@sfx("cruiser_horn", "entrance")
+def cruiser_horn(rng, v):
+    """the bridge comes up: the horn of a very large ship. Two brass notes a fifth apart, the second one enters late, and the weight of the hull under them."""
+    dur = 1.7
+    m = Mix(dur)
+    for name, octave, at, length, g in [("D", 3, 0.0, 1.35, 0.55), ("A", 3, 0.32, 1.05, 0.50), ("D", 4, 0.32, 1.05, 0.22)]:
+        t = T(length)
+        swell = smooth(t / 0.10) * smooth((length - t) / 0.40)
+        f = np.full_like(t, P(name, octave)) * (1.0 + 0.004 * np.sin(2 * np.pi * 4.7 * t))
+        m.add(lp(drive(harm(f, length, saw_amps(16)), 1.8), 2400) * swell, at, g)
+    m.add(moving_band(noise(1.3, rng), (300, 1100)) * smooth(T(1.3) / 0.3) * smooth((1.3 - T(1.3)) / 0.5), 0, 0.30)
+    m.add(thump(80, 40, 0.5, 0.16), 0.0, 0.60)
+    return room(m.out(), 0.8, 0.22)
+
+
+@sfx("cruiser_break", "big")
+def cruiser_break(rng, v):
+    """the reactor goes up and the hull breaks: the big blast, seven smaller ones that run away along the hull (0.117 s apart, the blasts of the picture), then the keel bends and sinks."""
+    dur = 2.6
+    m = Mix(dur)
+    impact(rng, dur=0.8, snap=(700, 8000, 0.018, 1.0), body=(120, 32, 0.18, 1.0), debris=(500, 1200, 7000, 0.25, 0.35), m=m)
+    m.add(moving_band(noise(0.8, rng), (6000, 250)) * env(0.8, 0.003, 0.22, 0.12), 0.0, 0.95)
+    for k in range(1, 8):
+        g = 0.62 - 0.045 * k
+        m.add(thump(130 - 6 * k, 44, 0.22, 0.06), 0.117 * k, g)
+        m.add(moving_band(noise(0.22, rng), (5200 - 350 * k, 350)) * env(0.22, 0.002, 0.06, 0.05), 0.117 * k, g)
+    t = T(1.3)
+    bend = lp(drive(harm(sweep(P("A", 3), P("D", 2), 1.3) * (1.0 + 0.015 * np.sin(2 * np.pi * 6.1 * t)), 1.3, saw_amps(14)), 2.2), 1900)
+    m.add(bend * smooth(t / 0.25) * smooth((1.3 - t) / 0.7), 0.95, 0.38)
+    m.add(moving_band(noise(1.3, rng), (1600, 200)) * smooth(t / 0.2) * smooth((1.3 - t) / 0.8), 0.95, 0.50)
+    for _ in range(10):
+        m.add(modal(float(np.exp(rng.uniform(np.log(300), np.log(1800)))), 0.3, PLATE, rng, 0.3), float(rng.uniform(0.3, 1.8)), float(rng.uniform(0.06, 0.16)))
+    return room(m.out(), 1.0, 0.24)
+
+
 @sfx("rival_twin", "entrance")
 def rival_twin(rng, v):
     """THE SECOND RIVAL ARRIVES (wave 5, the duel of the twins). Version 9: a WARP-IN, and everything in it is smooth. The twins are the mirror of the theme, so two pure tones

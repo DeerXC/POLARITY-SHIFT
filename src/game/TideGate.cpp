@@ -38,7 +38,7 @@ float g_Distance = START, g_PrevDistance = START;
 float g_Speed = 0.0f;
 bool g_Broken[2] = {}; // 0 the upper half, 1 the lower one
 float g_Drift[2] = {}; // how far a broken half has drifted off, 0..1
-Polarity g_Colour[2] = {Polarity::Red, Polarity::Red};
+Polarity g_Colour = Polarity::Red;
 float g_Charge = 0.0f;
 bool g_Dark = true;
 
@@ -66,7 +66,7 @@ void DrawHalf(int half, int frame, float scale, float centreX, float centreY, fl
 {
     Renderer2DVertex v[4];
     float r, g, b;
-    GameVfx::GetPolarityColor(g_Colour[half] == Polarity::Red, r, g, b);
+    GameVfx::GetPolarityColor(g_Colour == Polarity::Red, r, g, b);
     // the light runs from the far frame to the near one
     const float lit = std::clamp(g_Charge * static_cast<float>(FRAMES) - static_cast<float>(FRAMES - 1 - frame), 0.0f, 1.0f);
     const bool dark = g_Dark || g_Broken[half];
@@ -129,10 +129,9 @@ void TideGate::BreakHalf(bool top)
     g_Broken[top ? 0 : 1] = true;
 }
 
-void TideGate::SetNext(Polarity top, Polarity bottom, float charge)
+void TideGate::SetNext(Polarity colour, float charge)
 {
-    g_Colour[0] = top;
-    g_Colour[1] = bottom;
+    g_Colour = colour;
     g_Charge = charge;
     g_Dark = false;
 }

@@ -138,6 +138,8 @@
     <ClCompile Include="src\game\WreckBelt.cpp" />
     <ClCompile Include="src\game\Wrecks.cpp" />
     <ClCompile Include="src\game\TimeFlow.cpp" />
+    <ClCompile Include="src\game\Cruiser.cpp" />
+    <ClCompile Include="src\game\CruiserDraw.cpp" />
     <ClCompile Include="src\game\EnemyArt.cpp" />
     <ClCompile Include="src\game\EnemyDraw.cpp" />
     <ClCompile Include="src\game\Game.cpp" />
@@ -333,6 +335,8 @@
     <ClInclude Include="src\game\WreckBelt.h" />
     <ClInclude Include="src\game\Wrecks.h" />
     <ClInclude Include="src\game\TimeFlow.h" />
+    <ClInclude Include="src\game\Cruiser.h" />
+    <ClInclude Include="src\game\CruiserInternal.h" />
     <ClInclude Include="src\game\EnemyArt.h" />
     <ClInclude Include="src\game\EnemyInternal.h" />
     <ClInclude Include="src\game\Game.h" />

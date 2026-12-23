@@ -2,6 +2,7 @@
 // The simulated player of the balance simulator: three levels of skill. It sees what a person sees (bullets, enemies, the lanes of the beams), late and a little wrong, and
 // presses keys (sim_input.h). It is a yardstick, not a person: README.md, "What the bots are".
 #include "boss/GameBoss.h"
+#include "game/Cruiser.h"
 #include "game/GameEnemy.h"
 #include "game/GameSpecialShot.h"
 #include "game/GameState.h"
@@ -185,6 +186,7 @@ struct Bot
         float px = p.x, py = p.y;
         const float spx = SPEED_X;
         const float spy = SPEED_Y;
+        const float floorY = (std::max)(-0.85f, Cruiser::Floor());
         float len = std::sqrt(static_cast<float>(m.dx * m.dx + m.dy * m.dy));
         const float ux = len > 0.0f ? static_cast<float>(m.dx) / len : 0.0f;
         const float uy = len > 0.0f ? static_cast<float>(m.dy) / len : 0.0f;
@@ -199,7 +201,7 @@ struct Bot
         for (int k = 1; k <= H; ++k)
         {
             pathX[k] = px = (std::max)(-0.94f, (std::min)(-0.20f, px + ux * spx));
-            pathY[k] = py = (std::max)(-0.85f, (std::min)(0.85f, py + uy * spy));
+            pathY[k] = py = (std::max)(floorY, (std::min)(0.85f, py + uy * spy));
         }
         for (const Obj& o : close)
         {
@@ -238,7 +240,7 @@ struct Bot
                 bool hit = false;
                 for (int k = 1; k <= span && !hit; ++k)
                 {
-                    py = (std::max)(-0.85f, (std::min)(0.85f, py + uy * spy));
+                    py = (std::max)(floorY, (std::min)(0.85f, py + uy * spy));
                     if (lane.chase > 0.0f && k <= lane.framesUntil)
                     {
                         const float target = lane.mirror ? -py : py;
@@ -288,7 +290,7 @@ struct Bot
             }
         }
         // (a person shoots at the gold corners when nothing else is there)
-        if (!found) found = Tide::NextEmitter(tx, ty) || Wrecks::NextCell(tx, ty);
+        if (!found) found = Tide::NextEmitter(tx, ty) || Wrecks::NextCell(tx, ty) || Cruiser::NextTarget(tx, ty);
         return found;
     }
 

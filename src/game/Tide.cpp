@@ -43,7 +43,7 @@ enum class Stage
 struct Wall
 {
     int age = -1; // steps since it left the emitters, -1: free
-    Polarity colour[2] = {Polarity::Red, Polarity::Red};
+    Polarity colour = Polarity::Red;
     bool half[2] = {}; // was there an emitter for it?
     bool absorbed = false;
     bool hurt = false;
@@ -65,16 +65,15 @@ struct Sweep
 };
 
 Stage g_Stage = Stage::None;
-int g_Wave = 0;
 bool g_Open = false; // the emitters can be hit
 Wall g_Flying[FLYING_MAX];
 Emitter g_Emitters[2];
 Sweep g_Sweep;
-Polarity g_Next[2] = {Polarity::Red, Polarity::Red}; // the colours of the next wall
-int g_ToWall = 0;                                    // steps until it leaves
-bool g_OnBeat = false;                               // ... and that step has been put on a beat
-int g_Series = 0, g_Fired = 0;                       // the walls of the series, and how many have left
-int g_Age = 0;                                       // steps since the emitters came
+Polarity g_Next = Polarity::Red; // the colour of the next wall
+int g_ToWall = 0;                // steps until it leaves
+bool g_OnBeat = false;           // ... and that step has been put on a beat
+int g_Series = 0, g_Fired = 0;   // the walls of the series, and how many have left
+int g_Age = 0;                   // steps since the emitters came
 int g_Kick = 0;
 int g_Leaving = 0;
 bool g_Hurt = false;
@@ -117,13 +116,10 @@ Wall* WallAt(float x)
     return best;
 }
 
-// the colours of the next wall and the steps until it leaves
+// the colour of the next wall and the steps until it leaves
 void Plan(int steps)
 {
-    const Polarity colour = Other(g_Next[TOP]);
-    const bool split = g_Wave >= 4 && g_Fired % 2 != 0;
-    g_Next[TOP] = colour;
-    g_Next[BOTTOM] = split ? Other(colour) : colour;
+    g_Next = Other(g_Next);
     g_ToWall = steps;
     g_OnBeat = false;
 }
@@ -133,7 +129,9 @@ void FireWall()
     for (float y = Tide::ROW_TOP; y >= -Tide::ROW_TOP - 0.001f; y -= Tide::ROW_STEP)
     {
         const int half = y > 0.0f ? TOP : BOTTOM;
-        if (Alive(half)) GameEnemy::SpawnTideBullet(GameState::enemyBullets, GameState::ENEMY_BULLET_MAX, Tide::WALL_X, y, Tide::SPEED, g_Next[half]);
+        if (Alive(half))
+            GameEnemy::SpawnFieldBullet(GameState::enemyBullets, GameState::ENEMY_BULLET_MAX, Tide::WALL_X, y, 3.14159265f, Tide::SPEED, g_Next, GameEnemy::OWNER_TIDE,
+                                        Balance::DMG_TIDE);
     }
     for (Wall& wall : g_Flying)
     {
@@ -141,7 +139,8 @@ void FireWall()
         wall = {};
         wall.age = 0;
         for (int half = 0; half < 2; ++half)
-            wall.colour[half] = g_Next[half], wall.half[half] = Alive(half);
+            wall.half[half] = Alive(half);
+        wall.colour = g_Next;
         break;
     }
     ++g_Fired;
@@ -199,7 +198,7 @@ void Break(int half)
 {
     g_Emitters[half].hp = 0;
     const float y = EmitterY(half);
-    const Polarity colour = g_Next[half];
+    const Polarity colour = g_Next;
     GameEffect::SpawnExplosion(Tide::WALL_X, y, 0.17f);
     GameEffect::SpawnCut(Tide::WALL_X, y, 0.60f, half == TOP ? 0.62f : -0.62f, colour);
     GameEffect::SpawnCrystals(Tide::WALL_X, y, 8, 0.022f, GameEffect::TintOf(colour), 0.0f, 3.1416f, 0.008f, 0.022f);
@@ -245,7 +244,7 @@ void StepSeries()
     // the answer comes at once: the last wall has passed the ship
     for (const Wall& wall : g_Flying)
         if (wall.age >= 0 && WallX(wall) > GameState::player.x - PASSED) return;
-    if (Tide::HasGate(g_Wave) && !g_Open)
+    if (!g_Open)
     {
         g_Stage = Stage::Between;
         g_Open = true;
@@ -267,17 +266,7 @@ void StepSeries()
 
 bool Tide::InWave(int wave)
 {
-    return wave == 2 || wave == 4;
-}
-
-bool Tide::HasGate(int wave)
-{
     return wave == 2;
-}
-
-int Tide::WallCount(int wave)
-{
-    return HasGate(wave) ? LEARN_WALLS : (InWave(wave) ? wave + 1 : 0);
 }
 
 void Tide::Reset()
@@ -291,16 +280,15 @@ void Tide::Reset()
     g_Series = g_Fired = g_Age = g_Kick = g_Leaving = 0;
 }
 
-void Tide::Begin(int wave)
+void Tide::Begin()
 {
     Reset();
-    g_Wave = wave;
     g_Stage = Stage::Series;
-    g_Series = WallCount(wave);
+    g_Series = LEARN_WALLS;
     g_Emitters[TOP].hp = g_Emitters[BOTTOM].hp = LIFE;
-    g_Next[TOP] = Rng::Next() % 2 == 0 ? Polarity::Blue : Polarity::Red; // (Plan takes the other one)
+    g_Next = Rng::Next() % 2 == 0 ? Polarity::Blue : Polarity::Red; // (Plan takes the other one)
     Plan(ARRIVE + CHARGE);
-    if (HasGate(wave)) TideGate::Dock();
+    TideGate::Dock();
     GameAudio::Play(GameSound::ChargerWarning);
 }
 
@@ -340,7 +328,7 @@ void Tide::Update(bool pairs)
         if (g_Stage == Stage::Series && g_Fired >= g_Series)
             TideGate::SetDark();
         else
-            TideGate::SetNext(g_Next[TOP], g_Next[BOTTOM], std::clamp(1.0f - static_cast<float>(g_ToWall) / static_cast<float>(CHARGE), 0.0f, 1.0f));
+            TideGate::SetNext(g_Next, std::clamp(1.0f - static_cast<float>(g_ToWall) / static_cast<float>(CHARGE), 0.0f, 1.0f));
     }
 }
 
@@ -491,11 +479,11 @@ void DrawAnswer()
         away = d;
         next = &wall;
     }
-    if (next == nullptr || next->colour[half] == ship.polarity) return;
+    if (next == nullptr || next->colour == ship.polarity) return;
     const float near = 1.0f - away / SEEN;
     const float radius = 0.085f + 0.20f * (1.0f - near);
     float r, g, b;
-    GameVfx::GetPolarityColor(next->colour[half] == Polarity::Red, r, g, b);
+    GameVfx::GetPolarityColor(next->colour == Polarity::Red, r, g, b);
     constexpr int PARTS = 4, STEPS = 9; // four arcs with a gap between them
     for (int k = 0; k < PARTS * STEPS; ++k)
     {
@@ -524,7 +512,7 @@ void Tide::Draw()
         if (!Alive(half)) continue;
         const float side = half == TOP ? 1.0f : -1.0f;
         float r, g, b;
-        GameVfx::GetPolarityColor(g_Next[half] == Polarity::Red, r, g, b);
+        GameVfx::GetPolarityColor(g_Next == Polarity::Red, r, g, b);
         if (charge > 0.0f)
         {
             // the thread grows from the emitters to the middle, then thickens until it leaves as the wall
@@ -535,7 +523,7 @@ void Tide::Draw()
             GameVfx::DrawBar(x, y0, x, y1, thick, r, g, b, 0.45f + 0.55f * charge);
             if (charge > 0.6f) GameVfx::DrawBar(x, y0, x, y1, thick * 0.35f, 1.0f, 1.0f, 1.0f, (charge - 0.6f) * 2.2f);
         }
-        if (HasGate(g_Wave)) DrawArm(x, EmitterY(half), side);
+        DrawArm(x, EmitterY(half), side);
         DrawEmitter(x, EmitterY(half), side, r, g, b, charge, static_cast<float>(g_Emitters[half].hp) / static_cast<float>(LIFE),
                     static_cast<float>(g_Emitters[half].flash) / 4.0f);
         if (g_Open) DrawCorners(x, EmitterY(half));

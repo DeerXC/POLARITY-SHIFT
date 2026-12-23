@@ -8,7 +8,7 @@ Needs Python 3.12 with `numpy`, `scipy` and `soundfile`. `ffmpeg` is optional (u
 
 ```
 python tools/audio/build_sfx.py --check            # render and measure every effect, compare the pack with the engine's table (AudioTables.h)
-python tools/audio/build_sfx.py                    # write assets/audio/se   (72 sounds, 108 files, about 30 s)
+python tools/audio/build_sfx.py                    # write assets/audio/se   (75 sounds, 112 files, about 30 s)
 python tools/audio/build_sfx.py cursor decide      # only these sounds
 python tools/audio/build_sfx.py --preview out.mp3  # also write one listening file with every sound, and out_index.txt (where each one starts)
 
@@ -38,7 +38,7 @@ sfx/
   dsp.py           the instruments: glass, bell, pluck, brass, choir, noise, sweeps, zap, thump, crackle, rooms
   common.py        shared helpers (impact, run)
   analysis.py      measurements: A-weighted level, band shares, tonality, dissonance
-  ui.py  ship.py  combat.py  boss.py  flow.py     the recipes (72 sounds)
+  ui.py  ship.py  combat.py  boss.py  flow.py     the recipes (75 sounds)
 
 build_bgm.py       the command for the music
 bgm6/

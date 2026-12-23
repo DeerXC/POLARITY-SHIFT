@@ -78,7 +78,16 @@ constexpr int CELL_SCORE = 200;      // ... a fuel cell bursts; both times the m
 constexpr float CELL_ENERGY = 4.0f;  //
 constexpr float CELL_BLAST_HITS = 8; // what a blast does to an enemy, in shots
 constexpr float WRECK_RAM_HITS = 6;  // ... and a wreck to a charger that dashes into it
-constexpr int DMG_RAM = 16;          // an enemy flies into the ship
+// ---- the cruiser of wave 4 (game/Cruiser.h). HP in shots
+constexpr int DMG_CRUISER = 6;         // a bullet of its turrets
+constexpr int DECK_TURRET_HP = 6;      // a turret on the deck ...
+constexpr int BRIDGE_TURRET_HP = 9;    // ... and one of the four that guard the reactor
+constexpr int CRUISER_CORE_HP = 20;    // the reactor
+constexpr int DECK_TURRET_SCORE = 400; // both times the multiplier of the streak
+constexpr float DECK_TURRET_ENERGY = 6.0f;
+constexpr int CRUISER_SCORE = 4000; // it goes down
+constexpr float CRUISER_ENERGY = 24.0f;
+constexpr int DMG_RAM = 16; // an enemy flies into the ship
 constexpr int DMG_BOSS_BOLT = 8;
 constexpr int DMG_BOSS_BEAM = 18;         // the white beams of the boss
 constexpr int DMG_BOSS_BODY = 16;         // touching the hull

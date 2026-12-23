@@ -12,8 +12,8 @@ void Approach(); // the wave begins: far away
 void Dock();     // it comes up to the emitters
 void Pass();     // the ship flies through, then it is gone
 void BreakHalf(bool top);
-void SetNext(Polarity top, Polarity bottom, float charge); // the next wall: its colours, and how far it has charged (0..1)
-void SetDark();                                            // no wall will come
+void SetNext(Polarity colour, float charge); // the next wall: its colours, and how far it has charged (0..1)
+void SetDark();                              // no wall will come
 bool Visible();
 void Update(); // once per step of the world
 void Draw();   // behind everything that fights

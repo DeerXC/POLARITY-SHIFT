@@ -8,6 +8,7 @@
 #include "core/Renderer2D.h"
 #include "core/Rng.h" // (Debug build)
 #include "core/TextRenderer.h"
+#include "game/Cruiser.h"
 #include "game/GameBackground.h"
 #include "game/GameEffect.h"
 #include "game/GameEnemy.h"
@@ -415,6 +416,8 @@ void PlayScene::DrawWorld()
 
     GamePlayer::DrawUnder(GameState::player, GameState::playerHp, GameState::playerInvincibleTimer);
 
+    Cruiser::DrawHull();
+    Cruiser::DrawGuns();
     Wrecks::Draw();
 
     GamePlayerBullet::Draw();
