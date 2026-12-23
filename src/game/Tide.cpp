@@ -75,7 +75,7 @@ void Burst()
     }
     GameAudio::PlayAt(GameSound::EliteExplosion, Tide::WALL_X);
     ScreenShake::Start(14, 0.0110f);
-    TimeFlow::Blow(5, 14);
+    TimeFlow::Blow(5);
     GameState::score += Balance::TIDE_SCORE * GameState::GetScoreMultiplier();
     Mod::OnAbsorbBonus(Balance::TIDE_ENERGY);
 }

@@ -227,7 +227,6 @@ void BeginAttack(AtkId id)
             g_PlateHp[i] = Balance::OVERLOAD_PLATE_HP;
             g_PlateFlash[i] = 0;
         }
-        g_HitStopRequest = std::max(g_HitStopRequest, 6); // a beat of silence: the world stops for a moment and the boss does not fire again until the charge is over
         PushShake(6, 0.004f);
     }
     g_AState = AtkState::Telegraph;

@@ -320,14 +320,14 @@ void DrawSlantLane(float lane, float laneX, float half, float r, float g, float 
 }
 
 // The plates of the overload: bright bars on an arc in front of the weak point. A plate that has been hit flashes white, one that is nearly gone is thin and flickers; what is broken
-// is gone, and the lane of the beam is narrower by its share. The last fifth of the charge: a ring runs out of the weak point until the beam goes off.
+// is gone, and the lane of the beam is narrower by its share. The last fifth of the charge: a white ring (white: it cannot be absorbed) runs out of the weak point until the beam goes off.
 void DrawPlates(float p)
 {
     if (p > 0.80f)
     {
         const float q = (p - 0.80f) / 0.20f;
-        Ring(WeakX(), g_Y, 0.10f + 0.50f * std::fmod(q * 3.0f, 1.0f), 1.0f, 0.80f, 0.45f, 0.35f + 0.45f * q);
-        Glow(WeakX(), g_Y, 0.30f + 0.20f * q, 1.0f, 0.80f, 0.45f, 0.10f + 0.20f * q);
+        Ring(WeakX(), g_Y, 0.10f + 0.50f * std::fmod(q * 3.0f, 1.0f), 1.0f, 1.0f, 1.0f, 0.35f + 0.45f * q);
+        Glow(WeakX(), g_Y, 0.30f + 0.20f * q, 1.0f, 1.0f, 1.0f, 0.10f + 0.20f * q);
     }
     constexpr float HALF = 0.052f; // half of the length of a plate
     for (int i = 0; i < Balance::OVERLOAD_PLATES; ++i)

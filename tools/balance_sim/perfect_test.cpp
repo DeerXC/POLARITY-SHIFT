@@ -1,8 +1,9 @@
 // perfect_test: the perfect switch (Mod::AfterPlayerUpdate, the real code).
-//   1. a switch counts when a bullet of the new colour is about to hit the ship: energy, score, slow motion
+//   1. a switch counts when a bullet of the new colour is about to hit the ship: energy, score, and the time goes on
 //   2. ... and does not when nothing was in danger: an empty field, a far bullet, one that flies past, a white one, one of the old colour, a ship that cannot be hurt
 //   3. a mashed key counts once; a new run starts from nothing
-//   4. a key that is pressed while the world is slow is not lost
+//   4. a hit stop is short and the same for all; slow motion is slow, but does not stop
+//   5. a key that is pressed while the world stands still is not lost
 //   perfect_test returns 1 when a check fails
 #include "core/GameInput.h"
 #include "game/GamePlayer.h"
@@ -64,19 +65,10 @@ int main()
         Switch();
         Check(Mod::PerfectSwitches() == 1, "a red bullet is about to hit the blue ship, it turns red: perfect");
         Check(GameState::energy > 0 && GameState::score == Balance::PERFECT_SCORE, "energy and score");
-        const int slow = Balance::PERFECT_SLOW_HOLD + Balance::PERFECT_SLOW_RECOVER + 4;
-        int steps = 0, longest = 0, wait = 0;
-        for (int i = 0; i < slow; ++i)
-        {
-            wait = TimeFlow::Step() ? 0 : wait + 1;
-            steps += wait == 0 ? 1 : 0;
-            longest = wait > longest ? wait : longest;
-        }
-        Check(steps > slow / 4 && steps < slow * 3 / 4 && longest <= 4, "the world is slow, but it does not stop");
-        steps = 0;
+        int steps = 0;
         for (int i = 0; i < 60; ++i)
             steps += TimeFlow::Step() ? 1 : 0;
-        Check(steps >= 58, "... and is back to full speed after it");
+        Check(steps == 60, "the time of the world is not touched: the ship stays in the hands of the player");
     }
 
     std::printf("2. a switch that saved nothing\n");
@@ -128,7 +120,7 @@ int main()
         Check(Mod::PerfectSwitches() == 0, "a new run starts from nothing");
     }
 
-    std::printf("4. hit stops\n");
+    std::printf("4. hit stops and slow motion\n");
     {
         auto held = [](int frames)
         {
@@ -139,20 +131,31 @@ int main()
         };
         TimeFlow::Reset();
         Check(held(60) == 0, "without a blow every frame is a step");
-        TimeFlow::Blow(5, 10);
+        TimeFlow::Blow(5);
         const int first = held(5);
-        Check(first == 5 && held(30) > 0 && held(60) <= 1, "five frames of stop, then the world picks up speed");
+        Check(first == 5 && held(8) > 0 && held(60) <= 1, "five frames of stop, and full speed eight frames later");
         TimeFlow::Reset();
         int stops = 0;
         for (int i = 0; i < 240; ++i) // a heavy hit in every frame
         {
-            TimeFlow::Blow(5, 10);
+            TimeFlow::Blow(5);
             stops += TimeFlow::Step() ? 0 : 1;
         }
         Check(stops < 180, "a row of heavy hits does not freeze the game");
+        TimeFlow::Reset();
+        TimeFlow::Slow(0.22f, 16, 34);
+        int steps = 0, longest = 0, wait = 0;
+        for (int i = 0; i < 54; ++i)
+        {
+            wait = TimeFlow::Step() ? 0 : wait + 1;
+            steps += wait == 0 ? 1 : 0;
+            longest = wait > longest ? wait : longest;
+        }
+        Check(steps > 13 && steps < 41 && longest <= 5, "slow motion: the world is slow, but it does not stop");
+        Check(held(60) <= 2, "... and is back to full speed after it");
     }
 
-    std::printf("5. a key pressed while the world is slow\n");
+    std::printf("5. a key pressed while the world stands still\n");
     {
         SimInput::Clear();
         SimInput::EndFrame();

@@ -93,12 +93,12 @@ void Impact::Kill(const Enemy& enemy)
     if (g_Chain >= 2) GameAudio::PlayKillChain(g_Chain - 2, enemy.x); // every kill of a chain is a note higher
 
     ScreenShake::Start(w.shakeFrames, w.shakeStrength);
-    TimeFlow::Blow(w.hitStop, w.hitStop * 2 + 4);
+    TimeFlow::Blow(w.hitStop);
 }
 
 void Impact::BeamFired()
 {
-    TimeFlow::Blow(3, 8);
+    TimeFlow::Blow(3);
     ScreenShake::Start(20, 0.0140f);
     PostFx::Kick(0.006f);
 }

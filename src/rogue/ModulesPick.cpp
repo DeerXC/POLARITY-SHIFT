@@ -65,7 +65,6 @@ float TimeScale()
 // Called once per PlayScene update, whatever the speed of the world is.
 void UpdateUi()
 {
-    if (g_PerfectSlowWait > 0) --g_PerfectSlowWait;
     if (g_PerfectFlash > 0) --g_PerfectFlash;
     // energy motes: bullets that were turned into energy fly to the ship
     for (Mote& m : g_Motes)

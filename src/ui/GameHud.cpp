@@ -402,7 +402,8 @@ void DrawDroneBars(const BossHudInfo& info, float x, float y, float w, float alp
     }
 }
 
-// The overload of the boss is charging: light runs along the edges of the screen and meets in the middle when the charge is full. It is weaker with every plate that is broken.
+// The overload of the boss is charging: light runs along the edges of the screen and meets in the middle when the charge is full. It is
+// white, like everything that cannot be absorbed, and weaker with every plate that is broken.
 void DrawOverloadCue(float rate, float share)
 {
     const float pulse = 0.5f + 0.5f * std::sin(static_cast<float>(g_DrawTick) * 0.35f);
@@ -411,9 +412,9 @@ void DrawOverloadCue(float rate, float share)
     for (int side = 0; side < 2; ++side)
     {
         const float y = side == 0 ? 0.0f : 715.0f;
-        UiKit::Fill(0.0f, y, run, 5.0f, Mul(GOLD, glow));
-        UiKit::Fill(1280.0f - run, y, run, 5.0f, Mul(GOLD, glow));
-        UiKit::Fill(side == 0 ? 0.0f : 1275.0f, 0.0f, 5.0f, 720.0f, Mul(GOLD, glow * 0.7f));
+        UiKit::Fill(0.0f, y, run, 5.0f, Mul(WHITE, glow));
+        UiKit::Fill(1280.0f - run, y, run, 5.0f, Mul(WHITE, glow));
+        UiKit::Fill(side == 0 ? 0.0f : 1275.0f, 0.0f, 5.0f, 720.0f, Mul(WHITE, glow * 0.7f));
     }
 }
 

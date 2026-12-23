@@ -122,10 +122,6 @@ constexpr float PERFECT_PAD = 1.4f;     // ... the core counts as this much bigg
 constexpr float PERFECT_ENERGY = 12.0f; // it gives the energy of two bullets more (through the chain and the modules, like an absorb) ...
 constexpr int PERFECT_SCORE = 300;      // ... and this score, times the multiplier of the streak
 constexpr int PERFECT_HOLD = 40; // only a switch from a colour that was kept this long counts: a bot that mashed the key had three times the perfect switches of one that played
-constexpr float PERFECT_SLOW = 0.30f;    // slow motion: down to this speed ...
-constexpr int PERFECT_SLOW_HOLD = 10;    // ... for this many frames of the screen ...
-constexpr int PERFECT_SLOW_RECOVER = 20; // ... and back to full speed in these
-constexpr int PERFECT_SLOW_WAIT = 150;   // frames until a perfect switch slows the world again (energy and score come every time)
 
 // ---- the modules (they have no levels: a module is what its card says, the elites pay boons instead, see BOON_*)
 // absorb

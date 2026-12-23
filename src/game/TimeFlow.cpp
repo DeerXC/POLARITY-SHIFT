@@ -6,7 +6,8 @@
 namespace
 {
 constexpr int SLOW_IN = 4;             // frames until a slow motion has reached its speed
-constexpr float RECOVER_SPEED = 0.15f; // the speed right after a hit stop
+constexpr float RECOVER_SPEED = 0.15f; // the speed right after a hit stop ...
+constexpr int RECOVER = 6;             // ... and the frames until it is full again: the same for every blow
 constexpr int BLOW_WAIT = 12;          // frames after a hit stop in which only a clearly heavier one stops the world again
 constexpr int BLOW_HEAVIER = 3;        // ... by so many frames
 constexpr float CATCH_UP = 0.05f;      // back at full speed the rest of a step is worked off this slowly: nobody sees it
@@ -15,7 +16,6 @@ int g_Freeze = 0;
 int g_FreezeSize = 0;
 int g_BlowWait = 0;
 int g_RecoverLeft = 0;
-int g_RecoverTotal = 1;
 
 int g_SlowTime = -1; // frames since the slow motion began, -1: none
 int g_SlowHold = 0;
@@ -44,7 +44,7 @@ float BlowSpeed()
 {
     if (g_Freeze > 0) return 0.0f;
     if (g_RecoverLeft <= 0) return 1.0f;
-    return RECOVER_SPEED + (1.0f - RECOVER_SPEED) * Smooth(1.0f - static_cast<float>(g_RecoverLeft) / static_cast<float>(g_RecoverTotal));
+    return RECOVER_SPEED + (1.0f - RECOVER_SPEED) * Smooth(1.0f - static_cast<float>(g_RecoverLeft) / static_cast<float>(RECOVER));
 }
 
 void Count()
@@ -68,14 +68,14 @@ void TimeFlow::Reset()
     g_Speed = 0.0f;
 }
 
-void TimeFlow::Blow(int freezeFrames, int recoverFrames)
+void TimeFlow::Blow(int freezeFrames)
 {
     if (freezeFrames <= 0) return;
     if (g_BlowWait > 0 && freezeFrames < g_FreezeSize + BLOW_HEAVIER) return;
     g_Freeze = (std::max)(g_Freeze, freezeFrames);
     g_FreezeSize = freezeFrames;
     g_BlowWait = BLOW_WAIT;
-    g_RecoverLeft = g_RecoverTotal = (std::max)(1, recoverFrames);
+    g_RecoverLeft = RECOVER;
 }
 
 void TimeFlow::Slow(float speed, int holdFrames, int recoverFrames)

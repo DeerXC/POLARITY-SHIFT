@@ -74,8 +74,7 @@ void UpdateWave()
 // what the boss asks for: hit stop, shakes, energy for its bullets, the music of the berserk phase
 void ServeBoss()
 {
-    const int hitStop = GameBoss::ConsumeHitStop();
-    TimeFlow::Blow(hitStop, hitStop * 2);
+    TimeFlow::Blow(GameBoss::ConsumeHitStop());
 
     int shakeDuration = 0;
     float shakeStrength = 0.0f;

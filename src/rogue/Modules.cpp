@@ -139,7 +139,6 @@ int g_WaveStartFrame = 0;
 int g_RunAbsorbs = 0;
 int g_PerfectCount = 0;
 int g_PerfectHold = 0;
-int g_PerfectSlowWait = 0;
 int g_PerfectFlash = 0;
 
 int g_RunHits = 0;
@@ -795,7 +794,6 @@ void Reset()
     g_RunAbsorbs = 0;
     g_PerfectCount = 0;
     g_PerfectHold = 0;
-    g_PerfectSlowWait = 0;
     g_PerfectFlash = 0;
     g_RunHits = 0;
     g_BossFrames = 0;

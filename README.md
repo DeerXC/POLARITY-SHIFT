@@ -16,7 +16,7 @@ A 2D horizontal shooter written from scratch in C++20 with Direct3D 11 and XAudi
 
 ## Gameplay
 
-The ship is **red or blue** (`C` switches). Bullets of its own colour are **absorbed** and become energy; bullets of the other colour hurt. A switch at the last moment before a hit is a **perfect switch**, with slow motion, bonus energy and score. A full bar fires the **piercing beam**, which breaks armour.
+The ship is **red or blue** (`C` switches). Bullets of its own colour are **absorbed** and become energy; bullets of the other colour hurt. A switch at the last moment before a hit is a **perfect switch**, with bonus energy and score. A full bar fires the **piercing beam**, which breaks armour.
 
 The colour also matters in attack. Big ships take 50 % more damage from the opposite colour, but their bullets hurt in that colour. When one is shot down, its bullets on the screen turn into energy.
 

@@ -91,7 +91,7 @@ pays a *boon*: one of three small boosts for the run. The first boon values were
 
 ### Perfect switch
 
-Taking the colour of a bullet within 0.2 s before it hits gives energy, score and a short slow motion.
+Taking the colour of a bullet within 0.2 s before it hits gives energy and score. (It also slowed the world down at first, see *Slow motion and hit stop*.)
 
 | bot (1600 pairs, no modules) | change of progress | perfect switches a run |
 |---|---|---|
@@ -145,6 +145,9 @@ The tide does not come while a big ship is still on the field; formation 1 of wa
 Slow motion used to skip steps of the world and draw nothing between them: at a quarter of the speed the picture changed 15 times a second and looked like a dropped frame rate. The world now has a clock that
 runs between two steps (`game/TimeFlow`), and every frame of the display shows a new position. Small ships no longer stop the world when they fall. The bots play the same with it, since only the time of the
 screen changed.
+
+In play the slow motion of the perfect switch still felt wrong: the ship was slowed as well, for more than half a second in the middle of a dodge. It is gone, and a hit stop is back at full speed after 6 frames, not
+after up to 30. Average −0.15 ± 0.27, expert +0.02 ± 0.02 (120 paired runs): no measurable change.
 
 ## Errors in the measurements
 

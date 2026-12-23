@@ -563,7 +563,7 @@ bool IsPractice()
 }
 
 // THE PERFECT SWITCH: the ship has just changed its colour. Was a bullet of the NEW colour about to hit it? Then the switch turned a hit into an absorb at the last moment: energy,
-// score, a moment of slow motion. A ship that cannot be hurt right now (the grace time after a hit, both colours of TWIN) was not in danger: it does not count.
+// score, a gold ring. (It never slows the time: the player is in the middle of a dodge.) A ship that cannot be hurt right now (the grace time after a hit, both colours of TWIN) was not in danger: it does not count.
 static void CheckPerfectSwitch()
 {
     const bool mashed = g_PerfectHold > 0;
@@ -580,11 +580,6 @@ static void CheckPerfectSwitch()
     }
     if (!danger) return;
     ++g_PerfectCount;
-    if (g_PerfectSlowWait <= 0) // (a row of perfect switches is one moment of slow motion, not a stutter of them)
-    {
-        TimeFlow::Slow(Balance::PERFECT_SLOW, Balance::PERFECT_SLOW_HOLD, Balance::PERFECT_SLOW_RECOVER);
-        g_PerfectSlowWait = Balance::PERFECT_SLOW_WAIT;
-    }
     g_PerfectFlash = PERFECT_FLASH_FRAMES;
     OnAbsorbBonus(Balance::PERFECT_ENERGY);
     GameState::score += Balance::PERFECT_SCORE * GameState::GetScoreMultiplier();
@@ -877,7 +872,7 @@ bool TryBackupCore()
     g_ReviveY = GameState::player.y;
     GameAudio::Play(GameSound::BackupRevive);
     ScreenShake::Start(20, 0.022f);
-    TimeFlow::Blow(18, 24);
+    TimeFlow::Blow(18);
     LogEvent("backup_core", "");
     return true;
 }

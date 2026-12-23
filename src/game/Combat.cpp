@@ -262,12 +262,12 @@ bool HurtPlayer(int amount, const char* source)
     if (GameState::playerHp <= 0)
     {
         StartPlayerDeath();
-        TimeFlow::Blow(10, 30);
+        TimeFlow::Blow(10);
     }
     else
     {
         GameAudio::Play(GameSound::PlayerDamage);
-        TimeFlow::Blow(4, 12);
+        TimeFlow::Blow(4);
         GameState::playerInvincibleTimer = Mod::InvincibleFrames();
     }
 

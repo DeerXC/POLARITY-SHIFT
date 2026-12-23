@@ -42,7 +42,7 @@ bool IsTriggered(int key);
 bool ActionDown(GameSettings::Action action);
 bool ActionTriggered(GameSettings::Action action);
 // The world did not take this step (hit stop, slow motion): a key that was pressed in it still counts as triggered in the next one. Without this a switch or a beam that is
-// pressed during the slow motion of a perfect switch would be lost.
+// pressed during a hit stop would be lost.
 void KeepTriggers();
 // For the key page of the settings: the key that has just been pressed and can be bound (0 = none yet; ESC cancels: see IsTriggered(VK_ESCAPE)).
 int PollBindableKey();
