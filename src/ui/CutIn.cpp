@@ -19,7 +19,11 @@ struct Rgb
     float r, g, b;
 };
 
-const Rgb ACCENT[5] = {{1.00f, 0.18f, 0.16f}, {0.22f, 0.66f, 1.00f}, {0.92f, 0.95f, 1.00f}, {1.00f, 0.80f, 0.25f}, {1.00f, 0.46f, 0.10f}};
+const Rgb ACCENT[5] = {{GameColor::RED.r, GameColor::RED.g, GameColor::RED.b},
+                       {GameColor::BLUE.r, GameColor::BLUE.g, GameColor::BLUE.b},
+                       {0.92f, 0.95f, 1.00f},
+                       {GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b},
+                       {1.00f, 0.46f, 0.10f}};
 
 CutIn::Kind g_Kind = CutIn::Kind::Wave;
 std::string g_Title;

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ui/UiAtlas.h"
+#include "core/GameColor.h"
 #include "core/TextRenderer.h"
 
 #include <string>
@@ -44,6 +45,10 @@ inline float NY(float py)
 inline Color Rgba(float r, float g, float b, float a = 1.0f)
 {
     return Color{r, g, b, a};
+}
+inline Color Rgba(const GameColor::Tone& tone, float a = 1.0f)
+{
+    return Color{tone.r, tone.g, tone.b, a};
 }
 
 // Atlas sprites. (x, y) is the top-left corner in virtual pixels.

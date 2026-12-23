@@ -129,15 +129,15 @@ void DrawEliteMarks(const Enemy& enemy)
             for (int sy = -1; sy <= 1; sy += 2)
             {
                 const float cx = enemy.x + static_cast<float>(sx) * w, cy = enemy.y + static_cast<float>(sy) * h;
-                GameVfx::DrawBar(cx, cy, cx - static_cast<float>(sx) * l, cy, 0.0042f, 1.0f, 0.82f, 0.30f, 0.85f * k);
-                GameVfx::DrawBar(cx, cy, cx, cy - static_cast<float>(sy) * l / ASPECT, 0.0042f, 1.0f, 0.82f, 0.30f, 0.85f * k);
+                GameVfx::DrawBar(cx, cy, cx - static_cast<float>(sx) * l, cy, 0.0042f, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b, 0.85f * k);
+                GameVfx::DrawBar(cx, cy, cx, cy - static_cast<float>(sy) * l / ASPECT, 0.0042f, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b, 0.85f * k);
             }
     }
     if (!enemy.shield) return;
     const float t = static_cast<float>(enemy.age);
     const float flash = enemy.hitFlashTimer > 0 ? static_cast<float>(enemy.hitFlashTimer) / 4.0f : 0.0f; // 1 on the frame of a hit, 0 at rest
     const float radius = enemy.halfWidth * 1.35f * (1.0f + 0.012f * std::sin(t * 0.06f));                // (it breathes a little)
-    constexpr float CR = 0.70f, CG = 0.86f, CB = 1.0f;                                                   // the cold white of the shield
+    constexpr float CR = GameColor::SHIELD.r, CG = GameColor::SHIELD.g, CB = GameColor::SHIELD.b;        // the cold white of the shield
     float vx[6], vy[6];
     for (int i = 0; i < 6; i++)
     {
@@ -849,10 +849,10 @@ void DrawRivalFx(const Enemy& enemy)
             const float offset = 0.045f * life;
             const Renderer2DBlendMode previous = Renderer2D_GetBlendMode();
             Renderer2D_SetBlendMode(Renderer2DBlendMode::Additive);
-            Renderer2D_DrawTextureEx(texture, enemy.x + nx * offset, enemy.y + ny * offset / ASPECT, width, height, 0.0f, 1.00f, 0.30f, 0.22f, 0.34f * life, 0.0f, 0.0f, 1.0f,
-                                     1.0f);
-            Renderer2D_DrawTextureEx(texture, enemy.x - nx * offset, enemy.y - ny * offset / ASPECT, width, height, 0.0f, 0.25f, 0.62f, 1.00f, 0.34f * life, 0.0f, 0.0f, 1.0f,
-                                     1.0f);
+            Renderer2D_DrawTextureEx(texture, enemy.x + nx * offset, enemy.y + ny * offset / ASPECT, width, height, 0.0f, GameColor::RED.r, GameColor::RED.g, GameColor::RED.b,
+                                     0.34f * life, 0.0f, 0.0f, 1.0f, 1.0f);
+            Renderer2D_DrawTextureEx(texture, enemy.x - nx * offset, enemy.y - ny * offset / ASPECT, width, height, 0.0f, GameColor::BLUE.r, GameColor::BLUE.g, GameColor::BLUE.b,
+                                     0.34f * life, 0.0f, 0.0f, 1.0f, 1.0f);
             Renderer2D_SetBlendMode(previous);
         }
     }

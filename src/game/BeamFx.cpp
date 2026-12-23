@@ -135,6 +135,7 @@ Rgb Mix(const Rgb& a, const Rgb& b, float t)
 }
 
 constexpr Rgb WHITE{1.0f, 1.0f, 1.0f};
+constexpr Rgb RED{GameColor::RED.r, GameColor::RED.g, GameColor::RED.b}, BLUE{GameColor::BLUE.r, GameColor::BLUE.g, GameColor::BLUE.b};
 } // namespace
 
 // ================================================================================================================================================================
@@ -143,14 +144,14 @@ constexpr Rgb WHITE{1.0f, 1.0f, 1.0f};
 Palette PiercingPalette(bool shipIsRed)
 {
     // white, with a trace of the colour of the ship in the body, and the strands in the two colours of the game (the colour of the ship, and its mirror)
-    const Rgb ship = shipIsRed ? Rgb{1.00f, 0.30f, 0.26f} : Rgb{0.30f, 0.62f, 1.00f};
-    const Rgb mirror = shipIsRed ? Rgb{0.30f, 0.62f, 1.00f} : Rgb{1.00f, 0.30f, 0.26f};
+    const Rgb ship = shipIsRed ? RED : BLUE;
+    const Rgb mirror = shipIsRed ? BLUE : RED;
     return {WHITE, Mix(WHITE, ship, 0.22f), Mix(WHITE, ship, 0.45f), ship, mirror};
 }
 
 Palette BossPalette()
 {
-    return {WHITE, {0.94f, 0.96f, 1.00f}, {0.86f, 0.90f, 1.00f}, {1.00f, 0.26f, 0.20f}, {0.22f, 0.58f, 1.00f}};
+    return {WHITE, {0.94f, 0.96f, 1.00f}, {0.86f, 0.90f, 1.00f}, RED, BLUE};
 }
 
 Palette WhitePalette()

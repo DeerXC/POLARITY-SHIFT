@@ -49,7 +49,7 @@ float OnShotHit(int target);          // FOCUS: a shot hits a target (an enemy s
 // gets it booked), beam: the piercing beam (TWIN, OVERFLOW). Called by Combat and GameBoss.
 void NoteDealt(float shots, float reduction, bool beam);
 bool FocusLocked();
-// BACKWATER is on (under half of the HP): the screen edges glow (PostFx danger)             // synergy WEAKPOINT LOCK: the armour and the resistance of the target are ignored
+// BACKWATER is on (under half of the HP): the edges of the screen break up (PostFx danger)             // synergy WEAKPOINT LOCK: the armour and the resistance of the target are ignored
 bool BackwaterActive();
 float SpecialDamageMul();                                  // what a tick of the beam that is on does (TWIN, OVERFLOW; 1 = plain)
 int SpecialTickDamage();                                   // ... one tick of the piercing beam

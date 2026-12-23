@@ -173,13 +173,13 @@ void UpdateTransition()
     {
         float x, y;
         TurretPoint(0, x, y);
-        SpawnShock(x, y, 1.0f, 0.34f, 0.22f, 0.60f, 40); // the empty sockets spark: red above ...
+        SpawnShock(x, y, GameColor::RED.r, GameColor::RED.g, GameColor::RED.b, 0.60f, 40); // the empty sockets spark: red above ...
     }
     if (t == 112)
     {
         float x, y;
         TurretPoint(1, x, y);
-        SpawnShock(x, y, 0.25f, 0.65f, 1.00f, 0.60f, 40); // ... blue below
+        SpawnShock(x, y, GameColor::BLUE.r, GameColor::BLUE.g, GameColor::BLUE.b, 0.60f, 40); // ... blue below
     }
     g_CoreScale = EaseOut(static_cast<float>(t - 62) / 62.0f);
     if (t >= TRANS_2_TO_3)

@@ -114,7 +114,8 @@ void Hexagon(float x, float y, float radius, float rotation, float th, float r, 
     }
 }
 
-void Brackets(float x, float y, float halfW, float halfH, float leg, float r, float g, float b, float a)
+// four corners round a target: SHOOT THIS. Always gold, and only for that
+void Brackets(float x, float y, float halfW, float halfH, float leg, float a)
 {
     for (int sx = -1; sx <= 1; sx += 2)
     {
@@ -122,8 +123,8 @@ void Brackets(float x, float y, float halfW, float halfH, float leg, float r, fl
         {
             const float cx = x + static_cast<float>(sx) * halfW;
             const float cy = y + static_cast<float>(sy) * halfH;
-            GameVfx::DrawBar(cx, cy, cx - static_cast<float>(sx) * leg, cy, 0.0040f, r, g, b, a);
-            GameVfx::DrawBar(cx, cy, cx, cy - static_cast<float>(sy) * leg / ASPECT, 0.0040f, r, g, b, a);
+            GameVfx::DrawBar(cx, cy, cx - static_cast<float>(sx) * leg, cy, 0.0040f, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b, a);
+            GameVfx::DrawBar(cx, cy, cx, cy - static_cast<float>(sy) * leg / ASPECT, 0.0040f, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b, a);
         }
     }
 }
@@ -341,7 +342,7 @@ void DrawPlates(float p)
         x += 0.010f * flash; // (a hit pushes it)
         const float tx = -std::sin(angle) * HALF, ty = std::cos(angle) * HALF / ASPECT;
         const float thick = 0.014f + 0.016f * life;
-        Glow(x, y, 0.22f, 1.0f, 0.70f, 0.30f, (0.25f + 0.30f * flash) * alpha);
+        Glow(x, y, 0.22f, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b, (0.25f + 0.30f * flash) * alpha);
         GameVfx::DrawBar(x - tx * 1.12f, y - ty * 1.12f, x + tx * 1.12f, y + ty * 1.12f, thick + 0.008f, 0.10f, 0.06f, 0.03f, 0.85f * alpha, false);
         GameVfx::DrawBar(x - tx, y - ty, x + tx, y + ty, thick, 1.0f, 0.72f + 0.28f * flash, 0.28f + 0.72f * flash, alpha, false);
         GameVfx::DrawBar(x - tx * 0.8f, y - ty * 0.8f, x + tx * 0.8f, y + ty * 0.8f, thick * 0.35f, 1.0f, 0.97f, 0.86f, alpha);
@@ -674,9 +675,9 @@ void DrawShipExtras(int i, float alpha)
     float lr = r, lg = g, lb = b;
     if (venting)
     {
-        lr = 1.0f;
-        lg = 0.82f;
-        lb = 0.30f;
+        lr = GameColor::GOLD.r;
+        lg = GameColor::GOLD.g;
+        lb = GameColor::GOLD.b;
     }
     // the muzzle glows up in the last half second before the next volley: the drones tell when they fire
     const float due = Clamp01(1.0f - static_cast<float>(s.fireTimer) / 30.0f);
@@ -704,7 +705,7 @@ void DrawCoreShell()
         if (!g_Dying && g_Vent <= 0)
         {
             const float p = Pulse(0.25f);
-            Brackets(x, y, CORE_HALF_W + 0.03f, CORE_HALF_H + 0.04f, 0.045f, 1.0f, 0.85f, 0.35f, 0.45f + 0.35f * p);
+            Brackets(x, y, CORE_HALF_W + 0.03f, CORE_HALF_H + 0.04f, 0.045f, 0.45f + 0.35f * p);
         }
         return;
     }
@@ -719,7 +720,7 @@ void DrawCoreShell()
         float r, g, b;
         DroneColour(i, r, g, b);
         Line(g_Ship[i].x, g_Ship[i].y, x, y, 0.0025f, r, g, b, 0.25f + 0.10f * Pulse(0.3f, static_cast<float>(i)));
-        Brackets(g_Ship[i].x, g_Ship[i].y, SHIP_HALF_W + 0.02f, SHIP_HALF_H + 0.03f, 0.035f, 1.0f, 0.85f, 0.35f, 0.40f + 0.35f * Pulse(0.25f));
+        Brackets(g_Ship[i].x, g_Ship[i].y, SHIP_HALF_W + 0.02f, SHIP_HALF_H + 0.03f, 0.035f, 0.40f + 0.35f * Pulse(0.25f));
     }
 }
 
@@ -875,8 +876,8 @@ void DrawHullExtras()
         if (g_Vent > 0)
         {
             const float p = Pulse(0.3f);
-            Glow(BodyX(), g_Y, 0.30f, 1.0f, 0.80f, 0.30f, 0.14f);
-            Brackets(BodyX(), g_Y, BODY_HALF_W + 0.03f, BODY_HALF_H + 0.03f, 0.05f, 1.0f, 0.85f, 0.30f, 0.55f + 0.35f * p);
+            Glow(BodyX(), g_Y, 0.30f, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b, 0.14f);
+            Brackets(BodyX(), g_Y, BODY_HALF_W + 0.03f, BODY_HALF_H + 0.03f, 0.05f, 0.55f + 0.35f * p);
         }
         return;
     }
@@ -938,8 +939,8 @@ void DrawHullExtras()
     {
         const float p = Pulse(0.3f);
         Ring(x, y, 0.30f, 1.0f, 0.82f, 0.30f, 0.45f + 0.35f * p);
-        Brackets(x, y, CORE_HALF_W + 0.03f, CORE_HALF_H + 0.04f, 0.05f, 1.0f, 0.85f, 0.30f, 0.55f + 0.35f * p);
-        Glow(x, y, 0.50f, 1.0f, 0.80f, 0.30f, 0.12f);
+        Brackets(x, y, CORE_HALF_W + 0.03f, CORE_HALF_H + 0.04f, 0.05f, 0.55f + 0.35f * p);
+        Glow(x, y, 0.50f, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b, 0.12f);
     }
 }
 
@@ -966,25 +967,6 @@ void DrawDefeatedHull()
     Glow(WeakX(), g_Y, 0.14f, 1.0f, 1.0f, 1.0f, 0.70f);
     g_X = savedX;
     g_Y = savedY;
-}
-
-// red glow at the edges of the screen while the boss is berserk
-void DrawBerserkVignette()
-{
-    if (!g_Berserk || g_State == State::Defeated) return;
-    const Renderer2DBlendMode prev = Renderer2D_GetBlendMode();
-    Renderer2D_SetBlendMode(Renderer2DBlendMode::Additive);
-    const float pulse = 0.70f + 0.30f * std::sin(Time() * 0.08f);
-    for (int i = 0; i < 8; ++i)
-    {
-        const float w = 0.020f * static_cast<float>(i + 1);
-        const float a = (0.060f - 0.0065f * static_cast<float>(i)) * pulse;
-        Renderer2D_DrawQuad(-1.0f, 1.0f, -1.0f + w, -1.0f, 1.0f, 0.12f, 0.08f, a);
-        Renderer2D_DrawQuad(1.0f - w, 1.0f, 1.0f, -1.0f, 1.0f, 0.12f, 0.08f, a);
-        Renderer2D_DrawQuad(-1.0f, 1.0f, 1.0f, 1.0f - w * 1.6f, 1.0f, 0.12f, 0.08f, a * 0.8f);
-        Renderer2D_DrawQuad(-1.0f, -1.0f + w * 1.6f, 1.0f, -1.0f, 1.0f, 0.12f, 0.08f, a * 0.8f);
-    }
-    Renderer2D_SetBlendMode(prev);
 }
 
 void DrawHullPhases()
@@ -1086,7 +1068,6 @@ void GameBoss::Draw()
     const Renderer2DBlendMode previous = Renderer2D_GetBlendMode();
     Renderer2D_SetBlendMode(Renderer2DBlendMode::Alpha);
 
-    DrawBerserkVignette();
     DrawFlipLine();
     DrawTelegraphs();
     DrawBeams();

@@ -6,7 +6,7 @@
 //            half-size targets (dual filter: down, then up while adding) and added back: the light glows into its surroundings
 //   GRADE    exposure, a soft shoulder (bright light rolls off instead of clipping), saturation, contrast and a tint per stage of the game
 //   LENS     a vignette, a slight colour fringe towards the corners (chromatic aberration) and a fine film grain
-//   DANGER   a red glow at the edges of the screen when the ship is nearly dead
+//   DANGER   the edges of the picture break up into grey noise when the ship is nearly dead (no colour: red is a polarity)
 // SUPERSAMPLING: the world can be drawn larger than the screen (DirectXSystem::SetRenderSize, the RESOLUTION of the settings in full screen: 4K on a 1440p screen). The graded picture
 // is then scaled down to the screen by two Lanczos passes in linear light (RESAMPLE: horizontal, then vertical, see DisplayMath.h and shaders/postfx.hlsli). The back buffer is the
 // size of the screen, so Windows never stretches it, and the text of the UI is drawn after it at the size of the screen (Direct2D, straight onto the back buffer): always sharp.
@@ -25,7 +25,7 @@ struct Look
     float vignette = 0.32f;
     float aberration = 0.0f; // (the style: the picture is sharp; the colour fringe only flashes up on a hit or a cut-in, see Kick)
     float grain = 0.015f;
-    float danger = 0.0f; // 0..1: the red edge
+    float danger = 0.0f; // 0..1: how far the edges break up
 };
 
 bool Initialize(); // after DirectXSystem and Renderer2D

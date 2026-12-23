@@ -268,18 +268,10 @@ void GameVfx::DrawNeutralBullet(float x, float y, float angle, int frame, float 
 
 void GameVfx::GetPolarityColor(bool isRed, float& r, float& g, float& b)
 {
-    if (isRed)
-    {
-        r = 1.00f;
-        g = 0.30f;
-        b = 0.20f;
-    }
-    else
-    {
-        r = 0.20f;
-        g = 0.70f;
-        b = 1.00f;
-    }
+    const GameColor::Tone& tone = isRed ? GameColor::RED : GameColor::BLUE;
+    r = tone.r;
+    g = tone.g;
+    b = tone.b;
 }
 
 float GameVfx::Hash(int seed)

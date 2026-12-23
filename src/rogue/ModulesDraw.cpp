@@ -268,7 +268,8 @@ void DrawModuleAuras()
         {
             const float a = t * 0.018f + 6.2831853f * static_cast<float>(i) / static_cast<float>(n);
             const float full = n >= Balance::OVERFLOW_STORE_MAX ? 1.0f : 0.0f;
-            GameVfx::DrawDiamond(x + std::cos(a) * r, y + std::sin(a) * r / ASPECT_Y, 0.0045f + 0.0010f * full, a, 1.0f, 0.82f, 0.36f, 0.45f + 0.20f * full);
+            GameVfx::DrawDiamond(x + std::cos(a) * r, y + std::sin(a) * r / ASPECT_Y, 0.0045f + 0.0010f * full, a, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b,
+                                 0.45f + 0.20f * full);
         }
         if (g_OverflowScatter > 0)
         {
@@ -278,7 +279,8 @@ void DrawModuleAuras()
             {
                 const float a = 6.2831853f * static_cast<float>(i) / static_cast<float>(m) + 0.4f;
                 const float d = r + 0.22f * EaseOutPow(k, 2.0f);
-                GameVfx::DrawDiamond(x + std::cos(a) * d, y + std::sin(a) * d / ASPECT_Y, 0.0045f * (1.0f - 0.5f * k), a + k * 6.0f, 1.0f, 0.82f, 0.36f, 0.60f * (1.0f - k));
+                GameVfx::DrawDiamond(x + std::cos(a) * d, y + std::sin(a) * d / ASPECT_Y, 0.0045f * (1.0f - 0.5f * k), a + k * 6.0f, GameColor::GOLD.r, GameColor::GOLD.g,
+                                     GameColor::GOLD.b, 0.60f * (1.0f - k));
             }
         }
     }
@@ -290,8 +292,8 @@ void DrawModuleAuras()
         {
             const float cx = x - 0.085f - 0.014f * static_cast<float>(k);
             const float a = 0.70f - 0.06f * static_cast<float>(k);
-            GameVfx::DrawLine(cx, y + 0.022f, cx - 0.010f, y, 0.0030f, 1.0f, 0.86f, 0.55f, a);
-            GameVfx::DrawLine(cx - 0.010f, y, cx, y - 0.022f, 0.0030f, 1.0f, 0.86f, 0.55f, a);
+            GameVfx::DrawLine(cx, y + 0.022f, cx - 0.010f, y, 0.0030f, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b, a);
+            GameVfx::DrawLine(cx - 0.010f, y, cx, y - 0.022f, 0.0030f, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b, a);
         }
     }
 
@@ -299,8 +301,8 @@ void DrawModuleAuras()
     {
         const float k = static_cast<float>(g_AfterglowTimer) / static_cast<float>(Balance::AFTERGLOW_FRAMES);
         const float pulse = 0.5f + 0.5f * std::sin(t * 0.3f);
-        GameVfx::DrawRound(GameVfx::Sprite::Glow, x, y, 0.30f, 1.0f, 0.78f, 0.30f, (0.18f + 0.10f * pulse) * (std::min)(1.0f, k * 3.0f));
-        GameVfx::DrawRound(GameVfx::Sprite::Ring, x, y, 0.20f + 0.02f * pulse, 1.0f, 0.86f, 0.45f, 0.45f * (std::min)(1.0f, k * 3.0f));
+        GameVfx::DrawRound(GameVfx::Sprite::Glow, x, y, 0.30f, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b, (0.18f + 0.10f * pulse) * (std::min)(1.0f, k * 3.0f));
+        GameVfx::DrawRound(GameVfx::Sprite::Ring, x, y, 0.20f + 0.02f * pulse, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b, 0.45f * (std::min)(1.0f, k * 3.0f));
     }
 
     if (Has(Id::Focus) && g_FocusStacks > 0 && g_FocusTarget >= 0)
@@ -330,15 +332,14 @@ void DrawModuleAuras()
             const float r = half * (1.6f - 0.6f * k);
             const float leg = r * 0.45f;
             const float a = locked ? 0.95f : 0.45f + 0.40f * k;
-            const float g = locked ? 0.72f : 0.95f, b = locked ? 0.25f : 0.80f;
             for (int sx = -1; sx <= 1; sx += 2)
                 for (int sy = -1; sy <= 1; sy += 2)
                 {
                     const float cx = fx + static_cast<float>(sx) * r, cy = fy + static_cast<float>(sy) * r / ASPECT_Y;
-                    GameVfx::DrawLine(cx, cy, cx - static_cast<float>(sx) * leg, cy, 0.0035f, 1.0f, g, b, a);
-                    GameVfx::DrawLine(cx, cy, cx, cy - static_cast<float>(sy) * leg / ASPECT_Y, 0.0035f, 1.0f, g, b, a);
+                    GameVfx::DrawLine(cx, cy, cx - static_cast<float>(sx) * leg, cy, 0.0035f, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b, a);
+                    GameVfx::DrawLine(cx, cy, cx, cy - static_cast<float>(sy) * leg / ASPECT_Y, 0.0035f, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b, a);
                 }
-            if (locked) GameVfx::DrawRound(GameVfx::Sprite::Glow, fx, fy, half * 2.4f, 1.0f, 0.72f, 0.25f, 0.18f + 0.10f * std::sin(t * 0.4f));
+            if (locked) GameVfx::DrawRound(GameVfx::Sprite::Glow, fx, fy, half * 2.4f, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b, 0.18f + 0.10f * std::sin(t * 0.4f));
         }
     }
 
@@ -347,13 +348,14 @@ void DrawModuleAuras()
     if (Has(Id::Backwater) && LowHp())
     {
         const float flicker = 0.5f + 0.5f * std::sin(t * 0.55f) * std::sin(t * 0.21f);
-        GameVfx::DrawRound(GameVfx::Sprite::Glow, x, y, 0.34f, 1.0f, 0.30f, 0.18f, 0.16f + 0.14f * flicker);
+        GameVfx::DrawRound(GameVfx::Sprite::Glow, x, y, 0.34f, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b, 0.16f + 0.14f * flicker);
     }
     if (g_BackwaterFlash > 0) // the energy bar paid for a hit: a gold ring snaps shut around the ship (the armour), the energy is seen to go
     {
         const float k = 1.0f - static_cast<float>(g_BackwaterFlash) / 24.0f;
-        HardRing(x, y, 0.16f - 0.07f * EaseOutPow(k, 2.0f), 24, 0.85f, 0.0060f * (1.0f - k) + 0.0015f, t * 0.04f, 1.0f, 0.82f, 0.36f, 0.90f * (1.0f - k));
-        GameVfx::DrawRound(GameVfx::Sprite::Glow, x, y, 0.20f, 1.0f, 0.82f, 0.36f, 0.30f * (1.0f - k));
+        HardRing(x, y, 0.16f - 0.07f * EaseOutPow(k, 2.0f), 24, 0.85f, 0.0060f * (1.0f - k) + 0.0015f, t * 0.04f, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b,
+                 0.90f * (1.0f - k));
+        GameVfx::DrawRound(GameVfx::Sprite::Glow, x, y, 0.20f, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b, 0.30f * (1.0f - k));
     }
 }
 
@@ -426,7 +428,7 @@ void DrawReviveBlast()
     if (g_ReviveTimer <= 0) return;
     const int age = REVIVE_FRAMES - g_ReviveTimer;
     const float x = g_ReviveX, y = g_ReviveY;
-    constexpr float RED[3] = {1.0f, 0.30f, 0.26f}, BLUE[3] = {0.30f, 0.62f, 1.0f};
+    constexpr float RED[3] = {GameColor::RED.r, GameColor::RED.g, GameColor::RED.b}, BLUE[3] = {GameColor::BLUE.r, GameColor::BLUE.g, GameColor::BLUE.b};
     if (age < REVIVE_BURST_AT)
     {
         const float k = static_cast<float>(age) / static_cast<float>(REVIVE_BURST_AT);
@@ -556,14 +558,15 @@ void DrawWorld()
         {
             const float a0 = 6.2831853f * static_cast<float>(i) / SEG, a1 = 6.2831853f * static_cast<float>(i + 1) / SEG;
             GameVfx::DrawBar(GameState::player.x + std::cos(a0) * rad, GameState::player.y + std::sin(a0) * rad / ASPECT_Y, GameState::player.x + std::cos(a1) * rad,
-                             GameState::player.y + std::sin(a1) * rad / ASPECT_Y, 0.0090f * (1.0f - t) + 0.0010f, 1.0f, 0.84f, 0.38f, 1.0f - t * t);
+                             GameState::player.y + std::sin(a1) * rad / ASPECT_Y, 0.0090f * (1.0f - t) + 0.0010f, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b,
+                             1.0f - t * t);
         }
         for (int i = 0; i < 4; ++i)
         {
             const float a = 0.7853982f + 1.5707963f * static_cast<float>(i), from = rad + 0.015f + 0.04f * open, to = from + 0.110f * (1.0f - t);
             const float cx = std::cos(a), cy = std::sin(a) / ASPECT_Y;
             GameVfx::DrawBar(GameState::player.x + cx * from, GameState::player.y + cy * from, GameState::player.x + cx * to, GameState::player.y + cy * to,
-                             0.0100f * (1.0f - t) + 0.0010f, 1.0f, 0.84f, 0.38f, 1.0f - t * t);
+                             0.0100f * (1.0f - t) + 0.0010f, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b, 1.0f - t * t);
         }
     }
     DrawModuleAuras();

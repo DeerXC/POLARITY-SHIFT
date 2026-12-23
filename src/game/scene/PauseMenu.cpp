@@ -110,7 +110,7 @@ void DrawRunInfo()
     const int hpNow = GameState::playerHp > 0 ? GameState::playerHp : 0;
     const float hp = static_cast<float>(hpNow) / static_cast<float>(maxHp);
     UiKit::Fill(r - 260.0f, 612.0f, 260.0f, 1.0f, UiKit::Rgba(1.0f, 1.0f, 1.0f, 0.25f * a));
-    UiKit::Fill(r - 260.0f, 608.0f, 260.0f * hp, 4.0f, hp < 0.3f ? UiKit::Rgba(1.0f, 0.25f, 0.20f, a) : GameMenuUi::Ivory(0.9f * a));
+    UiKit::Fill(r - 260.0f, 608.0f, 260.0f * hp, 4.0f, GameMenuUi::Ivory(0.9f * a));
     UiKit::Text(Loc::T("HP") + std::string("  ") + std::to_string(hpNow), r, 628.0f, 11.0f, UiKit::Rgba(0.75f, 0.76f, 0.80f, 0.8f * a), TextAlignment::Right, 200.0f, false);
 }
 

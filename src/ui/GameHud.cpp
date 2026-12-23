@@ -24,9 +24,9 @@ const Color PANEL_LINE = Rgba(1.00f, 1.00f, 1.00f, 0.20f);
 const Color TRACK = Rgba(1.00f, 1.00f, 1.00f, 0.14f);
 const Color TEXT_DIM = Rgba(0.62f, 0.70f, 0.82f, 0.92f);
 const Color TEXT_BRIGHT = Rgba(0.97f, 0.98f, 1.00f, 1.00f);
-const Color GOLD = Rgba(1.00f, 0.80f, 0.30f, 1.00f);
-const Color RED = Rgba(1.00f, 0.28f, 0.24f, 1.00f);
-const Color BLUE = Rgba(0.20f, 0.60f, 1.00f, 1.00f);
+const Color GOLD = Rgba(GameColor::GOLD);
+const Color RED = Rgba(GameColor::RED);
+const Color BLUE = Rgba(GameColor::BLUE);
 const Color IVORY = Rgba(0.93f, 0.92f, 0.88f, 1.00f);
 const Color INK = Rgba(0.05f, 0.06f, 0.09f, 1.00f);
 const Color WHITE = Rgba(1.00f, 1.00f, 1.00f, 1.00f);
@@ -249,8 +249,8 @@ void DrawWaveLabel(const HudState& s, float alpha)
     {
         const float px = x0 + (cellW + gap) * static_cast<float>(i);
         const bool reached = (i + 1) <= s.wave;
-        const Color c = i == total - 1 ? Mul(RED, 0.75f) : (reached ? INKL : Mul(INKL, 0.25f));
-        UiKit::Fill(px, 36.0f, cellW, 2.0f, Mul(c, a));
+        const Color c = reached ? INKL : Mul(INKL, 0.25f);
+        UiKit::Fill(px, 36.0f, cellW, i == total - 1 ? 4.0f : 2.0f, Mul(c, a)); // (the last wave is the heavy one)
     }
 }
 
@@ -261,35 +261,35 @@ void DrawCluster(const HudState& s, float alpha)
     const bool ready = s.energy >= s.maxEnergy;
     const float pulse = 0.5f + 0.5f * std::sin(static_cast<float>(g_ReadyTick) * 0.18f);
 
-    // HP: a thin ivory bar (red when low), ticks every 10, the number small at its end
+    // HP: a thin ivory bar (low: it blinks), ticks every 10, the number small at its end
     {
         const float hw = 220.0f, hh = 4.0f;
         const float maxHp = static_cast<float>(std::max(1, s.maxHp));
         const float now = Clamp01(static_cast<float>(s.hp) / maxHp);
         const float ghost = Clamp01(g_HpGhost / maxHp);
-        const Color c = now < 0.30f ? Mix(RED, Rgba(1.0f, 0.62f, 0.50f, 1.0f), pulse) : INKL;
+        const Color c = now < 0.30f ? Mul(WHITE, 0.45f + 0.55f * pulse) : INKL;
         const float ca = now < 0.30f ? alpha : a; // (low HP: the bar is allowed to speak up)
         ThinBar(x, y, hw, hh, now, ghost, Mul(c, ca / std::max(a, 0.001f)), a);
         if (s.rally > 0.0f) // MEND: the HP that absorbing can win back, a green segment after the HP that fades with its window
         {
             const float rally = std::min(Clamp01(static_cast<float>(s.hp) / maxHp + s.rally / maxHp), 1.0f) - now;
-            UiKit::Fill(x + hw * now, y, hw * rally, hh, Rgba(0.45f, 1.0f, 0.62f, (0.35f + 0.45f * s.rallyLeft) * alpha));
+            UiKit::Fill(x + hw * now, y, hw * rally, hh, Rgba(GameColor::GREEN, (0.35f + 0.45f * s.rallyLeft) * alpha));
         }
         Ticks(x, y + hh + 2.0f, hw, std::max(1, s.maxHp / 10), a);
         UiKit::Text(std::to_string(std::max(0, s.hp)), x + hw + 10.0f, y + 2.0f, 14.0f, Mul(c, ca), TextAlignment::Left, 60.0f, false);
         UiKit::Text(Loc::T("HP"), x, y - 10.0f, 9.0f, Mul(INKL, 0.6f * a), TextAlignment::Left, 60.0f, false);
-        if (g_HpLostFlash > 0 && g_HpLostAmount > 0) // the hit: a red tag slams in next to the number and fades (only while it matters)
+        if (g_HpLostFlash > 0 && g_HpLostAmount > 0) // the hit: an ivory tag slams in next to the number and fades (only while it matters)
         {
             const float k = static_cast<float>(g_HpLostFlash) / 24.0f;
             const std::string lost = "-" + std::to_string(g_HpLostAmount);
             const float tx = x + hw + 52.0f - (1.0f - std::min(1.0f, (1.0f - k) * 6.0f)) * 14.0f;
             const float tw = UiKit::TextWidth(lost, 13.0f) + 16.0f;
-            const Renderer2DVertex v[4] = {{UiKit::NX(tx + 5.0f), UiKit::NY(y - 7.0f), RED.r, RED.g, RED.b, 0.95f * k * alpha},
-                                           {UiKit::NX(tx + tw + 5.0f), UiKit::NY(y - 7.0f), RED.r, RED.g, RED.b, 0.95f * k * alpha},
-                                           {UiKit::NX(tx + tw), UiKit::NY(y + 11.0f), RED.r, RED.g, RED.b, 0.95f * k * alpha},
-                                           {UiKit::NX(tx), UiKit::NY(y + 11.0f), RED.r, RED.g, RED.b, 0.95f * k * alpha}};
+            const Renderer2DVertex v[4] = {{UiKit::NX(tx + 5.0f), UiKit::NY(y - 7.0f), INKL.r, INKL.g, INKL.b, 0.95f * k * alpha},
+                                           {UiKit::NX(tx + tw + 5.0f), UiKit::NY(y - 7.0f), INKL.r, INKL.g, INKL.b, 0.95f * k * alpha},
+                                           {UiKit::NX(tx + tw), UiKit::NY(y + 11.0f), INKL.r, INKL.g, INKL.b, 0.95f * k * alpha},
+                                           {UiKit::NX(tx), UiKit::NY(y + 11.0f), INKL.r, INKL.g, INKL.b, 0.95f * k * alpha}};
             Renderer2D_DrawPolygon(v, 4);
-            GameMenuUi::DrawHeavyText(lost, tx + 9.0f, y + 2.0f, 13.0f, Rgba(1.0f, 1.0f, 1.0f, k * alpha), TextAlignment::Left, 80.0f);
+            GameMenuUi::DrawHeavyText(lost, tx + 9.0f, y + 2.0f, 13.0f, Mul(INK, k * alpha), TextAlignment::Left, 80.0f);
         }
     }
 
@@ -361,7 +361,7 @@ Color SegmentColor(int index, const BossHudInfo& info)
     if (index == 2 && info.berserk)
     {
         const float pulse = 0.5f + 0.5f * std::sin(static_cast<float>(g_DrawTick) * 0.3f);
-        return Mix(RED, Rgba(1.0f, 0.62f, 0.50f, 1.0f), pulse);
+        return Mul(WHITE, 0.60f + 0.40f * pulse);
     }
     return WHITE;
 }
@@ -495,7 +495,7 @@ void DrawHint(const HintGroup* groups, int count, const char* subtitle, float al
     const float px = 640.0f - panelW * 0.5f;
     const float py = cy - 25.0f;
     UiKit::Panel9(Id::PanelFill, px, py, panelW, panelH, 16.0f, Mul(Rgba(0.030f, 0.048f, 0.100f, 0.62f), alpha));
-    UiKit::Panel9(Id::PanelLine, px, py, panelW, panelH, 16.0f, Mul(warn ? Mul(RED, 0.45f) : PANEL_LINE, alpha));
+    UiKit::Panel9(Id::PanelLine, px, py, panelW, panelH, 16.0f, Mul(warn ? Mul(WHITE, 0.60f) : PANEL_LINE, alpha));
 
     float x = 640.0f - total * 0.5f;
     for (int i = 0; i < count; ++i)
@@ -504,7 +504,7 @@ void DrawHint(const HintGroup* groups, int count, const char* subtitle, float al
     }
     if (subtitle)
     {
-        UiKit::Text(Loc::T(subtitle), 640.0f, cy + 36.0f, 13.0f, Mul(warn ? RED : TEXT_DIM, alpha), TextAlignment::Center, panelW + 20.0f, false);
+        UiKit::Text(Loc::T(subtitle), 640.0f, cy + 36.0f, 13.0f, Mul(warn ? WHITE : TEXT_DIM, alpha), TextAlignment::Center, panelW + 20.0f, false);
     }
 }
 

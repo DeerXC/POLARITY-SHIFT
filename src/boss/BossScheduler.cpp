@@ -333,7 +333,7 @@ void BreakOverload(float hx, float hy)
     StartVent(); // the window: VENT_FRAMES without resistance (it also clears the finisher and the beams)
     ConvertBoltsToMotes();
     SpawnShock(hx, hy, 1.0f, 1.0f, 1.0f, 0.95f, 40);
-    SpawnShock(hx, hy, 1.0f, 0.82f, 0.30f, 0.55f, 30);
+    SpawnShock(hx, hy, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b, 0.55f, 30);
     BurstShards(hx, hy, 18, 0.026f, 0.10f);
     PushShake(14, 0.012f);
     g_HitStopRequest = std::max(g_HitStopRequest, 8);
@@ -406,7 +406,7 @@ void HitPlates(float amount, float hy)
             return;
         }
         BurstShards(nearX, nearY, 7, 0.018f, 0.06f);
-        SpawnShock(nearX, nearY, 1.0f, 0.90f, 0.60f, 0.26f, 18);
+        SpawnShock(nearX, nearY, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b, 0.26f, 18);
         PushShake(5, 0.004f);
         GameAudio::Play(GameSound::BossCannonBreak);
     }
@@ -520,12 +520,12 @@ void TickScheduler()
     case AtkState::Vent:
         if (g_Phase == 1 && g_ATimer % 6 == 0)
         {
-            SpawnDebris(WeakX(), g_Y + 0.05f, 2, RndRange(-0.002f, 0.001f), 0.004f, 0.06f, 28.0f, 1.0f, 0.85f, 0.35f, 0.0f);
-            SpawnDebris(WeakX(), g_Y - 0.05f, 2, RndRange(-0.002f, 0.001f), -0.004f, 0.06f, 28.0f, 1.0f, 0.85f, 0.35f, 0.0f);
+            SpawnDebris(WeakX(), g_Y + 0.05f, 2, RndRange(-0.002f, 0.001f), 0.004f, 0.06f, 28.0f, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b, 0.0f);
+            SpawnDebris(WeakX(), g_Y - 0.05f, 2, RndRange(-0.002f, 0.001f), -0.004f, 0.06f, 28.0f, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b, 0.0f);
         }
         if (g_Phase == 3 && g_ATimer % 6 == 0)
         {
-            SpawnDebris(WeakX(), g_Y, 2, RndRange(-0.003f, 0.003f), RndRange(-0.006f, 0.006f), 0.07f, 28.0f, 1.0f, 0.85f, 0.35f, 0.0f);
+            SpawnDebris(WeakX(), g_Y, 2, RndRange(-0.003f, 0.003f), RndRange(-0.006f, 0.006f), 0.07f, 28.0f, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b, 0.0f);
         }
         if (--g_ATimer <= 0)
         {

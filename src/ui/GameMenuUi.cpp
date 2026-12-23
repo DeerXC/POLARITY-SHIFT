@@ -141,8 +141,8 @@ Color GameMenuUi::Ink(float alpha)
 // line. When the polarity changes (the backdrop turns), they trade places smoothly (MenuBackdrop::RedShare), like the red / blue cut behind.
 namespace
 {
-const Color SEAM_RED{1.00f, 0.20f, 0.17f, 1.0f};
-const Color SEAM_BLUE{0.16f, 0.62f, 1.00f, 1.0f};
+const Color SEAM_RED = Rgba(GameColor::RED);
+const Color SEAM_BLUE = Rgba(GameColor::BLUE);
 Color Lerp(Color a, Color b, float t)
 {
     return Color{a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, a.a + (b.a - a.a) * t};
@@ -193,7 +193,7 @@ void GameMenuUi::RowMark(float cx, float cy, float lit, float alpha, bool danger
         return;
     }
     // danger: both halves red (the left one a little darker), the white core stays
-    const Color hi = WithAlpha(Rgba(1.0f, 0.36f, 0.30f, 1.0f), a), lo = WithAlpha(Rgba(0.78f, 0.16f, 0.14f, 1.0f), a);
+    const Color hi = WithAlpha(Rgba(GameColor::RED, 1.0f), a), lo = WithAlpha(Rgba(0.78f, 0.16f, 0.14f, 1.0f), a);
     const Renderer2DVertex left[3] = {{UiKit::NX(cx), UiKit::NY(cy - r), lo.r, lo.g, lo.b, lo.a},
                                       {UiKit::NX(cx - r), UiKit::NY(cy), lo.r, lo.g, lo.b, lo.a},
                                       {UiKit::NX(cx), UiKit::NY(cy + r), lo.r, lo.g, lo.b, lo.a}};
@@ -536,7 +536,7 @@ void GameMenuUi::DrawRow(float left, float top, float right, float bottom, RowSt
         {
             // Persona style: no frame behind the text, only a hairline under the row (the text sits on the background);
             // the highlight is the plate that slides in below
-            const Color line = danger ? Rgba(1.0f, 0.36f, 0.30f, 0.45f) : (style == RowStyle::Important ? Rgba(1.0f, 0.80f, 0.30f, 0.55f) : Rgba(1.0f, 1.0f, 1.0f, 0.24f));
+            const Color line = danger ? Rgba(GameColor::RED, 0.45f) : (style == RowStyle::Important ? Rgba(GameColor::GOLD, 0.55f) : Rgba(1.0f, 1.0f, 1.0f, 0.24f));
             UiKit::Fill(x + h * 0.5f, y + h - 1.0f, w - h * 0.5f, 1.0f, WithAlpha(line, restA));
         }
         else
@@ -551,10 +551,10 @@ void GameMenuUi::DrawRow(float left, float top, float right, float bottom, RowSt
                 break;
             case RowStyle::Danger:
             case RowStyle::DangerSelected:
-                PlateLine(x, y, w, h, Rgba(1.0f, 0.36f, 0.30f, 0.55f * restA));
+                PlateLine(x, y, w, h, Rgba(GameColor::RED, 0.55f * restA));
                 break;
             case RowStyle::Important:
-                PlateLine(x, y, w, h, Rgba(1.0f, 0.80f, 0.30f, 0.55f * restA));
+                PlateLine(x, y, w, h, Rgba(GameColor::GOLD, 0.55f * restA));
                 break;
             }
     }
@@ -568,7 +568,7 @@ void GameMenuUi::DrawRow(float left, float top, float right, float bottom, RowSt
     const float eRed = EaseOut(Clamp01((t - 0.25f) / 0.75f));
     const float redW = minW + (w - minW) * eRed;
     // P5: the ivory plate slams in on a hard offset plate in the colour of the polarity (danger: red plate on ivory)
-    const Color top1 = danger ? Rgba(1.0f, 0.30f, 0.25f, 0.98f) : Ivory(0.98f);
+    const Color top1 = danger ? Rgba(GameColor::RED, 0.98f) : Ivory(0.98f);
     const Color back = danger ? Ivory(1.0f) : Accent(1.0f);
     Plate(x + 8.0f * e, y + 5.0f * e, plateW, h, Rgba(0.0f, 0.0f, 0.0f, 0.55f * e * p));
     Plate(x + 5.0f * eRed, y + 4.0f * eRed, redW, h, WithAlpha(back, eRed * p));
@@ -649,7 +649,7 @@ void GameMenuUi::Notice(const std::string& text, float cx, float cy, int timer, 
     const float x = cx - w * 0.5f + (1.0f - in) * 60.0f;
     const float y = cy - h * 0.5f;
     const float a = in;
-    Plate(x + 6.0f, y + 4.0f, w, h, refusal ? Rgba(1.0f, 0.22f, 0.18f, a) : Accent(a));
+    Plate(x + 6.0f, y + 4.0f, w, h, refusal ? Rgba(GameColor::RED, a) : Accent(a));
     Plate(x, y, w, h, Ivory(0.98f * a));
     if (!refusal) UiKit::Fill(x + 10.0f, y - 5.0f, (w - 14.0f) * in, 1.5f, Counter(0.85f * a));
     SeamDiamond(x + 20.0f, cy, 6.5f * out + 1.0f, a);

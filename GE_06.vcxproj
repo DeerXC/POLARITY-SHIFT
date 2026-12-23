@@ -306,6 +306,7 @@
     <ClInclude Include="src\boss\GameBoss.h" />
     <ClInclude Include="src\core\AssetManager.h" />
     <ClInclude Include="src\core\Collision.h" />
+    <ClInclude Include="src\core\GameColor.h" />
     <ClInclude Include="src\core\DebugOptions.h" />
     <ClInclude Include="src\core\DisplayMath.h" />
     <ClInclude Include="src\core\DirectX.h" />

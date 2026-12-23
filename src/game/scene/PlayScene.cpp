@@ -327,7 +327,7 @@ void PlayScene::Update()
 }
 
 // The look of the picture (PostFx) for this moment of the run: every stage has its own light, the boss its own per phase, the overload
-// darkens the screen a little while it charges, and the edges glow red when the ship is nearly dead (or BACKWATER is on).
+// darkens the screen a little while it charges, and the edges lose their light when the ship is nearly dead (or BACKWATER is on).
 // The style stays cold and grey: the tints are small.
 namespace
 {
@@ -345,8 +345,9 @@ PostFx::Look StageLook()
         const BossHudInfo info = GameBoss::GetHudInfo();
         if (info.phase >= 3)
         {
-            tint(1.05f, 0.96f, 0.95f); // the core: hot
-            look.contrast = 1.09f;
+            tint(1.02f, 1.00f, 0.98f); // the core: hard light, dark edges
+            look.vignette = 0.42f;
+            look.contrast = 1.10f;
             look.bloom = 0.75f;
         }
         else if (info.phase == 2)
@@ -376,7 +377,7 @@ PostFx::Look StageLook()
         else
             tint(0.96f, 1.0f, 1.05f); // the first waves: cold cyan
     }
-    // danger: under 35 % of the HP the edges glow red, more the lower it goes, with a slow pulse
+    // danger: under 35 % of the HP the edges break up into grey noise, more the lower it goes, with a slow pulse
     const int maxHp = Mod::MaxHp() > 0 ? Mod::MaxHp() : 1;
     const float hp = static_cast<float>(GameState::playerHp > 0 ? GameState::playerHp : 0) / static_cast<float>(maxHp);
     float danger = hp < 0.35f && GameState::playerHp > 0 ? (0.35f - hp) / 0.35f : 0.0f;

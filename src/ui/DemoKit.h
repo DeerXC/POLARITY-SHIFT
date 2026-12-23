@@ -15,11 +15,11 @@ namespace DemoKit
 using UiKit::Color;
 using UiKit::Rgba;
 
-inline const Color RED = Rgba(1.00f, 0.30f, 0.24f, 1.0f);
-inline const Color BLUE = Rgba(0.22f, 0.66f, 1.00f, 1.0f);
+inline const Color RED = Rgba(GameColor::RED);
+inline const Color BLUE = Rgba(GameColor::BLUE);
 inline const Color WHITE = Rgba(0.97f, 0.98f, 1.00f, 1.0f);
-inline const Color GOLD = Rgba(1.00f, 0.80f, 0.30f, 1.0f);
-inline const Color GREEN = Rgba(0.45f, 1.00f, 0.66f, 1.0f);
+inline const Color GOLD = Rgba(GameColor::GOLD);
+inline const Color GREEN = Rgba(GameColor::GREEN);
 inline const Color FIRE = Rgba(1.00f, 0.55f, 0.18f, 1.0f);
 inline const Color DIM = Rgba(0.62f, 0.70f, 0.85f, 1.0f);
 

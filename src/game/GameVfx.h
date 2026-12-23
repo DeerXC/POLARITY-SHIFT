@@ -1,5 +1,7 @@
 #pragma once
 
+#include "core/GameColor.h"
+
 namespace GameVfx
 {
 enum class Sprite

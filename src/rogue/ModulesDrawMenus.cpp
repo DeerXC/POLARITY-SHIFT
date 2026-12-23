@@ -98,7 +98,7 @@ void DrawRunResult()
     }
     if (target < 0)
     {
-        Txt(Loc::T("ALL UNLOCKED"), x + pad, rowY + 6.0f, 13.0f, UiKit::Rgba(0.45f, 1.0f, 0.66f, 1.0f), TextAlignment::Left, innerW);
+        Txt(Loc::T("ALL UNLOCKED"), x + pad, rowY + 6.0f, 13.0f, UiKit::Rgba(GameColor::GREEN), TextAlignment::Left, innerW);
         return;
     }
     Txt(Loc::T("NEXT UNLOCK"), x + pad, rowY - 2.0f, 11.0f, DIM, TextAlignment::Left, innerW);

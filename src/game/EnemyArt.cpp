@@ -1081,8 +1081,8 @@ void EnemyArt::OnDeath(const Enemy& e)
         Debris(x, y, 28, 0.050f, 0.120f, 0.005f, 0.020f, 0.0f, PI, e.polarity);
         Sparks(x, y, 22, 0.010f, 0.030f, 0.0f, PI, 0.05f, 0.11f, 1.0f, 0.90f, 0.66f);
         SpawnRing(x, y, 0.20f, 0.028f, 28, 1.0f, 1.0f, 1.0f);
-        SpawnRing(x, y, 0.12f, 0.020f, 22, 1.0f, 0.30f, 0.22f);
-        SpawnRing(x, y, 0.12f, 0.024f, 26, 0.25f, 0.62f, 1.0f); // the rival has both colours: it dies in both
+        SpawnRing(x, y, 0.12f, 0.020f, 22, GameColor::RED.r, GameColor::RED.g, GameColor::RED.b);
+        SpawnRing(x, y, 0.12f, 0.024f, 26, GameColor::BLUE.r, GameColor::BLUE.g, GameColor::BLUE.b); // the rival has both colours: it dies in both
         SpawnBlast(x + hw * 0.5f, y + hh * 0.4f, 0.10f, 4);
         SpawnBlast(x - hw * 0.5f, y - hh * 0.5f, 0.10f, 9);
         SpawnBlast(x - hw * 0.2f, y + hh * 0.5f, 0.11f, 15);

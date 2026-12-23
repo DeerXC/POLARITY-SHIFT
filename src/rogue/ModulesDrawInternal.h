@@ -21,7 +21,7 @@ constexpr float ICON_CELL = 128.0f;
 constexpr float ICON_ATLAS_W = 1024.0f;
 constexpr float ICON_ATLAS_H = 512.0f;
 
-inline const UiKit::Color GOLD = UiKit::Rgba(1.00f, 0.80f, 0.30f, 1.0f);
+inline const UiKit::Color GOLD = UiKit::Rgba(GameColor::GOLD);
 inline const UiKit::Color DIM = UiKit::Rgba(0.62f, 0.70f, 0.85f, 0.92f);
 inline const UiKit::Color WHITE = UiKit::Rgba(0.97f, 0.98f, 1.00f, 1.0f);
 inline const UiKit::Color PRACTICE_BLUE = UiKit::Rgba(0.55f, 0.86f, 1.00f, 1.0f);

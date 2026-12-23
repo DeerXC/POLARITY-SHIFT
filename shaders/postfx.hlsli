@@ -143,7 +143,10 @@ float4 PSComposite(VSOut i) : SV_TARGET
 
     float edge = smoothstep(0.08, 0.5, r2);
     c *= 1.0 - g_Vignette * edge;
-    c = lerp(c, float3(0.85, 0.06, 0.08), saturate(g_Danger * smoothstep(0.12, 0.5, r2) * 0.75));
+    // danger: the picture breaks up from the edges, in blocks of grey noise that change 15 times a second; the middle stays clean
+    float2 block = floor(i.uv * float2(320.0, 180.0));
+    float grey = Hash(block + floor(g_Time * 15.0) * 7.0) * 0.34 * (0.6 + 0.4 * Hash(float2(block.y, floor(g_Time * 15.0))));
+    c = lerp(c, float3(grey, grey, grey), saturate(g_Danger * smoothstep(0.10, 0.5, r2) * 0.80));
 
     float noise = Hash(i.uv * 1024.0 + g_Time) - 0.5;
     c += noise * g_Grain;
