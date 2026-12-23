@@ -4,10 +4,9 @@
 #include "core/GameAudio.h"
 #include "core/GameTimer.h"
 #include "core/Rng.h"
-#include "core/GameColor.h"
+#include "game/FieldSigns.h"
 #include "game/GameEffect.h"
 #include "game/GameEnemy.h"
-#include "game/GamePlayer.h"
 #include "game/GameState.h"
 #include "game/GameVfx.h"
 #include "game/ScreenShake.h"
@@ -415,21 +414,6 @@ void DrawEmitter(float x, float y, float side, float r, float g, float b, float 
     GameVfx::DrawRound(GameVfx::Sprite::Glow, x, tipY, 0.10f + 0.10f * charge, r, g, b, 0.20f + 0.45f * charge);
 }
 
-// four gold corners: shoot this
-void DrawCorners(float x, float y)
-{
-    using GameColor::GOLD;
-    const float k = 0.75f + 0.25f * std::sin(static_cast<float>(g_Age) * 0.12f);
-    constexpr float W = 0.078f, H = 0.112f, L = 0.026f;
-    for (float sx = -1.0f; sx <= 1.0f; sx += 2.0f)
-        for (float sy = -1.0f; sy <= 1.0f; sy += 2.0f)
-        {
-            const float cx = x + sx * W, cy = y + sy * H;
-            GameVfx::DrawBar(cx, cy, cx - sx * L, cy, 0.0042f, GOLD.r, GOLD.g, GOLD.b, 0.85f * k);
-            GameVfx::DrawBar(cx, cy, cx, cy - sy * L / ASPECT, 0.0042f, GOLD.r, GOLD.g, GOLD.b, 0.85f * k);
-        }
-}
-
 // the arm that holds an emitter of the gate: the nearest layer of the scenery, it reaches out of the picture
 void DrawArm(float x, float y, float side)
 {
@@ -438,26 +422,6 @@ void DrawArm(float x, float y, float side)
     GameVfx::DrawTri(x, y0 - 0.030f, x, y0 + 0.030f, END, y1 + 0.060f, 0.055f, 0.060f, 0.080f, 1.0f, false);
     GameVfx::DrawTri(x, y0 - 0.030f, END, y1 - 0.060f, END, y1 + 0.060f, 0.055f, 0.060f, 0.080f, 1.0f, false);
     GameVfx::DrawBar(x, y0 - side * 0.030f, END, y1 - side * 0.060f, 0.003f, 0.75f, 0.80f, 0.90f, 0.40f);
-}
-
-// The light of a taken wall: it runs along the wall from both ends into the ship.
-void DrawSweep()
-{
-    if (g_Sweep.left <= 0) return;
-    const float t = 1.0f - static_cast<float>(g_Sweep.left) / static_cast<float>(SWEEP);
-    const float eased = t * t;
-    const float shipX = GamePlayer::GetRenderX(GameState::player), shipY = GamePlayer::GetRenderY(GameState::player);
-    float r, g, b;
-    GameVfx::GetPolarityColor(g_Sweep.colour == Polarity::Red, r, g, b);
-    for (const float end : {g_Sweep.top, g_Sweep.bottom})
-    {
-        const float x = g_Sweep.x + (shipX - g_Sweep.x) * eased, y = end + (shipY - end) * eased; // the head
-        GameVfx::DrawBar(x, y, shipX, shipY, 0.016f, r, g, b, 0.35f);
-        GameVfx::DrawBar(x, y, shipX, shipY, 0.006f, r, g, b, 0.95f);
-        GameVfx::DrawBar(x, y, shipX, shipY, 0.002f, 1.0f, 1.0f, 1.0f, 0.80f);
-        GameVfx::DrawDiamond(x, y, 0.016f, 0.0f, 1.0f, 1.0f, 1.0f, 0.95f);
-        GameVfx::DrawRound(GameVfx::Sprite::Glow, x, y, 0.11f, r, g, b, 0.60f);
-    }
 }
 
 // What to do, without words: while the next wall has another colour than the ship at its height, a ring in the colour of the wall closes in on the ship. It is gone as soon as
@@ -480,24 +444,13 @@ void DrawAnswer()
         next = &wall;
     }
     if (next == nullptr || next->colour == ship.polarity) return;
-    const float near = 1.0f - away / SEEN;
-    const float radius = 0.085f + 0.20f * (1.0f - near);
-    float r, g, b;
-    GameVfx::GetPolarityColor(next->colour == Polarity::Red, r, g, b);
-    constexpr int PARTS = 4, STEPS = 9; // four arcs with a gap between them
-    for (int k = 0; k < PARTS * STEPS; ++k)
-    {
-        const float a0 = 6.2831853f * (static_cast<float>(k / STEPS) + 0.10f + 0.80f * static_cast<float>(k % STEPS) / STEPS) / PARTS;
-        const float a1 = a0 + 6.2831853f * 0.80f / (PARTS * STEPS);
-        GameVfx::DrawBar(ship.x + std::cos(a0) * radius, ship.y + std::sin(a0) * radius / ASPECT, ship.x + std::cos(a1) * radius, ship.y + std::sin(a1) * radius / ASPECT,
-                         0.0035f + 0.0045f * near, r, g, b, 0.25f + 0.70f * near);
-    }
+    FieldSigns::Answer(next->colour, 1.0f - away / SEEN);
 }
 }
 
 void Tide::Draw()
 {
-    DrawSweep();
+    if (g_Sweep.left > 0) FieldSigns::Sweep(g_Sweep.x, g_Sweep.top, g_Sweep.bottom, g_Sweep.colour, 1.0f - static_cast<float>(g_Sweep.left) / static_cast<float>(SWEEP));
     if (g_Stage == Stage::None) return;
     DrawAnswer();
     const float in = Smooth(static_cast<float>(g_Age) / static_cast<float>(ARRIVE));
@@ -526,6 +479,6 @@ void Tide::Draw()
         DrawArm(x, EmitterY(half), side);
         DrawEmitter(x, EmitterY(half), side, r, g, b, charge, static_cast<float>(g_Emitters[half].hp) / static_cast<float>(LIFE),
                     static_cast<float>(g_Emitters[half].flash) / 4.0f);
-        if (g_Open) DrawCorners(x, EmitterY(half));
+        if (g_Open) FieldSigns::Corners(x, EmitterY(half), 0.078f, 0.112f, 0.5f + 0.5f * std::sin(static_cast<float>(g_Age) * 0.12f));
     }
 }

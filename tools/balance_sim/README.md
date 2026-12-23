@@ -16,7 +16,7 @@ A number tuned with the simulator is therefore the number the game uses (`rogue/
     python tools/balance_sim/balance.py skills        # how far the three bots come, what rank they get
     python tools/balance_sim/balance.py modules       # what every module is worth on its own
     python tools/balance_sim/balance.py damage        # who takes the HP of the ship
-    python tools/balance_sim/balance.py waves         # what every formation of waves 2, 3 and 4 costs
+    python tools/balance_sim/balance.py waves         # what every wave (and formation) costs, and how long a run is
     python tools/balance_sim/balance.py compare --set PLAYER_MAX_HP=140     # other numbers of Balance.h
     python tools/balance_sim/balance.py compare --ref HEAD~1                # an older version
     python tools/balance_sim/balance.py compare --module Siphon --set SIPHON_GROW_FRAMES=60     # ... with one module and no picks

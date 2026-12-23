@@ -4,6 +4,7 @@
 #include "core/GameColor.h"
 #include "core/GameTimer.h"
 #include "core/Rng.h"
+#include "game/FieldSigns.h"
 #include "game/GameEffect.h"
 #include "game/GameEnemy.h"
 #include "game/GameState.h"
@@ -580,15 +581,7 @@ void DrawCell(const Body& body, float x, float y)
         GameVfx::DrawBar(body.fromX, body.fromY, x, y, 0.004f, 1.0f, 1.0f, 1.0f, 0.90f);
         return;
     }
-    const float k = 0.70f + 0.30f * beat;
-    const float cw = body.radius * 1.45f, ch = body.radius * 1.30f / ASPECT, len = 0.016f;
-    for (const float sx : {-1.0f, 1.0f})
-        for (const float sy : {-1.0f, 1.0f})
-        {
-            const float cx = x + sx * cw, cy = y + sy * ch;
-            GameVfx::DrawBar(cx, cy, cx - sx * len, cy, 0.0036f, GOLD.r, GOLD.g, GOLD.b, 0.85f * k);
-            GameVfx::DrawBar(cx, cy, cx, cy - sy * len / ASPECT, 0.0036f, GOLD.r, GOLD.g, GOLD.b, 0.85f * k);
-        }
+    FieldSigns::Corners(x, y, body.radius * 1.45f, body.radius * 1.30f / ASPECT, beat);
 }
 }
 

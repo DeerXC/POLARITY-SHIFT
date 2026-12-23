@@ -20,9 +20,12 @@ struct HudState
     int wave = 1;
     int waveTotal = 6;
     bool bossActive = false; // boss fight started (warning included)
-    float chain = 1.0f;      // 0..1: the energy an absorbed bullet gives right now (the chain of absorbs cools down)
-    float rally = 0.0f;      // MEND: HP that absorbing can still win back (drawn after the HP on the bar)
-    float rallyLeft = 0.0f;  // ... 0..1: how much of its window is left
+    int heldSteps = 0;       // a field of the dock has held the ship for so long
+    bool breakable = false;  // something is there that the beam breaks at once
+    bool shooting = false;
+    float chain = 1.0f;     // 0..1: the energy an absorbed bullet gives right now (the chain of absorbs cools down)
+    float rally = 0.0f;     // MEND: HP that absorbing can still win back (drawn after the HP on the bar)
+    float rallyLeft = 0.0f; // ... 0..1: how much of its window is left
 };
 
 namespace GameHud

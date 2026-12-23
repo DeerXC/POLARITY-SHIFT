@@ -8,6 +8,7 @@
 #include "core/Rng.h"
 #include "game/Combat.h"
 #include "game/Cruiser.h"
+#include "game/Dock.h"
 #include "game/GameEnemy.h"
 #include "game/GamePlayerBullet.h"
 #include "game/GamePlayer.h"
@@ -455,6 +456,84 @@ static void TestWrecks()
         Wrecks::Update();
     Check(steps < 60 * 8, "a wall that nobody opens is over too");
     Wrecks::Reset();
+}
+
+// the dock of wave 1: the fields teach without hurting, nothing can get stuck, and the door opens
+static void TestDock()
+{
+    std::printf("the dock\n");
+    auto fresh = []
+    {
+        Reset();
+        GameState::ResetRun();
+        GameState::playerHp = Mod::MaxHp();
+        Mod::Reset();
+        TimeFlow::Reset();
+        GameState::player = MakePlayer(0.0f);
+        GameState::player.x = -0.75f;
+        GameState::player.halfWidth = 0.067f;
+        Dock::Begin();
+    };
+    auto step = []
+    {
+        GamePlayer::ClampToScreen(GameState::player);
+        Dock::Update();
+    };
+    auto other = [](Polarity p) { return p == Polarity::Red ? Polarity::Blue : Polarity::Red; };
+
+    // a player who answers after a third of a second
+    fresh();
+    int steps = 0, holds = 0, held = 0;
+    for (; steps < 3000 && Dock::Active(); ++steps)
+    {
+        step();
+        held = Dock::HeldSteps();
+        if (held == 1) ++holds;
+        if (held == 20) GameState::player.polarity = other(GameState::player.polarity);
+    }
+    Check(holds == Dock::LESSON_FIELDS - 1, "the first field has the colour of the ship, each of the others asks for a switch");
+    Check(steps < 60 * 7, "the lesson is short");
+    Check(GameState::energy >= static_cast<int>(Balance::FIELD_ENERGY) * Dock::LESSON_FIELDS && GameState::playerHp == Mod::MaxHp(),
+          "every field gives energy, and none of them hurts");
+    Check(Dock::Standing(), "... then the ships may come");
+
+    // a field in the way
+    fresh();
+    for (steps = 0; steps < 3000 && Dock::HeldSteps() < 30; ++steps)
+        step();
+    GameState::player.x += 0.5f;
+    step();
+    Check(GameState::player.x < -0.70f, "the ship cannot fly through a field of the other colour");
+    // ... and nobody who does nothing is stuck
+    for (steps = 0; steps < 60 * 30 && Dock::Active(); ++steps)
+        step();
+    Check(Dock::Standing(), "a field that holds the ship for too long goes out");
+
+    Dock::Door();
+    float x = 0.0f, y = 0.0f;
+    for (steps = 0; steps < 600 && !Dock::NextTarget(x, y); ++steps)
+        step();
+    Check(Dock::AtDoor() && steps < 240, "the door comes to a stop, and its lock can be shot");
+    int shots = 0;
+    Bullet shot{};
+    shot.active = true, shot.x = x, shot.y = 0.5f, shot.halfWidth = shot.halfHeight = 0.01f;
+    Check(Dock::HitByShot(shot) && Dock::AtDoor(), "a shot ends on the door");
+    shot.y = y;
+    while (shots < 200 && Dock::AtDoor())
+        Dock::HitByShot(shot), ++shots;
+    Check(shots == Balance::DOCK_LOCK_HP, "plain shots break the lock");
+    for (steps = 0; steps < 1000 && Dock::Active(); ++steps)
+        step();
+    Check(steps < 180 && !Dock::Standing() && Dock::Wall() > 1.0f, "... the door opens and the way is free");
+
+    fresh();
+    while (Dock::Active())
+        step();
+    Dock::Door();
+    for (steps = 0; steps < 60 * 60 && Dock::Active(); ++steps)
+        step();
+    Check(steps < Dock::DOOR_TIME + 200, "a door that nobody shoots opens by itself");
+    Dock::Reset();
 }
 
 // the cruiser of wave 4: its turrets, the deck, and the order in which the bridge falls
@@ -1291,6 +1370,7 @@ int main()
     TestGate();
     TestTide();
     TestTideGate();
+    TestDock();
     TestWrecks();
     TestCruiser();
     TestMine();

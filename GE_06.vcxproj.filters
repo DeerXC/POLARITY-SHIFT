@@ -141,7 +141,16 @@
     <ClCompile Include="src\game\CruiserDraw.cpp">
       <Filter>src\game</Filter>
     </ClCompile>
+    <ClCompile Include="src\game\Dock.cpp">
+      <Filter>src\game</Filter>
+    </ClCompile>
+    <ClCompile Include="src\game\DockDraw.cpp">
+      <Filter>src\game</Filter>
+    </ClCompile>
     <ClCompile Include="src\game\EnemyArt.cpp">
+      <Filter>src\game</Filter>
+    </ClCompile>
+    <ClCompile Include="src\game\FieldSigns.cpp">
       <Filter>src\game</Filter>
     </ClCompile>
     <ClCompile Include="src\game\EnemyDraw.cpp">
@@ -420,7 +429,16 @@
     <ClInclude Include="src\game\CruiserInternal.h">
       <Filter>src\game</Filter>
     </ClInclude>
+    <ClInclude Include="src\game\Dock.h">
+      <Filter>src\game</Filter>
+    </ClInclude>
+    <ClInclude Include="src\game\DockInternal.h">
+      <Filter>src\game</Filter>
+    </ClInclude>
     <ClInclude Include="src\game\EnemyArt.h">
+      <Filter>src\game</Filter>
+    </ClInclude>
+    <ClInclude Include="src\game\FieldSigns.h">
       <Filter>src\game</Filter>
     </ClInclude>
     <ClInclude Include="src\game\EnemyInternal.h">

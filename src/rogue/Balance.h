@@ -78,6 +78,10 @@ constexpr int CELL_SCORE = 200;      // ... a fuel cell bursts; both times the m
 constexpr float CELL_ENERGY = 4.0f;  //
 constexpr float CELL_BLAST_HITS = 8; // what a blast does to an enemy, in shots
 constexpr float WRECK_RAM_HITS = 6;  // ... and a wreck to a charger that dashes into it
+// ---- the dock of wave 1 (game/Dock.h)
+constexpr float FIELD_ENERGY = 10.0f; // a field of light that the ship has taken
+constexpr int DOCK_LOCK_HP = 48;      // shots
+constexpr int DOCK_SCORE = 1500;      // times the multiplier of the streak
 // ---- the cruiser of wave 4 (game/Cruiser.h). HP in shots
 constexpr int DMG_CRUISER = 6;         // a bullet of its turrets
 constexpr int DECK_TURRET_HP = 6;      // a turret on the deck ...

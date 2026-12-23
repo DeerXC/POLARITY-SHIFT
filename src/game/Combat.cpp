@@ -5,6 +5,7 @@
 #include "core/GameAudio.h"
 #include "core/PostFx.h"
 #include "game/Cruiser.h"
+#include "game/Dock.h"
 #include "game/EnemyArt.h"
 #include "game/GameEffect.h"
 #include "game/GameEnemy.h"
@@ -64,7 +65,7 @@ void CheckBulletEnemyCollision()
         {
             continue;
         }
-        if (Tide::HitByShot(bullet) || Wrecks::HitByShot(bullet) || Cruiser::HitByShot(bullet))
+        if (Tide::HitByShot(bullet) || Wrecks::HitByShot(bullet) || Cruiser::HitByShot(bullet) || Dock::HitByShot(bullet))
         {
             bullet.active = false;
             continue;
@@ -168,6 +169,7 @@ void ApplySpecialShotDamage()
     Tide::HitByBeam(shotStartX, shotEndX, shotTop, shotBottom);
     Wrecks::HitByBeam(shotStartX, shotEndX, shotTop, shotBottom);
     Cruiser::HitByBeam(shotStartX, shotEndX, shotTop, shotBottom);
+    Dock::HitByBeam(shotStartX, shotEndX, shotTop, shotBottom);
 
     for (int enemyIndex = 0; enemyIndex < GameState::ENEMY_MAX; enemyIndex++)
     {

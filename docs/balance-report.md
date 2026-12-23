@@ -174,6 +174,26 @@ has 6 HP, one of the bridge 9, the reactor 20; their bullets do 6 damage. Every 
 
 The bots aim at a turret only when no ship is there, so more turrets of the deck pass them than a person would let pass.
 
+**The dock.** Wave 1 begins with three fields of light that cannot hurt and ends with a door that has to be broken (`game/Dock.h`). The lock has 48 HP; a field gives 10 energy. Every change is within the error.
+
+| bot | change of progress | runs |
+|---|---|---|
+| novice | −0.09 ± 0.27 | 400 |
+| average | −0.04 ± 0.15 | 400 |
+| expert | 0.00 ± 0.03 | 400 |
+
+The five waves after these changes (`balance.py waves`, 200 runs; the range is that of the formations). A cleared run takes the average bot 5.1 minutes, without the time at the cards.
+
+| wave | seconds, average | HP lost, novice | HP lost, average | HP lost, expert |
+|---|---|---|---|---|
+| 1 dock | 41 | 29 | 17 | 8 |
+| 2 tide gate | 30–38 | 44–55 | 18–27 | 9–10 |
+| 3 wreck belt | 38–44 | 40–55 | 27–32 | 15–18 |
+| 4 cruiser | 52–53 | 56–63 | 27–33 | 13–17 |
+| 5 rival | 52 | 56 | 53 | 33 |
+
+The bots know the colours already. Whether the dock teaches them to a person who has never played can only be seen with such a person.
+
 ### Slow motion and hit stop
 
 Slow motion used to skip steps of the world and draw nothing between them: at a quarter of the speed the picture changed 15 times a second and looked like a dropped frame rate. The world now has a clock that

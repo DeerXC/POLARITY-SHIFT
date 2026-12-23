@@ -32,6 +32,8 @@ main.cpp ─ Game (scene switch, frame loop, fixed 60 Hz step + render interpola
 │   Wrecks                                   the pieces of hull and the fuel cells of wave 3: what they stop, how they break
 │   WreckBelt                                the scenery of wave 3, and the shapes of the pieces
 │   Cruiser, CruiserDraw                     the ship of wave 4: its deck, its turrets, its bridge
+│   Dock, DockDraw                           the launch tunnel of wave 1: the fields that teach the colours, the outer door
+│   FieldSigns                               the signs that all waves share: the ring of the colour, the light of a taken wall, the gold corners
 │   TimeFlow                                 the clock of the world: hit stop and slow motion
 │   Combat                                   absorb / hurt / kill rules, the damage of a shot by its colour
 │   Impact                                   hit stop, shake, flash and sound of a kill or a beam, by the weight of the ship
@@ -66,6 +68,10 @@ The two biggest systems, the boss and the enemies, are split in two: the files o
 
 **The overload.** After every round of attacks the boss charges a beam for `Balance::OVERLOAD_CHARGE_FRAMES`. Shots that hit the hull wear down the plate next to them (`HitPlates` in `BossScheduler.cpp`), so it takes no exact aim and no energy. All plates broken: the beam is cancelled and the boss is staggered. Some left: the beam is thinner and hurts less by their share. A full piercing beam breaks all of them at once.
 
+**The dock (wave 1).** The first wave teaches absorbing and the switch without a word. Fields of light, hung with bullets of one colour, stand across the launch tunnel. The first has the colour of the ship and runs into it as energy. The next one has the other colour: it holds the ship and does not hurt it, and the lesson waits until the ship has switched. At the end the outer door is shut. It sends more fields, which fill the bar, and its lock breaks under plain shots or at once under the beam. A field goes out after 8 seconds and the door opens after 22, so nothing here can stop a run.
+
+**The keys of the first run.** There is no text in a fight that explains anything. In the first run the HUD draws the bare key next to the ship when it is needed: move and shoot until they have been used, the switch while a field holds the ship, the beam when the bar is full and something can be broken with it (`UpdatePrompts` in `GameHud.cpp`). `tutorial=1` in config.ini says that the beam has been fired once.
+
 **The tide gate (wave 2).** The wave has five parts, played by `GameWave` and `Tide` together: ships while the gate nears; two walls alone; ships between the walls; the elite with walls in pairs; four fast walls if an emitter still stands. Then the camera flies through the gate. Each emitter makes its half of a wall, so breaking one opens that half of the screen. The gate itself is only a picture (`TideGate`). A wall leaves on a beat of the music: `GameAudio::StepsToBeat` moves it by less than one beat. Without music, and in the simulator, the interval is fixed.
 
 **The wreck belt (wave 3).** Pieces of dead hull drift through the fight and are solid for both sides: they stop shots, bullets and the rail of the elite sniper, and a charger that dashes into one breaks. A fuel cell bursts when it is shot. Its blast breaks the hull round it, sweeps bullets away, hurts enemies and sets off the next cell or mine `Wrecks::CHAIN_DELAY` steps later. It never hurts the ship. The wave has the same five parts as the gate: a few pieces while the first ships fly; a cell in a nest of hull and a row of four cells, with no ships; ships between wrecks and cells; the elites; a wall of hull across the whole screen, with a chain of cells in front that opens it. The cells of the scripted parts cannot be set off before they are well on the screen.
@@ -99,18 +105,19 @@ The two biggest systems, the boss and the enemies, are split in two: the files o
 | the overload is broken | the bar of the boss turns gold; a gold line under it shows the time left | `GameHud::DrawBossBar` |
 | the core is behind its shell (phase 3) | a gold frame round the drones that hold the shell; it moves to the core when the shell opens | `DrawCoreShell` in `BossDraw.cpp` |
 | a perfect switch | a gold ring and four rays outside the coloured ring of a normal switch | `Mod::DrawWorld` |
-| a wall of the tide | while the ship has the wrong colour, a ring in the right one closes in on it and touches it together with the wall | `DrawAnswer` in `Tide.cpp` |
+| a wall of the tide | while the ship has the wrong colour, a ring in the right one closes in on it and touches it together with the wall | `FieldSigns::Answer` |
 | the next wall of the gate (wave 2) | the lamps of the gate have its colour; the light runs from the far frame to the near one while it charges | `TideGate.cpp` |
-| a wall was absorbed | the rest of it runs into the ship as light, from both ends | `DrawSweep` in `Tide.cpp` |
+| a wall was absorbed | the rest of it runs into the ship as light, from both ends | `FieldSigns::Sweep` |
 | a fuel cell can be shot (wave 3) | four gold corners and a bright core; a cell that is not armed yet is dark. A line of light runs from a blast to the next link, and a gold ring opens to where the blast reaches | `Wrecks.cpp`, `WreckBelt.cpp` |
 | a piece of hull is about to break | bright cracks grow out of its middle | `WreckBelt.cpp` |
 | a turret of the cruiser is about to fire (wave 4) | a light in its colour grows at the muzzle; on the bridge only the next one glows | `CruiserDraw.cpp` |
 | what holds the shield of the reactor | a thin line runs to every turret that still stands; when the last one falls the shield breaks and four gold corners appear | `CruiserDraw.cpp` |
+| a field of the dock holds the ship (wave 1) | the field bends round the ship, and the ring in its colour breathes on the hull | `DockDraw.cpp` |
 | an emitter can be broken | four gold corners round it; its core shrinks with every hit, and a broken one takes its half of the wall and of the gate with it | `Tide.cpp`, `TideGate.cpp` |
 
 ## The roguelite layer (`src/rogue`)
 
-15 modules in three types (absorb, break, survive), with seven hidden pairs (synergies); an elite that is shot down pays a boon (a small run-wide boost, one of three). The run is five waves and a boss; waves 2, 3 and 4 come in one of three formations each (`GameWave`, a table), drawn when the wave begins, and each of these three has a place of its own that shows what it does after the first segment and ends the wave (`game/Tide`, `game/Wrecks`, `game/Cruiser`); after every wave the ship picks a card.
+15 modules in three types (absorb, break, survive), with seven hidden pairs (synergies); an elite that is shot down pays a boon (a small run-wide boost, one of three). The run is five waves and a boss; waves 2, 3 and 4 come in one of three formations each (`GameWave`, a table), drawn when the wave begins, and waves 1 to 4 have a place of their own that shows what it does and ends the wave (`game/Dock`, `game/Tide`, `game/Wrecks`, `game/Cruiser`); after every wave the ship picks a card.
 
 **Linking cards.** When a card that completes a synergy with a module the ship owns exists, it is on the pick screen with the chance `Balance::LINK_CHANCE_PERCENT`, and always after the route CALIBRATION. The card says what it links to (`LINKS WITH ECHO`; the name of the synergy once it has been found). See `ModulesPick.cpp: PlaceLinkCard`.
 

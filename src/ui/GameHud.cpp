@@ -96,91 +96,65 @@ int g_LastCombo = 0;
 int g_LastMultiplier = 1;
 float g_Fade[FadeCount] = {1.0f, 1.0f, 1.0f, 1.0f};
 
-// tutorial
-int g_TutStep = 0; // 0 move/shoot, 1 colour, 2 special, 3 done
-int g_TutTimer = 0;
-int g_Absorbs = 0;
-int g_Switches = 0;
-bool g_TutReady = false;
-bool g_WrongShown = false;
-int g_WrongTimer = 0;
-
-constexpr int HINT_MOVE_START = 90;
-constexpr int HINT_MOVE_END = 510;
-constexpr int WRONG_HINT_FRAMES = 200;
-
-enum HintId
+// The keys of the first run: no words, only the key itself, next to what it is for. A key is shown until it has been used (config.ini remembers that the beam was fired: "tutorial").
+struct Prompt
 {
-    HintNone,
-    HintMove,
-    HintColor,
-    HintSpecial,
-    HintWrong
+    const char* key; // the default key: GameInput::PromptLabel turns it into the one that the player has
+    float dx, dy;    // from the ship, in pixels
+    float alpha;
 };
-int g_LastHint = HintNone;
-
-int ActiveHint()
+enum PromptId
 {
-    if (g_WrongTimer > 0) return HintWrong;
-    if (Loc::IsTutorialDone()) return HintNone;
-    if (g_TutStep == 0 && g_TutTimer >= HINT_MOVE_START && g_TutTimer <= HINT_MOVE_END) return HintMove;
-    if (g_TutStep == 1) return HintColor;
-    if (g_TutStep == 2 && g_TutReady) return HintSpecial;
-    return HintNone;
-}
+    PromptMove,
+    PromptShoot,
+    PromptSwitch,
+    PromptBeam,
+    PromptCount
+};
+Prompt g_Prompts[PromptCount] = {{"WASD", 0.0f, -74.0f, 0.0f}, {"SPACE", 92.0f, 0.0f, 0.0f}, {"C", 0.0f, 80.0f, 0.0f}, {"V", 0.0f, 80.0f, 0.0f}};
+int g_RunTicks = 0; // since the run began
+bool g_Moved = false, g_Shot = false;
+bool g_Absorbed = false, g_WrongShown = false;
+int g_WrongTimer = 0;
+float g_StartX = 0.0f, g_StartY = 0.0f;
+
+constexpr int PROMPT_START = 60; // (the ship has flown in)
+constexpr int HELD_FIRST = 40;   // steps that a field holds the ship before the key shows, in the first run ...
+constexpr int HELD_LATER = 180;  // ... and for a player who knows it
+constexpr int WRONG_FRAMES = 200;
 
 // ------------------------------------------------------------------ update helpers
-void UpdateTutorial(const HudState& s, bool absorbed, bool damaged, bool switched, bool ready, bool special)
+void UpdatePrompts(const HudState& s, bool absorbed, bool damaged, bool switched, bool special)
 {
-    if (Loc::IsTutorialDone())
+    const bool first = !Loc::IsTutorialDone();
+    if (++g_RunTicks == PROMPT_START)
     {
-        g_TutStep = 3;
-        return;
+        g_StartX = s.playerX;
+        g_StartY = s.playerY;
     }
-    if (s.bossActive) return;
-
-    ++g_TutTimer;
-    if (switched) ++g_Switches;
-    if (absorbed) ++g_Absorbs;
-
-    switch (g_TutStep)
-    {
-    case 0:
-        if (g_TutTimer > HINT_MOVE_END)
-        {
-            g_TutStep = 1;
-            g_TutTimer = 0;
-        }
-        break;
-    case 1:
-        if ((g_Switches >= 1 && g_Absorbs >= 2 && g_TutTimer > 300) || g_TutTimer > 2400)
-        {
-            g_TutStep = 2;
-            g_TutTimer = 0;
-        }
-        break;
-    case 2:
-        if (ready && !g_TutReady)
-        {
-            g_TutReady = true;
-            g_TutTimer = 0;
-        }
-        if (g_TutReady && (special || g_TutTimer > 900))
-        {
-            g_TutStep = 3;
-            Loc::SetTutorialDone();
-        }
-        break;
-    default:
-        break;
-    }
-
-    if (damaged && g_Absorbs == 0 && !g_WrongShown && g_TutStep <= 1)
+    const bool started = g_RunTicks > PROMPT_START;
+    if (started && std::fabs(s.playerX - g_StartX) + std::fabs(s.playerY - g_StartY) > 0.06f) g_Moved = true;
+    if (started && s.shooting) g_Shot = true;
+    if (absorbed) g_Absorbed = true;
+    if (damaged && first && !g_Absorbed && !g_WrongShown)
     {
         g_WrongShown = true;
-        g_WrongTimer = WRONG_HINT_FRAMES;
+        g_WrongTimer = WRONG_FRAMES;
     }
+    if (switched) g_WrongTimer = 0;
     if (g_WrongTimer > 0) --g_WrongTimer;
+    if (special) Loc::SetTutorialDone();
+
+    bool wanted[PromptCount] = {};
+    wanted[PromptSwitch] = s.heldSteps >= (first ? HELD_FIRST : HELD_LATER) || g_WrongTimer > 0;
+    wanted[PromptBeam] = first && !wanted[PromptSwitch] && s.energy >= s.maxEnergy && (s.breakable || s.bossActive);
+    wanted[PromptMove] = first && started && !g_Moved && s.heldSteps == 0 && !s.bossActive;
+    wanted[PromptShoot] = first && started && !g_Shot && s.heldSteps == 0 && !s.bossActive;
+    for (int i = 0; i < PromptCount; ++i)
+    {
+        if (wanted[i] && g_Prompts[i].alpha <= 0.0f && (i == PromptSwitch || i == PromptBeam)) GameAudio::Play(GameSound::UiHint);
+        g_Prompts[i].alpha = Clamp01(g_Prompts[i].alpha + (wanted[i] ? 0.08f : -0.10f));
+    }
 }
 
 float FadeTarget(const HudState& s, FadeRect which)
@@ -459,83 +433,21 @@ void DrawPauseButton()
     UiKit::Fill(x + 22.0f, y + 11.0f, 5.0f, 18.0f, bar);
 }
 
-// ------------------------------------------------------------------ hints
-struct HintGroup
+// ------------------------------------------------------------------ the keys of the first run
+void DrawPrompts(const HudState& s)
 {
-    const char* key;
-    const char* text;
-};
-
-float DrawHintGroup(const HintGroup& g, float x, float y, float alpha, bool measureOnly)
-{
-    const std::string label = Loc::T(g.text);
-    const std::string key = GameInput::PromptLabel(g.key); // "C" on the keyboard, "X" on the gamepad
-    const float keyH = 28.0f;
-    const float keyW = key.size() > 1 ? std::max(keyH * 1.6f, UiKit::TextWidth(key, keyH * 0.46f) + keyH * 0.7f) : keyH;
-    const float textW = UiKit::TextWidth(label, 15.0f);
-    if (!measureOnly)
+    constexpr float HEIGHT = 30.0f;
+    const float shipX = (s.playerX + 1.0f) * 640.0f, shipY = (1.0f - s.playerY) * 360.0f;
+    for (const Prompt& prompt : g_Prompts)
     {
-        UiKit::KeyCap(key, x, y - keyH * 0.5f, keyH, Mul(Rgba(0.85f, 0.92f, 1.0f, 1.0f), alpha));
-        UiKit::Text(label, x + keyW + 10.0f, y, 15.0f, Mul(TEXT_BRIGHT, alpha), TextAlignment::Left, textW + 40.0f, false);
-    }
-    return keyW + 10.0f + textW;
-}
-
-void DrawHint(const HintGroup* groups, int count, const char* subtitle, float alpha, bool warn)
-{
-    if (alpha <= 0.01f) return;
-    const float cy = 96.0f;
-
-    float total = 0.0f;
-    for (int i = 0; i < count; ++i)
-        total += DrawHintGroup(groups[i], 0, 0, 0, true) + (i > 0 ? 36.0f : 0.0f);
-    const float subW = subtitle ? UiKit::TextWidth(Loc::T(subtitle), 13.0f) : 0.0f;
-    const float panelW = std::max(total, subW) + 48.0f;
-    const float panelH = subtitle ? 78.0f : 50.0f;
-    const float px = 640.0f - panelW * 0.5f;
-    const float py = cy - 25.0f;
-    UiKit::Panel9(Id::PanelFill, px, py, panelW, panelH, 16.0f, Mul(Rgba(0.030f, 0.048f, 0.100f, 0.62f), alpha));
-    UiKit::Panel9(Id::PanelLine, px, py, panelW, panelH, 16.0f, Mul(warn ? Mul(WHITE, 0.60f) : PANEL_LINE, alpha));
-
-    float x = 640.0f - total * 0.5f;
-    for (int i = 0; i < count; ++i)
-    {
-        x += DrawHintGroup(groups[i], x, cy, alpha, false) + 36.0f;
-    }
-    if (subtitle)
-    {
-        UiKit::Text(Loc::T(subtitle), 640.0f, cy + 36.0f, 13.0f, Mul(warn ? WHITE : TEXT_DIM, alpha), TextAlignment::Center, panelW + 20.0f, false);
-    }
-}
-
-void DrawTutorialHints()
-{
-    const float fadeFrames = 20.0f;
-    const int hint = ActiveHint();
-    if (hint == HintWrong)
-    {
-        const float a = Clamp01(std::min(static_cast<float>(WRONG_HINT_FRAMES - g_WrongTimer), static_cast<float>(g_WrongTimer)) / fadeFrames);
-        const HintGroup groups[] = {{"C", "SWITCH COLOR"}};
-        DrawHint(groups, 1, "WRONG COLOR HURTS", a, true);
-    }
-    else if (hint == HintMove)
-    {
-        const float t = static_cast<float>(g_TutTimer - HINT_MOVE_START);
-        const float a = Clamp01(std::min(t, static_cast<float>(HINT_MOVE_END - g_TutTimer)) / fadeFrames);
-        const HintGroup groups[] = {{"WASD", "MOVE"}, {"SPACE", "SHOT"}};
-        DrawHint(groups, 2, nullptr, a, false);
-    }
-    else if (hint == HintColor)
-    {
-        const float a = Clamp01(static_cast<float>(g_TutTimer) / fadeFrames);
-        const HintGroup groups[] = {{"C", "SWITCH COLOR"}};
-        DrawHint(groups, 1, "MATCH THE BULLET COLOR TO ABSORB IT", a, false);
-    }
-    else if (hint == HintSpecial)
-    {
-        const float a = Clamp01(static_cast<float>(g_TutTimer) / fadeFrames);
-        const HintGroup groups[] = {{"V", "FIRE SPECIAL"}};
-        DrawHint(groups, 1, "ENERGY READY", a, false);
+        if (prompt.alpha <= 0.01f) continue;
+        const std::string key = GameInput::PromptLabel(prompt.key);
+        const float width = key.size() > 1 ? std::max(HEIGHT * 1.6f, UiKit::TextWidth(key, HEIGHT * 0.46f) + HEIGHT * 0.7f) : HEIGHT;
+        // (it goes down like a key that is pressed, once in a while)
+        const float press = std::pow(0.5f + 0.5f * std::sin(static_cast<float>(g_DrawTick) * 0.10f), 6.0f);
+        const float side = prompt.dy > 0.0f && shipY > 560.0f ? -1.0f : (prompt.dy < 0.0f && shipY < 160.0f ? -1.0f : 1.0f); // (always on the screen)
+        const float x = std::clamp(shipX + prompt.dx - width * 0.5f, 12.0f, 1268.0f - width);
+        UiKit::KeyCap(key, x, shipY + prompt.dy * side - HEIGHT * 0.5f + 3.0f * press, HEIGHT, Mul(Rgba(0.85f + 0.15f * press, 0.92f, 1.0f, 1.0f), 0.95f * prompt.alpha));
     }
 }
 }
@@ -566,13 +478,10 @@ void GameHud::Reset()
     g_LastMultiplier = 1;
     for (float& f : g_Fade)
         f = 1.0f;
-    g_TutTimer = 0;
-    g_Absorbs = 0;
-    g_Switches = 0;
-    g_WrongShown = false;
-    g_WrongTimer = 0;
-    g_LastHint = HintNone;
-    if (g_TutStep == 3 && !Loc::IsTutorialDone()) g_TutStep = 0;
+    for (Prompt& prompt : g_Prompts)
+        prompt.alpha = 0.0f;
+    g_RunTicks = g_WrongTimer = 0;
+    g_Moved = g_Shot = g_Absorbed = g_WrongShown = false;
 }
 
 void GameHud::Update(const HudState& s)
@@ -592,7 +501,6 @@ void GameHud::Update(const HudState& s)
     const bool absorbed = s.energy > g_PrevEnergy;
     const bool damaged = s.hp < g_PrevHp;
     const bool switched = s.polarity != g_PrevPolarity;
-    const bool ready = s.energy >= s.maxEnergy && g_PrevEnergy < s.maxEnergy;
     const bool special = g_PrevEnergy >= s.maxEnergy && s.energy < s.maxEnergy;
 
     if (absorbed) g_EnergyFlash = 14;
@@ -639,10 +547,7 @@ void GameHud::Update(const HudState& s)
         g_Fade[i] += (FadeTarget(s, static_cast<FadeRect>(i)) - g_Fade[i]) * 0.15f;
     }
 
-    UpdateTutorial(s, absorbed, damaged, switched, ready, special);
-    const int hint = ActiveHint();
-    if (hint != g_LastHint && hint != HintNone) GameAudio::Play(GameSound::UiHint);
-    g_LastHint = hint;
+    UpdatePrompts(s, absorbed, damaged, switched, special);
 
     g_PrevEnergy = s.energy;
     g_PrevHp = s.hp;
@@ -678,7 +583,7 @@ void GameHud::Draw(const HudState& s)
     UiKit::SetOrigin((1.0f - inCombo) * 150.0f, 0.0f);
     DrawCombo(s, g_Fade[FadeCombo] * inCombo);
     UiKit::SetOrigin(0.0f, 0.0f);
-    DrawTutorialHints();
+    DrawPrompts(s);
     DrawPauseButton();
 }
 

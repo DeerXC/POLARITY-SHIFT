@@ -3,6 +3,7 @@
 // presses keys (sim_input.h). It is a yardstick, not a person: README.md, "What the bots are".
 #include "boss/GameBoss.h"
 #include "game/Cruiser.h"
+#include "game/Dock.h"
 #include "game/GameEnemy.h"
 #include "game/GameSpecialShot.h"
 #include "game/GameState.h"
@@ -290,7 +291,7 @@ struct Bot
             }
         }
         // (a person shoots at the gold corners when nothing else is there)
-        if (!found) found = Tide::NextEmitter(tx, ty) || Wrecks::NextCell(tx, ty) || Cruiser::NextTarget(tx, ty);
+        if (!found) found = Tide::NextEmitter(tx, ty) || Wrecks::NextCell(tx, ty) || Cruiser::NextTarget(tx, ty) || Dock::NextTarget(tx, ty);
         return found;
     }
 
@@ -306,7 +307,8 @@ struct Bot
             float a, b;
             const float riskNow = Risk(Move{0, 0}, colour, a);
             const float riskOther = Risk(Move{0, 0}, 1 - colour, b);
-            const bool wantSwitch = riskNow > 0.6f && riskOther + 0.8f < riskNow;
+            Polarity asked = GameState::player.polarity; // (by a field of the dock)
+            const bool wantSwitch = (riskNow > 0.6f && riskOther + 0.8f < riskNow) || (Dock::Answer(asked) && asked != GameState::player.polarity);
             if (wantSwitch && switchAt < 0 && frame - lastSwitch > 20) switchAt = frame + sk.switchDelay + static_cast<int>(Uni() * 6.0f);
             if (!wantSwitch && switchAt >= 0 && riskNow < 0.3f) switchAt = -1; // it was not needed after all
             if (sk.counter && switchAt < 0 && frame - lastSwitch > 60 && riskNow < 0.2f && riskOther < 0.2f && BigShipOfColour(colour))

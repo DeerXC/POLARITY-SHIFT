@@ -21,7 +21,7 @@ body that starts higher and falls further. An elite breaks twice. A chain of kil
 import numpy as np
 
 from .common import P, impact
-from .dsp import (T, BAR, Mix, PLATE, WOOD, brass, crack, crackle, drive, env, fit, glass, harm, lp, modal, moving_band, n_, noise, phase, room, saw_amps, sizzle, smooth, sweep, thump, tick, zap)
+from .dsp import (T, BAR, Mix, PLATE, WOOD, brass, crack, crackle, drive, env, fit, glass, harm, lp, modal, moving_band, n_, noise, phase, room, saw_amps, shimmer, sizzle, smooth, sweep, thump, tick, zap)
 from .registry import sfx
 
 
@@ -347,6 +347,54 @@ def hull_groan(rng, v):
     m.add(modal(P("D", 3), 0.5, PLATE, rng, 0.5), 0.98, 0.45)
     m.add(thump(90, 38, 0.4, 0.12), 0.98, 0.70)
     return room(m.out(), 0.7, 0.20)
+
+
+@sfx("field_hold", "ui")
+def field_hold(rng, v):
+    """a field of the dock holds the ship: soft, it is no hit and no mistake. Two low notes that stay open, like a question, over the hum of the field."""
+    m = Mix(0.6)
+    t = T(0.5)
+    hum = lp(drive(harm(np.full_like(t, P("D", 3)) * (1.0 + 0.006 * np.sin(2 * np.pi * 9.0 * t)), 0.5, saw_amps(10)), 1.5), 1500)
+    m.add(hum * smooth(t / 0.02) * smooth((0.5 - t) / 0.35), 0, 0.45)
+    m.add(glass(P("A", 4), 0.3, rng, tau=0.2), 0.0, 0.32)
+    m.add(glass(P("E", 5), 0.4, rng, tau=0.25), 0.11, 0.30)
+    m.add(thump(120, 70, 0.12, 0.04), 0, 0.35)
+    return room(m.out(), 0.4, 0.14)
+
+
+@sfx("dock_door", "entrance")
+def dock_door(rng, v):
+    """the outer door of the dock comes into view and shuts: a motor that slows down (1.2 s, as the picture does), then the two leaves meet and the lock falls in."""
+    dur = 1.7
+    m = Mix(dur)
+    t = T(1.2)
+    motor = lp(drive(harm(sweep(P("D", 3), P("D", 2), 1.2), 1.2, saw_amps(12)), 2.0), 1100)
+    m.add(motor * smooth(t / 0.15) * smooth((1.2 - t) / 0.25), 0, 0.34)
+    m.add(moving_band(noise(1.2, rng), (1400, 260)) * smooth(t / 0.2) * smooth((1.2 - t) / 0.3), 0, 0.42)
+    m.add(thump(105, 36, 0.5, 0.13, 0.8, rng), 1.14, 1.0)
+    m.add(crack(0.05, rng, 900, 6000, 0.010), 1.14, 0.55)
+    m.add(modal(P("D", 3), 0.5, PLATE, rng, 0.5), 1.15, 0.40)
+    m.add(tick(rng, 2600, 0.0012), 1.30, 0.45)
+    m.add(modal(P("A", 4), 0.25, PLATE, rng, 0.2), 1.30, 0.20)
+    return room(m.out(), 0.8, 0.20)
+
+
+@sfx("dock_open", "entrance")
+def dock_open(rng, v):
+    """the door opens and space is behind it: the bolts let go, the leaves slide apart (0.7 s), the air rushes out and a wide fifth stands in the light."""
+    dur = 2.2
+    m = Mix(dur)
+    for k in range(3):
+        m.add(thump(130 - 12 * k, 46, 0.2, 0.06), 0.05 * k, 0.55)
+        m.add(tick(rng, 2200 + 300 * k, 0.0015), 0.05 * k, 0.40)
+    t = T(1.5)
+    m.add(moving_band(noise(1.5, rng), (500, 5200)) * smooth(t / 0.35) * smooth((1.5 - t) / 0.9), 0.12, 0.62)
+    slide = lp(drive(harm(sweep(P("D", 2), P("A", 2), 0.8), 0.8, saw_amps(12)), 1.8), 1000)
+    m.add(slide * smooth(T(0.8) / 0.1) * smooth((0.8 - T(0.8)) / 0.3), 0.10, 0.34)
+    for name, octave, delay, g in [("D", 4, 0.40, 0.26), ("A", 4, 0.46, 0.24), ("E", 5, 0.54, 0.18)]:
+        m.add(glass(P(name, octave), 1.3, rng, tau=0.9), delay, g)
+    m.add(shimmer(1.2, rng, 3500, 9000, 14, 0.7, 0.1), 0.45, 0.45)
+    return room(m.out(), 1.1, 0.24)
 
 
 @sfx("turret_fire", "hit", 2)

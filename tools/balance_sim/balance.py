@@ -5,7 +5,7 @@ balance.py - everything that is measured with the simulator (needs Python 3.9, m
   python tools/balance_sim/balance.py skills                     how far the three bots come, what rank they get
   python tools/balance_sim/balance.py modules --skill expert     what every module is worth on its own, against a run without modules
   python tools/balance_sim/balance.py damage --skill average     who takes the HP of the ship, by wave and boss phase
-  python tools/balance_sim/balance.py waves --skill average      do the formations of a wave cost the ship the same
+  python tools/balance_sim/balance.py waves --skill average      what every wave costs and how long it is (do its formations cost the same?)
   python tools/balance_sim/balance.py compare --set PLAYER_MAX_HP=140 --set RANK_S=85      this version against the same one with other numbers (Balance.h)
   python tools/balance_sim/balance.py compare --ref HEAD~1       this version against an older one (from the commit that brought RunStep on)
   python tools/balance_sim/balance.py compare --module Siphon --set SIPHON_GROW_FRAMES=60  the same for runs with one module and no picks
@@ -280,15 +280,18 @@ def waves(args, sim):
     for skill in args.skill or ['average', 'expert']:
         rows, detail = sim.collect(sim.start(base_options(args, skill), 0, runs))
         lost = defaultdict(int)
+        clears = [r['frames'] / 3600 for r in rows if r['boss_frames'] and r['result'] == 1]
         for d in detail:
             if d[0] == 'hurt':
                 lost[int(d[1]), int(d[2])] += int(d[6])
+        if clears:
+            print(f'{skill} bot: a run that is cleared takes {mean(clears):.1f} minutes')
         print(f'{skill} bot, {len(rows)} runs\n{"wave":>4s} {"form.":>5s} {"runs":>5s}  {"HP lost (95%)":>14s}  {"died in it":>10s}  {"seconds":>7s}')
-        for wave in (2, 3, 4):
-            for form in sorted({r[f'formation_{wave}'] for r in rows} - {0}):
-                own = [r for r in rows if r[f'formation_{wave}'] == form]
+        for wave in range(1, BOSS_WAVE):
+            for form in sorted({r.get(f'formation_{wave}', 1) for r in rows} - {0}):  # (waves 1 and 5 have one)
+                own = [r for r in rows if r['wave'] >= wave and r.get(f'formation_{wave}', 1) == form]
                 hp = [lost[r['run'], wave] for r in own]
-                through = [(r[f'start_{wave + 1}'] - r[f'start_{wave}']) / 60 for r in own if r[f'start_{wave + 1}'] > 0]
+                through = [(r[f'start_{wave + 1}'] - r.get(f'start_{wave}', 0)) / 60 for r in own if r[f'start_{wave + 1}'] > 0]
                 died = sum(r['result'] == 0 and r['wave'] == wave for r in own) / len(own)
                 print(f'{wave:4d} {form:5d} {len(own):5d}  {mean(hp):6.1f} +-{1.96 * statistics.stdev(hp) / math.sqrt(len(hp)):4.1f}  {died:10.1%}  {mean(through):7.1f}')
         print()

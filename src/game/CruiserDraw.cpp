@@ -4,6 +4,7 @@
 #include "core/Renderer2D.h"
 #include "game/Cruiser.h"
 #include "game/CruiserInternal.h"
+#include "game/FieldSigns.h"
 #include "game/GamePlayer.h"
 #include "game/GameState.h"
 #include "game/GameVfx.h"
@@ -219,7 +220,6 @@ void DrawTurret(const Turret& turret, float base)
 
 void DrawReactor(float bridgeX, float base)
 {
-    using GameColor::GOLD;
     using GameColor::SHIELD;
     const float x = bridgeX + CORE_DX, y = CORE_Y + base + Sag(bridgeX);
     if (x > 1.2f) return;
@@ -255,13 +255,7 @@ void DrawReactor(float bridgeX, float base)
                                  0.30f + 0.15f * beat);
         return;
     }
-    const float w = CORE_RADIUS * 1.55f, h = CORE_RADIUS * 1.55f / ASPECT, len = 0.024f, k = 0.75f + 0.25f * beat;
-    for (const float sx : {-1.0f, 1.0f})
-        for (const float sy : {-1.0f, 1.0f})
-        {
-            GameVfx::DrawBar(x + sx * w, y + sy * h, x + sx * (w - len), y + sy * h, 0.0044f, GOLD.r, GOLD.g, GOLD.b, 0.9f * k);
-            GameVfx::DrawBar(x + sx * w, y + sy * h, x + sx * w, y + sy * (h - len / ASPECT), 0.0044f, GOLD.r, GOLD.g, GOLD.b, 0.9f * k);
-        }
+    FieldSigns::Corners(x, y, CORE_RADIUS * 1.55f, CORE_RADIUS * 1.55f / ASPECT, beat);
 }
 }
 

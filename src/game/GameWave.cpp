@@ -2,6 +2,7 @@
 #include "game/Impact.h"
 #include "core/Rng.h"
 #include "game/Cruiser.h"
+#include "game/Dock.h"
 #include "game/GameEnemy.h"
 #include "game/GameState.h"
 #include "game/Tide.h"
@@ -18,7 +19,8 @@
 // The next segment begins when every ship of this one has come and the field is nearly clear (or a while after the last ship came).
 // Waves 2, 3 and 4 have three FORMATIONS each: the same question of the wave, asked by other ships in another shape. One of them is drawn when the wave begins, so two runs
 // rarely look alike. They cost the ship about the same (`balance.py waves` measures it). Wave 1 is always the same: it teaches the game.
-// Waves 2, 3 and 4 have a place of their own. It nears during OPEN, shows what it does without any ship before COMBINE, stays, and ends the wave with a finale:
+// Waves 1 to 4 have a place of their own. It shows what it does without any ship (wave 1 at once, the others before COMBINE), stays, and ends the wave with a finale:
+//   1  the DOCK (game/Dock.h)         fields of light that teach the colours; the outer door
 //   2  the TIDE GATE (game/Tide.h)    walls of bullets between the ships; a surge
 //   3  the WRECK BELT (game/Wrecks.h) pieces of hull and fuel cells; a wall of hull
 //   4  the CRUISER (game/Cruiser.h)   turrets on its deck; its bridge
@@ -74,7 +76,7 @@ constexpr EnemyType SC = EnemyType::Scout, SI = EnemyType::Sine, HE = EnemyType:
 
 // type, count, every, delay, pattern, elite, any elite
 constexpr WaveDef WAVES[WAVE_COUNT][GameWave::FORMATION_COUNT] = {
-    // wave 1  ABSORB: lines of one colour; then the two colours; the test is an elite turret
+    // wave 1  ABSORB (the fields of the dock have shown it): lines of one colour; then the two colours; the test is an elite turret
     {{{{2, {{SC, 6, 16, 0, Pat::Line, false, false}, {SC, 6, 16, 150, Pat::Line, false, false}}},
        {2, {{SC, 9, 18, 0, Pat::Run, false, false}, {SI, 4, 40, 60, Pat::Pairs, false, false}}},
        {2, {{TU, 1, 1, 0, Pat::Spread, true, false}, {SC, 6, 20, 140, Pat::Run, false, false}}}}}},
@@ -290,7 +292,7 @@ void UnitPlace(const Group& g, int k, int n, float& y, Polarity& pol)
 void UpdateSegment(Enemy enemies[], int enemyCount)
 {
     if (g_Segment >= 3) return;
-    if (Tide::Active() || Wrecks::Active() || Cruiser::Active()) return; // (they have the field to themselves)
+    if (Dock::Active() || Tide::Active() || Wrecks::Active() || Cruiser::Active()) return; // (they have the field to themselves)
     if (g_SegmentGap > 0)
     {
         --g_SegmentGap;
@@ -350,6 +352,8 @@ void UpdateSegment(Enemy enemies[], int enemyCount)
             Wrecks::Barrier();
         else if (Cruiser::Standing()) // the bridge of the cruiser
             Cruiser::Bridge();
+        else if (Dock::Standing()) // the outer door of the dock
+            Dock::Door();
         else
             BeginSegment(3);
         return;
@@ -383,6 +387,8 @@ void BeginCurrentWave()
         Wrecks::Begin();
         WreckBelt::Approach();
     }
+    Dock::Reset();
+    if (Dock::InWave(g_CurrentWave)) Dock::Begin();
     Cruiser::Reset();
     if (Cruiser::InWave(g_CurrentWave)) Cruiser::Begin();
     // the two templates of the "any elite" groups: two different ones of the four
@@ -425,6 +431,7 @@ void GameWave::Update(Enemy enemies[], int enemyCount)
     WreckBelt::Update();
     Wrecks::Update();
     Cruiser::Update();
+    Dock::Update();
     switch (g_State)
     {
     case WaveState::Starting:
@@ -521,6 +528,7 @@ void GameWave::PrepareBossRetry()
     Wrecks::Reset();
     WreckBelt::Reset();
     Cruiser::Reset();
+    Dock::Reset();
 }
 
 void GameWave::DebugFinishAllWaves()
@@ -534,4 +542,5 @@ void GameWave::DebugFinishAllWaves()
     Wrecks::Reset();
     WreckBelt::Reset();
     Cruiser::Reset();
+    Dock::Reset();
 }

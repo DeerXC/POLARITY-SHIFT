@@ -1,5 +1,6 @@
 #include "game/GamePlayer.h"
 #include "game/Cruiser.h"
+#include "game/Dock.h"
 #include "rogue/Modules.h"
 #include "game/GamePlayerBullet.h"
 #include "game/GameSpecialShot.h"
@@ -163,7 +164,7 @@ void UpdateMovement(Player& player)
         player.y += moveY * speed * VERTICAL_SPEED_SCALE;
     }
 
-    player.x = Clamp(player.x, SCREEN_LEFT + player.halfWidth, SCREEN_RIGHT - player.halfWidth);
+    player.x = Clamp(player.x, SCREEN_LEFT + player.halfWidth, (std::min)(SCREEN_RIGHT - player.halfWidth, Dock::Wall()));       // (a field of the dock can hold it)
     player.y = Clamp(player.y, (std::max)(SCREEN_BOTTOM + player.halfHeight, Cruiser::Floor()), SCREEN_TOP - player.halfHeight); // (the deck of the cruiser is solid)
 
     g_Tilt += (moveY * 0.08f - g_Tilt) * 0.18f;
@@ -558,7 +559,7 @@ float GamePlayer::GetHurtHalfHeight(const Player& player)
 
 void GamePlayer::ClampToScreen(Player& player)
 {
-    player.x = Clamp(player.x, SCREEN_LEFT + player.halfWidth, SCREEN_RIGHT - player.halfWidth);
+    player.x = Clamp(player.x, SCREEN_LEFT + player.halfWidth, (std::min)(SCREEN_RIGHT - player.halfWidth, Dock::Wall()));       // (a field of the dock can hold it)
     player.y = Clamp(player.y, (std::max)(SCREEN_BOTTOM + player.halfHeight, Cruiser::Floor()), SCREEN_TOP - player.halfHeight); // (the deck of the cruiser is solid)
 }
 

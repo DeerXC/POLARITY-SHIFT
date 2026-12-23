@@ -8,7 +8,9 @@
 #include "core/Renderer2D.h"
 #include "core/Rng.h" // (Debug build)
 #include "core/TextRenderer.h"
+#include "core/GameSettings.h"
 #include "game/Cruiser.h"
+#include "game/Dock.h"
 #include "game/GameBackground.h"
 #include "game/GameEffect.h"
 #include "game/GameEnemy.h"
@@ -59,6 +61,9 @@ HudState MakeHudState()
     state.wave = GameWave::GetCurrentWave();
     state.waveTotal = Balance::WAVE_COUNT + 1; // the waves + the boss marker
     state.bossActive = GameBoss::IsActive();
+    state.heldSteps = Dock::HeldSteps();
+    state.breakable = Dock::AtDoor();
+    state.shooting = GameInput::ActionDown(GameSettings::Action::Shoot);
     state.rally = Mod::MendRallyHp(state.rallyLeft);
     return state;
 }
@@ -407,6 +412,7 @@ void PlayScene::DrawWorld()
     PostFx::SetLook(StageLook());
 
     Renderer2D_ClearCameraOffset();
+    Dock::DrawBack();
     TideGate::Draw();
     WreckBelt::Draw();
     DrawCombatBackgroundShade();
@@ -416,6 +422,7 @@ void PlayScene::DrawWorld()
 
     GamePlayer::DrawUnder(GameState::player, GameState::playerHp, GameState::playerInvincibleTimer);
 
+    Dock::DrawFront();
     Cruiser::DrawHull();
     Cruiser::DrawGuns();
     Wrecks::Draw();
