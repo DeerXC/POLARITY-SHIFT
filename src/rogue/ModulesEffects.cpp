@@ -209,7 +209,7 @@ void FireEchoArc(float ox, float oy, float hits, bool jumps)
         int bestIndex = -1;
         for (int i = 0; i < GameState::ENEMY_MAX; ++i)
         {
-            if (!GameState::enemies[i].active) continue;
+            if (!GameEnemy::CanBeHit(GameState::enemies[i])) continue;
             bool done = false;
             for (int k = 0; k < n; ++k)
                 done |= (hitSlots[k] == i);
@@ -400,7 +400,7 @@ void DamageBand(float startX, float endX, float centerY, float halfHeight, float
     for (int i = 0; i < GameState::ENEMY_MAX; ++i)
     {
         Enemy& enemy = GameState::enemies[i];
-        if (!enemy.active) continue;
+        if (!GameEnemy::CanBeHit(enemy)) continue;
         const bool overlapsX = endX >= enemy.x - enemy.halfWidth && startX <= enemy.x + enemy.halfWidth;
         const bool overlapsY = centerY + halfHeight >= enemy.y - enemy.halfHeight && centerY - halfHeight <= enemy.y + enemy.halfHeight;
         if (overlapsX && overlapsY) DamageEnemy(enemy, damage);
@@ -860,7 +860,7 @@ bool TryBackupCore()
         const DamageSource blast(static_cast<int>(Id::BackupCore));
         for (int i = 0; i < GameState::ENEMY_MAX; ++i)
         {
-            if (GameState::enemies[i].active) DamageEnemy(GameState::enemies[i], Balance::BACKUP_BLAST_HITS);
+            if (GameEnemy::CanBeHit(GameState::enemies[i])) DamageEnemy(GameState::enemies[i], Balance::BACKUP_BLAST_HITS);
         }
         GameBoss::DamagePhaseShare(Balance::BACKUP_BOSS_RATE);
     }

@@ -858,6 +858,7 @@ static void TestModules()
             if (x.active) e = &x;
         if (!e) return -1;
         e->polarity = enemyColour;
+        e->x = 0.6f; // (on the screen)
         const int hp = e->hp;
         Mod::FireEchoArc(GameState::player.x, GameState::player.y);
         return hp - e->hp;
@@ -1011,6 +1012,32 @@ static void TestBeamNoShield()
 }
 
 // the colour in attack: the other colour does more to a big ship, and a big ship that falls takes the bullets of its colour with it
+// nothing of the ship reaches an enemy that is still outside of the screen
+static void TestOffScreen()
+{
+    std::printf("an enemy that cannot be seen cannot be hit\n");
+    const auto hurt = [](float x, bool beam)
+    {
+        Reset();
+        Mod::Reset();
+        GameState::ResetRun();
+        GamePlayerBullet::Initialize();
+        GameEnemy::Spawn(GameState::enemies, GameState::ENEMY_MAX, EnemyType::Heavy, Polarity::Red, 0.0f, 1);
+        Enemy* enemy = Find(EnemyType::Heavy);
+        if (x > 0.0f) enemy->x = x;
+        enemy->y = GameSpecialShot::GetCenterY();
+        const int before = enemy->hp;
+        GamePlayerBullet::Spawn(enemy->x, enemy->y, Polarity::Red);
+        if (beam)
+            Combat::ApplySpecialShotDamage();
+        else
+            Combat::CheckBulletEnemyCollision();
+        return before - enemy->hp;
+    };
+    Check(hurt(0.0f, false) == 0 && hurt(0.0f, true) == 0, "a new enemy, right of the screen: neither by a shot nor by the beam");
+    Check(hurt(0.98f, false) > 0 && hurt(0.98f, true) > 0, "... and by both as soon as it is there");
+}
+
 static void TestCounter()
 {
     std::printf("the other colour hurts a big ship more\n");
@@ -1077,6 +1104,7 @@ int main()
     TestAbsorbEnergy();
     TestSurviveModules();
     TestBeamNoShield();
+    TestOffScreen();
     TestCounter();
     TestModules();
     std::printf(g_Failures == 0 ? "all checks passed\n" : "%d check(s) FAILED\n", g_Failures);

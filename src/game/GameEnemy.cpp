@@ -314,6 +314,11 @@ Polarity GameEnemy::ShownPolarity(const Enemy& enemy)
     return enemy.polarity;
 }
 
+bool GameEnemy::CanBeHit(const Enemy& enemy)
+{
+    return enemy.active && std::fabs(enemy.x) <= 1.0f;
+}
+
 bool GameEnemy::IsBigShip(const Enemy& enemy)
 {
     return enemy.elite || enemy.type == EnemyType::Heavy || enemy.type == EnemyType::Turret || enemy.type == EnemyType::Sniper || enemy.type == EnemyType::Rival;

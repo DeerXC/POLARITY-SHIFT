@@ -72,7 +72,7 @@ void CheckBulletEnemyCollision()
         {
             Enemy& enemy = GameState::enemies[enemyIndex];
 
-            if (!enemy.active)
+            if (!GameEnemy::CanBeHit(enemy))
             {
                 continue;
             }
@@ -169,7 +169,7 @@ void ApplySpecialShotDamage()
     {
         Enemy& enemy = GameState::enemies[enemyIndex];
 
-        if (!enemy.active)
+        if (!GameEnemy::CanBeHit(enemy))
         {
             continue;
         }
