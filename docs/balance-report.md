@@ -241,3 +241,6 @@ The first setting, 2.6 shots a plate, was far too easy: all three bots broke 95 
 Five was kept. Against the old rule (400 paired runs): novice +0.20 ± 0.06, average +0.10 ± 0.06, expert +0.01 ± 0.01.
 
 BREACH does twice the damage to the plates. On its own that is worth +0.10 ± 0.06 for the expert and nothing for the average bot, which rarely gets to the boss with a single module: the card is still the weakest.
+
+**The stagger and the damage that stays.** A broken overload now throws the hull back and tears a piece off it, and a missing piece can neither be hit nor hit the ship. The charge, the plates and the length
+of the stagger are the same. Against the version before, 400 pairs: clear rate of the average bot +3.8 % ± 3.6 % (to 84 %), novice −1.5 % ± 2.8 %, expert unchanged within the noise.
