@@ -143,10 +143,11 @@ float4 PSComposite(VSOut i) : SV_TARGET
 
     float edge = smoothstep(0.08, 0.5, r2);
     c *= 1.0 - g_Vignette * edge;
-    // danger: the picture breaks up from the edges, in blocks of grey noise that change 15 times a second; the middle stays clean
+    // danger: the picture breaks up from the edges, in blocks of grey noise that change 15 times a second. It fills the dark only:
+    // bullets and the HUD stay as bright as they are
     float2 block = floor(i.uv * float2(320.0, 180.0));
     float grey = Hash(block + floor(g_Time * 15.0) * 7.0) * 0.34 * (0.6 + 0.4 * Hash(float2(block.y, floor(g_Time * 15.0))));
-    c = lerp(c, float3(grey, grey, grey), saturate(g_Danger * smoothstep(0.10, 0.5, r2) * 0.80));
+    c = max(c, grey * saturate(g_Danger * smoothstep(0.10, 0.5, r2) * 0.90));
 
     float noise = Hash(i.uv * 1024.0 + g_Time) - 0.5;
     c += noise * g_Grain;

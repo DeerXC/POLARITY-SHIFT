@@ -24,24 +24,6 @@ namespace EnemyInternal
 namespace
 {
 
-void DrawTargetCorners(float x, float y, float radius, float r, float g, float b, float a)
-{
-    const float ry = radius / ASPECT;
-    const float leg = radius * 0.38f;
-
-    for (int sx = -1; sx <= 1; sx += 2)
-    {
-        for (int sy = -1; sy <= 1; sy += 2)
-        {
-            const float cx = x + static_cast<float>(sx) * radius;
-            const float cy = y + static_cast<float>(sy) * ry;
-
-            GameVfx::DrawLine(cx, cy, cx - static_cast<float>(sx) * leg, cy, 0.0025f, r, g, b, a);
-            GameVfx::DrawLine(cx, cy, cx, cy - static_cast<float>(sy) * leg / ASPECT, 0.0025f, r, g, b, a);
-        }
-    }
-}
-
 void DrawMuzzleVisuals()
 {
     for (const auto& v : g_MuzzleVisuals)
@@ -627,10 +609,11 @@ void DrawAimLine(float startX, float startY, float targetX, float targetY, float
     GameVfx::DrawLine(startX, startY, startX + (endX - startX) * 0.28f, startY + (endY - startY) * 0.28f, thickness * 1.4f, r, g, b, alpha * 1.1f);
 }
 
+// where an attack will land: a ring closes on a point (four corners would say "shoot this")
 void DrawTargetReticle(float x, float y, float p, float r, float g, float b)
 {
     GameVfx::DrawRound(Sprite::Ring, x, y, 0.085f - 0.050f * p, r, g, b, 0.18f + 0.50f * p);
-    DrawTargetCorners(x, y, 0.022f, r, g, b, 0.20f + 0.40f * p);
+    GameVfx::DrawDiamond(x, y, 0.006f, 0.0f, r, g, b, 0.20f + 0.40f * p);
 }
 
 void DrawSineAttackWarning(const Enemy& enemy)
@@ -752,7 +735,7 @@ void DrawRivalAttackWarning(const Enemy& enemy)
     if (type == EnemyAttackType::Dash)
     {
         DrawChargeVisual(enemy, p, false);
-        DrawDashLane(enemy, p, r, g, b);
+        DrawDashLane(enemy, p, 1.0f, 1.0f, 1.0f); // (white: a hull cannot be absorbed)
         return;
     }
     DrawChargeVisual(enemy, p, type == EnemyAttackType::Ring || type == EnemyAttackType::HalfRing);
@@ -929,10 +912,7 @@ void DrawChargerWarning(const Enemy& enemy)
     const float p = GetWarningProgress(enemy);
     DrawChargeVisual(enemy, p, false);
 
-    float r, g, b;
-    VisualColor(enemy.polarity, r, g, b);
-
-    DrawAimLine(enemy.x, enemy.y, enemy.targetX, enemy.targetY, 0.80f, p, r, g, b);
+    DrawAimLine(enemy.x, enemy.y, enemy.targetX, enemy.targetY, 0.80f, p, 1.0f, 1.0f, 1.0f); // (white: a hull cannot be absorbed)
 }
 }
 

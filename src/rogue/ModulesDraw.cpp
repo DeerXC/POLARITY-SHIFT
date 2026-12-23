@@ -350,10 +350,10 @@ void DrawModuleAuras()
         const float flicker = 0.5f + 0.5f * std::sin(t * 0.55f) * std::sin(t * 0.21f);
         GameVfx::DrawRound(GameVfx::Sprite::Glow, x, y, 0.34f, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b, 0.16f + 0.14f * flicker);
     }
-    if (g_BackwaterFlash > 0) // the energy bar paid for a hit: a gold ring snaps shut around the ship (the armour), the energy is seen to go
+    if (g_BackwaterFlash > 0) // the energy bar paid for a hit: a gold ring opens round the ship, the energy is seen to go
     {
         const float k = 1.0f - static_cast<float>(g_BackwaterFlash) / 24.0f;
-        HardRing(x, y, 0.16f - 0.07f * EaseOutPow(k, 2.0f), 24, 0.85f, 0.0060f * (1.0f - k) + 0.0015f, t * 0.04f, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b,
+        HardRing(x, y, 0.09f + 0.09f * EaseOutPow(k, 2.0f), 24, 0.85f, 0.0060f * (1.0f - k) + 0.0015f, t * 0.04f, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b,
                  0.90f * (1.0f - k));
         GameVfx::DrawRound(GameVfx::Sprite::Glow, x, y, 0.20f, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b, 0.30f * (1.0f - k));
     }
@@ -373,7 +373,8 @@ void DrawAegis()
     if (g_AegisFlash > 0)
     {
         const float k = 1.0f - static_cast<float>(g_AegisFlash) / 30.0f;
-        GameVfx::DrawRound(GameVfx::Sprite::Ring, x, y, 0.14f + 0.34f * k, 0.80f, 0.95f, 1.0f, (1.0f - k) * 0.90f);
+        HardRing(x, y, 0.118f + 0.12f * k, 6, 1.0f, 0.0060f * (1.0f - k) + 0.0015f, 0.0f, GameColor::SHIELD.r, GameColor::SHIELD.g, GameColor::SHIELD.b,
+                 (1.0f - k) * 0.90f); // (its hexagon flies apart)
         GameVfx::DrawRound(GameVfx::Sprite::Glow, x, y, 0.08f + 0.30f * (1.0f - k), 0.70f, 0.90f, 1.0f, (1.0f - k) * 0.70f);
     }
     constexpr float R = 0.118f;

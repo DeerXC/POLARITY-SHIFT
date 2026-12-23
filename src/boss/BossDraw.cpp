@@ -271,9 +271,11 @@ void DrawBolts()
             continue;
         }
         GameVfx::DrawEnemyBullet(bx, by, std::atan2(vy, vx), IsRed(b.polarity), b.homing, static_cast<int>(Time()), b.speed, 1.0f, GameVfx::BulletBoss);
-        if (b.flips && !b.flipped)
+        if (b.flips && !b.flipped) // the ring has the colour that the bolt is going to have
         {
-            Ring(bx, by, 0.068f, 1.0f, 1.0f, 1.0f, 0.55f);
+            float r, g, b2;
+            Colour(Opp(b.polarity), r, g, b2);
+            Ring(bx, by, 0.068f, r, g, b2, 0.55f);
         }
     }
 }
@@ -321,13 +323,13 @@ void DrawSlantLane(float lane, float laneX, float half, float r, float g, float 
 }
 
 // The plates of the overload: bright bars on an arc in front of the weak point. A plate that has been hit flashes white, one that is nearly gone is thin and flickers; what is broken
-// is gone, and the lane of the beam is narrower by its share. The last fifth of the charge: a white ring (white: it cannot be absorbed) runs out of the weak point until the beam goes off.
+// is gone, and the lane of the beam is narrower by its share. The last fifth of the charge: a white ring (white: it cannot be absorbed) closes on the weak point three times until the beam goes off.
 void DrawPlates(float p)
 {
     if (p > 0.80f)
     {
         const float q = (p - 0.80f) / 0.20f;
-        Ring(WeakX(), g_Y, 0.10f + 0.50f * std::fmod(q * 3.0f, 1.0f), 1.0f, 1.0f, 1.0f, 0.35f + 0.45f * q);
+        Ring(WeakX(), g_Y, 0.60f - 0.50f * std::fmod(q * 3.0f, 1.0f), 1.0f, 1.0f, 1.0f, 0.35f + 0.45f * q);
         Glow(WeakX(), g_Y, 0.30f + 0.20f * q, 1.0f, 1.0f, 1.0f, 0.10f + 0.20f * q);
     }
     constexpr float HALF = 0.052f; // half of the length of a plate
@@ -346,6 +348,20 @@ void DrawPlates(float p)
         GameVfx::DrawBar(x - tx * 1.12f, y - ty * 1.12f, x + tx * 1.12f, y + ty * 1.12f, thick + 0.008f, 0.10f, 0.06f, 0.03f, 0.85f * alpha, false);
         GameVfx::DrawBar(x - tx, y - ty, x + tx, y + ty, thick, 1.0f, 0.72f + 0.28f * flash, 0.28f + 0.72f * flash, alpha, false);
         GameVfx::DrawBar(x - tx * 0.8f, y - ty * 0.8f, x + tx * 0.8f, y + ty * 0.8f, thick * 0.35f, 1.0f, 0.97f, 0.86f, alpha);
+    }
+}
+
+// the pull of the collapse: rings close on the core, one after the other
+void DrawPull()
+{
+    if (g_AState != AtkState::Fire || g_Id != AtkId::Collapse || g_AT > COLLAPSE_PULL) return;
+    const float t = static_cast<float>(g_AT) / static_cast<float>(COLLAPSE_PULL);
+    for (int k = 0; k < 2; ++k)
+    {
+        const float q = std::fmod(t * 2.0f + 0.5f * static_cast<float>(k), 1.0f);
+        float r, g, b;
+        Colour(k == 0 ? g_APol : Opp(g_APol), r, g, b);
+        Ring(WeakX(), g_Y, 0.80f - 0.65f * q, r, g, b, 0.60f * q);
     }
 }
 
@@ -370,7 +386,7 @@ void DrawTelegraphs()
         const float tipY = RamLaneY(tipX);
         const float endX = -1.05f;
         const float endY = RamLaneY(endX);
-        const float cr = 1.0f, cg = locked ? 0.92f : 0.74f, cb = locked ? 0.78f : 0.28f;
+        const float cr = 1.0f, cg = 1.0f, cb = 1.0f; // (white: the hull cannot be absorbed)
         Line(endX, endY, tipX, tipY, 2.0f * half * ASPECT, cr, cg, cb, (locked ? 0.09f : 0.04f) + 0.08f * p);
         Line(endX, endY + half, tipX, tipY + half, locked ? 0.006f : 0.003f, cr, cg, cb, (locked ? 0.55f : 0.30f) + 0.35f * p);
         Line(endX, endY - half, tipX, tipY - half, locked ? 0.006f : 0.003f, cr, cg, cb, (locked ? 0.55f : 0.30f) + 0.35f * p);
@@ -392,14 +408,14 @@ void DrawTelegraphs()
         float nx, ny;
         BodyTip(nx, ny);
         const float lineX = SWEEP_X + (nx - g_X);
-        Line(lineX, -0.78f, lineX, 0.78f, 0.004f, 1.0f, 0.92f, 0.78f, 0.14f + 0.40f * p);
+        Line(lineX, -0.78f, lineX, 0.78f, 0.004f, 1.0f, 1.0f, 1.0f, 0.14f + 0.40f * p);
         for (int i = 0; i < 5; ++i)
         {
             const float t = std::fmod(static_cast<float>(i) / 5.0f + Time() * 0.020f, 1.0f);
             const float y = g_AFa * (0.72f - 1.44f * t);
             const float d = -g_AFa * 0.035f;
-            Line(lineX - 0.022f, y - d, lineX, y, 0.005f, 1.0f, 0.92f, 0.78f, 0.7f * intensity);
-            Line(lineX + 0.022f, y - d, lineX, y, 0.005f, 1.0f, 0.92f, 0.78f, 0.7f * intensity);
+            Line(lineX - 0.022f, y - d, lineX, y, 0.005f, 1.0f, 1.0f, 1.0f, 0.7f * intensity);
+            Line(lineX + 0.022f, y - d, lineX, y, 0.005f, 1.0f, 1.0f, 1.0f, 0.7f * intensity);
         }
         ChargeGlow(nx, ny, p, 1.0f, false, g_APol);
         break;
@@ -418,12 +434,14 @@ void DrawTelegraphs()
     {
         float mx, my;
         BodyTip(mx, my);
+        float r, g, b;
+        Colour(g_APol, r, g, b);
         ChargeGlow(mx, my, p, 1.0f, false, g_APol);
 
         for (int side = -1; side <= 1; side += 2)
         {
             const float a = PI + 0.08f + static_cast<float>(side) * 0.725f;
-            Line(mx, my, mx + std::cos(a) * 0.9f, my + std::sin(a) * 0.9f / ASPECT, 0.0035f, 1.0f, 1.0f, 1.0f, 0.10f + 0.25f * p);
+            Line(mx, my, mx + std::cos(a) * 0.9f, my + std::sin(a) * 0.9f / ASPECT, 0.0035f, r, g, b, 0.10f + 0.25f * p);
         }
         break;
     }
@@ -479,35 +497,49 @@ void DrawTelegraphs()
     {
         float mx, my;
         BodyTip(mx, my);
+        float r, g, b;
+        Colour(g_APol, r, g, b);
         ChargeGlow(mx, my, p, 1.0f, false, g_APol);
         for (int k = -2; k <= 2; ++k) // the five teeth of the comb, as they stand at the start
         {
             const float a = PI + static_cast<float>(k) * 0.24f;
-            Line(mx, my, mx + std::cos(a) * 0.9f, my + std::sin(a) * 0.9f / ASPECT, 0.0035f, 1.0f, 1.0f, 1.0f, 0.08f + 0.22f * p);
+            Line(mx, my, mx + std::cos(a) * 0.9f, my + std::sin(a) * 0.9f / ASPECT, 0.0035f, r, g, b, 0.08f + 0.22f * p);
         }
         break;
     }
     case AtkId::Collapse:
-        // the core breathes in: a white ring closes on it, the bolts on the screen are about to be pulled in
+    {
+        // the core breathes in: two rings close on it, in the colours of the two rings of bullets that will come out; the bolts on the screen are about to be pulled in
+        float r, g, b;
         ChargeGlow(WeakX(), g_Y, p, 1.6f, true, Polarity::Red);
-        Ring(WeakX(), g_Y, 0.70f - 0.55f * p, 1.0f, 1.0f, 1.0f, 0.25f + 0.55f * p);
-        Ring(WeakX(), g_Y, 0.95f - 0.70f * p, 1.0f, 1.0f, 1.0f, 0.15f + 0.30f * p);
-        break;
+        Colour(g_APol, r, g, b);
+        Ring(WeakX(), g_Y, 0.70f - 0.55f * p, r, g, b, 0.25f + 0.55f * p);
+        Colour(Opp(g_APol), r, g, b);
+        Ring(WeakX(), g_Y, 0.95f - 0.70f * p, r, g, b, 0.15f + 0.30f * p);
+    }
+    break;
     case AtkId::NovaRings:
+    {
+        // the ring that closes has the colour of the first ring of bullets
+        float r, g, b;
+        Colour(g_APol, r, g, b);
         ChargeGlow(WeakX(), g_Y, p, 1.5f, true, Polarity::Red);
-        Hexagon(WeakX(), g_Y, 0.20f - 0.10f * p, Time() * 0.05f, 0.004f, 1.0f, 1.0f, 1.0f, 0.35f + 0.50f * p);
-        break;
+        Ring(WeakX(), g_Y, 0.60f - 0.45f * p, r, g, b, 0.25f + 0.55f * p);
+    }
+    break;
     case AtkId::PolarityStorm:
     {
         const float scroll = std::fmod(Time() * 0.02f, 0.2f);
         for (int i = 0; i < 9; ++i)
         {
             const float x = 0.95f - scroll - static_cast<float>(i) * 0.2f;
+            float r, g, b;
+            Colour(i % 2 == 0 ? Polarity::Red : Polarity::Blue, r, g, b);
             for (int side = -1; side <= 1; side += 2)
             {
                 const float y = static_cast<float>(side) * 0.93f;
-                Line(x + 0.02f, y, x, y - static_cast<float>(side) * 0.04f, 0.004f, 1.0f, 1.0f, 1.0f, 0.40f * intensity);
-                Line(x - 0.02f, y, x, y - static_cast<float>(side) * 0.04f, 0.004f, 1.0f, 1.0f, 1.0f, 0.40f * intensity);
+                Line(x + 0.02f, y, x, y - static_cast<float>(side) * 0.04f, 0.004f, r, g, b, 0.40f * intensity);
+                Line(x - 0.02f, y, x, y - static_cast<float>(side) * 0.04f, 0.004f, r, g, b, 0.40f * intensity);
             }
         }
         ChargeGlow(WeakX(), g_Y, p, 1.0f, true, Polarity::Red);
@@ -653,7 +685,7 @@ void DrawShipExtras(int i, float alpha)
     const Ship& s = g_Ship[i];
     if (!s.alive)
     {
-        // the wreck smokes; where the new drone will come a ring fills up
+        // the wreck smokes; where the new drone will come a ring closes in as the time runs out
         const float flick = 0.5f + 0.5f * std::sin(Time() * 0.4f + static_cast<float>(i) * 2.0f);
         Glow(s.x, s.y, 0.06f + 0.02f * flick, 1.0f, 0.45f, 0.12f, 0.30f * alpha);
         if (g_State == State::Battle)
@@ -663,7 +695,7 @@ void DrawShipExtras(int i, float alpha)
             float hx, hy, r, g, b;
             DroneHome(i, hx, hy);
             DroneColour(i, r, g, b);
-            Ring(hx, hy, 0.10f, r, g, b, 0.10f + 0.40f * k * k);
+            Ring(hx, hy, 0.34f - 0.24f * k, r, g, b, 0.10f + 0.40f * k * k);
         }
         return;
     }
@@ -938,7 +970,6 @@ void DrawHullExtras()
     if (g_Vent > 0)
     {
         const float p = Pulse(0.3f);
-        Ring(x, y, 0.30f, 1.0f, 0.82f, 0.30f, 0.45f + 0.35f * p);
         Brackets(x, y, CORE_HALF_W + 0.03f, CORE_HALF_H + 0.04f, 0.05f, 0.55f + 0.35f * p);
         Glow(x, y, 0.50f, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b, 0.12f);
     }
@@ -1070,6 +1101,7 @@ void GameBoss::Draw()
 
     DrawFlipLine();
     DrawTelegraphs();
+    DrawPull();
     DrawBeams();
     DrawHullPhases();
     if (Interruptible()) DrawPlates(TelegraphProgress()); // (over the hull: the wings must not hide them)

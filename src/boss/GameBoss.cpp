@@ -111,9 +111,7 @@ float g_PY = 0.0f;
 // one-shot request queues polled by RunStep
 int g_HitStopRequest = 0;
 int g_AbsorbBonus = 0; // homing bolts that were absorbed (they give more energy): ConsumeAbsorbBonus
-int g_ShakeCount = 0;
-int g_ShakeDuration[4]{};
-float g_ShakeStrength[4]{};
+Shake g_ShakeRequest = Shake::None;
 int g_EnergyReward = 0;
 int g_HitSoundCooldown = 0;
 int g_FlipSoundCooldown = 0;
@@ -269,7 +267,7 @@ void ResetAll()
     g_LastId = AtkId::None;
     g_FlipAlpha = 0.0f;
     g_HitStopRequest = 0;
-    g_ShakeCount = 0;
+    g_ShakeRequest = Shake::None;
     g_EnergyReward = 0;
     g_HitSoundCooldown = 0;
     g_FlipSoundCooldown = 0;
@@ -681,13 +679,11 @@ int GameBoss::ConsumeHitStop()
     return v;
 }
 
-bool GameBoss::ConsumeShake(int& duration, float& strength)
+Shake GameBoss::ConsumeShake()
 {
-    if (g_ShakeCount <= 0) return false;
-    --g_ShakeCount;
-    duration = g_ShakeDuration[g_ShakeCount];
-    strength = g_ShakeStrength[g_ShakeCount];
-    return true;
+    const Shake shake = g_ShakeRequest;
+    g_ShakeRequest = Shake::None;
+    return shake;
 }
 
 void GameBoss::FreezeForResult()

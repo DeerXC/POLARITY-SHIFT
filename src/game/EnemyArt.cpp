@@ -426,8 +426,8 @@ void DrawSine(const EnemyArt::View& v, const EnemyArt::Pose& p)
     const float wave = e.moveTime * e.frequency * PI;
     float cx, cy;
     p.Point(0.30f, 0.5f, cx, cy);
-    // a halo that breathes with the wave, and two sparks that circle the core
-    Ring(cx, cy, 0.060f + 0.020f * std::sin(wave), v.r, v.g, v.b, 0.28f * v.alpha);
+    // a light that breathes with the wave, and two sparks that circle the core
+    Glow(cx, cy, 0.060f + 0.020f * std::sin(wave), v.r, v.g, v.b, 0.22f * v.alpha);
     for (int k = 0; k < 2; ++k)
     {
         float x, y;

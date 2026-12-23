@@ -57,8 +57,8 @@ void FireWall(const Wall& wall)
     for (float y = Tide::ROW_TOP; y >= -Tide::ROW_TOP - 0.001f; y -= Tide::ROW_STEP)
         GameEnemy::SpawnTideBullet(GameState::enemyBullets, GameState::ENEMY_BULLET_MAX, Tide::WALL_X, y, Tide::SPEED, y > 0.0f ? wall.top : wall.bottom);
     g_Kick = KICK;
-    GameAudio::PlayAt(GameSound::ChargerDash, Tide::WALL_X);
-    ScreenShake::Start(6, 0.0045f);
+    GameAudio::PlayAt(GameSound::TideWall, Tide::WALL_X);
+    ScreenShake::Start(Shake::Tick);
 }
 
 // every wall was absorbed: the emitters burst
@@ -74,7 +74,7 @@ void Burst()
         GameEffect::SpawnCrystals(Tide::WALL_X, y, 8, 0.022f, GameEffect::TintOf(colour), 0.0f, 3.1416f, 0.008f, 0.022f);
     }
     GameAudio::PlayAt(GameSound::EliteExplosion, Tide::WALL_X);
-    ScreenShake::Start(14, 0.0110f);
+    ScreenShake::Start(Shake::Blow);
     TimeFlow::Blow(5);
     GameState::score += Balance::TIDE_SCORE * GameState::GetScoreMultiplier();
     Mod::OnAbsorbBonus(Balance::TIDE_ENERGY);

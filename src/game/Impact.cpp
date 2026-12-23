@@ -14,30 +14,29 @@ constexpr int CHAIN_WINDOW = 70; // steps in which the next kill has to follow
 
 struct Weight
 {
-    float explosion;     // size of the explosion
-    float cut;           // length of the cut of light through the ship
-    int hitStop;         // frames: 0 for the small ships, they fall too often to stop the world
-    int shakeFrames;     //
-    float shakeStrength; //
+    float explosion; // size of the explosion
+    float cut;       // length of the cut of light through the ship
+    int hitStop;     // frames: 0 for the small ships, they fall too often to stop the world
+    Shake shake;     //
 };
 
 Weight WeightOf(const Enemy& enemy)
 {
-    Weight w{0.09f, 0.34f, 0, 5, 0.0030f};
+    Weight w{0.09f, 0.34f, 0, Shake::Tick};
     switch (enemy.type)
     {
     case EnemyType::Charger:
-        w = {0.12f, 0.42f, 0, 6, 0.0045f};
+        w = {0.12f, 0.42f, 0, Shake::Tick};
         break;
     case EnemyType::Sniper:
-        w = {0.15f, 0.62f, 4, 14, 0.0100f};
+        w = {0.15f, 0.62f, 4, Shake::Blow};
         break;
     case EnemyType::Heavy:
     case EnemyType::Turret:
-        w = {0.19f, 0.70f, 5, 16, 0.0125f};
+        w = {0.19f, 0.70f, 5, Shake::Blow};
         break;
     case EnemyType::Rival:
-        w = {0.24f, 1.10f, 10, 26, 0.0200f};
+        w = {0.24f, 1.10f, 10, Shake::Heavy};
         break;
     default:
         break;
@@ -47,7 +46,7 @@ Weight WeightOf(const Enemy& enemy)
         w.explosion *= 1.15f;
         w.cut *= 1.25f;
         w.hitStop += 3;
-        w.shakeStrength *= 1.25f;
+        w.shake = Shake::Heavy;
     }
     return w;
 }
@@ -92,14 +91,14 @@ void Impact::Kill(const Enemy& enemy)
     GameAudio::PlayAt(heavy ? GameSound::EliteExplosion : GameSound::EnemyExplosion, enemy.x);
     if (g_Chain >= 2) GameAudio::PlayKillChain(g_Chain - 2, enemy.x); // every kill of a chain is a note higher
 
-    ScreenShake::Start(w.shakeFrames, w.shakeStrength);
+    ScreenShake::Start(w.shake);
     TimeFlow::Blow(w.hitStop);
 }
 
 void Impact::BeamFired()
 {
     TimeFlow::Blow(3);
-    ScreenShake::Start(20, 0.0140f);
+    ScreenShake::Start(Shake::Heavy);
     PostFx::Kick(0.006f);
 }
 

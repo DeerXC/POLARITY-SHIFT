@@ -111,12 +111,9 @@ void PhaseAccent(int phase, float& r, float& g, float& b)
     }
 }
 
-void PushShake(int duration, float strength)
+void PushShake(Shake shake)
 {
-    if (g_ShakeCount >= 4) return;
-    g_ShakeDuration[g_ShakeCount] = duration;
-    g_ShakeStrength[g_ShakeCount] = strength;
-    ++g_ShakeCount;
+    if (shake > g_ShakeRequest) g_ShakeRequest = shake;
 }
 
 // ------------------------------------------------------------------ geometry

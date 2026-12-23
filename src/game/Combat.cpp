@@ -24,6 +24,8 @@
 
 namespace Combat
 {
+constexpr int HARD_HIT = 14; // damage from which a hit on the ship is a heavy one: beams, rails, hulls (a bullet is less)
+
 static int GetEnemyDamageCooldownFrames(EnemyType type)
 {
     switch (type)
@@ -187,7 +189,7 @@ void ApplySpecialShotDamage()
             enemy.shield = false;
             GameEffect::SpawnShieldBreak(enemy.x, enemy.y, enemy.halfWidth * 1.35f);
             GameEffect::SpawnHit(enemy.x, enemy.y, true);
-            GameAudio::PlayAt(GameSound::BossCannonBreak, enemy.x);
+            GameAudio::PlayAt(GameSound::PlateBreak, enemy.x);
         }
         const int tick = Mod::SpecialTickDamage();
         const int dealt = (std::min)(tick, (std::max)(0, enemy.hp));
@@ -244,11 +246,10 @@ bool HurtPlayer(int amount, const char* source)
     amount = Mod::ScaleDamageTaken(amount, source);
     if (amount <= 0)
     {
-        // the AEGIS shield took the hit: no damage, a short grace time, a clang
+        // the AEGIS shield took the hit: no damage, a short grace time (its sound: Mod::ScaleDamageTaken)
         if (GameState::playerInvincibleTimer < 40) GameState::playerInvincibleTimer = 40;
         GameEffect::SpawnAbsorb(GameState::player.x, GameState::player.y, 0.12f, GameState::player.polarity);
-        GameAudio::Play(GameSound::BossArmor);
-        ScreenShake::Start(6, 0.006f);
+        ScreenShake::Start(Shake::Tick);
         Mod::LogEvent("blocked", source);
         return true;
     }
@@ -256,7 +257,7 @@ bool HurtPlayer(int amount, const char* source)
     Mod::LogEvent("hurt", source);
     Mod::NoteHit(amount);
 
-    ScreenShake::Start(8 + amount / 8, 0.010f + 0.0002f * static_cast<float>(amount));
+    ScreenShake::Start(amount >= HARD_HIT ? Shake::Heavy : Shake::Blow);
     PostFx::Kick(0.012f); // (the colour fringe only flashes up when the ship is hit)
 
     if (GameState::playerHp <= 0)

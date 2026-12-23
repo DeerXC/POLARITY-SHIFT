@@ -60,7 +60,7 @@ void UpdateRails()
             r.state = 2;
             r.t = 0;
             GameAudio::PlayAt(GameSound::BossLaserFire, r.x0);
-            ScreenShake::Start(5, 0.004f);
+            ScreenShake::Start(Shake::Tick);
         }
         else if (r.state == 2 && r.t >= RAIL_FIRE)
         {

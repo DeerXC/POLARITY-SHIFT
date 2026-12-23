@@ -16,6 +16,7 @@
 #include "game/GameEffect.h"
 #include "game/GameTypes.h"
 #include "game/GameVfx.h"
+#include "game/ScreenShake.h"
 
 namespace BossInternal
 {
@@ -27,6 +28,7 @@ inline constexpr int DRONE_RESPAWN[2] = {900, 600}; // phase 2 / phase 3: a dron
 inline constexpr int CORE_WINDOW = 420;             // phase 3: when the second drone goes down, both come back together after this long (6 s of open shell)
 inline constexpr int WHITE_COUNT[2] = {2, 3};       // the needles of a volley
 inline constexpr int LASER_WARN[2] = {51, 42};      // that is shown this long before it fires (0.85 s / 0.7 s)
+inline constexpr int COLLAPSE_PULL = 34;            // the collapse: frames of the pull
 inline constexpr int LASER_FIRE = 16;
 inline constexpr int WHITE_WARN[2] = {36, 40};
 inline constexpr float LASER_HALF = 0.030f; // half height of the laser (screen units, measured across it)
@@ -247,9 +249,7 @@ extern int g_AttackCount;
 extern int g_BagPhase;
 extern int g_LastCombo;
 extern int g_HitStopRequest;
-extern int g_ShakeCount;
-extern int g_ShakeDuration[4];
-extern float g_ShakeStrength[4];
+extern Shake g_ShakeRequest;
 extern int g_EnergyReward;
 extern int g_HitSoundCooldown;
 extern int g_FlipSoundCooldown;
@@ -273,7 +273,7 @@ void Colour(Polarity p, float& r, float& g, float& b);
 void Velocity(float heading, float speed, float& vx, float& vy);
 float AimAngle(float sx, float sy, float tx, float ty);
 void PhaseAccent(int phase, float& r, float& g, float& b);
-void PushShake(int duration, float strength);
+void PushShake(Shake shake);
 void HullPoint(float u, float v, float& x, float& y);
 void TurretPoint(int i, float& x, float& y);
 void ReactorPoint(int i, float& x, float& y);

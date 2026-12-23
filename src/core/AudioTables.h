@@ -98,6 +98,8 @@ const SoundDef SOUNDS[] = {
     SE(SniperFire, "sniper_fire.wav", 3, 0.0f, 0, 0.0f, 1, 0.0f),
     SE_DUCK(ChargerWarning, "charger_warning.wav", 2, 0.0f, 0, 0.0f, 1, 0.0f, -2.0f, 30),
     SE(ChargerDash, "charger_dash.wav", 3, 0.0f, 0, 0.0f, 1, 0.0f),
+    SE(TideWall, "tide_wall.wav", 2, 0.0f, 0, 0.0f, 1, 0.0f),
+    SE_DUCK(PlateBreak, "plate_break.wav", 4, 0.0f, 2, 0.10f, 1, 0.020f, -2.0f, 12),
     SE_DUCK(RivalTwin, "rival_twin.wav", 1, 0.0f, 0, 0.0f, 1, 0.0f, -2.5f, 40),
     // ---- the boss (the cues also lower the music for a moment: a cue must be heard through the music)
     SE_DUCK(BossWarning, "boss_warning.wav", 1, 0.0f, 0, 0.0f, 1, 0.0f, -4.0f, 60),
@@ -107,6 +109,7 @@ const SoundDef SOUNDS[] = {
     SE(BossCannonFire, "boss_cannon_fire.wav", 4, 0.0f, 2, 0.25f, 2, 0.020f),
     SE_DUCK(BossCannonBreak, "boss_cannon_break.wav", 3, 0.0f, 0, 0.0f, 1, 0.0f, -5.0f, 40),
     SE_DUCK(BossDashWarning, "boss_dash_warning.wav", 2, 0.0f, 0, 0.0f, 1, 0.0f, -2.5f, 24),
+    SE(BossDash, "boss_dash.wav", 2, 0.0f, 0, 0.0f, 1, 0.0f),
     SE_DUCK(BossLaserCharge, "boss_laser_charge.wav", 2, 0.0f, 0, 0.0f, 1, 0.0f, -2.0f, 40),
     SE_DUCK(BossLaserFire, "boss_laser_fire.wav", 2, 0.0f, 0, 0.0f, 1, 0.100f, -4.0f, 50),
     SE(BossHit, "boss_hit.wav", 6, 0.0f, 3, 0.45f, 3, 0.008f),

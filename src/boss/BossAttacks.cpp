@@ -240,7 +240,7 @@ void FireRailShot()
         g_Beam[0].xl = g_RailXl;
         g_Beam[1].active = false;
         GameAudio::Play(GameSound::BossLaserFire);
-        PushShake(8, 0.006f);
+        PushShake(Shake::Tick);
     }
     if (g_AT == 17)
     {
@@ -259,7 +259,7 @@ void FireRailShot()
         g_Beam[0].xl = g_RailXl2;
 
         GameAudio::Play(GameSound::BossLaserFire);
-        PushShake(8, 0.006f);
+        PushShake(Shake::Tick);
     }
     if (g_AT == 65) g_Beam[0].active = false;
     if (g_AT >= 70)
@@ -282,7 +282,7 @@ void FireOverloadBeam()
         g_Beam[0].active = true;
         g_Beam[1].active = TwinBeams();
         GameAudio::Play(GameSound::BossLaserFire);
-        PushShake(10, 0.006f);
+        PushShake(Shake::Tick);
     }
 
     TrackBeamLane(0.0008f); // nearly locked: it does not chase the ship for the whole beam
@@ -337,8 +337,10 @@ void FireNovaRings()
             if (std::abs(i - gapAt) <= 3) continue; // seven bullets are missing
             Shoot(cx, cy, aim - ARC * 0.5f + step * static_cast<float>(i), 0.0082f, pol);
         }
-        SpawnShock(cx, cy, 1.0f, 1.0f, 1.0f, 0.55f, 26);
-        PushShake(6, 0.006f);
+        float r, g, b;
+        Colour(pol, r, g, b);
+        SpawnShock(cx, cy, r, g, b, 0.55f, 26);
+        PushShake(Shake::Tick);
         GameAudio::Play(GameSound::BossCannonFire);
     }
     if (g_AT >= 104) FinishAttack();
@@ -348,7 +350,6 @@ void FireNovaRings()
 // The core pulls every bolt on the screen in (they slide towards it and are gone in it), then throws two rings out, one of each colour, a moment apart. Each ring has a gap of
 // COLLAPSE_GAP bullets; the gap of the first ring is next to the ship on one side, the gap of the second ring on the other side: the ship has to move through both.
 // The colour does not help much (half of each ring hurts whatever the ship is): this one is read by place.
-constexpr int COLLAPSE_PULL = 34;  // frames of the pull
 constexpr int COLLAPSE_COUNT = 30; // bullets of a ring
 constexpr int COLLAPSE_GAP = 3;    // ... of which this many are missing (the way through)
 
@@ -374,8 +375,6 @@ void FireCollapse()
             b.homing = false;
             b.flips = false;
         }
-        // the pull: rings that close on the core
-        if (g_AT % 10 == 1) SpawnShock(cx, cy, 1.0f, 1.0f, 1.0f, 0.45f - 0.30f * static_cast<float>(g_AT) / static_cast<float>(COLLAPSE_PULL), 14);
         if (g_AT == 1) GameAudio::Play(GameSound::BossLaserCharge);
     }
     for (int n = 0; n < 2; ++n)
@@ -390,8 +389,10 @@ void FireCollapse()
             if (i >= gapAt && i < gapAt + COLLAPSE_GAP) continue;
             Shoot(cx, cy, aim + step * (static_cast<float>(i) + 0.5f), 0.0080f, pol);
         }
-        SpawnShock(cx, cy, 1.0f, 1.0f, 1.0f, 0.70f, 30);
-        PushShake(10, 0.010f);
+        float r, g, b;
+        Colour(pol, r, g, b);
+        SpawnShock(cx, cy, r, g, b, 0.70f, 30);
+        PushShake(Shake::Blow);
         GameAudio::Play(GameSound::BossCannonFire);
     }
     if (g_AT >= COLLAPSE_PULL + 30 + 40) FinishAttack();
@@ -481,15 +482,15 @@ void FireRam()
     const float noseY = g_Y;
     if (g_AT == tDash)
     {
-        GameAudio::Play(GameSound::BossLaserFire);
-        PushShake(6, 0.005f);
+        GameAudio::Play(GameSound::BossDash);
+        PushShake(Shake::Tick);
     }
     if (g_AT == tImpact)
     {
         SpawnShock(noseX, noseY, 1.0f, 1.0f, 1.0f, 0.60f, 26);
         BurstSparks(noseX, noseY, 10, 0.020f, 1.0f, 0.85f, 0.45f);
-        PushShake(14, 0.012f);
-        GameAudio::Play(GameSound::BossCannonBreak);
+        PushShake(Shake::Blow);
+        GameAudio::Play(GameSound::BossCannonFire);
         FanShot(noseX, noseY, AimAngle(noseX, noseY, g_PX, g_PY), 0.90f, 7, 0.0085f, g_APol); // the net: wherever the ship dodged to
     }
     if (g_Phase == 3 && g_AT == tImpact + 34) // the core answers with the other colour
@@ -533,8 +534,8 @@ void FireSweep()
 {
     if (g_AT == 1)
     {
-        GameAudio::Play(GameSound::BossLaserFire);
-        PushShake(6, 0.005f);
+        GameAudio::Play(GameSound::BossDash);
+        PushShake(Shake::Tick);
     }
     // one colour for the first half, a gap long enough to switch, the other colour for the second half
     if (g_AT <= SWEEP_RUN && g_AT % 10 == 2 && !(g_AT > 40 && g_AT < 58))

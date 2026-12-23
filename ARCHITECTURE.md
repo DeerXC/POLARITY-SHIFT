@@ -62,7 +62,7 @@ The two biggest systems, the boss and the enemies, are split in two: the files o
 
 **The overload.** After every round of attacks the boss charges a beam for `Balance::OVERLOAD_CHARGE_FRAMES`. Shots that hit the hull wear down the plate next to them (`HitPlates` in `BossScheduler.cpp`), so it takes no exact aim and no energy. All plates broken: the beam is cancelled and the boss is staggered. Some left: the beam is thinner and hurts less by their share. A full piercing beam breaks all of them at once.
 
-**What a colour means in a fight.** The same colour has the same meaning everywhere:
+**What a colour means in a fight.** The same colour has the same meaning everywhere. The values are in `core/GameColor.h`, one for each meaning:
 
 | colour | meaning | examples |
 |---|---|---|
@@ -70,6 +70,14 @@ The two biggest systems, the boss and the enemies, are split in two: the files o
 | white line or ring from an enemy | it cannot be absorbed: dodge | needles, lasers, the charge of the overload |
 | gold | a chance or a reward of the player | a full bar, plates of the overload, frames round a target, the ring of a perfect switch |
 | white flash on an object | it was hit | ships, plates |
+| pale blue hexagon | a shield that holds shots off | elites, the core, AEGIS |
+| grey noise at the edges of the screen | the HP are low; no colour, since red is a polarity | `postfx.hlsli` |
+
+**What a shape means.** A ring that closes counts down to something; a ring that opens says that it has happened. Four gold corners say *shoot this*, and the place where an enemy attack will land has a closing ring and a point instead. A ring round a bullet that changes its colour at the line already has the new colour.
+
+**How hard a thing shakes.** Every shake is one of four steps (`Shake` in `ScreenShake.h`), and the pad rumbles with it: *tick* (a small ship, the start of a beam, a plate), *blow* (a big ship, a hit on the ship, a part of the boss), *heavy* (an elite, the piercing beam, a hit by a beam or a hull, the next phase) and *huge* (the end of the boss).
+
+**One family of sound for one kind of event.** A hull that begins to move is a dash, small (`ChargerDash`) or large (`BossDash`); a protection that breaks is `PlateBreak`, for the plates of the overload and for the shield of an elite; a wall of the tide has its own sound (`TideWall`).
 
 **Signs in place of text.** What the player has to do in the middle of a fight is shown by the picture, not by a sentence:
 

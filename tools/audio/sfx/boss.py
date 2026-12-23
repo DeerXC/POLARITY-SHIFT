@@ -2,7 +2,7 @@
 Warnings are TONES (they mean something); damage and destruction are NOISE and BODY (they are something)."""
 import numpy as np
 
-from .common import P
+from .common import P, impact
 from .dsp import (T, Mix, PLATE, bell, brass, crack, drive, env, formant_pad, glass, harm, lp, modal, moving_band, n_, noise, phase, room, saw_amps, shimmer, smooth, square_amps,
                   sweep, thump, tick)
 from .registry import sfx
@@ -91,6 +91,30 @@ def boss_cannon_break(rng, v):
     f = sweep(300, 70, 0.4)
     m.add(lp(drive(harm(f, 0.4, saw_amps(12)), 2.5), 1800) * env(0.4, 0.01, 0.15, 0.05), 0.05, 0.4)
     return room(m.out(), 0.5, 0.16)
+
+
+@sfx("plate_break", "kill_heavy")
+def plate_break(rng, v):
+    """something that protected the enemy is gone: a plate of the overload, the shield of an elite. A hard snap, a sheet of metal that splits, two glass notes that open a fifth
+    (the same fifth as the perfect switch: 'that worked') and a few chips. Short: four of them may follow each other in a second."""
+    m = Mix(0.5)
+    impact(rng, dur=0.4, snap=(1400, 9500, 0.010, 1.0), body=(170, 60, 0.05, 0.70), debris=(1000, 2500, 9500, 0.10, 0.35), m=m)
+    m.add(crack(0.05, rng, 2500, 11000, 0.008), 0.030, 0.55)
+    m.add(modal(P("D", 5), 0.3, PLATE, rng, 0.6), 0.0, 0.35)
+    m.add(glass(P("D", 6), 0.35, rng, tau=0.3), 0.020, 0.22)
+    m.add(glass(P("A", 6), 0.35, rng, tau=0.3), 0.055, 0.26)
+    return room(m.out(), 0.4, 0.12)
+
+
+@sfx("boss_dash", "boss_hit")
+def boss_dash(rng, v):
+    """the hull of the boss begins to move (the ram, the glide): the dash of a charger at the size of a ship."""
+    m = Mix(0.8)
+    m.add(moving_band(noise(0.7, rng), (260, 2600)) * env(0.7, 0.05, 0.30, 0.12), 0, 1.3)
+    f = sweep(P("D", 2), P("D", 3), 0.55)
+    m.add(lp(drive(harm(f, 0.55, saw_amps(14)), 2.2), 1500) * env(0.55, 0.02, 0.26, 0.08), 0, 0.6)
+    m.add(thump(110, 40, 0.3, 0.09), 0, 0.45)
+    return room(m.out(), 0.5, 0.14)
 
 
 @sfx("boss_dash_warning", "alert")

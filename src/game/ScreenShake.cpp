@@ -5,6 +5,13 @@
 
 namespace
 {
+struct Tier
+{
+    int frames;
+    float strength;
+};
+constexpr Tier TIERS[] = {{0, 0.0f}, {6, 0.0040f}, {12, 0.0105f}, {20, 0.0165f}, {28, 0.0280f}}; // None, Tick, Blow, Heavy, Huge
+
 int g_ScreenShakeTimer = 0;
 int g_ScreenShakeDuration = 0;
 float g_ScreenShakeStrength = 0.0f;
@@ -19,14 +26,13 @@ void Reset()
     g_ScreenShakeStrength = 0.0f;
 }
 
-void Start(int duration, float strength)
+void Start(Shake shake)
 {
-    if (duration <= 0)
-    {
-        return;
-    }
+    if (shake == Shake::None) return;
+    const int duration = TIERS[static_cast<int>(shake)].frames;
+    float strength = TIERS[static_cast<int>(shake)].strength;
 
-    // the pad shakes with the screen (settings: VIBRATION; its own strength, not the one of SCREEN SHAKE): 0.004 is a tick, 0.028 the hardest blow
+    // the pad shakes with the screen (settings: VIBRATION; its own strength, not the one of SCREEN SHAKE): a tick can just be felt
     GameInput::Rumble(0.05f + strength * 30.0f, duration + 4);
 
     strength *= static_cast<float>(GameSettings::Get().shakePercent) / 100.0f; // (settings: SCREEN SHAKE)

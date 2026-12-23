@@ -795,7 +795,7 @@ bool BeginRivalTier(Enemy& enemy, int tier)
     GameEffect::SpawnAbsorb(enemy.x, enemy.y, 0.20f, enemy.polarity);
     GameEffect::SpawnExplosion(enemy.x, enemy.y, 0.09f);
     GameAudio::PlayAt(GameSound::BossBerserk, enemy.x);
-    ScreenShake::Start(14, 0.012f);
+    ScreenShake::Start(Shake::Blow);
     return true;
 }
 

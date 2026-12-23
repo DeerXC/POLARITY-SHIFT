@@ -111,7 +111,7 @@ void UpdateTransition()
             PhaseAccent(2, pr, pg, pb);
             SpawnShock(g_X, g_Y, pr, pg, pb, 0.90f, 52);
             GameAudio::Play(GameSound::BossCannonBreak);
-            PushShake(10, 0.010f);
+            PushShake(Shake::Blow);
             g_FlashAlpha = 0.35f;
         }
         if (t > UNDOCK_AT)
@@ -158,7 +158,7 @@ void UpdateTransition()
         HullPoint(240.0f / 602.0f, 544.0f / 684.0f, x, y);
         SpawnShock(x, y, 1.0f, 0.70f, 0.30f, 0.50f, 34);
         BurstShards(x, y, 14, 0.030f, 0.11f);
-        PushShake(12, 0.012f);
+        PushShake(Shake::Blow);
         GameAudio::Play(GameSound::BossCannonBreak);
     }
     if (t == 62) // the reactor ignites (the berserk hull is drawn from here on)
@@ -189,7 +189,7 @@ void UpdateTransition()
         g_Berserk = true; // phase 3 IS the berserk phase
         GameAudio::Play(GameSound::BossBerserk);
         SpawnShock(WeakX(), g_Y, 1.0f, 0.55f, 0.20f, 0.90f, 50);
-        PushShake(16, 0.016f);
+        PushShake(Shake::Heavy);
         ResetScheduler(44);
     }
 }
@@ -297,7 +297,7 @@ void UpdatePhaseThree()
         g_AttackCount = 0;
         SpawnShock(WeakX(), g_Y, 1.0f, 0.55f, 0.20f, 1.0f, 50);
         BurstShards(WeakX(), g_Y, 24, 0.030f, 0.11f);
-        PushShake(18, 0.016f);
+        PushShake(Shake::Heavy);
         g_HitStopRequest = std::max(g_HitStopRequest, 8);
         GameAudio::Play(GameSound::BossBerserk);
         Mod::LogEvent("boss_dying", "");

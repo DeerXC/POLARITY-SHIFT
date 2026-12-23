@@ -90,7 +90,7 @@ void KillShip(int i)
         r = g = b = 1.0f;
     SpawnShock(s.x, s.y, r, g, b, 0.80f, 46);
     GameAudio::Play(GameSound::BossCannonBreak);
-    PushShake(10, 0.010f);
+    PushShake(Shake::Blow);
     g_HitStopRequest = std::max(g_HitStopRequest, 4);
     if (i == 1 && g_Laser.state != 0) g_Laser.state = 0;      // (a laser that was being shown dies with its drone)
     if (i == 1) g_WhiteWarn = g_WhiteHold = g_WhiteDefer = 0; // (... and so does a volley that was announced)
@@ -156,7 +156,7 @@ void UpdateDroneLaser()
             g_Laser.state = 2;
             g_Laser.t = 0;
             GameAudio::Play(GameSound::BossLaserFire);
-            PushShake(5, 0.004f);
+            PushShake(Shake::Tick);
         }
         return;
     }

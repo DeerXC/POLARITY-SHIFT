@@ -227,7 +227,7 @@ void BeginAttack(AtkId id)
             g_PlateHp[i] = Balance::OVERLOAD_PLATE_HP;
             g_PlateFlash[i] = 0;
         }
-        PushShake(6, 0.004f);
+        PushShake(Shake::Tick);
     }
     g_AState = AtkState::Telegraph;
     g_ATimer = TelegraphFrames(id);
@@ -335,7 +335,7 @@ void BreakOverload(float hx, float hy)
     SpawnShock(hx, hy, 1.0f, 1.0f, 1.0f, 0.95f, 40);
     SpawnShock(hx, hy, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b, 0.55f, 30);
     BurstShards(hx, hy, 18, 0.026f, 0.10f);
-    PushShake(14, 0.012f);
+    PushShake(Shake::Blow);
     g_HitStopRequest = std::max(g_HitStopRequest, 8);
     GameAudio::Play(GameSound::OverloadBreak);
 }
@@ -407,8 +407,8 @@ void HitPlates(float amount, float hy)
         }
         BurstShards(nearX, nearY, 7, 0.018f, 0.06f);
         SpawnShock(nearX, nearY, GameColor::GOLD.r, GameColor::GOLD.g, GameColor::GOLD.b, 0.26f, 18);
-        PushShake(5, 0.004f);
-        GameAudio::Play(GameSound::BossCannonBreak);
+        PushShake(Shake::Tick);
+        GameAudio::Play(GameSound::PlateBreak);
     }
 }
 

@@ -53,7 +53,9 @@ enum class GameSound
     SniperFire,
     ChargerWarning, // the charger locks its lane: the cue (a growl that rises)
     ChargerDash,
-    RivalTwin, // the second rival of the duel (wave 5) joins: a low horn and a glass note that meet
+    TideWall,   // a wall of the tide leaves the emitters
+    PlateBreak, // what protected an enemy is gone: a plate of the overload, the shield of an elite
+    RivalTwin,  // the second rival of the duel (wave 5) joins: a low horn and a glass note that meet
     // ---- the boss
     BossWarning,
     BossPhase,
@@ -62,6 +64,7 @@ enum class GameSound
     BossCannonFire,
     BossCannonBreak,
     BossDashWarning,
+    BossDash, // the ram and the glide: the hull begins to move
     BossLaserCharge,
     BossLaserFire,
     BossHit,

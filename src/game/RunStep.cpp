@@ -76,10 +76,7 @@ void ServeBoss()
 {
     TimeFlow::Blow(GameBoss::ConsumeHitStop());
 
-    int shakeDuration = 0;
-    float shakeStrength = 0.0f;
-    while (GameBoss::ConsumeShake(shakeDuration, shakeStrength))
-        ScreenShake::Start(shakeDuration, shakeStrength);
+    ScreenShake::Start(GameBoss::ConsumeShake());
 
     GameState::energy = std::min(GameState::energy + GameBoss::ConsumeEnergyReward(), Mod::EnergyMax());
 
@@ -126,12 +123,12 @@ void ShakeForBoss()
     const int phase = GameBoss::GetPhase();
     if (GameBoss::IsBattleStarted() && phase > g_LastBossPhase)
     {
-        ScreenShake::Start(18, 0.018f);
+        ScreenShake::Start(Shake::Heavy);
         g_LastBossPhase = phase;
     }
     if (GameBoss::IsDefeated() && !g_BossDefeatShakePlayed)
     {
-        ScreenShake::Start(28, 0.028f);
+        ScreenShake::Start(Shake::Huge);
         g_BossDefeatShakePlayed = true;
     }
 }

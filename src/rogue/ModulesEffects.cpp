@@ -775,7 +775,7 @@ void UpdateSpecial()
                 const float x = g_BeamStartX + (g_BeamEndX - g_BeamStartX) * (0.1f + 0.2f * static_cast<float>(k));
                 GameEffect::SpawnExplosion(x, g_BeamY, 0.10f);
             }
-            ScreenShake::Start(10, 0.010f);
+            ScreenShake::Start(Shake::Blow);
         }
         if (Has(Id::Ember))
         {
@@ -871,7 +871,7 @@ bool TryBackupCore()
     g_ReviveX = GameState::player.x;
     g_ReviveY = GameState::player.y;
     GameAudio::Play(GameSound::BackupRevive);
-    ScreenShake::Start(20, 0.022f);
+    ScreenShake::Start(Shake::Heavy);
     TimeFlow::Blow(18);
     LogEvent("backup_core", "");
     return true;

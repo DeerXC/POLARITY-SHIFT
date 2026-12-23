@@ -1,5 +1,6 @@
 #pragma once
 
+#include "game/ScreenShake.h"
 #include "game/GameTypes.h"
 
 enum class BossBulletHitResult
@@ -66,10 +67,10 @@ float GetProgress(); // 0..1: how much of the whole bar (phase 1 + 2 + 3, by the
 BossHudInfo GetHudInfo();
 
 // One-shot requests that RunStep polls every frame.
-int ConsumeHitStop();                              // frames to freeze the game
-bool ConsumeShake(int& duration, float& strength); // false when the queue is empty
-int ConsumeAbsorbBonus();                          // homing bolts absorbed since the last call (each gives extra energy: Mod::FlushBossAbsorbBonus)
-int ConsumeEnergyReward();                         // converted bullets that reached the player
+int ConsumeHitStop();      // frames to freeze the game
+Shake ConsumeShake();      // the hardest shake asked for since the last call
+int ConsumeAbsorbBonus();  // homing bolts absorbed since the last call (each gives extra energy: Mod::FlushBossAbsorbBonus)
+int ConsumeEnergyReward(); // converted bullets that reached the player
 
 // Called when the player dies so the game over screen does not show a frozen beam / telegraph.
 void FreezeForResult();

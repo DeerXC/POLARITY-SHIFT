@@ -21,7 +21,7 @@ body that starts higher and falls further. An elite breaks twice. A chain of kil
 import numpy as np
 
 from .common import P, impact
-from .dsp import (T, BAR, Mix, PLATE, WOOD, crack, crackle, drive, env, fit, glass, harm, lp, modal, moving_band, n_, noise, phase, room, saw_amps, sizzle, smooth, sweep, thump, tick, zap)
+from .dsp import (T, BAR, Mix, PLATE, WOOD, brass, crack, crackle, drive, env, fit, glass, harm, lp, modal, moving_band, n_, noise, phase, room, saw_amps, sizzle, smooth, sweep, thump, tick, zap)
 from .registry import sfx
 
 
@@ -247,6 +247,17 @@ def charger_dash(rng, v):
     m.add(lp(drive(harm(f, 0.3, saw_amps(10)), 2.0), 900) * env(0.3, 0.02, 0.14, 0.05), 0, 0.5)
     m.add(thump(120, 50, 0.2, 0.06), 0, 0.6)
     return m.out()
+
+
+@sfx("tide_wall", "kill")
+def tide_wall(rng, v):
+    """a wall of the tide leaves the emitters: both colours at once. A gate that opens (a low push of air) and a fifth struck in glass and in brass."""
+    m = Mix(0.6)
+    m.add(moving_band(noise(0.4, rng), (1800, 260)) * env(0.4, 0.004, 0.13, 0.08), 0, 0.55)
+    m.add(thump(130, 46, 0.3, 0.08), 0, 0.7)
+    m.add(brass(P("D", 3), 0.22, rng, vel=0.7, attack=0.006, scoop=0.02, rel=0.08), 0, 0.40)
+    m.add(glass(P("A", 5), 0.45, rng, tau=0.4), 0, 0.30)
+    return room(m.out(), 0.6, 0.18)
 
 
 @sfx("rival_twin", "entrance")
