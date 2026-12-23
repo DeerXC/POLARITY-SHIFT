@@ -17,6 +17,7 @@
 #include "game/GameWave.h"
 #include "game/Tide.h"
 #include "game/TideGate.h"
+#include "game/Wrecks.h"
 #include "game/TimeFlow.h"
 #include "rogue/Balance.h"
 #include "sim_input.h"
@@ -233,8 +234,8 @@ static void TestTide()
 {
     std::printf("the tide\n");
     for (int wave = 1; wave <= 5; ++wave)
-        Check(Tide::InWave(wave) == (wave >= 2 && wave <= 4), "the tide comes in waves 2, 3 and 4 only");
-    for (int wave = 2; wave <= 4; ++wave)
+        Check(Tide::InWave(wave) == (wave == 2 || wave == 4), "the tide comes in waves 2 and 4 only");
+    for (int wave = 2; wave <= 4; wave += 2)
     {
         for (int right = 0; right < 2; ++right)
         {
@@ -350,6 +351,110 @@ static void TestTideGate()
     Check(steps < 60 * 10 && GameState::score == 0, "an unbroken gate is gone after the surge too, without a reward for a ship that was hurt");
     Tide::Reset();
     TideGate::Reset();
+}
+
+// the wreck belt of wave 3: what is solid, what a fuel cell does, and the wall at the end
+static void TestWrecks()
+{
+    std::printf("the wreck belt\n");
+    using Wrecks::Kind;
+    auto fresh = []
+    {
+        Reset();
+        GameState::ResetRun();
+        GameState::playerHp = Mod::MaxHp();
+        Mod::Reset();
+        TimeFlow::Reset();
+        GamePlayerBullet::Initialize();
+        GameState::player = MakePlayer(0.0f);
+        Wrecks::Begin();
+    };
+    auto shotAt = [](float x, float y)
+    {
+        Bullet shot{};
+        shot.active = true, shot.x = x, shot.y = y, shot.halfWidth = shot.halfHeight = 0.01f;
+        return Wrecks::HitByShot(shot);
+    };
+    auto run = [](int steps)
+    {
+        for (int i = 0; i < steps; ++i)
+            Wrecks::Update();
+    };
+    fresh();
+    Wrecks::Spawn(Kind::Scrap, 0.0f, 0.0f, 0.05f);
+    GameState::enemyBullets[0] = {};
+    GameState::enemyBullets[0].active = true, GameState::enemyBullets[0].x = 0.01f;
+    GameState::enemyBullets[1] = GameState::enemyBullets[0];
+    GameState::enemyBullets[1].x = 0.3f;
+    Wrecks::Collide();
+    Check(!GameState::enemyBullets[0].active && GameState::enemyBullets[1].active, "scrap stops a bullet of an enemy, one beside it flies on");
+    const float angle = 3.14159265f;
+    Check(Wrecks::RailReach(0.6f, 0.0f, angle) < 0.6f && Wrecks::RailReach(0.6f, 0.4f, angle) > 2.0f, "... and the rail of a sniper");
+    Wrecks::BreakOnRail(0.6f, 0.0f, angle);
+    Check(Wrecks::Count(Kind::Scrap) == 0, "... which breaks it");
+    Wrecks::Spawn(Kind::Scrap, 0.0f, 0.0f, 0.05f);
+    int shots = 0;
+    while (shots < 50 && shotAt(0.0f, 0.0f))
+        ++shots;
+    Check(shots == 4, "four shots break a small piece");
+    Wrecks::Spawn(Kind::Scrap, GameState::player.x, 0.0f, 0.05f);
+    const int hp = GameState::playerHp;
+    Combat::CheckPlayerEnemyCollision();
+    Check(GameState::playerHp == hp - Balance::DMG_WRECK && Wrecks::Count(Kind::Scrap) == 0, "a ship that flies into it is hurt, and it breaks");
+    GameEnemy::Spawn(GameState::enemies, GameState::ENEMY_MAX, EnemyType::Charger, Polarity::Red, 0.0f, 1);
+    Enemy* charger = Find(EnemyType::Charger);
+    charger->x = 0.0f, charger->state = EnemyState::Charging;
+    Wrecks::Spawn(Kind::Scrap, 0.0f, 0.0f, 0.05f);
+    Wrecks::Collide();
+    Check(Find(EnemyType::Charger) == nullptr, "a charger that dashes into it does not survive");
+
+    // a chain: a cell, a mine out of its reach of the next cell, a cell
+    fresh();
+    Wrecks::Spawn(Kind::Cell, 0.0f, 0.0f, Wrecks::CELL_RADIUS);
+    Wrecks::Spawn(Kind::Cell, 0.45f, 0.0f, Wrecks::CELL_RADIUS);
+    Wrecks::Spawn(Kind::Scrap, 0.1f, 0.2f, 0.05f);
+    Wrecks::Spawn(Kind::Scrap, -0.6f, 0.0f, 0.05f);
+    EnemyBullet& mine = GameState::enemyBullets[0];
+    mine = {};
+    mine.active = true, mine.x = 0.22f, mine.fuse = 60;
+    const int before = GameState::playerHp;
+    shotAt(0.0f, 0.0f);
+    run(2);
+    Check(!mine.active && Wrecks::Count(Kind::Cell) == 1 && Wrecks::Count(Kind::Scrap) == 1, "a cell bursts: it takes the scrap round it and sets off a mine");
+    run(2 * Wrecks::CHAIN_DELAY + 1);
+    Check(Wrecks::Count(Kind::Cell) == 0 && Wrecks::Count(Kind::Scrap) == 1 && ActiveBullets() == 0, "... the mine sets off the next cell and throws no ring");
+    Check(GameState::playerHp == before && GameState::energy > 0, "... the ship is not hurt and gets energy");
+
+    // the wall
+    for (int target = 0; target < Wrecks::BARRIER_CELLS; ++target)
+    {
+        fresh();
+        Wrecks::Barrier();
+        bool closed = true;
+        run(30);
+        shotAt(1.17f - Wrecks::BARRIER_SPEED * 30.0f, -0.66f);
+        run(60);
+        closed &= Wrecks::Active() && Wrecks::Count(Kind::Cell) == Wrecks::BARRIER_CELLS; // (at the edge of the screen the cells are not armed yet)
+        for (float y = -0.85f; y <= 0.86f; y += 0.01f)
+        {
+            Wrecks::Obstacle all[40];
+            const int n = Wrecks::GetObstacles(all, 40);
+            closed &= std::any_of(all, all + n, [y](const Wrecks::Obstacle& o) { return std::fabs(o.y - y) < o.halfHeight + 0.045f; });
+        }
+        const float x = 1.17f - Wrecks::BARRIER_SPEED * 90.0f, y = -0.66f + 0.44f * static_cast<float>(target);
+        shotAt(x, y);
+        run(Wrecks::BARRIER_CELLS * Wrecks::CHAIN_DELAY + 2);
+        const bool open = Wrecks::Active(); // (the moment to see it)
+        run(50);
+        Check(closed && open && !Wrecks::Active() && Wrecks::Count(Kind::Scrap) == 0, "the wall has no gap, and one cell opens all of it");
+    }
+    fresh();
+    Wrecks::Barrier();
+    int steps = 0;
+    for (; steps < 2000 && Wrecks::Active(); ++steps)
+        Wrecks::Update();
+    Check(steps < 60 * 8, "a wall that nobody opens is over too");
+    Wrecks::Reset();
 }
 
 static void TestMine()
@@ -1096,6 +1201,7 @@ int main()
     TestGate();
     TestTide();
     TestTideGate();
+    TestWrecks();
     TestMine();
     TestElites();
     TestRivalTwin();

@@ -135,6 +135,8 @@
     <ClCompile Include="src\game\Impact.cpp" />
     <ClCompile Include="src\game\Tide.cpp" />
     <ClCompile Include="src\game\TideGate.cpp" />
+    <ClCompile Include="src\game\WreckBelt.cpp" />
+    <ClCompile Include="src\game\Wrecks.cpp" />
     <ClCompile Include="src\game\TimeFlow.cpp" />
     <ClCompile Include="src\game\EnemyArt.cpp" />
     <ClCompile Include="src\game\EnemyDraw.cpp" />
@@ -328,6 +330,8 @@
     <ClInclude Include="src\game\Impact.h" />
     <ClInclude Include="src\game\Tide.h" />
     <ClInclude Include="src\game\TideGate.h" />
+    <ClInclude Include="src\game\WreckBelt.h" />
+    <ClInclude Include="src\game\Wrecks.h" />
     <ClInclude Include="src\game\TimeFlow.h" />
     <ClInclude Include="src\game\EnemyArt.h" />
     <ClInclude Include="src\game\EnemyInternal.h" />

@@ -27,7 +27,7 @@ DEPFLAGS = -MMD -MP -MT '$$(BUILD)/$(patsubst $(BUILD)/%,%,$@)'
 LOGIC := boss/GameBoss.cpp boss/BossGeometry.cpp boss/BossBullets.cpp boss/BossDrones.cpp boss/BossScheduler.cpp boss/BossAttacks.cpp \
          boss/BossPhases.cpp boss/BossSim.cpp boss/BossDraw.cpp boss/BossMask.cpp \
          core/Collision.cpp core/DebugOptions.cpp core/Loc.cpp \
-         game/BeamFx.cpp game/Combat.cpp game/Impact.cpp game/Tide.cpp game/TideGate.cpp game/TimeFlow.cpp game/EnemyArt.cpp \
+         game/BeamFx.cpp game/Combat.cpp game/Impact.cpp game/Tide.cpp game/TideGate.cpp game/Wrecks.cpp game/WreckBelt.cpp game/TimeFlow.cpp game/EnemyArt.cpp \
          game/EnemyBullets.cpp game/EnemyDraw.cpp game/EnemyMoves.cpp game/EnemyRival.cpp game/GameEffect.cpp game/GameEnemy.cpp game/GamePlayer.cpp game/GamePlayerBullet.cpp \
          game/GameSpecialShot.cpp game/GameState.cpp game/GameVfx.cpp game/GameWave.cpp game/RunStep.cpp game/ScreenShake.cpp \
          rogue/Meta.cpp rogue/Modules.cpp rogue/ModulesData.cpp rogue/ModulesDirector.cpp rogue/ModulesEffects.cpp rogue/ModulesPick.cpp rogue/ModulesStats.cpp

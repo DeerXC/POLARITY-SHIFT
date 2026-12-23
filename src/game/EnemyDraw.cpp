@@ -4,6 +4,7 @@
 #include "game/GameEnemy.h"
 #include "game/GameVfx.h"
 #include "game/Tide.h"
+#include "game/Wrecks.h"
 #include "game/EnemyArt.h"
 #include "game/Combat.h"
 #include "core/Renderer2D.h"
@@ -62,7 +63,7 @@ void DrawRails()
     {
         ++index;
         if (!r.active) continue;
-        const float len = 2.6f;
+        const float len = (std::min)(2.6f, Wrecks::RailReach(r.x0, r.y0, r.angle)); // (a wreck stops it)
         const float x1 = r.x0 + std::cos(r.angle) * len;
         const float y1 = r.y0 + std::sin(r.angle) * len / ASPECT;
         const BeamFx::Palette palette = BeamFx::WhitePalette();

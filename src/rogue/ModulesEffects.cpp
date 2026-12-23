@@ -395,6 +395,12 @@ void DamageEnemy(Enemy& enemy, float hits)
     if (enemy.hp <= 0) KillEnemy(enemy);
 }
 
+void BlastEnemy(Enemy& enemy, float hits)
+{
+    const DamageSource source(DAMAGE_OTHER);
+    DamageEnemy(enemy, hits);
+}
+
 void DamageBand(float startX, float endX, float centerY, float halfHeight, float damage)
 {
     for (int i = 0; i < GameState::ENEMY_MAX; ++i)

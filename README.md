@@ -37,7 +37,7 @@ Keys, mouse and gamepad buttons can be rebound in the settings.
 
 - **Custom renderer (Direct3D 11).** A batched 2D renderer with premultiplied alpha, an HDR scene target with dual-filter bloom, and a 16:9 game area on any screen shape.
 - **Audio engine (XAudio2).** Four buses with ducking, voice priorities, a look-ahead limiter and recovery when the audio device is lost. The music has layers that follow the intensity of the fight and the colour of the ship.
-- **Generated audio.** Python scripts generate the music and all 68 sound effects. The tracks share one three-note motif, and the effects use only D, E, G, A and C, which fit every track.
+- **Generated audio.** Python scripts generate the music and all 72 sound effects. The tracks share one three-note motif, and the effects use only D, E, G, A and C, which fit every track.
 - **Hit feedback by weight (Impact, TimeFlow).** Hit stop, shake, flash and sound of a kill depend on the size of the destroyed ship. Slow motion interpolates between the steps of the logic, so it stays smooth at any speed.
 - **Beams (BeamFx).** One module draws every beam in the game. The hit zone is straight and fixed; the animation stays inside it and is dimmer than a bullet.
 - **Game logic that runs without a window.** Bots play thousands of runs with the real game code to measure a balance change. The results are in the [balance report](docs/balance-report.md). Automated tests cover the boss, the waves, the modules and the save files.

@@ -102,6 +102,10 @@ const SoundDef SOUNDS[] = {
     SE(TideWall, "tide_wall.wav", 2, 0.0f, 0, 0.0f, 1, 0.0f),
     SE(TideTake, "tide_take.wav", 2, 0.0f, 0, 0.0f, 1, 0.0f),
     SE_DUCK(EmitterBreak, "emitter_break.wav", 2, 0.0f, 0, 0.0f, 1, 0.160f, -3.0f, 18),
+    SE(WreckHit, "wreck_hit.wav", 3, 0.0f, 3, 0.30f, 3, 0.004f),
+    SE(WreckBreak, "wreck_break.wav", 5, 0.0f, 2, 0.20f, 3, 0.040f),
+    SE_DUCK(CellBlast, "cell_blast.wav", 5, 0.0f, 3, 0.10f, 2, 0.080f, -2.5f, 14),
+    SE_DUCK(HullGroan, "hull_groan.wav", 1, 0.0f, 0, 0.0f, 1, 0.0f, -2.5f, 50),
     SE_DUCK(PlateBreak, "plate_break.wav", 4, 0.0f, 2, 0.10f, 1, 0.020f, -2.0f, 12),
     SE_DUCK(RivalTwin, "rival_twin.wav", 1, 0.0f, 0, 0.0f, 1, 0.0f, -2.5f, 40),
     // ---- the boss (the cues also lower the music for a moment: a cue must be heard through the music)

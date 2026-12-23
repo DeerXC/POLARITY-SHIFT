@@ -3,6 +3,7 @@
 #include "game/GameEffect.h"
 #include "core/GameAudio.h"
 #include "game/ScreenShake.h"
+#include "game/Wrecks.h"
 #include "rogue/Balance.h"
 #include <cmath>
 
@@ -65,6 +66,7 @@ void UpdateRails()
         else if (r.state == 2 && r.t >= RAIL_FIRE)
         {
             r.active = false;
+            Wrecks::BreakOnRail(r.x0, r.y0, r.angle); // (what has held the rail off is used up)
         }
     }
 }

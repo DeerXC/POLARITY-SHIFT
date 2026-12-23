@@ -300,6 +300,55 @@ def emitter_break(rng, v):
     return room(m.out(), 0.7, 0.18)
 
 
+# the wreck belt (wave 3): everything here is DEAD METAL. No note, no glass: it says nothing about the player, so it must not sound like a reward. Only the cells carry a tone.
+@sfx("wreck_hit", "shield", 3)
+def wreck_hit(rng, v):
+    """a shot on a piece of hull: a short dull clank, damped at once."""
+    m = impact(rng, dur=0.16, snap=(900, 5200, 0.006, 0.70), body=([190, 165, 215][v], 90, 0.022, 0.55), debris=(300, 1200, 5000, 0.03, 0.16), m=Mix(0.16))
+    m.add(modal([310.0, 270.0, 355.0][v], 0.12, PLATE, rng, 0.22), 0.0, 0.40)
+    return fit(m.out(), 0.16) * env(0.16, 0.0004, None, 0.04)
+
+
+@sfx("wreck_break", "kill", 3)
+def wreck_break(rng, v):
+    """the piece comes apart: a crack, a sheet that tears (a band of noise that jerks downwards) and plates that knock against each other as they fly off."""
+    m = Mix(0.55)
+    impact(rng, dur=0.5, snap=(900, 7000, 0.012, 0.95), body=([120, 105, 135][v], 42, 0.07, 0.85), debris=(500, 900, 5500, 0.14, 0.40), m=m)
+    tear = moving_band(noise(0.24, rng), (2600, 380)) * env(0.24, 0.004, 0.07, 0.05)
+    t = T(0.24)
+    m.add(tear * (0.65 + 0.35 * np.sign(np.sin(2 * np.pi * (46 + 14 * v) * t))), 0.02, 0.60)
+    for k in range(3):
+        m.add(modal(float(rng.uniform(260, 760)), 0.18, PLATE, rng, 0.25), 0.05 + 0.07 * k + float(rng.uniform(0, 0.03)), 0.22 - 0.05 * k)
+    return fit(m.out(), 0.5) * env(0.5, 0.0005, None, 0.10)
+
+
+@sfx("cell_blast", "kill_heavy", 2)
+def cell_blast(rng, v):
+    """a fuel cell bursts, and four of them may follow each other 0.13 s apart: a hard front, a deep body, a flame that opens and falls, short enough that every link is heard."""
+    m = Mix(0.8)
+    impact(rng, dur=0.6, snap=(700, 8000, 0.012, 1.0), body=([125, 110][v], 40, 0.09, 0.75), debris=(420, 1500, 8000, 0.14, 0.36), m=m)
+    m.add(moving_band(noise(0.42, rng), (6500, 300)) * env(0.42, 0.004, 0.11, 0.10), 0.006, 1.40)
+    m.add(np.sin(phase(sweep(P("A", 4), P("D", 3), 0.20))) * env(0.20, 0.003, 0.08, 0.04), 0.01, 0.22)
+    return room(m.out(), 0.45, 0.14)
+
+
+@sfx("hull_groan", "entrance")
+def hull_groan(rng, v):
+    """a wall of hull closes the way: a very large thing bends. Two low scraped tones that slide against each other, a roll of air under them, a knock where it locks."""
+    dur = 1.5
+    m = Mix(dur)
+    t = T(1.35)
+    swell = smooth(t / 0.45) * smooth((1.35 - t) / 0.45)
+    wobble = 1.0 + 0.018 * np.sin(2 * np.pi * 5.3 * t) + 0.010 * np.sin(2 * np.pi * 8.9 * t)
+    for a, b, g in [(P("D", 2), P("A", 2), 0.36), (P("A", 3) * 1.01, P("E", 3), 0.40)]:
+        f = sweep(a, b, 1.35) * wobble
+        m.add(lp(drive(harm(f, 1.35, saw_amps(18)), 2.4), 2600) * swell, 0, g)
+    m.add(moving_band(noise(1.35, rng), (500, 3200)) * swell, 0, 0.80)
+    m.add(modal(P("D", 3), 0.5, PLATE, rng, 0.5), 0.98, 0.45)
+    m.add(thump(90, 38, 0.4, 0.12), 0.98, 0.70)
+    return room(m.out(), 0.7, 0.20)
+
+
 @sfx("rival_twin", "entrance")
 def rival_twin(rng, v):
     """THE SECOND RIVAL ARRIVES (wave 5, the duel of the twins). Version 9: a WARP-IN, and everything in it is smooth. The twins are the mirror of the theme, so two pure tones

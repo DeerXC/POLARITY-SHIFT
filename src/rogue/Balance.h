@@ -71,7 +71,14 @@ constexpr int TIDE_SCORE = 1500;                      // no wall has hurt the sh
 constexpr float TIDE_ENERGY = 24.0f;                  // ... and the energy of four bullets; a broken emitter pays half of both
 constexpr float TIDE_WALL_ENERGY = 6.0f;              // the ship has absorbed its way through a wall: the rest of the wall gives this
 constexpr int TIDE_EMITTER_HP = 12;                   // an emitter of the gate of wave 2, in shots
-constexpr int DMG_RAM = 16;                           // an enemy flies into the ship
+// ---- the wreck belt of wave 3 (game/Wrecks.h)
+constexpr int DMG_WRECK = 8;         // the ship flies into a piece of hull
+constexpr int WRECK_SCORE = 50;      // a piece is broken ...
+constexpr int CELL_SCORE = 200;      // ... a fuel cell bursts; both times the multiplier of the streak
+constexpr float CELL_ENERGY = 4.0f;  //
+constexpr float CELL_BLAST_HITS = 8; // what a blast does to an enemy, in shots
+constexpr float WRECK_RAM_HITS = 6;  // ... and a wreck to a charger that dashes into it
+constexpr int DMG_RAM = 16;          // an enemy flies into the ship
 constexpr int DMG_BOSS_BOLT = 8;
 constexpr int DMG_BOSS_BEAM = 18;         // the white beams of the boss
 constexpr int DMG_BOSS_BODY = 16;         // touching the hull

@@ -1,4 +1,5 @@
 #include "game/GameEnemy.h"
+#include "game/Wrecks.h"
 #include "core/Rng.h"
 #include "game/EnemyInternal.h"
 #include "game/GameVfx.h"
@@ -303,7 +304,11 @@ bool GameEnemy::SpawnElite(Enemy enemies[], int enemyCount, EnemyType type, Pola
 bool GameEnemy::RailHits(const Player& player, float hurtHalfHeight)
 {
     for (const Rail& r : g_Rails)
-        if (r.active && r.state == 2 && RailDistance(r, player.x, player.y) < RAIL_HALF + hurtHalfHeight * ASPECT) return true;
+    {
+        if (!r.active || r.state != 2 || RailDistance(r, player.x, player.y) >= RAIL_HALF + hurtHalfHeight * ASPECT) continue;
+        const float along = (player.x - r.x0) * std::cos(r.angle) + (player.y - r.y0) * ASPECT * std::sin(r.angle);
+        if (along < Wrecks::RailReach(r.x0, r.y0, r.angle)) return true; // (the ship is not behind a wreck)
+    }
     return false;
 }
 

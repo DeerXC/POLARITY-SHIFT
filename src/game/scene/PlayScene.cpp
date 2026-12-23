@@ -21,6 +21,8 @@
 #include "game/Tide.h"
 #include "game/TideGate.h"
 #include "game/TimeFlow.h"
+#include "game/WreckBelt.h"
+#include "game/Wrecks.h"
 #include "game/RunStep.h"
 #include "game/ScreenShake.h"
 #include "game/scene/GameClearScene.h"
@@ -405,12 +407,15 @@ void PlayScene::DrawWorld()
 
     Renderer2D_ClearCameraOffset();
     TideGate::Draw();
+    WreckBelt::Draw();
     DrawCombatBackgroundShade();
 
     ScreenShake::Apply();
     Renderer2D_SetCameraZoom(1.0f + 0.022f * TimeFlow::Slowness()); // (slow motion leans in a little)
 
     GamePlayer::DrawUnder(GameState::player, GameState::playerHp, GameState::playerInvincibleTimer);
+
+    Wrecks::Draw();
 
     GamePlayerBullet::Draw();
 

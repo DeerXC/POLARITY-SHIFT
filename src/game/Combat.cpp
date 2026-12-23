@@ -17,6 +17,7 @@
 #include "game/ScreenShake.h"
 #include "game/Tide.h"
 #include "game/TimeFlow.h"
+#include "game/Wrecks.h"
 #include "rogue/Modules.h"
 
 #include <algorithm>
@@ -62,7 +63,7 @@ void CheckBulletEnemyCollision()
         {
             continue;
         }
-        if (Tide::HitByShot(bullet))
+        if (Tide::HitByShot(bullet) || Wrecks::HitByShot(bullet))
         {
             bullet.active = false;
             continue;
@@ -164,6 +165,7 @@ void ApplySpecialShotDamage()
     const float shotBottom = shotCenterY - shotHalfHeight;
 
     Tide::HitByBeam(shotStartX, shotEndX, shotTop, shotBottom);
+    Wrecks::HitByBeam(shotStartX, shotEndX, shotTop, shotBottom);
 
     for (int enemyIndex = 0; enemyIndex < GameState::ENEMY_MAX; enemyIndex++)
     {
@@ -286,6 +288,12 @@ void CheckPlayerEnemyCollision()
 {
     if (GameState::playerHp <= 0 || GameState::playerInvincibleTimer > 0)
     {
+        return;
+    }
+
+    if (Wrecks::HitsShip(GameState::player, GamePlayer::GetHurtHalfWidth(GameState::player), GamePlayer::GetHurtHalfHeight(GameState::player)))
+    {
+        HurtPlayer(Balance::DMG_WRECK, "wreck");
         return;
     }
 

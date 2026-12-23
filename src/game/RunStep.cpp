@@ -18,6 +18,7 @@
 #include "game/Impact.h"
 #include "game/ScreenShake.h"
 #include "game/TimeFlow.h"
+#include "game/Wrecks.h"
 #include "rogue/Modules.h"
 
 #include <algorithm>
@@ -110,6 +111,7 @@ void CheckBossHitsPlayer()
 
 void CheckCollisions()
 {
+    Wrecks::Collide();
     Combat::CheckBulletEnemyCollision();
     GameBoss::CheckPlayerBullets(GamePlayerBullet::GetBullets(), GamePlayerBullet::GetBulletCount()); // (its score is paid while its bar goes down: Mod::UpdateBossScore)
     if (GameState::playerHp > 0) CheckBossHitsPlayer();

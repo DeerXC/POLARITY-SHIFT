@@ -6,6 +6,7 @@
 #include "game/GameSpecialShot.h"
 #include "game/GameState.h"
 #include "game/Tide.h"
+#include "game/Wrecks.h"
 #include "rogue/Modules.h"
 #include "rogue/ModulesInternal.h"
 #include "sim_input.h"
@@ -113,6 +114,10 @@ struct Bot
             }
             objs.push_back(Obj{e.x, e.y, vx, vy, e.halfWidth, e.halfHeight, 2});
         }
+        Wrecks::Obstacle wrecks[40];
+        const int wn = Wrecks::GetObstacles(wrecks, 40);
+        for (int i = 0; i < wn; ++i)
+            objs.push_back(Obj{wrecks[i].x, wrecks[i].y, wrecks[i].vx, wrecks[i].vy, wrecks[i].halfWidth, wrecks[i].halfHeight, 2});
         lanes.resize(8);
         const int ln = GameBoss::GetLanesForSim(lanes.data(), 8);
         lanes.resize(static_cast<size_t>(ln));
@@ -282,7 +287,8 @@ struct Bot
                 found = true;
             }
         }
-        if (!found) found = Tide::NextEmitter(tx, ty); // (a person shoots at the gold corners when nothing else is there)
+        // (a person shoots at the gold corners when nothing else is there)
+        if (!found) found = Tide::NextEmitter(tx, ty) || Wrecks::NextCell(tx, ty);
         return found;
     }
 

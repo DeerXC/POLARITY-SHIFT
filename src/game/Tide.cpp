@@ -121,7 +121,7 @@ Wall* WallAt(float x)
 void Plan(int steps)
 {
     const Polarity colour = Other(g_Next[TOP]);
-    const bool split = g_Wave == 3 || (g_Wave >= 4 && g_Fired % 2 != 0);
+    const bool split = g_Wave >= 4 && g_Fired % 2 != 0;
     g_Next[TOP] = colour;
     g_Next[BOTTOM] = split ? Other(colour) : colour;
     g_ToWall = steps;
@@ -267,7 +267,7 @@ void StepSeries()
 
 bool Tide::InWave(int wave)
 {
-    return wave >= 2 && wave <= 4;
+    return wave == 2 || wave == 4;
 }
 
 bool Tide::HasGate(int wave)

@@ -67,6 +67,7 @@ bool TryDeflect();           // DEFLECT: a white bullet grazes the ship: is it a
 void FlushBossAbsorbBonus(); // gives the bonus for the homing bolts of the boss that were absorbed since the last call
 // extra energy for a special bullet (a homing boss bolt): through the chain and the modules, but it is not another absorb
 void OnAbsorbBonus(float baseEnergy);
+void BlastEnemy(Enemy& enemy, float hits); // something on the field has hurt it, not a weapon of the ship (hits = shots)
 
 float ShieldFactor();        // what a plain shot does to an enemy that still has its shield (Balance::ELITE_SHIELD; BREACH: all of it)
 float PlateFactor();         // what a shot does to a plate of the overload (BREACH: more)

@@ -4,8 +4,8 @@
 
 // Tide: two emitters at the right, one above and one below, push walls of bullets across the whole screen. A thread of light between them takes the colour of the next wall, charges, and
 // leaves as the wall. A wall has no gap: the ship takes its colour and absorbs its way through, and a wall that did not hurt it is drawn into the ship whole (Take).
-//   waves 3, 4   an event between the first and the second segment: a few walls, then the emitters fly off. If no wall hurts the ship they overload and burst (score and energy).
-//                The walls of wave 3 have another colour above than below the middle (switch or move), wave 4 mixes both kinds
+//   wave 4       an event between the first and the second segment: a few walls, then the emitters fly off. If no wall hurts the ship they overload and burst (score and energy).
+//                Every second wall has another colour above than below the middle: switch or move
 //   wave 2       the TIDE GATE (its picture: game/TideGate.h). The emitters stay for the whole wave and every wall has one colour:
 //                  learn    two walls and nothing else
 //                  between  ships and walls together; the emitters are open now (gold corners): shots wear them down, the beam breaks one at once. An emitter makes its half of

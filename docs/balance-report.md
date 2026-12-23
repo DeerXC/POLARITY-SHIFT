@@ -152,6 +152,17 @@ piercing beam, and its half of the walls is gone with it. More walls cost the no
 
 The bots shoot at an emitter only when no ship is there, so they break the gate less often than a person who goes for it.
 
+**The wreck belt.** Wave 3 has no tide any more. Pieces of hull stop the shots of both sides, fuel cells go off in chains, and a wall of hull ends the wave (`game/Wrecks.h`). The difficulty stays where it was: every
+change is within the error. Flying into a piece costs 8 HP; the average bot loses 27 to 37 HP in the wave, which lasts 37 to 45 seconds.
+
+| bot | change of progress | runs |
+|---|---|---|
+| novice | +0.15 ± 0.26 | 400 |
+| average | +0.11 ± 0.16 | 400 |
+| expert | +0.01 ± 0.02 | 200 |
+
+The bots do not know that a wreck is cover, and they aim at a cell only when no ship is there.
+
 ### Slow motion and hit stop
 
 Slow motion used to skip steps of the world and draw nothing between them: at a quarter of the speed the picture changed 15 times a second and looked like a dropped frame rate. The world now has a clock that
