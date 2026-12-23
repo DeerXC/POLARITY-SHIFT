@@ -141,7 +141,9 @@
     <ClCompile Include="src\game\Cruiser.cpp" />
     <ClCompile Include="src\game\CruiserDraw.cpp" />
     <ClCompile Include="src\game\Dock.cpp" />
+    <ClCompile Include="src\game\Rift.cpp" />
     <ClCompile Include="src\game\DockDraw.cpp" />
+    <ClCompile Include="src\game\RiftDraw.cpp" />
     <ClCompile Include="src\game\EnemyArt.cpp" />
     <ClCompile Include="src\game\FieldSigns.cpp" />
     <ClCompile Include="src\game\EnemyDraw.cpp" />
@@ -341,7 +343,9 @@
     <ClInclude Include="src\game\Cruiser.h" />
     <ClInclude Include="src\game\CruiserInternal.h" />
     <ClInclude Include="src\game\Dock.h" />
+    <ClInclude Include="src\game\Rift.h" />
     <ClInclude Include="src\game\DockInternal.h" />
+    <ClInclude Include="src\game\RiftInternal.h" />
     <ClInclude Include="src\game\EnemyArt.h" />
     <ClInclude Include="src\game\FieldSigns.h" />
     <ClInclude Include="src\game\EnemyInternal.h" />

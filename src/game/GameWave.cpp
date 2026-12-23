@@ -7,6 +7,7 @@
 #include "game/GameState.h"
 #include "game/Tide.h"
 #include "game/TideGate.h"
+#include "game/Rift.h"
 #include "game/WreckBelt.h"
 #include "game/Wrecks.h"
 #include "rogue/Balance.h"
@@ -19,11 +20,12 @@
 // The next segment begins when every ship of this one has come and the field is nearly clear (or a while after the last ship came).
 // Waves 2, 3 and 4 have three FORMATIONS each: the same question of the wave, asked by other ships in another shape. One of them is drawn when the wave begins, so two runs
 // rarely look alike. They cost the ship about the same (`balance.py waves` measures it). Wave 1 is always the same: it teaches the game.
-// Waves 1 to 4 have a place of their own. It shows what it does without any ship (wave 1 at once, the others before COMBINE), stays, and ends the wave with a finale:
+// Every wave has a place of its own. In waves 1 to 4 it shows what it does without any ship (wave 1 at once, the others before COMBINE), stays, and ends the wave with a finale:
 //   1  the DOCK (game/Dock.h)         fields of light that teach the colours; the outer door
 //   2  the TIDE GATE (game/Tide.h)    walls of bullets between the ships; a surge
 //   3  the WRECK BELT (game/Wrecks.h) pieces of hull and fuel cells; a wall of hull
 //   4  the CRUISER (game/Cruiser.h)   turrets on its deck; its bridge
+//   5  the RIFT (game/Rift.h)         the space of the duel, half red and half blue; it closes with the last rival
 // To change the waves, change the table; the code below only plays it.
 namespace
 {
@@ -391,6 +393,8 @@ void BeginCurrentWave()
     if (Dock::InWave(g_CurrentWave)) Dock::Begin();
     Cruiser::Reset();
     if (Cruiser::InWave(g_CurrentWave)) Cruiser::Begin();
+    Rift::Reset();
+    if (Rift::InWave(g_CurrentWave)) Rift::Begin();
     // the two templates of the "any elite" groups: two different ones of the four
     static const EnemyType TEMPLATES[4] = {EnemyType::Turret, EnemyType::Sniper, EnemyType::Heavy, EnemyType::Charger};
     const int a = Rng::Next() % 4;
@@ -432,6 +436,7 @@ void GameWave::Update(Enemy enemies[], int enemyCount)
     Wrecks::Update();
     Cruiser::Update();
     Dock::Update();
+    Rift::Update();
     switch (g_State)
     {
     case WaveState::Starting:
@@ -529,6 +534,7 @@ void GameWave::PrepareBossRetry()
     WreckBelt::Reset();
     Cruiser::Reset();
     Dock::Reset();
+    Rift::Reset();
 }
 
 void GameWave::DebugFinishAllWaves()
@@ -543,4 +549,5 @@ void GameWave::DebugFinishAllWaves()
     WreckBelt::Reset();
     Cruiser::Reset();
     Dock::Reset();
+    Rift::Reset();
 }

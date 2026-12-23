@@ -194,6 +194,16 @@ The five waves after these changes (`balance.py waves`, 200 runs; the range is t
 
 The bots know the colours already. Whether the dock teaches them to a person who has never played can only be seen with such a person.
 
+**The rift.** In wave 5 the place gives a bullet its colour (`game/Rift.h`). That alone made the duel much easier (the average bot lost 31 HP instead of 53), because the colour can be foreseen. Against it the rivals have 130 % of the life in the table (it was 110 %), four bullets more in every volley, more white needles, and 11 damage per bullet (it was 9).
+
+| bot | change of progress | change of clear rate | HP lost in wave 5 | runs |
+|---|---|---|---|---|
+| novice | +0.30 ± 0.16 | +1.5 % ± 2.9 % | 51 (56) | 400 |
+| average | +0.20 ± 0.12 | +5.2 % ± 4.7 % (to 80 %) | 38 (53) | 400 |
+| expert | +0.01 ± 0.03 | +0.2 % ± 1.1 % | 23 (33) | 400 |
+
+The game is a little easier than before. It is left there for now: the bots know to the step when the crack passes over the ship, and a person does not. Wave 5 lasts 50 to 55 seconds, a cleared run 5.1 minutes.
+
 ### Slow motion and hit stop
 
 Slow motion used to skip steps of the world and draw nothing between them: at a quarter of the speed the picture changed 15 times a second and looked like a dropped frame rate. The world now has a clock that

@@ -1,9 +1,10 @@
-// The mini boss of wave 4: two rivals that read the ship, dodge the piercing beam, and borrow the attacks of the other enemies. Three tiers: full life, half, the last quarter.
+// The mini boss of wave 5: two rivals that read the ship, dodge the piercing beam, and borrow the attacks of the other enemies. Three tiers: full life, half, the last quarter.
 #include "game/EnemyInternal.h"
 #include "game/GameEnemy.h"
 #include "core/Rng.h"
 #include "game/GameEffect.h"
 #include "game/GameSpecialShot.h"
+#include "game/Rift.h"
 #include "core/GameAudio.h"
 #include "game/ScreenShake.h"
 #include "game/GameState.h"
@@ -18,7 +19,9 @@ bool IsRivalPhaseTwo(const Enemy& enemy)
     return enemy.type == EnemyType::Rival && enemy.maxHp > 0 && enemy.hp <= enemy.maxHp / 2;
 }
 
-constexpr int RIVAL_LIFE_PERCENT = 110; // each of the twins has this much of the life of a lone rival
+constexpr int RIVAL_LIFE_PERCENT = 130; // each of the twins has this much of the life in Balance::ENEMY_HP
+
+constexpr int RIFT_EXTRA = 4; // bullets more in every volley of the rift
 
 // the duel with two rivals (see SpawnRivalWingman)
 int g_NextRivalRole = 0;        // set before Spawn: 1 = the wingman
@@ -359,6 +362,7 @@ void RivalWeights(const Enemy& enemy, const Player& player, int tier, bool allow
         const bool otherDashes = (other->state == EnemyState::AttackWarning || other->state == EnemyState::Attack) && other->pendingAttackType == EnemyAttackType::Dash;
         if (otherDashes) w[4] = 0;
     }
+    if (Rift::Active()) w[2] += 12; // needles: what is white is the danger that no half takes away
     const int last = RivalMoveIndex(enemy.pendingAttackType);
     if (last >= 0)
     {
@@ -400,7 +404,7 @@ void SelectRivalAttack(Enemy& enemy, const Player& player, bool chained = false)
     enemy.comboLeft = chained ? 1 : 0;
     enemy.targetX = player.x;
     enemy.targetY = player.y;
-    if (type != EnemyAttackType::Needles) // the needles are white: they have no colour to read the ship with
+    if (type != EnemyAttackType::Needles && !Rift::Active()) // (the needles are white; in the rift the place gives the colour)
     {
         const Polarity wanted = RivalColour(player, tier);
         if (wanted != enemy.polarity)
@@ -412,7 +416,7 @@ void SelectRivalAttack(Enemy& enemy, const Player& player, bool chained = false)
 }
 
 // The twin: a rival of the other colour flies in from the right, on the other side of the screen. It is a rival of its own (its own life and its own moves).
-// Both have 72 % of the life that a lone rival had; when one of the two is down, the other one fights as it does in its second half.
+// Both have RIVAL_LIFE_PERCENT of the life in the table; when one of the two is down, the other one fights as it does in its second half.
 void SpawnRivalWingman(const Enemy& primary)
 {
     g_RivalWingmanOut = true;
@@ -464,7 +468,7 @@ void RivalEvade(Enemy& enemy, const Player& player, int tier)
         enemy.y = enemy.targetY;
         // It lands with a flash and answers at once: a quick fan at where the ship is NOW, in a colour chosen by reading the ship. A dodged beam has a price.
         const Polarity wanted = RivalColour(player, tier);
-        if (wanted != enemy.polarity)
+        if (wanted != enemy.polarity && !Rift::Active())
         {
             SwitchEnemyPolarity(enemy);
         }
@@ -590,6 +594,7 @@ void RivalDash(Enemy& enemy, int tier)
 bool RivalVolley(Enemy& enemy, EnemyBullet enemyBullets[], int enemyBulletCount, const Player& player, int tier, int& nextTimer)
 {
     const bool two = tier >= 2;
+    const int wide = Rift::Active() ? RIFT_EXTRA : 0; // (the crack shows when many bullets go through it, and half of them can be absorbed)
     const float startX = enemy.x - enemy.halfWidth;
     const float startY = enemy.y;
     const int index = enemy.attackPatternIndex;
@@ -600,7 +605,7 @@ bool RivalVolley(Enemy& enemy, EnemyBullet enemyBullets[], int enemyBulletCount,
     case EnemyAttackType::Fan:
     {
         // the turret kit: A, A, then the glow flips and one of B after a pause. Every volley is aimed at where the ship is NOW.
-        const int count = tier >= 3 ? 9 : (two ? 7 : 5);
+        const int count = (tier >= 3 ? 9 : (two ? 7 : 5)) + wide;
         const float speed = tier >= 3 ? 0.0096f : 0.0090f;
         if (index == 0)
         {
@@ -610,7 +615,7 @@ bool RivalVolley(Enemy& enemy, EnemyBullet enemyBullets[], int enemyBulletCount,
         else if (index == 1)
         {
             SpawnFanShot(enemyBullets, enemyBulletCount, startX, startY, aimed + 0.10f, PI * 0.40f, count + 2, speed * 0.97f, enemy.polarity);
-            SwitchEnemyPolarity(enemy); // the tell: the glow flips to the colour of the next volley
+            if (!Rift::Active()) SwitchEnemyPolarity(enemy); // the tell: the glow flips to the colour of the next volley
             nextTimer = tier >= 3 ? 38 : (two ? 42 : 46);
         }
         else
@@ -626,7 +631,7 @@ bool RivalVolley(Enemy& enemy, EnemyBullet enemyBullets[], int enemyBulletCount,
         // the heavy kit: a ring that turns, then an aimed fan of seven; the last quarter adds a second ring that fills the gaps of the first. One colour all through.
         if (index == 0 || index == 2)
         {
-            const int count = two ? 18 : 16;
+            const int count = (two ? 18 : 16) + wide;
             const float halfStep = AIMED_RING_ARC / static_cast<float>(count - 1) * 0.5f; // the second ring fills the gaps of the first one
             SpawnAimedRing(enemyBullets, enemyBulletCount, startX, startY, count, aimed + (index == 2 ? halfStep : 0.0f), 0.0078f, enemy.polarity);
             nextTimer = tier >= 3 ? 24 : (two ? 28 : 34);
@@ -644,9 +649,9 @@ bool RivalVolley(Enemy& enemy, EnemyBullet enemyBullets[], int enemyBulletCount,
     {
         // the half-ring kit: half rings at the ship while it circles: A, A, B (tier 3: A, A, B, B); the glow flips before the third
         const int waves = tier >= 3 ? 4 : 3;
-        const int bullets = tier >= 3 ? 11 : 9;
+        const int bullets = (tier >= 3 ? 11 : 9) + wide;
         SpawnHalfRingShot(enemyBullets, enemyBulletCount, startX, startY, bullets, aimed + static_cast<float>(index - 1) * 0.12f, PI * 0.92f, 0.0078f, enemy.polarity);
-        if (index == 1)
+        if (index == 1 && !Rift::Active())
         {
             SwitchEnemyPolarity(enemy);
         }
@@ -676,7 +681,7 @@ bool RivalVolley(Enemy& enemy, EnemyBullet enemyBullets[], int enemyBulletCount,
     case EnemyAttackType::Needles:
     {
         // the sniper kit: white, fast, at the place that the telegraph locked on; each one a little off the one before (the ship cannot just step aside by a hair)
-        const int shots = two ? 5 : 3;
+        const int shots = two || wide > 0 ? 5 : 3;
         static const float OFFSET[5] = {0.0f, 0.08f, -0.08f, 0.16f, -0.16f};
         const float angle = std::atan2(enemy.targetY + OFFSET[index % 5] - startY, enemy.targetX - startX);
         SpawnEnemyBullet(enemyBullets, enemyBulletCount, startX, startY, angle, 0.0200f, enemy.polarity, false, 0.0f, 0, true);
@@ -873,7 +878,7 @@ void UpdateRival(Enemy& enemy, EnemyBullet enemyBullets[], int enemyBulletCount,
     {
     case EnemyState::Enter:
         enemy.x = MoveTowards(enemy.x, 0.58f, 0.0090f);
-        enemy.y = MoveTowards(enemy.y, 0.0f, 0.0090f);
+        enemy.y = MoveTowards(enemy.y, enemy.y >= 0.0f ? 0.36f : -0.36f, 0.0090f); // (one above and one below: in the rift each has a half of its own)
         if (std::fabs(enemy.x - 0.58f) <= 0.005f)
         {
             enemy.x = 0.58f;

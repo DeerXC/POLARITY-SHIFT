@@ -7,6 +7,7 @@
 #include "game/GameEnemy.h"
 #include "game/GameSpecialShot.h"
 #include "game/GameState.h"
+#include "game/Rift.h"
 #include "game/Tide.h"
 #include "game/Wrecks.h"
 #include "rogue/Modules.h"
@@ -195,6 +196,7 @@ struct Bot
         const float hh = HURT_HH;
         float risk = 0.0f;
         absorbed = 0.0f;
+        const bool rift = Rift::Active(); // (a bullet will have the colour of the half where it meets the ship)
         const float scale = Mod::SiphonScale();
         // where the ship is in every frame of the plan
         constexpr int MAX_HORIZON = 32;
@@ -207,13 +209,14 @@ struct Bot
         for (const Obj& o : close)
         {
             const float ox0 = o.x + nx, oy0 = o.y + ny;
-            const bool hostile = Hostile(o, colour);
+            bool hostile = Hostile(o, colour);
             bool counted = false;
             for (int k = 1; k <= H; ++k)
             {
                 px = pathX[k];
                 py = pathY[k];
                 const float bx = ox0 + o.vx * static_cast<float>(k), by = oy0 + o.vy * static_cast<float>(k);
+                if (rift && o.colour != 2 && std::fabs(px - bx) < 0.20f && std::fabs(py - by) < 0.25f) hostile = (Rift::ColourAt(bx, by, k) == Polarity::Red ? 0 : 1) != colour;
                 if (hostile)
                 {
                     if (std::fabs(px - bx) <= hw + o.hw && std::fabs(py - by) <= hh + o.hh)

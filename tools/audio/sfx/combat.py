@@ -397,6 +397,51 @@ def dock_open(rng, v):
     return room(m.out(), 1.1, 0.24)
 
 
+@sfx("rift_open", "entrance")
+def rift_open(rng, v):
+    """the space cracks (1 s, as the picture does): a crack runs across the sky as a row of small breaks, then the two halves stand side by side, a dark fifth and a bright one."""
+    m = Mix(2.0)
+    for k in range(9):
+        at = 0.62 * (k / 8.0) ** 1.5
+        m.add(crack(0.05, rng, 1200 + 260 * k, 9000, 0.007), at, 0.28 + 0.05 * k)
+        m.add(tick(rng, 2400 + 220 * k, 0.0012), at + 0.01, 0.22)
+    m.add(thump(120, 38, 0.6, 0.15, 0.8, rng), 0.64, 0.95)
+    t = T(1.1)
+    dark = lp(drive(harm(np.full_like(t, P("D", 2)), 1.1, saw_amps(12)), 2.0), 900)
+    m.add(dark * smooth(t / 0.05) * smooth((1.1 - t) / 0.8), 0.64, 0.34)
+    for name, octave, g in [("A", 4, 0.22), ("E", 5, 0.20)]:
+        m.add(glass(P(name, octave), 1.1, rng, tau=0.7), 0.66, g)
+    m.add(shimmer(0.9, rng, 4000, 10000, 12, 0.6, 0.1), 0.64, 0.35)
+    return room(m.out(), 1.0, 0.22)
+
+
+@sfx("rift_turn", "entrance")
+def rift_turn(rng, v):
+    """the crack turns over (3.3 s in the picture, the sound covers the first half): a heavy thing begins to move. A latch, then a low sweep of air that swells and passes."""
+    m = Mix(1.9)
+    m.add(tick(rng, 1800, 0.0016), 0.0, 0.45)
+    m.add(modal(P("D", 4), 0.3, PLATE, rng, 0.3), 0.0, 0.28)
+    t = T(1.7)
+    swell = smooth(t / 0.9) * smooth((1.7 - t) / 0.7)
+    m.add(moving_band(noise(1.7, rng), (420, 2800)) * swell, 0.04, 0.55)
+    low = lp(drive(harm(sweep(P("D", 2), P("A", 2), 1.7), 1.7, saw_amps(10)), 1.8), 800)
+    m.add(low * swell, 0.04, 0.32)
+    return room(m.out(), 0.8, 0.18)
+
+
+@sfx("rift_close", "entrance")
+def rift_close(rng, v):
+    """the duel is won and the crack closes: everything runs back into one point, a short breath, then an open chord. The bullets that were left fall as glass."""
+    m = Mix(2.3)
+    t = T(0.6)
+    m.add(moving_band(noise(0.6, rng), (900, 6000)) * smooth(t / 0.5) * smooth((0.6 - t) / 0.04), 0, 0.50)
+    m.add(thump(140, 44, 0.45, 0.12, 0.8, rng), 0.62, 0.85)
+    for name, octave, delay, g in [("D", 4, 0.62, 0.26), ("A", 4, 0.66, 0.24), ("D", 5, 0.72, 0.20), ("E", 5, 0.80, 0.16)]:
+        m.add(glass(P(name, octave), 1.4, rng, tau=0.9), delay, g)
+    m.add(shimmer(1.2, rng, 3500, 9500, 18, 0.7, 0.1), 0.10, 0.42)
+    return room(m.out(), 1.1, 0.24)
+
+
 @sfx("turret_fire", "hit", 2)
 def turret_fire(rng, v):
     """a deck gun of the cruiser: small for the size of the ship, it is heard often. A knock, a bolt that falls, the recoil of the mount."""

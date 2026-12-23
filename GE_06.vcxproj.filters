@@ -144,7 +144,13 @@
     <ClCompile Include="src\game\Dock.cpp">
       <Filter>src\game</Filter>
     </ClCompile>
+    <ClCompile Include="src\game\Rift.cpp">
+      <Filter>src\game</Filter>
+    </ClCompile>
     <ClCompile Include="src\game\DockDraw.cpp">
+      <Filter>src\game</Filter>
+    </ClCompile>
+    <ClCompile Include="src\game\RiftDraw.cpp">
       <Filter>src\game</Filter>
     </ClCompile>
     <ClCompile Include="src\game\EnemyArt.cpp">
@@ -432,7 +438,13 @@
     <ClInclude Include="src\game\Dock.h">
       <Filter>src\game</Filter>
     </ClInclude>
+    <ClInclude Include="src\game\Rift.h">
+      <Filter>src\game</Filter>
+    </ClInclude>
     <ClInclude Include="src\game\DockInternal.h">
+      <Filter>src\game</Filter>
+    </ClInclude>
+    <ClInclude Include="src\game\RiftInternal.h">
       <Filter>src\game</Filter>
     </ClInclude>
     <ClInclude Include="src\game\EnemyArt.h">

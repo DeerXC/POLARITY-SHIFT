@@ -7,6 +7,7 @@
 #include "core/Renderer2D.h"
 #include "game/GameState.h"
 #include "game/GameVfx.h"
+#include "game/Rift.h"
 #include "ui/GameMenuUi.h"
 #include "ui/UiKit.h"
 #include <algorithm>
@@ -370,7 +371,7 @@ void GameBackground::Draw(float frame, bool bossWarning, bool bossBattle, int bo
         Renderer2D_SetBlendMode(Renderer2DBlendMode::Alpha);
         DrawWreckage(time, look);
         Renderer2D_SetBlendMode(Renderer2DBlendMode::Additive);
-        if (!bossBattle) DrawFarSeam(time, layer);
+        if (!bossBattle) DrawFarSeam(time, layer * (1.0f - Rift::Look()));
     }
 
     // The boss: phase 1 the sky is cut by a faint seam line through the middle; phase 2 the two polarities divide the sky (red above,
@@ -429,7 +430,7 @@ void GameBackground::Draw(float frame, bool bossWarning, bool bossBattle, int bo
     }
     if (inGame)
     {
-        GameMenuUi::DrawBackdrop(0.085f); // (while the title hands over, the title draws the same field itself, see TitleScene::Draw)
+        GameMenuUi::DrawBackdrop(0.085f * (1.0f - Rift::Look())); // (while the title hands over, the title draws the same field itself, see TitleScene::Draw)
     }
 
     // vignette: the edges fall into the dark (smooth gradients)

@@ -17,6 +17,7 @@
 #include "game/GameState.h"
 #include "game/GameWave.h"
 #include "game/Impact.h"
+#include "game/Rift.h"
 #include "game/ScreenShake.h"
 #include "game/TimeFlow.h"
 #include "game/Wrecks.h"
@@ -71,6 +72,7 @@ void UpdateWave()
     Mod::UpdateWaveEvents();
     if (GameWave::IsAllFinished() && !GameBoss::IsActive()) StartBoss();
     GameEnemy::Update(GameState::enemies, GameState::ENEMY_MAX, GameState::enemyBullets, GameState::ENEMY_BULLET_MAX, GameState::player);
+    Rift::Paint();
 }
 
 // what the boss asks for: hit stop, shakes, energy for its bullets, the music of the berserk phase

@@ -64,6 +64,9 @@ inline Bus BusOf(GameSound s)
     case GameSound::FieldHold:
     case GameSound::DockDoor:
     case GameSound::DockOpen:
+    case GameSound::RiftOpen:
+    case GameSound::RiftTurn:
+    case GameSound::RiftClose:
     case GameSound::TurretFire:
     case GameSound::CruiserHorn:
     case GameSound::CruiserBreak:
@@ -140,6 +143,9 @@ inline AudioLogic::Priority PriorityOf(GameSound s)
     case GameSound::FieldHold:
     case GameSound::DockDoor:
     case GameSound::DockOpen:
+    case GameSound::RiftOpen:
+    case GameSound::RiftTurn:
+    case GameSound::RiftClose:
     case GameSound::HullGroan:
     case GameSound::CruiserHorn:
     case GameSound::CruiserBreak:

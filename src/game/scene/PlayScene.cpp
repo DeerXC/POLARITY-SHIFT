@@ -26,6 +26,7 @@
 #include "game/TimeFlow.h"
 #include "game/WreckBelt.h"
 #include "game/Wrecks.h"
+#include "game/Rift.h"
 #include "game/RunStep.h"
 #include "game/ScreenShake.h"
 #include "game/scene/GameClearScene.h"
@@ -413,6 +414,7 @@ void PlayScene::DrawWorld()
 
     Renderer2D_ClearCameraOffset();
     Dock::DrawBack();
+    Rift::DrawBack();
     TideGate::Draw();
     WreckBelt::Draw();
     DrawCombatBackgroundShade();
@@ -423,6 +425,7 @@ void PlayScene::DrawWorld()
     GamePlayer::DrawUnder(GameState::player, GameState::playerHp, GameState::playerInvincibleTimer);
 
     Dock::DrawFront();
+    Rift::DrawFront();
     Cruiser::DrawHull();
     Cruiser::DrawGuns();
     Wrecks::Draw();

@@ -9,6 +9,7 @@
 #include "game/Combat.h"
 #include "game/Cruiser.h"
 #include "game/Dock.h"
+#include "game/Rift.h"
 #include "game/GameEnemy.h"
 #include "game/GamePlayerBullet.h"
 #include "game/GamePlayer.h"
@@ -536,6 +537,91 @@ static void TestDock()
     Dock::Reset();
 }
 
+// the rift of wave 5: the halves, the turns, and the end
+static void TestRift()
+{
+    std::printf("the rift\n");
+    auto fresh = []
+    {
+        Reset();
+        GameState::ResetRun();
+        GameState::playerHp = Mod::MaxHp();
+        TimeFlow::Reset();
+        GameState::player = MakePlayer(0.0f);
+        GameState::player.x = -0.70f;
+        Rift::Begin();
+        for (int i = 0; i < 200 && !Rift::Active(); ++i)
+            Rift::Update();
+    };
+    auto rival = [](int i, float y)
+    {
+        Enemy& e = GameState::enemies[i];
+        e = Enemy{};
+        e.active = true, e.type = EnemyType::Rival, e.x = 0.55f, e.y = y, e.hp = e.maxHp = 100;
+    };
+    auto step = []
+    {
+        Rift::Update();
+        Rift::Paint();
+    };
+
+    fresh();
+    Check(Rift::Active(), "the sky cracks");
+    Check(Rift::ColourAt(0.0f, 0.8f) == Polarity::Red && Rift::ColourAt(0.0f, -0.8f) == Polarity::Blue, "... into a red half above and a blue half below");
+    Check(Rift::ColourAt(-0.70f, 0.0f) != Rift::ColourAt(0.55f, 0.0f), "the ship and a rival at the same height can be in different halves");
+    rival(0, 0.45f);
+    rival(1, -0.45f);
+    EnemyBullet* b = GameState::enemyBullets;
+    b[0].active = b[1].active = true;
+    b[0].y = -0.5f, b[0].polarity = Polarity::Red;
+    b[1].y = -0.5f, b[1].polarity = Polarity::Red, b[1].neutral = true;
+    step();
+    Check(b[0].polarity == Polarity::Blue, "a bullet takes the colour of the half it is in");
+    Check(b[1].polarity == Polarity::Red && b[1].neutral, "a white bullet stays white");
+    Check(GameState::enemies[0].polarity == Polarity::Red && GameState::enemies[1].polarity == Polarity::Blue, "each rival has the colour of its half");
+
+    // one turn after the other: what the ring announces is what comes
+    int flips = 0, wrong = 0, late = 0, firstFlip = 0;
+    Polarity last = Rift::ColourAt(-0.70f, 0.0f), announced = last;
+    int told = 0;
+    for (int i = 0; i < 60 * 40; ++i)
+    {
+        int in = 0;
+        Polarity colour = Polarity::Red;
+        told = Rift::Crossing(in, colour) ? told + 1 : 0;
+        if (told > 0) announced = colour;
+        const int before = told;
+        step();
+        const Polarity now = Rift::ColourAt(-0.70f, 0.0f);
+        if (now == last) continue;
+        ++flips;
+        if (firstFlip == 0) firstFlip = i;
+        if (announced != now) ++wrong;
+        if (before < 30) ++late;
+        last = now;
+    }
+    Check(firstFlip > 60 * 7 && flips >= 2 && flips <= 5, "the crack rests first, then it turns over from time to time");
+    Check(wrong == 0 && late == 0, "the ring round the ship tells the colour that comes, half a second before");
+
+    GameState::enemies[0].active = false;
+    flips = 0;
+    for (int i = 0; i < 60 * 20; ++i)
+    {
+        step();
+        const Polarity now = Rift::ColourAt(-0.70f, 0.0f);
+        flips += now != last ? 1 : 0;
+        last = now;
+    }
+    Check(flips >= 3 && flips <= 4, "against the last rival it never rests");
+    GameState::enemies[1].active = false;
+    step();
+    Check(!Rift::Active() && !b[0].active && !b[1].active, "with the last rival it closes, and the bullets that are left break");
+    for (int i = 0; i < 120; ++i)
+        step();
+    Check(Rift::Look() == 0.0f, "... and the sky is whole again");
+    Rift::Reset();
+}
+
 // the cruiser of wave 4: its turrets, the deck, and the order in which the bridge falls
 static void TestCruiser()
 {
@@ -895,7 +981,7 @@ static void TestRivalTwin()
     if (!first || !wing) return;
     Check(otherColourAtArrival, "the twin arrives in the other colour");
     const int loneLife = Balance::ENEMY_HP[static_cast<int>(EnemyType::Rival)] * Balance::HP_UNIT;
-    Check(wing->maxHp == first->maxHp && first->maxHp >= loneLife * 108 / 100 && first->maxHp <= loneLife * 112 / 100, "both have 110 % of the life of a lone rival");
+    Check(wing->maxHp == first->maxHp && first->maxHp >= loneLife * 128 / 100 && first->maxHp <= loneLife * 132 / 100, "both have 130 % of the life of a lone rival");
     DuelStats d;
     RunDuel(player, d);
     const int overlap = d.overlap, bothDash = d.bothDash, frames = d.frames;
@@ -1371,6 +1457,7 @@ int main()
     TestTide();
     TestTideGate();
     TestDock();
+    TestRift();
     TestWrecks();
     TestCruiser();
     TestMine();
