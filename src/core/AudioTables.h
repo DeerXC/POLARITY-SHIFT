@@ -98,7 +98,10 @@ const SoundDef SOUNDS[] = {
     SE(SniperFire, "sniper_fire.wav", 3, 0.0f, 0, 0.0f, 1, 0.0f),
     SE_DUCK(ChargerWarning, "charger_warning.wav", 2, 0.0f, 0, 0.0f, 1, 0.0f, -2.0f, 30),
     SE(ChargerDash, "charger_dash.wav", 3, 0.0f, 0, 0.0f, 1, 0.0f),
+    SE(TideCharge, "tide_charge.wav", 2, 0.0f, 0, 0.0f, 1, 0.0f),
     SE(TideWall, "tide_wall.wav", 2, 0.0f, 0, 0.0f, 1, 0.0f),
+    SE(TideTake, "tide_take.wav", 2, 0.0f, 0, 0.0f, 1, 0.0f),
+    SE_DUCK(EmitterBreak, "emitter_break.wav", 2, 0.0f, 0, 0.0f, 1, 0.160f, -3.0f, 18),
     SE_DUCK(PlateBreak, "plate_break.wav", 4, 0.0f, 2, 0.10f, 1, 0.020f, -2.0f, 12),
     SE_DUCK(RivalTwin, "rival_twin.wav", 1, 0.0f, 0, 0.0f, 1, 0.0f, -2.5f, 40),
     // ---- the boss (the cues also lower the music for a moment: a cue must be heard through the music)

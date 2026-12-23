@@ -140,6 +140,18 @@ The first version had no emitters: five walls came from the edge of the screen i
 
 The tide does not come while a big ship is still on the field; formation 1 of wave 4, which opens with two of them, rarely has one.
 
+**The tide gate.** In wave 2 the tide is now the whole wave: two walls alone, then walls between the ships, and four fast ones at the end if the gate still stands. An emitter takes 12 shots or one
+piercing beam, and its half of the walls is gone with it. More walls cost the novice too much (−0.46 ± 0.32 of progress, 300 runs), so a wall does 6 damage instead of 8, in waves 3 and 4 too. A wall that is absorbed gives
+6 energy more.
+
+| bot | change of progress | runs |
+|---|---|---|
+| novice | −0.21 ± 0.18 | 1000 |
+| average | +0.11 ± 0.10 | 800 |
+| expert | +0.01 ± 0.02 | 400 |
+
+The bots shoot at an emitter only when no ship is there, so they break the gate less often than a person who goes for it.
+
 ### Slow motion and hit stop
 
 Slow motion used to skip steps of the world and draw nothing between them: at a quarter of the speed the picture changed 15 times a second and looked like a dropped frame rate. The world now has a clock that

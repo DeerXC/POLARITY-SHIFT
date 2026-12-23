@@ -97,6 +97,10 @@ void PlayPolaritySwitch(bool, float) {}
 void PlayAbsorb(bool) {}
 void PlayPlayerShot(bool) {}
 void SetMusicPolarity(bool) {}
+int StepsToBeat(int atLeast)
+{
+    return atLeast;
+}
 void PlayLoop(GameSound) {}
 void Stop(GameSound) {}
 void StopAll() {}

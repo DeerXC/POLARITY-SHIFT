@@ -54,7 +54,9 @@ inline Bus BusOf(GameSound s)
     case GameSound::EliteExplosion:
     case GameSound::SniperFire:
     case GameSound::ChargerDash:
+    case GameSound::TideCharge:
     case GameSound::TideWall:
+    case GameSound::EmitterBreak:
     case GameSound::PlateBreak:
     case GameSound::BossDash:
     case GameSound::RivalTwin:
@@ -120,6 +122,10 @@ inline AudioLogic::Priority PriorityOf(GameSound s)
     case GameSound::BossDash:
     case GameSound::BossExplosion:
     case GameSound::EliteExplosion:
+    case GameSound::TideCharge:
+    case GameSound::TideWall:
+    case GameSound::TideTake:
+    case GameSound::EmitterBreak:
         return P::High;
     case GameSound::PlayerShotBlue:
     case GameSound::PlayerShotRed:

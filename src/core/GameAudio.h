@@ -53,9 +53,12 @@ enum class GameSound
     SniperFire,
     ChargerWarning, // the charger locks its lane: the cue (a growl that rises)
     ChargerDash,
-    TideWall,   // a wall of the tide leaves the emitters
-    PlateBreak, // what protected an enemy is gone: a plate of the overload, the shield of an elite
-    RivalTwin,  // the second rival of the duel (wave 5) joins: a low horn and a glass note that meet
+    TideCharge,   // a wall of the tide charges ...
+    TideWall,     // ... leaves the emitters ...
+    TideTake,     // ... and is drawn into the ship, whole
+    EmitterBreak, // an emitter of the tide bursts
+    PlateBreak,   // what protected an enemy is gone: a plate of the overload, the shield of an elite
+    RivalTwin,    // the second rival of the duel (wave 5) joins: a low horn and a glass note that meet
     // ---- the boss
     BossWarning,
     BossPhase,
@@ -125,6 +128,7 @@ void PlayAbsorb(bool red);
 void PlayPlayerShot(bool red);
 // The colour that the MUSIC follows (not at once: AudioLogic::PolarityMix). The game sets it every step with the colour of the ship; the title screen with the colour of its ship.
 void SetMusicPolarity(bool red);
+int StepsToBeat(int atLeast); // the steps to the first beat of the music that is not nearer than this; without music `atLeast` itself
 void PlayLoop(GameSound sound);
 void Stop(GameSound sound); // music fades out, effects stop at once
 void StopAll();             // at once

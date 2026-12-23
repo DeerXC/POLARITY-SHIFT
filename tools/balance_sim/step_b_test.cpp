@@ -16,6 +16,7 @@
 #include "game/GameState.h"
 #include "game/GameWave.h"
 #include "game/Tide.h"
+#include "game/TideGate.h"
 #include "game/TimeFlow.h"
 #include "rogue/Balance.h"
 #include "sim_input.h"
@@ -251,7 +252,7 @@ static void TestTide()
                 Tide::Begin(wave);
                 while (Tide::Active())
                 {
-                    Tide::Update();
+                    Tide::Update(false);
                     Step(p);
                     // the wall that is next: the ship has its colour (right), or the other one
                     const EnemyBullet* next = nullptr;
@@ -278,12 +279,77 @@ static void TestTide()
                 std::printf("  (wave %d: %d energy for a ship that takes every wall)\n", wave, energy / runs);
                 Check(hits == 0, "a ship with the colour of the wall is not hurt");
                 Check(energy / runs >= 9 * Tide::WallCount(wave), "... and every wall gives energy");
-                Check(bursts == counted && counted > 0, "... and the emitters burst at the end");
+                Check(bursts == (Tide::HasGate(wave) ? 0 : counted) && counted > 0, "... and the emitters burst at the end (those of the gate stay)");
             }
             else
                 Check(hits == runs, "a ship with the other colour does not fit through, at any height");
         }
     }
+}
+
+// the gate of wave 2: it stays after its first walls, its emitters can be broken one by one, and the wave does not end before it is gone
+static void TestTideGate()
+{
+    std::printf("the tide gate\n");
+    auto learn = []
+    {
+        Reset();
+        GameState::ResetRun();
+        Mod::Reset();
+        TimeFlow::Reset();
+        GameState::player = MakePlayer(0.5f);
+        Tide::Begin(2);
+        Bullet shot{};
+        shot.x = Tide::WALL_X, shot.y = Tide::EMITTER_Y, shot.halfWidth = shot.halfHeight = 0.02f;
+        Check(!Tide::HitByShot(shot), "a shot goes past an emitter while the gate shows its first walls");
+        for (int i = 0; i < 1000 && Tide::Active(); ++i)
+            Tide::Update(false), Step(GameState::player);
+        return shot;
+    };
+    auto walls = [](int steps, int& top, int& bottom)
+    {
+        top = bottom = 0;
+        for (EnemyBullet& b : GameState::enemyBullets)
+            b.active = false;
+        for (int i = 0; i < steps; ++i)
+        {
+            Tide::Update(false);
+            for (EnemyBullet& b : GameState::enemyBullets)
+                if (b.active) ++(b.y > 0.0f ? top : bottom), b.active = false;
+        }
+    };
+    Bullet shot = learn();
+    Check(Tide::Standing() && !Tide::Active(), "after two walls the gate stands and the ships may come");
+    int top = 0, bottom = 0;
+    walls(Tide::BETWEEN_FIRST + 1, top, bottom);
+    Check(top >= 11 && bottom >= 11, "a wall comes between the ships");
+
+    int shots = 0;
+    while (shots < 100 && Tide::HitByShot(shot))
+        ++shots;
+    Check(shots == Balance::TIDE_EMITTER_HP, "plain shots break an emitter");
+    Check(Tide::Standing() && GameState::score > 0, "... it pays, and the other one still stands");
+    walls(Tide::BETWEEN_GAP + 1, top, bottom);
+    Check(top == 0 && bottom >= 11, "... and only the other half of a wall comes");
+
+    Tide::Surge();
+    Check(Tide::Active(), "the surge has the field to itself");
+    int ticks = 0;
+    for (; ticks < 20 && Tide::Active(); ++ticks)
+        Tide::HitByBeam(-0.5f, 1.2f, -0.70f, -0.75f);
+    Check(ticks == 3 && !Tide::Present(), "the beam breaks an emitter in three ticks, and the gate is gone");
+
+    learn();
+    Tide::Surge();
+    int steps = 0;
+    for (; steps < 2000 && Tide::Present(); ++steps)
+    {
+        Tide::Update(false);
+        if (steps == 5) Tide::OnHurt(0.0f);
+    }
+    Check(steps < 60 * 10 && GameState::score == 0, "an unbroken gate is gone after the surge too, without a reward for a ship that was hurt");
+    Tide::Reset();
+    TideGate::Reset();
 }
 
 static void TestMine()
@@ -1002,6 +1068,7 @@ int main()
     TestFormationDraw();
     TestGate();
     TestTide();
+    TestTideGate();
     TestMine();
     TestElites();
     TestRivalTwin();

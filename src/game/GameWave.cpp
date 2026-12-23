@@ -4,6 +4,7 @@
 #include "game/GameEnemy.h"
 #include "game/GameState.h"
 #include "game/Tide.h"
+#include "game/TideGate.h"
 #include "rogue/Balance.h"
 
 // The waves are a table (WAVES below): every wave has three SEGMENTS, played one after the other:
@@ -15,6 +16,8 @@
 // Waves 2, 3 and 4 have three FORMATIONS each: the same question of the wave, asked by other ships in another shape. One of them is drawn when the wave begins, so two runs
 // rarely look alike. They cost the ship about the same (`balance.py waves` measures it). Wave 1 is always the same: it teaches the game.
 // Between OPEN and COMBINE of these waves the TIDE comes (game/Tide.h), unless a big ship is still on the field.
+// Wave 2 is the TIDE GATE: its tide stays. The gate nears during OPEN, shows two walls alone, then sends walls between the ships of COMBINE and TEST; if it still stands when the
+// ships are gone, it ends the wave with a surge.
 // To change the waves, change the table; the code below only plays it.
 namespace
 {
@@ -283,11 +286,7 @@ void UnitPlace(const Group& g, int k, int n, float& y, Polarity& pol)
 void UpdateSegment(Enemy enemies[], int enemyCount)
 {
     if (g_Segment >= 3) return;
-    if (Tide::Active())
-    {
-        Tide::Update();
-        return;
-    }
+    if (Tide::Active()) return; // (the walls have the field to themselves)
     if (g_SegmentGap > 0)
     {
         --g_SegmentGap;
@@ -340,12 +339,16 @@ void UpdateSegment(Enemy enemies[], int enemyCount)
     const bool last = (g_Segment == 2) || (g_Segment < 2 && WAVES[ClampWaveIndex()][g_Formation].seg[g_Segment + 1].count == 0);
     if (last)
     {
-        if (ActiveCount(enemies, enemyCount, false) == 0) BeginSegment(3);
+        if (ActiveCount(enemies, enemyCount, false) > 0) return;
+        if (Tide::Standing()) // the gate has not been broken: its last walls, then the wave is over
+            Tide::Surge();
+        else
+            BeginSegment(3);
         return;
     }
     if (clear || g_SegmentTimer - g_SpawnedLast >= SEGMENT_LINGER)
     {
-        const bool tide = g_Segment == 0 && Tide::InWave(g_CurrentWave) && ActiveCount(enemies, enemyCount, true) == 0;
+        const bool tide = g_Segment == 0 && Tide::InWave(g_CurrentWave) && (ActiveCount(enemies, enemyCount, true) == 0 || Tide::HasGate(g_CurrentWave));
         BeginSegment(g_Segment + 1);
         g_SegmentGap = SEGMENT_GAP;
         if (tide) Tide::Begin(g_CurrentWave);
@@ -359,6 +362,8 @@ void BeginCurrentWave()
     g_TransitionTimer = WAVE_START_DURATION;
     g_SegmentGap = 0;
     Tide::Reset();
+    TideGate::Reset();
+    if (Tide::HasGate(g_CurrentWave)) TideGate::Approach();
     // the two templates of the "any elite" groups: two different ones of the four
     static const EnemyType TEMPLATES[4] = {EnemyType::Turret, EnemyType::Sniper, EnemyType::Heavy, EnemyType::Charger};
     const int a = Rng::Next() % 4;
@@ -394,6 +399,8 @@ void GameWave::Initialize()
 
 void GameWave::Update(Enemy enemies[], int enemyCount)
 {
+    TideGate::Update();
+    Tide::Update(g_Segment == 2);
     switch (g_State)
     {
     case WaveState::Starting:
@@ -413,6 +420,7 @@ void GameWave::Update(Enemy enemies[], int enemyCount)
             g_State = WaveState::Cleared;
             g_TransitionTimer = WAVE_CLEAR_DURATION;
             Impact::WaveWon();
+            TideGate::Pass();
         }
         break;
 
@@ -483,6 +491,7 @@ void GameWave::PrepareBossRetry()
     g_Segment = 3;
     g_SegmentGap = 0;
     Tide::Reset();
+    TideGate::Reset();
 }
 
 void GameWave::DebugFinishAllWaves()
@@ -492,4 +501,5 @@ void GameWave::DebugFinishAllWaves()
     g_TransitionTimer = 0;
     g_Segment = 3;
     Tide::Reset();
+    TideGate::Reset();
 }

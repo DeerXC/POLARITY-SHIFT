@@ -5,6 +5,7 @@
 #include "game/GameEnemy.h"
 #include "game/GameSpecialShot.h"
 #include "game/GameState.h"
+#include "game/Tide.h"
 #include "rogue/Modules.h"
 #include "rogue/ModulesInternal.h"
 #include "sim_input.h"
@@ -281,6 +282,7 @@ struct Bot
                 found = true;
             }
         }
+        if (!found) found = Tide::NextEmitter(tx, ty); // (a person shoots at the gold corners when nothing else is there)
         return found;
     }
 

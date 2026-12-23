@@ -123,6 +123,9 @@
     <ClCompile Include="src\game\Tide.cpp">
       <Filter>src\game</Filter>
     </ClCompile>
+    <ClCompile Include="src\game\TideGate.cpp">
+      <Filter>src\game</Filter>
+    </ClCompile>
     <ClCompile Include="src\game\TimeFlow.cpp">
       <Filter>src\game</Filter>
     </ClCompile>
@@ -385,6 +388,9 @@
       <Filter>src\game</Filter>
     </ClInclude>
     <ClInclude Include="src\game\Tide.h">
+      <Filter>src\game</Filter>
+    </ClInclude>
+    <ClInclude Include="src\game\TideGate.h">
       <Filter>src\game</Filter>
     </ClInclude>
     <ClInclude Include="src\game\TimeFlow.h">

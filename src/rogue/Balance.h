@@ -66,9 +66,11 @@ inline float MissionProgress(int wave, int segment, bool bossReached, float boss
 
 // ---- damage that the ship takes (HP points)
 constexpr int DMG_BULLET[7] = {4, 5, 8, 7, 8, 13, 9}; // a bullet of: scout, sine, heavy, charger, turret, sniper, rival
-constexpr int DMG_TIDE = 8;                           // a wall of the tide (game/Tide.h)
+constexpr int DMG_TIDE = 6;                           // a wall of the tide (game/Tide.h)
 constexpr int TIDE_SCORE = 1500;                      // no wall has hurt the ship: the score, times the multiplier of the streak ...
-constexpr float TIDE_ENERGY = 24.0f;                  // ... and the energy of four bullets
+constexpr float TIDE_ENERGY = 24.0f;                  // ... and the energy of four bullets; a broken emitter pays half of both
+constexpr float TIDE_WALL_ENERGY = 6.0f;              // the ship has absorbed its way through a wall: the rest of the wall gives this
+constexpr int TIDE_EMITTER_HP = 12;                   // an emitter of the gate of wave 2, in shots
 constexpr int DMG_RAM = 16;                           // an enemy flies into the ship
 constexpr int DMG_BOSS_BOLT = 8;
 constexpr int DMG_BOSS_BEAM = 18;         // the white beams of the boss

@@ -260,6 +260,46 @@ def tide_wall(rng, v):
     return room(m.out(), 0.6, 0.18)
 
 
+@sfx("tide_charge", "kill")
+def tide_charge(rng, v):
+    """the wall charges, 40 steps (0.67 s) that end on the blow of tide_wall: air that is drawn in and a fifth in glass that swells and climbs. It stops short: the gap is the breath
+    before the wall."""
+    dur = 0.66
+    m = Mix(dur)
+    t = T(dur)
+    rise = (0.02 + 0.98 * smooth(t / 0.60) ** 2) * smooth((dur - t) / 0.03)  # (never silent: the start of the file must not be trimmed)
+    m.add(moving_band(noise(dur, rng), (500, 6500)) * rise, 0, 1.10)
+    for name, octave, g in [("D", 4, 0.32), ("A", 4, 0.28), ("A", 5, 0.16)]:
+        f = P(name, octave)
+        m.add(np.sin(phase(sweep(f * 0.75, f, dur))) * rise, 0, g)
+    for k in range(4):
+        m.add(tick(rng, 3200 + 700 * k, 0.0010), 0.12 + 0.14 * k, 0.12 + 0.06 * k)
+    return m.out()
+
+
+@sfx("tide_take", "chime")
+def tide_take(rng, v):
+    """the rest of the wall runs into the ship: a breath that closes from both sides (0.23 s, the sweep of the picture) and a small chord of glass where it arrives."""
+    m = Mix(0.7)
+    m.add(moving_band(noise(0.24, rng), (6500, 900)) * smooth(T(0.24) / 0.18) * smooth((0.24 - T(0.24)) / 0.03), 0, 0.40)
+    for k, (name, octave) in enumerate([("A", 5), ("D", 6), ("E", 6)]):
+        m.add(glass(P(name, octave), 0.42, rng, tau=0.32), 0.21 + 0.025 * k, 0.34 - 0.05 * k)
+    m.add(thump(150, 70, 0.18, 0.05), 0.21, 0.40)
+    return room(m.out(), 0.5, 0.16)
+
+
+@sfx("emitter_break", "kill_heavy")
+def emitter_break(rng, v):
+    """an emitter of the gate bursts: bigger than a plate, brighter than an elite. The snap, a body, then the tone that held the wall falls and the frame rings after it."""
+    m = Mix(1.0)
+    impact(rng, dur=0.7, snap=(1100, 9000, 0.014, 1.0), body=(150, 44, 0.10, 0.95), debris=(700, 2200, 9000, 0.22, 0.45), m=m)
+    m.add(crack(0.07, rng, 2200, 10000, 0.010), 0.045, 0.60)
+    m.add(np.sin(phase(sweep(P("A", 5), P("D", 4), 0.34))) * env(0.34, 0.004, 0.14, 0.05), 0.02, 0.32)
+    m.add(modal(P("D", 4), 0.7, PLATE, rng, 0.8), 0.03, 0.38)
+    m.add(glass(P("A", 5), 0.5, rng, tau=0.4), 0.10, 0.18)
+    return room(m.out(), 0.7, 0.18)
+
+
 @sfx("rival_twin", "entrance")
 def rival_twin(rng, v):
     """THE SECOND RIVAL ARRIVES (wave 5, the duel of the twins). Version 9: a WARP-IN, and everything in it is smooth. The twins are the mirror of the theme, so two pure tones

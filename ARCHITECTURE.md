@@ -27,7 +27,8 @@ main.cpp ─ Game (scene switch, frame loop, fixed 60 Hz step + render interpola
 │     EnemyMoves, EnemyRival, EnemyBullets   what each type does; the duel with the rival; the bullets and mines
 │     EnemyDraw, EnemyArt                    the drawing; the animation layer (anchors, wind-up light, recoil)
 │   GameWave                                 wave script (a table)
-│   Tide                                     the emitters and their walls of bullets between two segments of waves 2 to 4
+│   Tide                                     the emitters and their walls of bullets in waves 2 to 4
+│   TideGate                                 the scenery of wave 2: the gate that carries the emitters
 │   TimeFlow                                 the clock of the world: hit stop and slow motion
 │   Combat                                   absorb / hurt / kill rules, the damage of a shot by its colour
 │   Impact                                   hit stop, shake, flash and sound of a kill or a beam, by the weight of the ship
@@ -62,6 +63,8 @@ The two biggest systems, the boss and the enemies, are split in two: the files o
 
 **The overload.** After every round of attacks the boss charges a beam for `Balance::OVERLOAD_CHARGE_FRAMES`. Shots that hit the hull wear down the plate next to them (`HitPlates` in `BossScheduler.cpp`), so it takes no exact aim and no energy. All plates broken: the beam is cancelled and the boss is staggered. Some left: the beam is thinner and hurts less by their share. A full piercing beam breaks all of them at once.
 
+**The tide gate (wave 2).** The wave has five parts, played by `GameWave` and `Tide` together: ships while the gate nears; two walls alone; ships between the walls; the elite with walls in pairs; four fast walls if an emitter still stands. Then the camera flies through the gate. Each emitter makes its half of a wall, so breaking one opens that half of the screen. The gate itself is only a picture (`TideGate`). A wall leaves on a beat of the music: `GameAudio::StepsToBeat` moves it by less than one beat. Without music, and in the simulator, the interval is fixed.
+
 **What a colour means in a fight.** The same colour has the same meaning everywhere. The values are in `core/GameColor.h`, one for each meaning:
 
 | colour | meaning | examples |
@@ -77,7 +80,7 @@ The two biggest systems, the boss and the enemies, are split in two: the files o
 
 **How hard a thing shakes.** Every shake is one of four steps (`Shake` in `ScreenShake.h`), and the pad rumbles with it: *tick* (a small ship, the start of a beam, a plate), *blow* (a big ship, a hit on the ship, a part of the boss), *heavy* (an elite, the piercing beam, a hit by a beam or a hull, the next phase) and *huge* (the end of the boss).
 
-**One family of sound for one kind of event.** A hull that begins to move is a dash, small (`ChargerDash`) or large (`BossDash`); a protection that breaks is `PlateBreak`, for the plates of the overload and for the shield of an elite; a wall of the tide has its own sound (`TideWall`).
+**One family of sound for one kind of event.** A hull that begins to move is a dash, small (`ChargerDash`) or large (`BossDash`); a protection that breaks is `PlateBreak`, for the plates of the overload and for the shield of an elite; the tide has a sound for each of its moments: a wall charges (`TideCharge`), leaves (`TideWall`), is drawn into the ship (`TideTake`), an emitter bursts (`EmitterBreak`).
 
 **Signs in place of text.** What the player has to do in the middle of a fight is shown by the picture, not by a sentence:
 
@@ -88,10 +91,13 @@ The two biggest systems, the boss and the enemies, are split in two: the files o
 | the core is behind its shell (phase 3) | a gold frame round the drones that hold the shell; it moves to the core when the shell opens | `DrawCoreShell` in `BossDraw.cpp` |
 | a perfect switch | a gold ring and four rays outside the coloured ring of a normal switch | `Mod::DrawWorld` |
 | a wall of the tide | while the ship has the wrong colour, a ring in the right one closes in on it and touches it together with the wall | `DrawAnswer` in `Tide.cpp` |
+| the next wall of the gate (wave 2) | the lamps of the gate have its colour; the light runs from the far frame to the near one while it charges | `TideGate.cpp` |
+| a wall was absorbed | the rest of it runs into the ship as light, from both ends | `DrawSweep` in `Tide.cpp` |
+| an emitter can be broken | four gold corners round it; its core shrinks with every hit, and a broken one takes its half of the wall and of the gate with it | `Tide.cpp`, `TideGate.cpp` |
 
 ## The roguelite layer (`src/rogue`)
 
-15 modules in three types (absorb, break, survive), with seven hidden pairs (synergies); an elite that is shot down pays a boon (a small run-wide boost, one of three). The run is five waves and a boss; waves 2, 3 and 4 come in one of three formations each (`GameWave`, a table), drawn when the wave begins, and the tide (`game/Tide`) after their first segment; after every wave the ship picks a card.
+15 modules in three types (absorb, break, survive), with seven hidden pairs (synergies); an elite that is shot down pays a boon (a small run-wide boost, one of three). The run is five waves and a boss; waves 2, 3 and 4 come in one of three formations each (`GameWave`, a table), drawn when the wave begins, and the tide (`game/Tide`) after their first segment (in wave 2 it stays to the end); after every wave the ship picks a card.
 
 **Linking cards.** When a card that completes a synergy with a module the ship owns exists, it is on the pick screen with the chance `Balance::LINK_CHANCE_PERCENT`, and always after the route CALIBRATION. The card says what it links to (`LINKS WITH ECHO`; the name of the synergy once it has been found). See `ModulesPick.cpp: PlaceLinkCard`.
 

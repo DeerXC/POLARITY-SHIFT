@@ -134,6 +134,7 @@
     <ClCompile Include="src\game\Combat.cpp" />
     <ClCompile Include="src\game\Impact.cpp" />
     <ClCompile Include="src\game\Tide.cpp" />
+    <ClCompile Include="src\game\TideGate.cpp" />
     <ClCompile Include="src\game\TimeFlow.cpp" />
     <ClCompile Include="src\game\EnemyArt.cpp" />
     <ClCompile Include="src\game\EnemyDraw.cpp" />
@@ -326,6 +327,7 @@
     <ClInclude Include="src\game\Combat.h" />
     <ClInclude Include="src\game\Impact.h" />
     <ClInclude Include="src\game\Tide.h" />
+    <ClInclude Include="src\game\TideGate.h" />
     <ClInclude Include="src\game\TimeFlow.h" />
     <ClInclude Include="src\game\EnemyArt.h" />
     <ClInclude Include="src\game\EnemyInternal.h" />

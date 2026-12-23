@@ -62,6 +62,11 @@ void CheckBulletEnemyCollision()
         {
             continue;
         }
+        if (Tide::HitByShot(bullet))
+        {
+            bullet.active = false;
+            continue;
+        }
 
         for (int enemyIndex = 0; enemyIndex < GameState::ENEMY_MAX; enemyIndex++)
         {
@@ -157,6 +162,8 @@ void ApplySpecialShotDamage()
     const float shotTop = shotCenterY + shotHalfHeight;
 
     const float shotBottom = shotCenterY - shotHalfHeight;
+
+    Tide::HitByBeam(shotStartX, shotEndX, shotTop, shotBottom);
 
     for (int enemyIndex = 0; enemyIndex < GameState::ENEMY_MAX; enemyIndex++)
     {
@@ -376,6 +383,7 @@ void CheckPlayerEnemyBulletCollision()
             GameEffect::SpawnAbsorb(GameState::player.x, GameState::player.y, 0.075f, enemyBullet.polarity);
             if (bySiphon) GameEffect::SpawnSiphon(enemyBullet.x, enemyBullet.y, enemyBullet.polarity);
 
+            if (enemyBullet.owner == GameEnemy::OWNER_TIDE) Tide::OnAbsorb(enemyBullet.x);
             GameAudio::PlayAbsorb(enemyBullet.polarity == Polarity::Red); // the colour of the bullet that was absorbed
 
             // (the run report: a bullet that only the wide net of SIPHON caught, a white bullet that DEFLECT turned)
@@ -394,7 +402,7 @@ void CheckPlayerEnemyBulletCollision()
         // (a white bullet is "white_<enemy>" in the run log: AEGIS stops these)
         char source[32];
         std::snprintf(source, sizeof source, "%s%s", enemyBullet.neutral ? "white_" : "", GameEnemy::OwnerName(enemyBullet.owner));
-        if (enemyBullet.owner == GameEnemy::OWNER_TIDE) Tide::OnHurt();
+        if (enemyBullet.owner == GameEnemy::OWNER_TIDE) Tide::OnHurt(enemyBullet.x);
         HurtPlayer(enemyBullet.damage > 0 ? enemyBullet.damage : Balance::DMG_BULLET[0], source);
 
         return;

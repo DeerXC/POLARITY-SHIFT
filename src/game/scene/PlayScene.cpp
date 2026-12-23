@@ -19,6 +19,7 @@
 #include "game/GameTypes.h"
 #include "game/GameWave.h"
 #include "game/Tide.h"
+#include "game/TideGate.h"
 #include "game/TimeFlow.h"
 #include "game/RunStep.h"
 #include "game/ScreenShake.h"
@@ -402,6 +403,8 @@ void PlayScene::DrawWorld()
 {
     PostFx::SetLook(StageLook());
 
+    Renderer2D_ClearCameraOffset();
+    TideGate::Draw();
     DrawCombatBackgroundShade();
 
     ScreenShake::Apply();

@@ -1289,6 +1289,17 @@ void GameAudio::PlayAt(GameSound sound, float x)
     }
 }
 
+int GameAudio::StepsToBeat(int atLeast)
+{
+    double samplesPerBeat = 0.0;
+    int rate = 0;
+    long long position = 0;
+    if (g_XAudio2 == nullptr || !ReadAnyMusicClock(samplesPerBeat, rate, position)) return atLeast;
+    const double step = static_cast<double>(rate) / 60.0;
+    const long long from = position + static_cast<long long>(step * static_cast<double>(atLeast));
+    return atLeast + static_cast<int>(std::lround(SamplesToNextGrid(from, samplesPerBeat) / step));
+}
+
 // an effect at a place on the screen, so many semitones higher
 static void PlayPitched(GameSound sound, float x, float semitones)
 {
