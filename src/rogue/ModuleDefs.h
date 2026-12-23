@@ -4,7 +4,7 @@
 namespace Mod
 {
 // The number of a module is its cell in the icon atlas (textures/ui/module_icons.png) and its place in every table of ModulesData.cpp. (modules=0,4,8 in config.ini)
-// Every module is free: the pick screen deals them from the start. The shards buy the TACTICS and the TALENTS (below).
+// Every module is free: the pick screen deals them from the start. The shards buy the TALENTS (below).
 enum class Id
 {
     Siphon,     //  0 absorb : the absorb range (and energy) grows while the ship keeps its colour
@@ -47,25 +47,6 @@ struct Info
 
 extern const Info INFO[COUNT];
 
-// ---- tactics: bought with shards in the hangar; the ship takes ONE of them into a run (the hangar marks it). The TACTIC key (SHIFT, mouse side button 1, the left trigger) uses it.
-constexpr int TACTIC_COUNT = 3;
-enum class Tactic
-{
-    Decoy, // drops a decoy that pulls and absorbs the bullets of the colour the ship has
-    Dash,  // a short dash in the direction of the move, invincible while it lasts
-    Charge // hold to charge a beam, release to fire it; a full charge breaks an overload
-};
-struct TacticInfo
-{
-    const char* name; // Loc key
-    const char* gain; // "+" lines
-    const char* gain2;
-    const char* code; // meta.sav
-    int price;
-    int icon; // cell of the icon atlas
-};
-extern const TacticInfo TACTICS[TACTIC_COUNT];
-
 // ---- talents: bought with shards in the hangar, they stay for every run. Every talent has three levels; every level is a small step.
 constexpr int TALENT_COUNT = 5;
 constexpr int TALENT_LEVELS = 3;
@@ -88,9 +69,8 @@ struct TalentInfo
 };
 extern const TalentInfo TALENTS[TALENT_COUNT];
 float TalentValue(Talent talent, int level);
-// the ids of the hangar (and of Meta::IsUnlocked / Price / TryUnlock): the modules, then the tactics, then the talents
-constexpr int TACTIC_ID0 = COUNT;
-constexpr int TALENT_ID0 = COUNT + TACTIC_COUNT;
+// the ids of the hangar (and of Meta::IsUnlocked / Price / TryUnlock): the modules, then the talents
+constexpr int TALENT_ID0 = COUNT;
 constexpr int HANGAR_ID_COUNT = TALENT_ID0 + TALENT_COUNT; // what a talent gives at a level (0 = not bought): a fraction (0.08 = 8 %) or a count (VETERAN: rerolls)
 extern const char* const VERB_KEY[3];                      // Loc keys of the three types
 

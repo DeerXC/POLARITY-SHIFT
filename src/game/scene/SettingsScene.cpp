@@ -29,12 +29,11 @@ const SettingsMenuItem PAGE_ROWS[PAGE_COUNT][10] = {
     {SettingsMenuItem::MasterVolume, SettingsMenuItem::BgmVolume, SettingsMenuItem::SeVolume, SettingsMenuItem::CueEmphasis, SettingsMenuItem::Heartbeat,
      SettingsMenuItem::MuteInBackground},
     {SettingsMenuItem::KeyMoveUp, SettingsMenuItem::KeyMoveDown, SettingsMenuItem::KeyMoveLeft, SettingsMenuItem::KeyMoveRight, SettingsMenuItem::KeyShoot,
-     SettingsMenuItem::KeySwitch, SettingsMenuItem::KeySpecial, SettingsMenuItem::KeyTactic, SettingsMenuItem::ResetKeys},
-    {SettingsMenuItem::MouseSteering, SettingsMenuItem::MouseShoot, SettingsMenuItem::MouseSwitch, SettingsMenuItem::MouseSpecial, SettingsMenuItem::MouseTactic,
-     SettingsMenuItem::ResetMouse},
-    {SettingsMenuItem::PadShoot, SettingsMenuItem::PadSwitch, SettingsMenuItem::PadSpecial, SettingsMenuItem::PadTactic, SettingsMenuItem::PadExtraButtons,
-     SettingsMenuItem::Vibration, SettingsMenuItem::DeadZone, SettingsMenuItem::ResetPad}};
-const int PAGE_ROW_COUNT[PAGE_COUNT] = {5, 4, 6, 9, 6, 8};
+     SettingsMenuItem::KeySwitch, SettingsMenuItem::KeySpecial, SettingsMenuItem::ResetKeys},
+    {SettingsMenuItem::MouseSteering, SettingsMenuItem::MouseShoot, SettingsMenuItem::MouseSwitch, SettingsMenuItem::MouseSpecial, SettingsMenuItem::ResetMouse},
+    {SettingsMenuItem::PadShoot, SettingsMenuItem::PadSwitch, SettingsMenuItem::PadSpecial, SettingsMenuItem::PadExtraButtons, SettingsMenuItem::Vibration,
+     SettingsMenuItem::DeadZone, SettingsMenuItem::ResetPad}};
+const int PAGE_ROW_COUNT[PAGE_COUNT] = {5, 4, 6, 8, 5, 7};
 
 // geometry (virtual 1280 x 720 px)
 constexpr float TAB_X = 345.0f, TAB_Y = 148.0f, TAB_W = 90.0f, TAB_H = 32.0f, TAB_GAP = 10.0f; // (six tabs across the 590 px of the rows)
@@ -92,15 +91,15 @@ float RowTopNorm(int row)
 
 bool IsKeyItem(SettingsMenuItem item)
 {
-    return item >= SettingsMenuItem::KeyMoveUp && item <= SettingsMenuItem::KeyTactic;
+    return item >= SettingsMenuItem::KeyMoveUp && item <= SettingsMenuItem::KeySpecial;
 }
 bool IsMouseButtonItem(SettingsMenuItem item)
 {
-    return item >= SettingsMenuItem::MouseShoot && item <= SettingsMenuItem::MouseTactic;
+    return item >= SettingsMenuItem::MouseShoot && item <= SettingsMenuItem::MouseSpecial;
 }
 bool IsPadButtonItem(SettingsMenuItem item)
 {
-    return item >= SettingsMenuItem::PadShoot && item <= SettingsMenuItem::PadTactic;
+    return item >= SettingsMenuItem::PadShoot && item <= SettingsMenuItem::PadSpecial;
 }
 bool IsButtonItem(SettingsMenuItem item)
 {
@@ -214,8 +213,6 @@ const char* LabelKey(SettingsMenuItem item)
         return "SWITCH POLARITY";
     case SettingsMenuItem::KeySpecial:
         return "SPECIAL";
-    case SettingsMenuItem::KeyTactic:
-        return "TACTIC";
     case SettingsMenuItem::ResetKeys:
         return "RESET KEYS";
     case SettingsMenuItem::MouseShoot:
@@ -227,9 +224,6 @@ const char* LabelKey(SettingsMenuItem item)
     case SettingsMenuItem::MouseSpecial:
     case SettingsMenuItem::PadSpecial:
         return "SPECIAL";
-    case SettingsMenuItem::MouseTactic:
-    case SettingsMenuItem::PadTactic:
-        return "TACTIC";
     case SettingsMenuItem::ResetMouse:
         return "RESET MOUSE BUTTONS";
     case SettingsMenuItem::PadExtraButtons:

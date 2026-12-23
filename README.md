@@ -30,7 +30,6 @@ After each wave the player picks one of three modules, out of 15, some of which 
 | Shoot | `Space` |
 | Switch polarity | `C` |
 | Piercing beam | `V` |
-| Tactic | `Shift` |
 
 Keys, mouse and gamepad buttons can be rebound in the settings.
 

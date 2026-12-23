@@ -21,7 +21,7 @@
 #include <algorithm>
 #include <cmath>
 
-// What the modules do: absorbing, damage, the beam, the tactics, per-frame hooks, backup core.
+// What the modules do: absorbing, damage, the beam, per-frame hooks, backup core.
 namespace Mod
 {
 // ---------------------------------------------------------------- energy / absorb
@@ -540,114 +540,8 @@ float BeamDurationScale()
     return g_BeamDurationScale;
 }
 
-// ---------------------------------------------------------------- tactics (the TACTIC key)
-static bool TacticDown()
-{
-    return GameInput::ActionDown(GameSettings::Action::Tactic);
-}
-
-float MoveSpeedScale()
-{
-    return g_ChargeFrames > 0 ? Balance::CHARGE_MOVE : 1.0f;
-}
-
-void FireChargeBeam(float charge)
-{
-    const bool full = charge >= 1.0f;
-    const float half = full ? CHARGE_HALF_FULL : CHARGE_HALF_MIN + CHARGE_HALF_PART * charge;
-    const float hits = Balance::CHARGE_HITS_MIN + (Balance::CHARGE_HITS_MAX - Balance::CHARGE_HITS_MIN) * charge;
-    const float startX = GameState::player.x + GameState::player.halfWidth;
-    {
-        const DamageSource other(DAMAGE_OTHER);                     // (a tactic, not a module)
-        DamageBand(startX, 1.15f, GameState::player.y, half, hits); // (a full charge is high enough to break an overload of the boss)
-    }
-    g_TacticFlash = 16;
-    g_TacticBeamX = startX;
-    g_TacticBeamY = GameState::player.y;
-    g_TacticBeamHalf = half;
-    GameAudio::Play(full ? GameSound::SpecialShot : GameSound::EliteHit);
-    if (full) ScreenShake::Start(8, 0.008f);
-}
-
-void UpdateTactic()
-{
-    const bool down = TacticDown();
-    const bool pressed = down && !g_PrevTacticDown;
-    g_PrevTacticDown = down;
-    if (g_TacticCooldown > 0) --g_TacticCooldown;
-    if (g_TacticFlash > 0) --g_TacticFlash;
-    if (g_Decoy.active && --g_Decoy.timer <= 0) g_Decoy.active = false;
-    if (g_Tactic < 0 || GameState::playerHp <= 0) return;
-    const Tactic tactic = static_cast<Tactic>(g_Tactic);
-
-    if (tactic == Tactic::Decoy && pressed && g_TacticCooldown <= 0)
-    {
-        g_Decoy.x = GameState::player.x;
-        g_Decoy.y = GameState::player.y;
-        g_Decoy.polarity = GameState::player.polarity; // it takes the colour the ship has now: switch after dropping it and both colours are absorbed
-        g_Decoy.timer = Balance::DECOY_FRAMES;
-        g_Decoy.active = true;
-        g_TacticCooldown = Balance::DECOY_COOLDOWN;
-        GameEffect::SpawnAbsorb(g_Decoy.x, g_Decoy.y, 0.14f, g_Decoy.polarity);
-        GameAudio::Play(GameSound::TacticDecoy);
-        LogEvent("tactic", "decoy");
-    }
-    else if (tactic == Tactic::Dash)
-    {
-        if (pressed && g_TacticCooldown <= 0)
-        {
-            float mx = 0.0f, my = 0.0f;
-            GamePlayer::GetMoveInput(mx, my);
-            const float length = std::sqrt(mx * mx + my * my);
-            if (length < 0.2f)
-            {
-                mx = 1.0f; // no input: forward
-                my = 0.0f;
-            }
-            else
-            {
-                mx /= length;
-                my /= length;
-            }
-            const float step = Balance::DASH_DISTANCE / static_cast<float>(Balance::DASH_FRAMES);
-            g_DashX = mx * step;
-            g_DashY = my * step / ASPECT_Y;
-            g_DashTimer = Balance::DASH_FRAMES;
-            g_TacticCooldown = Balance::DASH_COOLDOWN;
-            if (GameState::playerInvincibleTimer < Balance::DASH_INVINCIBLE) GameState::playerInvincibleTimer = Balance::DASH_INVINCIBLE;
-            GameAudio::Play(GameSound::TacticDash);
-            LogEvent("tactic", "dash");
-        }
-        if (g_DashTimer > 0)
-        {
-            --g_DashTimer;
-            GameState::player.x += g_DashX;
-            GameState::player.y += g_DashY;
-            GamePlayer::ClampToScreen(GameState::player);
-        }
-    }
-    else if (tactic == Tactic::Charge)
-    {
-        if (down && g_TacticCooldown <= 0)
-        {
-            if (g_ChargeFrames < Balance::CHARGE_FULL) ++g_ChargeFrames;
-            if (GameState::player.polarity != g_PrevPolarity) g_ChargeFrames /= 2; // a colour switch while it charges costs half of the charge
-        }
-        else if (g_ChargeFrames > 0)
-        {
-            if (g_ChargeFrames >= Balance::CHARGE_MIN)
-            {
-                FireChargeBeam(static_cast<float>(g_ChargeFrames) / static_cast<float>(Balance::CHARGE_FULL));
-                g_TacticCooldown = Balance::CHARGE_COOLDOWN;
-                LogEvent("tactic", "charge");
-            }
-            g_ChargeFrames = 0;
-        }
-    }
-}
-
 // ---------------------------------------------------------------- per-frame hooks
-// right after GamePlayer::Update(): the tactic and the fire rate bonuses
+// right after GamePlayer::Update(): the switch of colour and the fire rate bonuses
 int PerfectSwitches()
 {
     return g_PerfectCount;
@@ -669,7 +563,7 @@ bool IsPractice()
 }
 
 // THE PERFECT SWITCH: the ship has just changed its colour. Was a bullet of the NEW colour about to hit it? Then the switch turned a hit into an absorb at the last moment: energy,
-// score, a moment of slow motion. A ship that cannot be hurt right now (the grace time after a hit, a dash, both colours of TWIN) was not in danger: it does not count.
+// score, a moment of slow motion. A ship that cannot be hurt right now (the grace time after a hit, both colours of TWIN) was not in danger: it does not count.
 static void CheckPerfectSwitch()
 {
     const bool mashed = g_PerfectHold > 0;
@@ -703,7 +597,6 @@ void AfterPlayerUpdate()
 {
     if (g_PerfectHold > 0) --g_PerfectHold;
     if (GameState::player.polarity != g_PrevPolarity) CheckPerfectSwitch();
-    UpdateTactic();
     TwinSync(); // (TWIN: the bar may have been changed by the scene: a boss reward, a refill)
     if (g_TwinBothTimer > 0) --g_TwinBothTimer;
     if (Has(Id::Pulse) && GameState::playerHp > 0 && g_PulseCooldown <= 0 && GameState::player.polarity != g_PrevPolarity)
@@ -836,31 +729,10 @@ void Tick()
     DirectorSnapshot();
 }
 
-// the decoy of the tactic and the bigger absorb box (SIPHON, resonance, DUAL)
+// the bigger absorb box (SIPHON, resonance, DUAL)
 void UpdateZones()
 {
     if (GameState::playerHp <= 0) return;
-    if (g_Decoy.active)
-    {
-        const Zone& z = g_Decoy;
-        for (int i = 0; i < GameState::ENEMY_BULLET_MAX; ++i)
-        {
-            EnemyBullet& bullet = GameState::enemyBullets[i];
-            if (!bullet.active || bullet.neutral || bullet.polarity != z.polarity) continue; // white bullets cannot be absorbed
-            const float dx = z.x - bullet.x;
-            const float dy = (z.y - bullet.y) * ASPECT_Y;
-            const float length = std::sqrt(dx * dx + dy * dy);
-            if (length < Balance::DECOY_PULL_RADIUS && length > 0.001f) // the decoy pulls the bullets of its colour
-            {
-                bullet.x += dx / length * DECOY_PULL_STEP;
-                bullet.y += dy / length * DECOY_PULL_STEP / ASPECT_Y;
-            }
-            if (Collision::CheckAABB(z.x, z.y, DECOY_HALF_W, DECOY_HALF_H, bullet.x, bullet.y, bullet.halfWidth, bullet.halfHeight))
-                AbsorbEnemyBulletScaled(bullet, Balance::DECOY_ENERGY);
-        }
-        AbsorbBossBulletsScaled(GameBoss::AbsorbSamePolarityInZone(z.x, z.y, DECOY_HALF_W, DECOY_HALF_H, z.polarity), z.x, z.y, z.polarity, Balance::DECOY_ENERGY);
-    }
-
     const float scale = SiphonScale();
     if (scale > 1.0f) // the bolts of the boss in the bigger absorb box (the enemy bullets: Combat)
     {

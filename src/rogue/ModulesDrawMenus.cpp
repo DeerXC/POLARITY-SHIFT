@@ -21,7 +21,7 @@
 // Drawing of the screens around a run: result card, game over summary, mode selector and hangar on the title screen.
 namespace Mod
 {
-// what a hangar id is: a module, a tactic or a talent (name, the "+" lines, the icon, the colour)
+// what a hangar id is: a module or a talent (name, the "+" lines, the icon, the colour)
 struct HangarEntry
 {
     const char* name;
@@ -39,11 +39,6 @@ HangarEntry EntryOf(int id)
     {
         const TalentInfo& t = TALENTS[id - HANGAR_TALENT];
         return {t.name, t.gain, t.gain2, nullptr, "TALENT", t.icon, GOLD};
-    }
-    if (id >= HANGAR_TACTIC)
-    {
-        const TacticInfo& t = TACTICS[id - HANGAR_TACTIC];
-        return {t.name, t.gain, t.gain2, nullptr, "TACTIC", t.icon, UiKit::Rgba(0.80f, 0.62f, 1.00f, 1.0f)};
     }
     const Info& info = INFO[id];
     return {info.name, info.gain, info.gain2, info.note, VERB_KEY[static_cast<int>(info.verb)], id, VerbColor(info.verb)};
@@ -108,7 +103,7 @@ void DrawRunResult()
     }
     Txt(Loc::T("NEXT UNLOCK"), x + pad, rowY - 2.0f, 11.0f, DIM, TextAlignment::Left, innerW);
     rowY += 24.0f;
-    const HangarEntry entry = EntryOf(target); // (a tactic or a talent: the modules are free)
+    const HangarEntry entry = EntryOf(target); // (a talent: the modules are free)
     DrawIcon(entry.icon, x + pad, rowY - 13.0f, 26.0f, entry.tint);
     const std::string name = Loc::T(entry.name);
     Txt(name, x + pad + 34.0f, rowY, UiKit::FitFontPx(name, 16.0f, innerW - 34.0f, 10.0f), WHITE, TextAlignment::Left, innerW - 34.0f);
@@ -462,7 +457,7 @@ void DrawTitleHint()
 // the synergies on the right. Hairlines and hard offsets only: the same grammar as the pick screen and the pages.
 // the detail panel (right): what is selected. One header row (icon, name, chips), the effects, and the action line at its foot.
 constexpr float DETAIL_X = 730.0f, DETAIL_W = 420.0f, DETAIL_H = 340.0f;
-constexpr float DEMO_H = 84.0f; // the looping demo of a module / a tactic / a synergy, in the detail panel
+constexpr float DEMO_H = 84.0f; // the looping demo of a module / a synergy, in the detail panel
 // the synergy cells under it: two columns
 constexpr float SYN_CELL_W = 206.0f, SYN_CELL_H = 28.0f, SYN_GAP = 8.0f, SYN_PITCH = 33.0f;
 float SynergyTop()
@@ -505,7 +500,6 @@ void DrawHangarTile(int row, int col)
     const bool synergyOn = g_HangarSyn >= 0 && g_HangarSyn < Meta::COMBO_COUNT;
     const bool inSynergy = synergyOn && (id == static_cast<int>(Meta::COMBOS[g_HangarSyn].a) || id == static_cast<int>(Meta::COMBOS[g_HangarSyn].b));
     const bool unlocked = Meta::IsUnlocked(id);
-    const bool equipped = id >= HANGAR_TACTIC && id < HANGAR_TALENT && Meta::EquippedTactic() == id - HANGAR_TACTIC;
     const UiKit::Color verbTint = entry.tint;
     const UiKit::Color tint = selected ? UiKit::Rgba(verbTint.r * 0.50f, verbTint.g * 0.50f, verbTint.b * 0.50f, 1.0f) : verbTint;
     if (selected)
@@ -515,8 +509,7 @@ void DrawHangarTile(int row, int col)
     }
     else
     {
-        GameMenuUi::Panel(x, y, HANGAR_TILE, HANGAR_TILE, 0.0f, UiKit::Rgba(1.0f, 1.0f, 1.0f, equipped ? 0.10f : 0.035f),
-                          equipped ? Alpha(verbTint, 0.85f) : UiKit::Rgba(1.0f, 1.0f, 1.0f, unlocked ? 0.22f : 0.12f));
+        GameMenuUi::Panel(x, y, HANGAR_TILE, HANGAR_TILE, 0.0f, UiKit::Rgba(1.0f, 1.0f, 1.0f, 0.035f), UiKit::Rgba(1.0f, 1.0f, 1.0f, unlocked ? 0.22f : 0.12f));
     }
     if (inSynergy)
     {
@@ -544,18 +537,7 @@ void DrawHangarTile(int row, int col)
             GameMenuUi::DiamondFill(x + HANGAR_TILE * 0.5f + (static_cast<float>(k) - 1.0f) * 11.0f, rowY, 3.2f, Alpha(tint, k < level ? 0.95f : 0.25f));
         return;
     }
-    if (unlocked)
-    {
-        GameMenuUi::DiamondFill(x + HANGAR_TILE * 0.5f, rowY, equipped ? 4.5f : 3.5f, Alpha(tint, equipped ? 1.0f : 0.85f));
-        return;
-    }
-    const std::string price = std::to_string(Meta::Price(id));
-    const float priceW = UiKit::TextWidth(price, 12.0f);
-    const float groupW = 13.0f + 4.0f + priceW;
-    const float gx = x + (HANGAR_TILE - groupW) * 0.5f;
-    DrawIcon(ICON_LOCK, gx, rowY - 6.5f, 13.0f, selected ? UiKit::Rgba(0.27f, 0.29f, 0.36f, 1.0f) : UiKit::Rgba(0.80f, 0.84f, 0.92f, 0.9f));
-    Txt(price, gx + 17.0f, rowY, 12.0f, Meta::CanAfford(id) ? (selected ? GOLD_ON_LIGHT : GOLD) : (selected ? UiKit::Rgba(0.27f, 0.29f, 0.36f, 1.0f) : DIM), TextAlignment::Left,
-        priceW + 10.0f);
+    GameMenuUi::DiamondFill(x + HANGAR_TILE * 0.5f, rowY, 3.5f, Alpha(tint, 0.85f));
 }
 
 // A synergy in the detail panel: the two modules, its name, what it does, and the demo - a short loop that shows it.
@@ -618,9 +600,7 @@ void DrawHangarDetails()
     }
     const HangarEntry entry = EntryOf(id);
     const bool unlocked = Meta::IsUnlocked(id);
-    const bool isTactic = id >= HANGAR_TACTIC && id < HANGAR_TALENT;
     const bool isTalent = id >= HANGAR_TALENT;
-    const bool equipped = isTactic && Meta::EquippedTactic() == id - HANGAR_TACTIC;
     const UiKit::Color tint = entry.tint;
     // header row: the icon on its diamond, the name, the chips under it
     const float cx = x + 50.0f, cy = y + 54.0f;
@@ -633,18 +613,11 @@ void DrawHangarDetails()
     const float namePx = UiKit::FitFontPx(name, 24.0f, tw, 13.0f);
     GameMenuUi::DrawHeavyText(name, tx + 2.0f, y + 40.0f + 1.6f, namePx, GameMenuUi::Accent(0.9f), TextAlignment::Left, tw);
     GameMenuUi::DrawHeavyText(name, tx, y + 40.0f, namePx, WHITE, TextAlignment::Left, tw);
-    // the chips under the name: the type, and only what carries information - the level of a talent, EQUIPPED, LOCKED. (FREE and OWNED / UNLOCKED were
-    // always there and told nothing: gone.)
+    // the chips under the name: the type, and only what carries information - the level of a talent
     std::string status;
-    if (isTalent)
-        status = Loc::Fmt("LEVEL {0} / {1}", TalentLevelOf(id), TALENT_LEVELS);
-    else if (equipped)
-        status = Loc::T("EQUIPPED");
-    else if (id >= COUNT && !unlocked)
-        status = Loc::T("LOCKED");
+    if (isTalent) status = Loc::Fmt("LEVEL {0} / {1}", TalentLevelOf(id), TALENT_LEVELS);
     const float chipW = Chip(tx, y + 62.0f, 20.0f, Loc::T(entry.typeKey), 11.0f, tint, 130.0f);
-    if (!status.empty())
-        Chip(tx + chipW + 8.0f, y + 62.0f, 20.0f, status, 11.0f, (isTalent || equipped) ? GameMenuUi::Accent(1.0f) : UiKit::Rgba(0.80f, 0.84f, 0.92f, 1.0f), 150.0f);
+    if (!status.empty()) Chip(tx + chipW + 8.0f, y + 62.0f, 20.0f, status, 11.0f, GameMenuUi::Accent(1.0f), 150.0f);
     UiKit::Fill(x + 20.0f, y + 100.0f, w - 40.0f, 1.0f, UiKit::Rgba(1.0f, 1.0f, 1.0f, 0.16f));
     // the effects (a long text wraps; the next row moves down by what the row used)
     float rowY = y + 122.0f;
@@ -652,7 +625,7 @@ void DrawHangarDetails()
     rowY += DrawGainRow(entry.gain, x + 20.0f, rowY, rowW, 13.5f);
     if (entry.gain2 != nullptr) rowY += DrawGainRow(entry.gain2, x + 20.0f, rowY, rowW, 13.5f);
     if (entry.note != nullptr) DrawNoteRow(entry.note, x + 20.0f, rowY, rowW, 13.5f);
-    // the demo: what the module / the tactic does, as a looping diagram (a talent shows its three levels)
+    // the demo: what the module does, as a looping diagram (a talent shows its three levels)
     const float demoY = y + h - DEMO_H - 50.0f;
     if (!isTalent)
     {
@@ -676,14 +649,6 @@ void DrawHangarDetails()
     const float bottomY = y + h - 22.0f;
     if (id < COUNT) return;
     UiKit::Fill(x + 20.0f, bottomY - 20.0f, w - 40.0f, 1.0f, UiKit::Rgba(1.0f, 1.0f, 1.0f, 0.10f));
-    if (isTactic && unlocked)
-    {
-        const std::string label = Loc::T(equipped ? "PUT BACK" : "TAKE ALONG");
-        const float lw = UiKit::TextWidth(label, 14.0f);
-        Txt(label, x + w - 20.0f, bottomY, 14.0f, tint, TextAlignment::Right, lw + 20.0f);
-        UiKit::KeyCap("ENTER", x + w - 20.0f - lw - 70.0f, bottomY - 12.0f, 24.0f, tint);
-        return;
-    }
     const int price = Meta::Price(id);
     if (price <= 0)
     {
@@ -700,7 +665,7 @@ void DrawHangarDetails()
     }
     else if (can)
     {
-        const std::string label = Loc::T(isTalent ? "UPGRADE" : "UNLOCK");
+        const std::string label = Loc::T("UPGRADE");
         const float lw = UiKit::TextWidth(label, 14.0f);
         Txt(label, x + w - 20.0f, bottomY, 14.0f, GOLD, TextAlignment::Right, lw + 20.0f);
         UiKit::KeyCap("ENTER", x + w - 20.0f - lw - 70.0f, bottomY - 12.0f, 24.0f, GOLD);
@@ -876,7 +841,7 @@ bool DrawTitleOverlay()
                                               {UiKit::NX(123.0f), UiKit::NY(ty + 10.0f), verbColor.r, verbColor.g, verbColor.b, verbColor.a},
                                               {UiKit::NX(118.0f), UiKit::NY(ty + 10.0f), verbColor.r, verbColor.g, verbColor.b, verbColor.a}};
             Renderer2D_DrawPolygon(tick, 4);
-            const std::string verb = Loc::T(first >= HANGAR_TALENT ? "TALENTS" : (first >= HANGAR_TACTIC ? "TACTICS" : entry.typeKey));
+            const std::string verb = Loc::T(first >= HANGAR_TALENT ? "TALENTS" : entry.typeKey);
             GameMenuUi::DrawHeavyText(verb, 136.0f, ty, UiKit::FitFontPx(verb, 13.0f, 80.0f, 9.0f), verbColor, TextAlignment::Left, 84.0f);
         }
         for (int c = 0; c < HANGAR_COLS; ++c)
@@ -905,19 +870,15 @@ bool DrawTitleOverlay()
     // resonance rule + progress (left, under the tiles)
     const float ruleY = HANGAR_Y + static_cast<float>(HANGAR_ROWS) * (HANGAR_TILE + HANGAR_GAP) + 22.0f;
     DrawHangarResonance(ruleY);
-    // footer key hints: ENTER buys / takes along what is selected (nothing to do on a module: they are free)
-    const bool enterUseful = g_HangarSyn < 0 && g_HangarSel >= COUNT && (Meta::Price(g_HangarSel) > 0 || g_HangarSel < HANGAR_TALENT);
-    const int selForHint = g_HangarSel < 0 ? 0 : g_HangarSel;
+    // footer key hints: ENTER buys the next level of a talent (nothing to do on a module: they are free)
+    const bool enterUseful = g_HangarSyn < 0 && g_HangarSel >= COUNT && Meta::Price(g_HangarSel) > 0;
     float fx = 120.0f;
     const struct
     {
         const char* key;
         const char* text;
         bool show;
-    } hints[4] = {{"ARROWS", "SELECT", true},
-                  {"ENTER", selForHint >= HANGAR_TALENT ? "UPGRADE" : (Meta::IsUnlocked(selForHint) ? "TAKE ALONG" : "UNLOCK"), enterUseful},
-                  {"TAB", g_HangarSynFocus ? "MODULES" : "SYNERGY", FoundCount() > 0},
-                  {"ESC", "BACK", true}};
+    } hints[4] = {{"ARROWS", "SELECT", true}, {"ENTER", "UPGRADE", enterUseful}, {"TAB", g_HangarSynFocus ? "MODULES" : "SYNERGY", FoundCount() > 0}, {"ESC", "BACK", true}};
 
     for (const auto& hint : hints)
     {

@@ -9,7 +9,7 @@ namespace Mod
 // ---------------------------------------------------------------- icon atlas (textures/ui/module_icons.png, 8 x 4 cells of 128 px)
 // (tools/make_module_icons.py draws the atlas; keep ICON_CELL / ICON_ATLAS_W / ICON_ATLAS_H in sync with the texture)
 constexpr int ICON_PLUS = 15;  // cells 0..14 are the modules (cell = Mod::Id), 15..18 the symbols of the interface, 19 / 20 / 29 the symbols of the route screen,
-constexpr int ICON_MINUS = 16; // 21..23 the tactics, 24..28 the talents (TacticInfo / TalentInfo::icon)
+constexpr int ICON_MINUS = 16; // 24..28 the talents (TalentInfo::icon)
 constexpr int ICON_LOCK = 17;
 constexpr int ICON_SHARD = 18;
 constexpr int ICON_ELITE = 19;  // the starburst (elite fleet)
@@ -41,7 +41,7 @@ UiKit::Color ModeColor(int mode);
 // both return how far the next row has to move down (a long text wraps into two lines)
 // the looping animation of a synergy (a 76 px strip at x, y), `frame` = the animation clock
 void DrawSynergyDemo(int combo, float x, float y, float w, float h, int frame);
-// the looping animation of a module (hangar id 0 .. COUNT - 1) or a tactic (TACTIC_ID0 ..) in a strip at x, y (w x h px): what it does, drawn from the shapes of ui/DemoKit
+// the looping animation of a module (hangar id 0 .. COUNT - 1) in a strip at x, y (w x h px): what it does, drawn from the shapes of ui/DemoKit
 void DrawModuleDemo(int hangarId, float x, float y, float w, float h, int frame);
 // the hangar: which synergy cell (an index into Meta::COMBOS) is at a point of the screen (virtual px), -1 = none; the next found synergy from `current` by
 // (dRow, dCol) in the two-column list (wraps; current < 0 gives the first); the first found one

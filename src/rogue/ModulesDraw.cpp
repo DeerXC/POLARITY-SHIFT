@@ -119,38 +119,6 @@ UiKit::Color ModeColor(int mode)
 // ---------------------------------------------------------------- world effects
 // AEGIS: while the shield is up a thin hexagon rings the ship, while it recharges a ring of segments fills up, and a hit that it took flashes out as a ring.
 // SHELL: while the plating is on, a thin amber hexagon rings the ship; a hit takes it off in a flash, and it is rebuilt segment by segment with the absorbed bullets.
-// The tactic around the ship: a thin violet ring fills while the tactic recharges (gone when it is ready); the charge of CHARGE grows a second ring.
-// (OVERFLOW: the stored bullets are shown in the HUD, under the energy bar)
-void DrawShipMarks()
-{
-    if (GameState::playerHp <= 0) return;
-    const float x = GamePlayer::GetRenderX(GameState::player);
-    const float y = GamePlayer::GetRenderY(GameState::player);
-    if (g_Tactic >= 0 && g_TacticCooldown > 0)
-    {
-        int total = Balance::DECOY_COOLDOWN;
-        if (g_Tactic == static_cast<int>(Tactic::Dash)) total = Balance::DASH_COOLDOWN;
-        if (g_Tactic == static_cast<int>(Tactic::Charge)) total = Balance::CHARGE_COOLDOWN;
-        constexpr int SEGMENTS = 30;
-        const int lit = static_cast<int>(static_cast<float>(SEGMENTS) * (1.0f - static_cast<float>(g_TacticCooldown) / static_cast<float>(total > 0 ? total : 1)));
-        for (int i = 0; i < lit; ++i)
-        {
-            const float a0 = 6.2831853f * static_cast<float>(i) / static_cast<float>(SEGMENTS) - 1.5707963f;
-            const float a1 = 6.2831853f * (static_cast<float>(i) + 0.55f) / static_cast<float>(SEGMENTS) - 1.5707963f;
-            GameVfx::DrawLine(x + std::cos(a0) * 0.098f, y + std::sin(a0) * 0.098f / ASPECT_Y, x + std::cos(a1) * 0.098f, y + std::sin(a1) * 0.098f / ASPECT_Y, 0.0026f, 0.80f,
-                              0.62f, 1.0f, 0.50f);
-        }
-    }
-    if (g_ChargeFrames > 0)
-    {
-        const float k = static_cast<float>(g_ChargeFrames) / static_cast<float>(Balance::CHARGE_FULL);
-        const bool full = g_ChargeFrames >= Balance::CHARGE_FULL;
-        const float pulse = 0.5f + 0.5f * std::sin(static_cast<float>(g_RunFrames) * 0.5f);
-        GameVfx::DrawRound(GameVfx::Sprite::Ring, x, y, 0.30f - 0.16f * k, 1.0f, full ? 0.85f : 1.0f, full ? 0.40f : 1.0f, 0.35f + 0.45f * k);
-        if (full) GameVfx::DrawRound(GameVfx::Sprite::Glow, x + 0.08f, y, 0.16f, 1.0f, 0.85f, 0.40f, 0.30f + 0.25f * pulse);
-    }
-}
-
 // ---------------------------------------------------------------- the shapes that the effects below are made of (hard-edged: bars and diamonds, no soft fill)
 namespace
 {
@@ -503,18 +471,6 @@ void DrawReviveBlast()
 
 void DrawWorld()
 {
-    if (g_Decoy.active) // the decoy: a ring of its colour that pulls; it fades in its last second
-    {
-        const Zone& z = g_Decoy;
-        float r, g, b;
-        PolarityRgb(z.polarity, r, g, b);
-        const float life = (std::min)(1.0f, static_cast<float>(z.timer) / 60.0f);
-        const float pulse = 0.5f + 0.5f * std::sin(static_cast<float>(z.timer) * 0.35f);
-        GameVfx::DrawRound(GameVfx::Sprite::Glow, z.x, z.y, DECOY_HALF_W * 2.6f, r, g, b, 0.22f * life);
-        GameVfx::DrawRound(GameVfx::Sprite::Ring, z.x, z.y, DECOY_HALF_W * 2.0f * (0.92f + 0.08f * pulse), r, g, b, 0.75f * life);
-        GameVfx::DrawRound(GameVfx::Sprite::Ring, z.x, z.y, Balance::DECOY_PULL_RADIUS * 2.0f * (1.0f - 0.15f * pulse), r, g, b, 0.18f * life);
-        GameVfx::DrawRound(GameVfx::Sprite::Ring, z.x, z.y, DECOY_HALF_W * 1.4f, 1.0f, 1.0f, 1.0f, 0.25f * life);
-    }
     // ECHO: lightning in the ship's colour - a jagged bolt that changes its shape every two frames, a short fork, a white core,
     // a hard flash where it strikes. It burns out in 10 frames.
     for (int ai = 0; ai < 6; ++ai)
@@ -612,26 +568,8 @@ void DrawWorld()
     }
     DrawModuleAuras();
     DrawAegis();
-    DrawShipMarks();
     const Renderer2DBlendMode previous = Renderer2D_GetBlendMode();
     Renderer2D_SetBlendMode(Renderer2DBlendMode::Additive);
-    if (g_TacticFlash > 0) // the beam of the tactic CHARGE: the plasma of every beam of the game, in violet (BeamFx)
-    {
-        constexpr int TACTIC_FLASH_FRAMES = 16;
-        BeamFx::BeamParams beam;
-        beam.x0 = g_TacticBeamX;
-        beam.y0 = g_TacticBeamY;
-        beam.x1 = 1.15f;
-        beam.y1 = g_TacticBeamY;
-        beam.halfWidth = g_TacticBeamHalf * ASPECT_Y;
-        beam.time = static_cast<float>(TACTIC_FLASH_FRAMES - g_TacticFlash);
-        beam.envelope = static_cast<float>(g_TacticFlash) / static_cast<float>(TACTIC_FLASH_FRAMES);
-        beam.turbulence = 0.8f;
-        beam.arcs = 3;
-        beam.pulseSpeed = 2.0f;
-        beam.seed = 41;
-        BeamFx::DrawBeam(beam, BeamFx::VioletPalette());
-    }
     DrawEmberFire();
     DrawReviveBlast();
     Renderer2D_SetBlendMode(previous);

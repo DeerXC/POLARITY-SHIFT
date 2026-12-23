@@ -43,7 +43,6 @@ they do not predict the result of a certain player.
 
 What the bots do not do, and the numbers cannot show:
 
-- they never press the TACTIC key, and the simulator plays without the talents of the hangar (`--talents none`);
 - with TWIN they fire a half beam as soon as they can, a fixed rule: a person who saves it for a group of enemies gets more out of it;
 - they dodge white bullets well, so DEFLECT (it pays for grazing them) is worth less to them than to most people;
 - `--draft random` picks cards at random: a person picks for synergies, so a table of "clear rate when a module was owned" from those runs mixes the module

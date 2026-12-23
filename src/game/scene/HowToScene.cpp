@@ -8,7 +8,6 @@
 #include "game/GameBackground.h"
 #include "game/GameFlow.h"
 #include "game/scene/HowToTraining.h"
-#include "rogue/ModulesDrawInternal.h"
 #include "ui/DemoKit.h"
 #include "ui/GameMenuUi.h"
 #include "ui/UiKit.h"
@@ -21,9 +20,9 @@ namespace
 {
 namespace D = DemoKit;
 
-constexpr int PAGE_COUNT = 3;
-constexpr int PAGE_RULES = 0, PAGE_TACTICS = 1, PAGE_TRAINING = 2;
-const char* const PAGE_KEYS[PAGE_COUNT] = {"BASICS", "TACTICS", "TRAINING"};
+constexpr int PAGE_COUNT = 2;
+constexpr int PAGE_RULES = 0, PAGE_TRAINING = 1;
+const char* const PAGE_KEYS[PAGE_COUNT] = {"BASICS", "TRAINING"};
 
 int g_Page = PAGE_RULES;
 int g_PageT = 0; // frames since the page changed (its contents slide in)
@@ -31,7 +30,7 @@ int g_PageT = 0; // frames since the page changed (its contents slide in)
 // the pages: big tabs under the header
 constexpr float PAGE_X = 365.0f;
 constexpr float PAGE_Y = 158.0f;
-constexpr float PAGE_W = 176.0f;
+constexpr float PAGE_W = 269.5f;
 constexpr float PAGE_H = 34.0f;
 constexpr float PAGE_GAP = 11.0f;
 
@@ -258,43 +257,6 @@ void DrawRulesPage(float time)
     UiKit::Text(Loc::T("BIG SHIPS: THE OTHER COLOR HITS 50% HARDER"), CONTENT_X + 36.0f + RowS(y), y2, 13.0f, UiKit::Rgba(0.92f, 0.95f, 1.0f, 0.92f * a), TextAlignment::Left,
                 CONTENT_W, false);
 }
-
-// ---- the tactics: the three tactics with their real demos of the hangar, a line for each ---------------------------------------------------------------------------------------
-constexpr float TAC_H = 118.0f;
-constexpr float TAC_GAP = 8.0f;
-constexpr float TAC_Y = 232.0f;
-const char* const TACTIC_LINES[3] = {"DROP A DECOY: IT TAKES BULLETS OF YOUR COLOR", "DASH WHERE YOU MOVE: INVINCIBLE WHILE DASHING",
-                                     "HOLD TO CHARGE: A FULL CHARGE BREAKS AN OVERLOAD"};
-
-void DrawTacticRow(int slot, float time)
-{
-    const float y = TAC_Y + static_cast<float>(slot) * (TAC_H + TAC_GAP);
-    const float x = CONTENT_X;
-    const float delay = GameMenuUi::Clamp01((static_cast<float>(g_PageT) - static_cast<float>(slot) * 4.0f) / 12.0f);
-    const float a = RowA(y) * GameMenuUi::EaseOut(delay) * (0.3f + 0.7f * PageIn());
-    const float s = RowS(y) + (1.0f - GameMenuUi::EaseOut(delay)) * 40.0f;
-    if (a <= 0.0f) return;
-    DrawCardFrame(x + s, y, CONTENT_W, TAC_H, a);
-    const std::string name = Loc::T(Mod::TACTICS[slot].name);
-    const std::string line = Loc::T(TACTIC_LINES[slot]);
-    GameMenuUi::DrawHeavyText(name, x + s + 18.0f, y + 19.0f, UiKit::FitFontPx(name, 16.0f, 170.0f, 10.0f), UiKit::Rgba(0.98f, 0.99f, 1.0f, a), TextAlignment::Left, 200.0f);
-    UiKit::Text(line, x + s + 200.0f, y + 19.0f, UiKit::FitFontPx(line, 13.0f, CONTENT_W - 214.0f, 9.0f), UiKit::Rgba(0.72f, 0.80f, 0.92f, 0.96f * a), TextAlignment::Left,
-                CONTENT_W, false);
-    UiKit::SetOrigin(s, 0.0f);
-    if (a > 0.6f) Mod::DrawModuleDemo(Mod::TACTIC_ID0 + slot, x + (CONTENT_W - 380.0f) * 0.5f, y + 32.0f, 380.0f, STRIP_H, static_cast<int>(time));
-    UiKit::SetOrigin(0.0f, 0.0f);
-}
-
-void DrawTacticsPage(float time)
-{
-    const float a = GameMenuUi::Clamp01((static_cast<float>(g_PageT) - 2.0f) / 10.0f) * RowA(TAC_Y - 22.0f);
-    const std::string head = Loc::T("BOUGHT ONCE WITH SHARDS IN THE HANGAR, ONE PER RUN") + std::string("   ")
-                             + Loc::FmtText("USE IT WITH {0}", Label(GameSettings::Action::Tactic));
-    UiKit::Text(head, CONTENT_X + RowS(TAC_Y - 22.0f), TAC_Y - 20.0f, UiKit::FitFontPx(head, 13.0f, CONTENT_W, 9.0f), UiKit::Rgba(0.92f, 0.95f, 1.0f, 0.92f * a),
-                TextAlignment::Left, CONTENT_W + 40.0f, false);
-    for (int i = 0; i < 3; ++i)
-        DrawTacticRow(i, time);
-}
 }
 
 void HowToScene::Open()
@@ -350,8 +312,6 @@ void HowToScene::Draw()
     const float time = static_cast<float>(GameBackground::GetFrame());
     if (g_Page == PAGE_RULES)
         DrawRulesPage(time);
-    else if (g_Page == PAGE_TACTICS)
-        DrawTacticsPage(time);
     else
         HowToTraining::Draw(RowA(HowToTraining::Y) * PageIn(), (1.0f - PageIn()) * 40.0f);
 

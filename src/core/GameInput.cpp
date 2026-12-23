@@ -284,14 +284,9 @@ void ApplyGamepadKeys()
         press(VK_SPACE);  // game: shoot
     }
     if (g_RightTrigger) press(VK_SPACE);
-    if (b & XINPUT_GAMEPAD_B)
-    {
-        press(VK_BACK);     // menu: back
-        press(VK_XBUTTON1); // game: tactic
-    }
+    if (b & XINPUT_GAMEPAD_B) press(VK_BACK);                               // menu: back
     if (b & (XINPUT_GAMEPAD_X | XINPUT_GAMEPAD_LEFT_SHOULDER)) press('C');  // switch colour
     if (b & (XINPUT_GAMEPAD_Y | XINPUT_GAMEPAD_RIGHT_SHOULDER)) press('V'); // special
-    if (g_LeftTrigger || (b & XINPUT_GAMEPAD_LEFT_THUMB)) press(VK_SHIFT);  // tactic
     if (b & XINPUT_GAMEPAD_START) press(VK_ESCAPE);                         // pause / back
     if (b & XINPUT_GAMEPAD_BACK) press('H');                                // hangar
     if (b & XINPUT_GAMEPAD_RIGHT_THUMB) press('R');                         // reroll (module pick screen)
@@ -306,14 +301,13 @@ bool MovementKeyDown()
            || g_RealKeys[v.keys[static_cast<int>(Action::MoveLeft)]] || g_RealKeys[v.keys[static_cast<int>(Action::MoveRight)]];
 }
 
-// The buttons that a button action has besides the one the player bound (they have always worked: RT shoots, LB switches, RB fires the beam, B and the stick click
-// are the tactic; SIDE 2 fires the beam). An extra button works until the player binds it to another action.
+// The buttons that a button action has besides the one the player bound (they have always worked: RT shoots, LB switches, RB and SIDE 2 fire the beam). An extra button works until the player binds it to another action.
 struct ExtraButton
 {
     int slot;
     int button;
 };
-constexpr ExtraButton PAD_EXTRAS[] = {{0, GameSettings::PadRT}, {1, GameSettings::PadLB}, {2, GameSettings::PadRB}, {3, GameSettings::PadB}, {3, GameSettings::PadL3}};
+constexpr ExtraButton PAD_EXTRAS[] = {{0, GameSettings::PadRT}, {1, GameSettings::PadLB}, {2, GameSettings::PadRB}};
 
 bool PadBoundTo(const GameSettings::Values& v, int button, int exceptSlot)
 {
@@ -607,7 +601,6 @@ std::string GameInput::PromptLabel(const std::string& keyboardLabel)
         // the prompts of the game are written for the default keys: a rebound action shows its own key
         if (keyboardLabel == "C") return GameSettings::KeyName(v.keys[static_cast<int>(Action::Switch)]);
         if (keyboardLabel == "V") return GameSettings::KeyName(v.keys[static_cast<int>(Action::Special)]);
-        if (keyboardLabel == "SHIFT") return GameSettings::KeyName(v.keys[static_cast<int>(Action::Tactic)]);
         if (keyboardLabel == "SPACE") return GameSettings::KeyName(v.keys[static_cast<int>(Action::Shoot)]);
         if (keyboardLabel == "WASD")
         {
@@ -630,7 +623,6 @@ std::string GameInput::PromptLabel(const std::string& keyboardLabel)
     if (keyboardLabel == "WASD" || keyboardLabel == "ARROWS") return keyboardLabel == "WASD" ? "L STICK" : "D-PAD";
     if (keyboardLabel == "ENTER") return "A"; // (the menus: confirm)
     if (keyboardLabel == "SPACE") return GameSettings::PadButtonName(v.padButtons[GameSettings::ButtonSlot(Action::Shoot)]);
-    if (keyboardLabel == "SHIFT") return GameSettings::PadButtonName(v.padButtons[GameSettings::ButtonSlot(Action::Tactic)]);
     if (keyboardLabel == "C") return GameSettings::PadButtonName(v.padButtons[GameSettings::ButtonSlot(Action::Switch)]);
     if (keyboardLabel == "V") return GameSettings::PadButtonName(v.padButtons[GameSettings::ButtonSlot(Action::Special)]);
     if (keyboardLabel == "H") return "SELECT";

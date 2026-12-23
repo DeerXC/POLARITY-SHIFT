@@ -1,6 +1,6 @@
 #pragma once
 // The settings page: six pages (tabs) - DISPLAY (window, resolution, VSYNC, frame cap, FPS overlay), GAME (language, background, shake, flashes), AUDIO (music,
-// effects), KEYBOARD (a key for every action of the ship), MOUSE (steering, a button for the four button actions), GAMEPAD (a button for the four button actions,
+// effects), KEYBOARD (a key for every action of the ship), MOUSE (steering, a button for the three button actions), GAMEPAD (a button for the three button actions,
 // vibration, the dead zone of the stick). The pause menu shows the SAME page over the game (OpenEmbedded / UpdateEmbedded / DrawEmbedded), so a setting is where the player
 // expects it, in the title and in a fight.
 namespace SettingsScene
@@ -30,17 +30,14 @@ enum class Item
     KeyShoot,
     KeySwitch,
     KeySpecial,
-    KeyTactic,
     ResetKeys,
     MouseShoot,
     MouseSwitch,
     MouseSpecial,
-    MouseTactic,
     ResetMouse,
     PadShoot,
     PadSwitch,
     PadSpecial,
-    PadTactic,
     PadExtraButtons,
     Vibration,
     DeadZone,

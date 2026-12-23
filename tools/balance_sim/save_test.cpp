@@ -3,6 +3,7 @@
 //   2. RecordAbandoned keeps the bests (a lower run changes nothing, a higher one does), and does not count a clear
 //   3. a practice run in the history counts like any other (Balance::PRACTICE_SCORES)
 //   4. a save that is already right is left alone
+//   5. a save of version 8 (one more action in the lists of the keys and buttons) keeps every setting, and so does the file that is written from it
 //   save_test returns 1 when a check fails
 #include "game/GameSave.h"
 #include "core/GameSettings.h"
@@ -81,6 +82,29 @@ int main()
     std::printf("4. a save that is right\n");
     GameSave::Initialize();
     Check(GameSave::GetRecordData().highScore == 99999, "unchanged");
+
+    std::printf("5. a save of version 8\n");
+    std::remove("history.dat");
+    {
+        std::ofstream f("save.dat", std::ios::trunc);
+        f << "8\n777 12 5 2 61 62 1 3 1 45\n"; // the records, the volumes, the display, the FPS overlay, the background
+        f << "0 144 55 66 0\n";                // vsync, the cap, the shake, the flashes, the steering
+        f << "73 75 74 76 90 88 67 16\n";      // seven keys, and the one that is gone
+        f << "1 2 4 5\n1 2 3 4\n";             // three buttons and the one that is gone, twice
+        f << "33 22 0\n81 82 0 1\n";           // the vibration, the dead zone, the extra buttons; the master volume, the cues, the heartbeat, the mute
+    }
+    for (int pass = 0; pass < 2; ++pass) // (the second pass reads the file that the first one wrote)
+    {
+        GameSettings::Edit() = GameSettings::Values{};
+        GameSave::Initialize();
+        const GameSettings::Values& v = GameSettings::Get();
+        Check(GameSave::GetRecordData().highScore == 777 && GameSave::GetRecordData().backgroundPercent == 45, pass == 0 ? "the records are kept" : "... and in the new file");
+        Check(v.keys[0] == 73 && v.keys[6] == 67 && !v.vsync && v.fpsCap == 144, "the keys");
+        Check(v.mouseButtons[0] == 1 && v.mouseButtons[2] == 4 && v.padButtons[0] == 1 && v.padButtons[2] == 3, "the buttons");
+        Check(v.vibrationPercent == 33 && v.deadZonePercent == 22 && !v.padExtraButtons, "the gamepad");
+        Check(v.masterPercent == 81 && v.cuePercent == 82 && !v.heartbeat && v.muteInBackground, "the audio");
+        GameSave::Save();
+    }
 
     std::remove("save.dat");
     std::remove("history.dat");

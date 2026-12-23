@@ -111,7 +111,7 @@ Shaders are compiled at build time (FxCompile, shader model 5.0) into `.cso` fil
 
 ## Beams (`game/BeamFx`)
 
-The piercing beam of the ship, the beams and the laser of the boss, the rails of the elite sniper, the beam of the tactic CHARGE and the band of fire that EMBER leaves are all drawn by one module. Two rules keep them readable in a dense fight:
+The piercing beam of the ship, the beams and the laser of the boss, the rails of the elite sniper and the band of fire that EMBER leaves are all drawn by one module. Two rules keep them readable in a dense fight:
 
 - **The zone is straight and never moves.** A hard core line and two thin rails at the edge of the danger are the hit box; the player reads them.
 - **The plasma moves, inside the rails.** A sheath that writhes, two strands (the two polarity colours) braided round the core, pulses that run along it, arcs and sparks. It is all additive and dimmer than a bullet, so a bullet inside a beam is still the brightest thing on the screen.

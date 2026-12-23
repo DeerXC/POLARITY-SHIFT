@@ -232,30 +232,6 @@ def echo_arc(rng, v):
     return m.out()
 
 
-@sfx("tactic_decoy", "ui")
-def tactic_decoy(rng, v):
-    m = Mix(0.7)
-    f = sweep(400, 1000, 0.1)
-    m.add(np.sin(phase(f)) * env(0.1, 0.005, 0.07, 0.02), 0, 0.3)
-    m.add(modal(P("D", 5), 0.3, WOOD, rng, 1.5), 0.03, 0.8)
-    m.add(modal(P("A", 5), 0.3, WOOD, rng, 1.5), 0.14, 0.8)
-    m.add(moving_band(noise(0.12, rng), (3000, 900)) * env(0.12, 0.002, 0.05, 0.02), 0.26, 0.4)
-    m.add(glass(P("D", 6), 0.4, rng, tau=0.5), 0.27, 0.45)
-    return room(m.out(), 0.6, 0.18)
-
-
-@sfx("tactic_dash", "ui")
-def tactic_dash(rng, v):
-    m = Mix(0.4)
-    air = noise(0.34, rng)
-    cur = np.concatenate([sweep(250, 5200, 0.14), sweep(5200, 700, 0.2)])
-    m.add(moving_band(air, cur) * env(0.34, 0.03, 0.12, 0.06), 0, 0.8)
-    f = np.concatenate([sweep(P("E", 5), P("E", 6), 0.12), np.full(int(0.06 * 44100), P("E", 6))])
-    m.add(np.sin(phase(f)) * env(0.18, 0.005, 0.07, 0.04), 0, 0.2)
-    m.add(thump(110, 55, 0.15, 0.05), 0, 0.5)
-    return m.out()
-
-
 @sfx("low_hp_pulse", "peak")
 def low_hp_pulse(rng, v):
     m = Mix(0.6)

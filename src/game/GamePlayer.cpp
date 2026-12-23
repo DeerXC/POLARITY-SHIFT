@@ -106,7 +106,7 @@ void UpdatePolarityInput(Player& player)
 
 void UpdateMovement(Player& player)
 {
-    const float speed = player.speed * Mod::MoveSpeedScale(); // (the tactic CHARGE slows the ship while it charges)
+    const float speed = player.speed;
 
     float moveX = 0.0f;
     float moveY = 0.0f;
@@ -553,12 +553,6 @@ float GamePlayer::GetHurtHalfHeight(const Player& player)
 {
     (void)player;
     return HURT_HALF_HEIGHT;
-}
-
-void GamePlayer::GetMoveInput(float& x, float& y)
-{
-    x = g_MoveInputX;
-    y = g_MoveInputY;
 }
 
 void GamePlayer::ClampToScreen(Player& player)

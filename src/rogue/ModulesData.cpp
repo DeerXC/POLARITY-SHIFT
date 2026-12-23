@@ -23,10 +23,6 @@ const Info INFO[COUNT] = {{"SIPHON", "KEEP YOUR COLOR: THE NET GROWS", "UP TO +1
 const char* const VERB_KEY[3] = {"ABSORB", "BREAK", "SURVIVE"};
 
 // name, "+" line, second "+" line, code, price, icon cell
-const TacticInfo TACTICS[TACTIC_COUNT] = {{"DECOY", "TACTIC KEY: DROP A DECOY", "IT PULLS AND ABSORBS BULLETS OF YOUR COLOR", "decoy", 150, 21},
-                                          {"DASH", "TACTIC KEY: DASH WHERE YOU MOVE", "INVINCIBLE WHILE DASHING, 2.5 S COOLDOWN", "dash", 150, 22},
-                                          {"CHARGE SHOT", "HOLD THE TACTIC KEY: CHARGE A BEAM", "A FULL CHARGE BREAKS AN OVERLOAD", "charge_beam", 150, 23}};
-
 // name, "+" line (the three levels), second "+" line, code, icon cell
 const TalentInfo TALENTS[TALENT_COUNT] = {{"BUFFER", "INVINCIBLE AFTER A HIT +8% / +16% / +25%", "MORE TIME TO GET AWAY AFTER A HIT", "buffer", 24},
                                           {"LONG PIERCE", "PIERCING BEAM LASTS +8% / +16% / +25%", "A LONGER BEAM DEALS MORE DAMAGE", "long_pierce", 25},

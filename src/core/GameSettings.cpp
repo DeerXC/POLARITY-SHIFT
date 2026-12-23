@@ -35,8 +35,6 @@ int GameSettings::DefaultKey(Action action)
         return 'C';
     case Action::Special:
         return 'V';
-    case Action::Tactic:
-        return VK_SHIFT;
     default:
         return 0;
     }
@@ -52,8 +50,6 @@ int GameSettings::DefaultMouseButton(Action action)
         return VK_RBUTTON;
     case Action::Special:
         return VK_MBUTTON;
-    case Action::Tactic:
-        return VK_XBUTTON1;
     default:
         return 0;
     }
@@ -69,8 +65,6 @@ int GameSettings::DefaultPadButton(Action action)
         return PadX;
     case Action::Special:
         return PadY;
-    case Action::Tactic:
-        return PadLT;
     default:
         return PadNone;
     }

@@ -34,9 +34,6 @@ Palette PiercingPalette(bool shipIsRed);
 Palette BossPalette();
 // the laser of the white drone: white, cold
 Palette WhitePalette();
-// the band of fire
-// the beam of the tactic CHARGE: violet, with a white core
-Palette VioletPalette();
 
 struct BeamParams
 {

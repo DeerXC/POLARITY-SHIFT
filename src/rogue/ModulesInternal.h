@@ -14,9 +14,6 @@ namespace Mod
 {
 // ---------------------------------------------------------------- tuning (starting values)
 constexpr float SIPHON_RANGE = Balance::SIPHON_RANGE; // absorb box scale for same-colour bullets (the area grows with the square of it)
-constexpr float DECOY_HALF_W = 0.10f;                 // the box in which the decoy absorbs
-constexpr float DECOY_HALF_H = 0.178f;
-constexpr float DECOY_PULL_STEP = 0.0060f;
 constexpr float PULSE_RADIUS = 0.32f;
 constexpr float PULSE_RADIUS_GRAVITY = 0.56f;
 constexpr int PULSE_REFUND_CAP = 22;
@@ -28,9 +25,6 @@ constexpr int MEND_TICK_FRAMES = 16;        // the small flash of every repaired
 constexpr int OVERFLOW_SCATTER_FRAMES = 32; // the stored bullets fly off the ship when it is hit
 constexpr int REVIVE_BURST_AT = 17;         // the step of the blast at which the rings are born (the hit stop of the revive is 18 steps long)
 constexpr int REVIVE_FRAMES = 72;           // the blast of the backup core: 17 steps of light that gathers (the hit stop), then the shock rings
-constexpr float CHARGE_HALF_MIN = 0.025f;   // the beam of the tactic CHARGE: a short charge is this high ...
-constexpr float CHARGE_HALF_PART = 0.020f;  // ... a longer one up to this much more (still lower than GameBoss BREAK_MIN_HALF_H) ...
-constexpr float CHARGE_HALF_FULL = 0.060f;  // ... a full one is this high: high enough to break an overload of the boss
 constexpr int CHOICE_INPUT_LOCK = 30;
 constexpr int CHOICE_OPEN_AT_TIMER = 14; // wave-clear timer value at which the pick screen opens (the WAVE CLEAR card shows ~1.25 s, then docks as the pick's header)
 constexpr float ASPECT_Y = 720.0f / 1280.0f;
@@ -54,16 +48,14 @@ constexpr float REROLL_Y = 622.0f;
 constexpr int SLOW_FRAMES = 24;   // the world slows down over this many frames when a pick screen opens
 constexpr int RESUME_FRAMES = 20; // ... and speeds up again over this many frames after the pick
 // ---------------------------------------------------------------- hangar (opened with H on the title screen)
-constexpr int HANGAR_ROWS = 5;
+constexpr int HANGAR_ROWS = 4;
 constexpr int HANGAR_COLS = 5;
-// hangar ids: 0 .. COUNT-1 the modules (free: shown for what they do), then the TACTICS (HANGAR_TACTIC + tactic) and the TALENTS (HANGAR_TALENT + talent); -1 = empty cell
-constexpr int HANGAR_TACTIC = TACTIC_ID0;
+// hangar ids: 0 .. COUNT-1 the modules (free: shown for what they do), then the TALENTS (HANGAR_TALENT + talent); -1 = empty cell
 constexpr int HANGAR_TALENT = TALENT_ID0;
 constexpr int HANGAR_LAYOUT[HANGAR_ROWS][HANGAR_COLS] = {
     {0, 1, 2, 3, 4},                                                                            // absorb
     {5, 6, 7, 8, 9},                                                                            // break
     {10, 11, 12, 13, 14},                                                                       // survive
-    {HANGAR_TACTIC, HANGAR_TACTIC + 1, HANGAR_TACTIC + 2, -1, -1},                              // tactics
     {HANGAR_TALENT, HANGAR_TALENT + 1, HANGAR_TALENT + 2, HANGAR_TALENT + 3, HANGAR_TALENT + 4} // talents
 };
 constexpr float HANGAR_TILE = 60.0f;
@@ -76,13 +68,6 @@ constexpr float MODE_W = 230.0f;
 constexpr float MODE_CY = 332.0f;
 constexpr float MODE_H = 36.0f;
 
-struct Zone // the decoy of the tactic DECOY
-{
-    float x, y;
-    Polarity polarity;
-    int timer;
-    bool active;
-};
 struct EchoArc
 {
     float x1, y1, x2, y2;
@@ -191,14 +176,6 @@ extern int g_FocusStacks;
 extern int g_FocusIdle;
 extern int g_PulseCooldown; // PULSE: frames to the next shockwave
 extern int g_ResArcCounter; // resonance of three absorb modules: absorbs since the last arc
-extern int g_Tactic;        // the tactic of this run (Tactic as a number), -1 = none
-extern int g_TacticCooldown;
-extern int g_DashTimer;        // DASH: frames left of the dash ...
-extern float g_DashX, g_DashY; // ... and the step of it
-extern int g_ChargeFrames;     // CHARGE: frames charged (0 = not charging)
-extern int g_TacticFlash;      // the beam of the charge, drawn for a moment
-extern float g_TacticBeamX, g_TacticBeamY, g_TacticBeamHalf;
-extern bool g_PrevTacticDown;
 extern int g_SlowT;
 extern Mote g_Motes[MOTE_MAX];
 extern int g_ChoiceTimer;
@@ -212,10 +189,9 @@ extern bool g_CalibrateOn;       // the route CALIBRATION was taken: the picks o
 extern int g_EchoCounter;
 extern int g_IdleAbsorbFrames;
 extern int g_SoundCooldown;
-extern Zone g_Decoy;
 extern int g_SiphonHold;        // SIPHON: steps since the last colour switch (the net grows with them)
 float SiphonGrowth();           // ... 0..1
-extern Polarity g_PrevPolarity; // the colour of the ship a step ago (the charge of the tactic CHARGE is halved by a switch)
+extern Polarity g_PrevPolarity; // the colour of the ship a step ago
 extern EchoArc g_Arcs[6];
 extern int g_PulseTimer;
 extern float g_PulseX, g_PulseY, g_PulseRadius;
@@ -290,7 +266,7 @@ struct ModuleStat
     float hp = 0.0f;
     int count = 0;
 };
-constexpr int DAMAGE_OTHER = -2; // damage of something that is not a module (a tactic, the resonance of three break modules): in the total only
+constexpr int DAMAGE_OTHER = -2; // damage of something that is not a module (the resonance of three break modules): in the total only
 extern ModuleStat g_Stat[COUNT];
 extern float g_StatTotalDamage; // all the damage the ship dealt (the gun, the beam, the modules)
 extern float g_StatTotalEnergy; // all the energy that went into the bar
@@ -325,8 +301,6 @@ bool MendActive();                       // MEND: some HP can be won back right 
 float MendProgress();                    // 0..1: how much of the window is left
 float FireRateBonus();                   // MOMENTUM, AFTERGLOW, the talent DUAL: how much faster the gun fires this step (0.4 = 40 %)
 int PulsePeriod();                       // PULSE: frames between two shockwaves
-void UpdateTactic();                     // the TACTIC key: decoy / dash / charge
-void FireChargeBeam(float charge);       // the beam of the tactic CHARGE (charge 0..1)
 bool ComboOn(int combo);
 std::string ModuleCodes(char separator);
 void WriteLogRow(const char* event, const char* note);

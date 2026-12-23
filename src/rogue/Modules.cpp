@@ -82,7 +82,6 @@ float g_EnergyFrac = 0.0f;
 int g_EmberLife = EMBER_FRAMES;
 
 EchoArc g_Arcs[6]{};
-Zone g_Decoy{};
 Polarity g_PrevPolarity = Polarity::Blue;
 int g_SiphonHold = 0; // SIPHON: steps since the last colour switch (the net grows with them)
 float g_RateAcc = 0.0f;
@@ -110,14 +109,6 @@ int g_FocusStacks = 0;
 int g_FocusIdle = 0;
 int g_PulseCooldown = 0;
 int g_ResArcCounter = 0;
-int g_Tactic = -1;
-int g_TacticCooldown = 0;
-int g_DashTimer = 0;
-float g_DashX = 0.0f, g_DashY = 0.0f;
-int g_ChargeFrames = 0;
-int g_TacticFlash = 0;
-float g_TacticBeamX = 0.0f, g_TacticBeamY = 0.0f, g_TacticBeamHalf = 0.0f;
-bool g_PrevTacticDown = false;
 
 int g_PulseTimer = 0;
 
@@ -770,13 +761,6 @@ void Reset()
     g_FocusIdle = 0;
     g_PulseCooldown = Balance::PULSE_PERIOD;
     g_ResArcCounter = 0;
-    g_Tactic = Meta::EquippedTactic();
-    g_TacticCooldown = 0;
-    g_DashTimer = 0;
-    g_ChargeFrames = 0;
-    g_TacticFlash = 0;
-    g_PrevTacticDown = false;
-    g_Decoy = Zone{};
     for (int& boon : g_Boons)
         boon = 0;
     for (bool& flag : g_ChoiceBoon)

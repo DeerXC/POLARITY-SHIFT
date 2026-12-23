@@ -11,6 +11,9 @@
 #include "rogue/Modules.h"
 #include "rogue/ModulesInternal.h"
 #include <cstdio>
+#include <string>
+#include <iterator>
+#include <fstream>
 
 namespace GameSave
 {
@@ -38,8 +41,24 @@ static void BeginRun(bool practice, int frames, int score)
     GameSave::g_AbandonedCalls = 0;
 }
 
+// a save from before the extra moves were taken out of the game: each one that was bought pays its price (150) back, once
+static void TestRefund()
+{
+    std::printf("0. an old save pays the extra moves back\n");
+    {
+        std::ofstream f("meta.sav", std::ios::trunc);
+        f << "shards=40\ntactics=decoy,dash\ntactic=dash\ntalents=\n";
+    }
+    Check(Meta::Shards() == 340, "40 shards and two moves: 340 shards");
+    Meta::NoteOverloadBreak(); // (it writes the file)
+    std::ifstream in("meta.sav");
+    const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    Check(text.find("shards=340") != std::string::npos && text.find("tactic") == std::string::npos, "the new file has the shards and not the moves: it is paid once");
+}
+
 int main()
 {
+    TestRefund();
     std::printf("1. left after a minute\n");
     BeginRun(false, 3600, 24000);
     Mod::LogEvent("quit_to_title", "");

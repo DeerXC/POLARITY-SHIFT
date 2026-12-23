@@ -745,10 +745,10 @@ static void TestSurviveModules()
         GameState::enemyBullets[k].active = false;
 }
 
-// the new modules and the tactics (the real Mod:: code; the TACTIC key is SHIFT)
-static void TestModulesAndTactics()
+// the modules (the real Mod:: code)
+static void TestModules()
 {
-    std::printf("modules and tactics\n");
+    std::printf("modules\n");
     auto fresh = [&]()
     {
         Reset();
@@ -898,66 +898,6 @@ static void TestModulesAndTactics()
     Mod::Grant(Mod::Id::Ember);
     Mod::Grant(Mod::Id::Breach);
     Check(Mod::EnergyMax() == GameState::MAX_ENERGY - Balance::RES_BREAK_ENERGY_CUT, "two break modules: the beam needs 10 less");
-    // tactic DASH: the ship goes forward, invincible
-    fresh();
-    Mod::g_Tactic = static_cast<int>(Mod::Tactic::Dash);
-    const float x0 = GameState::player.x;
-    SimInput::Clear();
-    SimInput::down[VK_SHIFT] = true;
-    Mod::AfterPlayerUpdate();
-    SimInput::EndFrame();
-    for (int i = 0; i < 20; ++i)
-    {
-        SimInput::Clear();
-        Mod::AfterPlayerUpdate();
-        SimInput::EndFrame();
-    }
-    Check(GameState::player.x - x0 > 0.35f, "DASH: the ship dashes forward when it does not move");
-    Check(Mod::g_TacticCooldown > 0, "... and the tactic recharges");
-    // tactic CHARGE: hold, release: a beam
-    fresh();
-    Mod::g_Tactic = static_cast<int>(Mod::Tactic::Charge);
-    GameEnemy::Spawn(GameState::enemies, GameState::ENEMY_MAX, EnemyType::Heavy, Polarity::Red, 0.0f, 1);
-    Enemy* heavy = Find(EnemyType::Heavy);
-    heavy->x = 0.3f;
-    heavy->y = 0.0f;
-    const int hp0 = heavy->hp;
-    for (int i = 0; i < Balance::CHARGE_FULL + 4; ++i)
-    {
-        SimInput::Clear();
-        SimInput::down[VK_SHIFT] = true;
-        Mod::AfterPlayerUpdate();
-        SimInput::EndFrame();
-    }
-    Check(Mod::MoveSpeedScale() < 0.9f, "CHARGE: the ship is slower while it charges");
-    SimInput::Clear();
-    Mod::AfterPlayerUpdate();
-    SimInput::EndFrame();
-    Check(heavy->hp < hp0 - 8 * Balance::HP_UNIT + 1, "... a full charge hits for 8 shots");
-    Check(Mod::g_TacticBeamHalf >= 0.05f, "... and its beam is high enough to break an overload");
-    // tactic DECOY: a decoy of the colour of the ship absorbs its bullets
-    fresh();
-    Mod::g_Tactic = static_cast<int>(Mod::Tactic::Decoy);
-    GameState::player.polarity = Polarity::Blue;
-    SimInput::Clear();
-    SimInput::down[VK_SHIFT] = true;
-    Mod::AfterPlayerUpdate();
-    SimInput::EndFrame();
-    Check(Mod::g_Decoy.active && Mod::g_Decoy.polarity == Polarity::Blue, "DECOY: dropped where the ship is, in its colour");
-    GameState::player.x = 0.6f; // the ship flies away
-    EnemyBullet& b = GameState::enemyBullets[0];
-    b = {};
-    b.active = true;
-    b.x = Mod::g_Decoy.x + 0.02f;
-    b.y = Mod::g_Decoy.y;
-    b.halfWidth = b.halfHeight = 0.02f;
-    b.polarity = Polarity::Blue;
-    b.energyMul = 1.0f;
-    GameState::energy = 0;
-    Mod::UpdateZones();
-    Check(!b.active && GameState::energy > 0, "... it absorbs a bullet of its colour and gives energy");
-    for (int k = 0; k < GameState::ENEMY_BULLET_MAX; ++k)
-        GameState::enemyBullets[k].active = false;
     Mod::Reset();
 }
 
@@ -1071,7 +1011,7 @@ int main()
     TestSurviveModules();
     TestBeamNoShield();
     TestCounter();
-    TestModulesAndTactics();
+    TestModules();
     std::printf(g_Failures == 0 ? "all checks passed\n" : "%d check(s) FAILED\n", g_Failures);
     return g_Failures == 0 ? 0 : 1;
 }

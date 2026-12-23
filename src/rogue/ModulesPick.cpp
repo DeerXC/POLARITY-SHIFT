@@ -352,11 +352,11 @@ void UpdateWaveEvents()
         g_WaveKilled = 0;
         const std::string formation = GameWave::FormationCount(GameWave::GetCurrentWave()) > 1 ? "formation=" + std::to_string(GameWave::GetFormation() + 1) : "";
         LogEvent("wave_start", formation.c_str());
-        if (GameWave::GetCurrentWave() == 1) // what the run was started with (the log says it once: the tactic and the levels of the talents)
+        if (GameWave::GetCurrentWave() == 1) // what the run was started with (the log says it once: the levels of the talents)
         {
-            std::string loadout = std::string("tactic=") + (g_Tactic >= 0 ? TACTICS[g_Tactic].code : "none");
+            std::string loadout;
             for (int i = 0; i < TALENT_COUNT; ++i)
-                loadout += std::string(";") + TALENTS[i].code + "=" + std::to_string(Meta::TalentLevel(static_cast<Talent>(i)));
+                loadout += (i > 0 ? ";" : "") + std::string(TALENTS[i].code) + "=" + std::to_string(Meta::TalentLevel(static_cast<Talent>(i)));
             LogEvent("loadout", loadout.c_str());
         }
     }

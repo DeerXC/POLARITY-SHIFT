@@ -17,8 +17,6 @@ SURVIVE	生存
 MOVE	移动
 SHOT	射击
 SPECIAL	贯穿光束
-TACTIC	战术
-TACTICS	战术
 PAUSE	暂停
 SWITCH POLARITY	切换极性
 SWITCH COLOR	切换极性
@@ -163,9 +161,6 @@ TWIN	二连
 AFTERGLOW	余晖
 FOCUS	聚焦
 BACKWATER	背水
-DECOY	诱饵
-DASH	相位冲刺
-CHARGE SHOT	蓄压射击
 
 # ---- modules: effects and costs
 KEEP YOUR COLOR: THE NET GROWS	保持颜色不变：吸收网逐渐扩大
@@ -197,12 +192,6 @@ AND SHOT DAMAGE +40% FOR 4 S	射击伤害 +40%，持续 4 秒
 HITS ON ONE TARGET: +6% EACH	连续命中同一目标：每发 +6%
 UP TO +60%, RESET ON A NEW TARGET	最高 +60%，更换目标即重置
 UNDER HALF HP: ENERGY PAYS HALF OF A HIT	生命低于一半：受击伤害的一半由能量承担
-TACTIC KEY: DROP A DECOY	战术键：投放诱饵
-IT PULLS AND ABSORBS BULLETS OF YOUR COLOR	吸引并吸收与你同色的敌弹
-TACTIC KEY: DASH WHERE YOU MOVE	战术键：朝移动方向冲刺
-INVINCIBLE WHILE DASHING, 2.5 S COOLDOWN	冲刺中无敌，冷却 2.5 秒
-HOLD THE TACTIC KEY: CHARGE A BEAM	按住战术键：蓄能光束
-A FULL CHARGE BREAKS AN OVERLOAD	满蓄能可打断过载
 MAX HP -20	初始生命 -20
 6 ENERGY FOR EACH POINT OF HP	每点伤害消耗 6 能量
 A LONGER BEAM DEALS MORE DAMAGE	光束越长，伤害越高
@@ -217,7 +206,7 @@ WEAKPOINT LOCK	弱点锁定
 UNYIELDING	不屈
 REVENGE	复仇之光
 
-# ---- tactics, talents, hangar
+# ---- talents, hangar
 TALENT	天赋
 TALENTS	天赋
 DUAL	双相
@@ -241,9 +230,6 @@ NEXT UNLOCK	下一个解锁目标
 READY: H ON TITLE	可解锁：在标题画面按 H
 {0} MORE SHARDS	还差 {0} 晶片
 ALL UNLOCKED	已全部解锁
-EQUIPPED	已携带
-PUT BACK	卸下
-TAKE ALONG	携带
 POINT AT A TILE	指向格子查看详情
 
 # ---- challenge levels, routes, boss practice
@@ -306,8 +292,6 @@ OTHER RUNS	切换对局
 
 # ---- training stage, hangar page, mouse / gamepad settings, synergies
 TRAINING	训练
-BOUGHT ONCE WITH SHARDS IN THE HANGAR, ONE PER RUN	在机库用晶片购买一次，每局携带一个
-USE IT WITH {0}	用 {0} 使用
 PRESS {0} TO SWITCH RED / BLUE	按 {0} 在红蓝之间切换
 ENERGY FULL: PRESS {0}	能量充满后按 {0}
 MOVE WITH {0}	用 {0} 移动
@@ -342,7 +326,7 @@ MENUS ALWAYS USE A B START	菜单始终使用 A、B、START
 HINT DEAD ZONE	摇杆偏移小于此值时视为没有推动。大：不易漂移；小：更灵敏。
 HINT MOUSE BUTTON	按 ENTER，再按要用的鼠标按键。已被占用的按键会与这个动作互换。ESC 取消。
 HINT PAD BUTTON	按 ENTER，再按手柄上的按键。已被占用的按键会与这个动作互换。ESC 取消。
-HINT PAD EXTRA	开：RT 射击、LB 切换、RB 光束、B / 摇杆按下为战术（该键绑定了别的动作时失效）。
+HINT PAD EXTRA	开：RT 射击、LB 切换、RB 光束（该键绑定了别的动作时失效）。
 HINT RESET MOUSE	把鼠标按键恢复为默认。
 HINT RESET PAD	把手柄按键、震动和死区恢复为默认。
 HINT VIBRATION	受击与爆炸时手柄的震动强度，0 为关闭。调节时会震动一下作为试验。
@@ -368,9 +352,6 @@ OTHER: DAMAGE	异色：受伤
 FULL ENERGY: {0}	能量满：按 {0}
 WHITE: DODGE ONLY	白弹吸收不了，只能躲开
 BIG SHIPS: THE OTHER COLOR HITS 50% HARDER	用相反的颜色打大型敌机：伤害 +50%
-DROP A DECOY: IT TAKES BULLETS OF YOUR COLOR	放置诱饵：吸引并吸收同色子弹
-DASH WHERE YOU MOVE: INVINCIBLE WHILE DASHING	朝移动方向冲刺：冲刺中无敌
-HOLD TO CHARGE: A FULL CHARGE BREAKS AN OVERLOAD	按住蓄能：蓄满可打断过载
 REPAIR +{0}	修复 +{0}
 
 

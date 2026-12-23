@@ -24,14 +24,12 @@ struct SaveData
     int bossClears = 0;
 
     int bestWave = 0;
-    int bestMission = 0;       // percent of the mission of the best normal run
-    int bestBoss = 0;          // percent of the boss bar of the best run at the boss
-    int challengeUnlocked = 0; // highest unlocked challenge level
-    bool bossSeen = false;     // boss practice becomes available
-    int mode = 0;              // selected mode on the title screen (see ModeCount)
-    std::string lastModules;   // module codes of the last finished run, comma separated
-    bool tacticOwned[Mod::TACTIC_COUNT] = {};
-    int tactic = -1;                         // the tactic that the ship takes into a run, -1 = none
+    int bestMission = 0;                     // percent of the mission of the best normal run
+    int bestBoss = 0;                        // percent of the boss bar of the best run at the boss
+    int challengeUnlocked = 0;               // highest unlocked challenge level
+    bool bossSeen = false;                   // boss practice becomes available
+    int mode = 0;                            // selected mode on the title screen (see ModeCount)
+    std::string lastModules;                 // module codes of the last finished run, comma separated
     int talentLevel[Mod::TALENT_COUNT] = {}; // 0 = not bought
     int overloadBreaks = 0;                  // overloads of the boss that the player has broken (the HUD explains the break until it is known)
     bool comboFound[COMBO_COUNT] = {};
@@ -40,6 +38,7 @@ struct SaveData
 namespace
 {
 constexpr const char* SAVE_FILE = "meta.sav";
+constexpr int OLD_TACTIC_PRICE = 150;
 SaveData g_Save;
 bool g_Loaded = false;
 bool g_DebugAll = false;
@@ -52,14 +51,6 @@ static int FindModuleByCode(const std::string& code)
     {
         if (code == Mod::INFO[i].code) return i;
     }
-    return -1;
-}
-
-// a module or a talent (the talents come after the modules)
-static int FindTacticByCode(const std::string& code)
-{
-    for (int i = 0; i < Mod::TACTIC_COUNT; ++i)
-        if (code == Mod::TACTICS[i].code) return i;
     return -1;
 }
 
@@ -117,15 +108,6 @@ static void Save()
     file << "mode=" << g_Save.mode << "\n";
     file << "last_modules=" << g_Save.lastModules << "\n";
 
-    std::string tactics;
-    for (int i = 0; i < Mod::TACTIC_COUNT; ++i)
-    {
-        if (!g_Save.tacticOwned[i]) continue;
-        if (!tactics.empty()) tactics += ',';
-        tactics += Mod::TACTICS[i].code;
-    }
-    file << "tactics=" << tactics << "\n";
-    file << "tactic=" << (g_Save.tactic >= 0 ? Mod::TACTICS[g_Save.tactic].code : "") << "\n";
     std::string talents;
     for (int i = 0; i < Mod::TALENT_COUNT; ++i)
     {
@@ -206,16 +188,10 @@ static void Load()
                 if (talent >= 0 && g_Save.talentLevel[talent] < 1) g_Save.talentLevel[talent] = 1;
             }
         }
-        else if (key == "tactics")
+        else if (key == "tactics") // (an old save: the extra moves that the shards bought are gone, each of them pays its price back)
         {
-            for (const std::string& item : SplitList(value))
-            {
-                const int tactic = FindTacticByCode(item);
-                if (tactic >= 0) g_Save.tacticOwned[tactic] = true;
-            }
+            g_Save.shards += OLD_TACTIC_PRICE * static_cast<int>(SplitList(value).size());
         }
-        else if (key == "tactic")
-            g_Save.tactic = FindTacticByCode(value);
         else if (key == "talents")
         {
             for (const std::string& item : SplitList(value))
@@ -257,33 +233,10 @@ int Shards()
     return g_Save.shards;
 }
 
-// ---- tactics and talents (unlock_all opens them all, except for the simulator: no_talents=1 keeps them as they are in the save)
+// ---- the talents (unlock_all opens them all, except for the simulator: no_talents=1 keeps them as they are in the save)
 static bool DebugGrants()
 {
     return g_DebugAll && !DebugOptions::NoTalents();
-}
-
-bool OwnsTactic(Mod::Tactic tactic)
-{
-    Ensure();
-    return DebugGrants() || g_Save.tacticOwned[static_cast<int>(tactic)];
-}
-
-int EquippedTactic()
-{
-    Ensure();
-    const int tactic = g_Save.tactic;
-    return (tactic >= 0 && tactic < Mod::TACTIC_COUNT && OwnsTactic(static_cast<Mod::Tactic>(tactic))) ? tactic : -1;
-}
-
-void EquipTactic(int tactic)
-{
-    Ensure();
-    if (tactic < 0 || tactic >= Mod::TACTIC_COUNT || !OwnsTactic(static_cast<Mod::Tactic>(tactic)) || g_Save.tactic == tactic)
-        g_Save.tactic = -1;
-    else
-        g_Save.tactic = tactic;
-    Save();
 }
 
 int TalentLevel(Mod::Talent talent)
@@ -293,19 +246,17 @@ int TalentLevel(Mod::Talent talent)
     return g_Save.talentLevel[static_cast<int>(talent)];
 }
 
-// a hangar id: a module (always there), a tactic that was bought, a talent at level 1 or more
+// a hangar id: a module (always there), a talent at level 1 or more
 bool IsUnlocked(int id)
 {
     if (id >= 0 && id < Mod::COUNT) return true;
-    if (id >= Mod::TACTIC_ID0 && id < Mod::TALENT_ID0) return OwnsTactic(static_cast<Mod::Tactic>(id - Mod::TACTIC_ID0));
     if (id >= Mod::TALENT_ID0 && id < Mod::HANGAR_ID_COUNT) return TalentLevel(static_cast<Mod::Talent>(id - Mod::TALENT_ID0)) > 0;
     return false;
 }
 
-// what ENTER buys now: a tactic that is not owned yet, the next level of a talent; 0 = nothing to buy
+// what ENTER buys now: the next level of a talent; 0 = nothing to buy
 int Price(int id)
 {
-    if (id >= Mod::TACTIC_ID0 && id < Mod::TALENT_ID0) return IsUnlocked(id) ? 0 : Mod::TACTICS[id - Mod::TACTIC_ID0].price;
     if (id >= Mod::TALENT_ID0 && id < Mod::HANGAR_ID_COUNT)
     {
         const int level = TalentLevel(static_cast<Mod::Talent>(id - Mod::TALENT_ID0));
@@ -325,22 +276,14 @@ bool TryUnlock(int id)
     Ensure();
     if (!CanAfford(id) || DebugGrants()) return false;
     g_Save.shards -= Price(id);
-    if (id < Mod::TALENT_ID0)
-    {
-        g_Save.tacticOwned[id - Mod::TACTIC_ID0] = true;
-        if (g_Save.tactic < 0) g_Save.tactic = id - Mod::TACTIC_ID0; // the first tactic that is bought is taken along at once
-    }
-    else
-    {
-        ++g_Save.talentLevel[id - Mod::TALENT_ID0];
-    }
+    ++g_Save.talentLevel[id - Mod::TALENT_ID0];
     Save();
     return true;
 }
 
 bool AnyAffordable()
 {
-    for (int i = Mod::TACTIC_ID0; i < Mod::HANGAR_ID_COUNT; ++i)
+    for (int i = Mod::TALENT_ID0; i < Mod::HANGAR_ID_COUNT; ++i)
     {
         if (CanAfford(i)) return true;
     }
@@ -352,7 +295,7 @@ int NextTarget(int& missing)
 {
     Ensure();
     int best = -1;
-    for (int i = Mod::TACTIC_ID0; i < Mod::HANGAR_ID_COUNT; ++i)
+    for (int i = Mod::TALENT_ID0; i < Mod::HANGAR_ID_COUNT; ++i)
     {
         if (Price(i) <= 0) continue;
         if (best < 0 || Price(i) < Price(best)) best = i;

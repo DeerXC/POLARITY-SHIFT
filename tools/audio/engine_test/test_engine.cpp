@@ -42,10 +42,12 @@ static std::multimap<unsigned, std::string> g_SizeToName;
 static void IndexAssets()
 {
     const char* dirs[] = {"assets/audio/se/"};
-    const char* names[] = {"white_warn",      "overload_alarm",  "overload_break",  "wave_clear",       "heal",         "synergy_found",    "unlock",          "tactic_decoy",
-                           "tactic_dash",     "aegis_block",     "backup_revive",   "echo_arc",         "low_hp_pulse", "player_shot_blue", "player_shot_red", "enemy_hit_blue",
-                           "enemy_hit_red",   "enemy_explosion", "elite_explosion", "boss_cannon_fire", "absorb_blue",  "absorb_red",       "sniper_lock",     "charger_warning",
-                           "boss_laser_fire", "boss_explosion",  "player_damage",   "enemy_hit_armor"};
+    const char* names[] = {"white_warn",      "overload_alarm",   "overload_break",   "wave_clear",     "heal",
+                           "synergy_found",   "unlock",           "aegis_block",      "backup_revive",  "echo_arc",
+                           "low_hp_pulse",    "player_shot_blue", "player_shot_red",  "enemy_hit_blue", "enemy_hit_red",
+                           "enemy_explosion", "elite_explosion",  "boss_cannon_fire", "absorb_blue",    "absorb_red",
+                           "sniper_lock",     "charger_warning",  "boss_laser_fire",  "boss_explosion", "player_damage",
+                           "enemy_hit_armor"};
     for (const char* n : names)
     {
         std::ifstream f(std::string(dirs[0]) + n + ".wav", std::ios::binary | std::ios::ate);

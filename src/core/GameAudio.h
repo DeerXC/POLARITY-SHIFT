@@ -38,9 +38,7 @@ enum class GameSound
     AegisBlock,   // the shield took a white bullet
     BackupRevive, // the backup core brings the ship back
     EchoArc,      // the arc of ECHO
-    TacticDecoy,
-    TacticDash,
-    LowHpPulse, // the heartbeat of a nearly lost ship: played by the engine itself (see SetFightState)
+    LowHpPulse,   // the heartbeat of a nearly lost ship: played by the engine itself (see SetFightState)
     // ---- enemies (the hit of a shot takes the colour of the shot; the elites have a material: armour, glass, blades)
     EnemyHitBlue,
     EnemyHitRed,

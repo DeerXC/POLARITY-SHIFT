@@ -72,7 +72,7 @@ int main()
             Mod::DamageEnemy(e, 3.0f);
         }
         Check(Near(Mod::ReportTotalDamage() - before, 3.0f, 0.05f) && Near(Mod::g_Stat[ID(Mod::Id::Echo)].damage, echo, 0.001f),
-              "damage that is nobody's (a tactic) is in the total and on no module");
+              "damage that is nobody's (a blast) is in the total and on no module");
 
         // the multipliers: what would be missing without the module
         Fresh();

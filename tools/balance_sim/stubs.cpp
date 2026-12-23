@@ -169,8 +169,6 @@ int KeyOf(GameSettings::Action action)
         return 'C';
     case GameSettings::Action::Special:
         return 'V';
-    case GameSettings::Action::Tactic:
-        return VK_SHIFT;
     default:
         return 0;
     }

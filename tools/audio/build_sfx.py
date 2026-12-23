@@ -31,7 +31,7 @@ LEVELS = {  # dBFS, A-weighted, gated
     "shot": -30.0,       # the shots of the ship
     "absorb": -29.0,     # the chain
     "hit": -27.0,        # a shot on a light fighter
-    "ui": -26.0,         # decide, apply, open, error, hint; the switch of colour; the small effects of the modules and the tactics
+    "ui": -26.0,         # decide, apply, open, error, hint; the switch of colour; the small effects of the modules
     "chime": -26.0,
     "shield": -27.0,     # a shot that a shield holds off: a knock that says "nothing happened" is quieter than a hit that hurts
     "hit_heavy": -25.0,  # elite / armour / glass / blades

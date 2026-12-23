@@ -8,13 +8,12 @@
 // One input layer for keyboard, mouse and gamepad (XInput). The gamepad is translated into the keys the rest of the game already reads,
 // so every menu and every action works with any of the three devices alone:
 //
-// (the defaults; the settings page rebinds the keys, the mouse buttons and the pad buttons of the four button actions)
+// (the defaults; the settings page rebinds the keys, the mouse buttons and the pad buttons of the three button actions)
 //   action            keyboard              mouse                      gamepad
 //   move              WASD / arrows         the ship follows the cursor left stick (analog) / D-pad
 //   shoot (hold)      SPACE                 left button                A / right trigger
 //   switch colour     C                     right button               X / left bumper
 //   special           V                     middle button / side 2     Y / right bumper
-//   tactic            SHIFT                 side button 1              left trigger / B / stick click
 //   pause             ESC                   the "II" button (top right) START (also pauses when the window loses focus)
 //   menu move         arrows / WASD         hover                      D-pad / left stick
 //   menu confirm      ENTER / SPACE         left click                 A
@@ -38,7 +37,7 @@ bool IsDown(int key);
 bool IsTriggered(int key);
 // ---- the actions of the ship (the keys come from GameSettings: the player can rebind them) ----------------------------------------
 // An action is down when its key is down, or its mouse button, or its gamepad button: SHOOT = the key / left button / A / right trigger, SWITCH = the key /
-// right button / X / left bumper, SPECIAL = the key / middle button / side 2 / Y / right bumper, TACTIC = the key / side 1 / left trigger / B / stick click,
+// right button / X / left bumper, SPECIAL = the key / middle button / side 2 / Y / right bumper,
 // MOVE = the key / the D-pad (the stick is read by GetStickMove). Use these in the game; the menus keep reading fixed keys with IsDown / IsTriggered.
 bool ActionDown(GameSettings::Action action);
 bool ActionTriggered(GameSettings::Action action);

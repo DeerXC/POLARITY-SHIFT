@@ -72,26 +72,18 @@ void OpenHangar()
     GameAudio::Play(GameSound::MenuDecide);
 }
 
-// ENTER in the hangar: a module is free (there is nothing to do); a tactic is bought, or taken along (again: put back); a talent goes up one level
+// ENTER in the hangar: a module is free (there is nothing to do); a talent goes up one level
 void UnlockSelected()
 {
     const int id = g_HangarSel;
     if (id < COUNT) return;
-    if (id < HANGAR_TALENT && Meta::IsUnlocked(id))
-    {
-        Meta::EquipTactic(id - HANGAR_TACTIC);
-        g_HangarFlash = 24;
-        g_HangarFlashId = id;
-        GameAudio::Play(GameSound::MenuDecide);
-        return;
-    }
     if (Meta::Price(id) <= 0) return; // (a talent at its last level)
     if (Meta::TryUnlock(id))
     {
         g_HangarFlash = 40;
         g_HangarFlashId = id;
         GameAudio::Play(GameSound::Unlock);
-        WriteLogRow("unlock", id < HANGAR_TALENT ? TACTICS[id - HANGAR_TACTIC].code : TALENTS[id - HANGAR_TALENT].code);
+        WriteLogRow("unlock", TALENTS[id - HANGAR_TALENT].code);
     }
     else
     {

@@ -5,8 +5,8 @@
 #include <cmath>
 #include <string>
 
-// The demo of a module or a tactic: a short looping animation in the detail panel of the hangar (a strip of about 380 x 84 px), drawn from the flat shapes of DemoKit. One scene for
-// each of the 15 modules and the 3 tactics. They are DIAGRAMS of what the card says, with the numbers of the game in them (Balance.h): the ship, the bullets, an enemy and the
+// The demo of a module: a short looping animation in the detail panel of the hangar (a strip of about 380 x 84 px), drawn from the flat shapes of DemoKit. One scene for
+// each of the 15 modules. They are DIAGRAMS of what the card says, with the numbers of the game in them (Balance.h): the ship, the bullets, an enemy and the
 // one thing that changes. The text in them is numbers and signs only.
 namespace Mod
 {
@@ -483,139 +483,16 @@ void SceneBackwater(const D::Scene& s)
         }
     }
 }
-
-// ---------------------------------------------------------------- tactics --------------------------------------------------------------------------------------------------------------
-// DECOY: DROP A DECOY THAT PULLS AND ABSORBS BULLETS OF YOUR COLOR. The decoy stays 3 s; the bullets of the ship's colour bend towards it and are taken for half their energy.
-void SceneDecoy(const D::Scene& s)
-{
-    const float cy = s.cy(), t = s.t;
-    const float dx = s.x + 92.0f, dy = cy + 10.0f;
-    const float move = Ease(Seg01(t, 14.0f, 32.0f));
-    const float sx = dx + 56.0f * move, sy = dy - 26.0f * move;
-    const bool active = t >= 14.0f && t < 196.0f;
-    if (active)
-    {
-        const float fade = 1.0f - Seg01(t, 186.0f, 196.0f);
-        D::DashedRing(dx, dy, 46.0f, 1.0f, A(D::BLUE, s, 0.35f * fade), 14);
-        D::Ship(dx, dy, D::BLUE, s.a * 0.42f * fade, 1.2f);
-        D::Ring(dx, dy, 20.0f, 1.4f, A(D::BLUE, s, 0.7f * fade));
-        D::Arc(dx, dy, 25.0f, 2.2f, 0.0f, std::max(0.001f, 1.0f - Seg01(t, 14.0f, 196.0f)), A(D::GOLD, s, 0.9f * fade));
-    }
-    D::Ship(t < 14.0f ? dx : sx, t < 14.0f ? dy : sy, D::BLUE, s.a);
-    // the bullets of the colour of the ship bend to the decoy
-    const float lanes[5] = {-12.0f, 14.0f, 4.0f, -4.0f, 24.0f};
-    for (int i = 0; i < 5; ++i)
-    {
-        const float t0 = 36.0f + 24.0f * static_cast<float>(i);
-        if (t < t0) continue;
-        const float x = s.right() - 10.0f - 3.2f * (t - t0);
-        const float pullStart = dx + 70.0f;
-        const float k = Seg01(pullStart - x, 0.0f, 62.0f); // 0 .. 1 as it flies in
-        const float y = (cy + lanes[i]) + (dy - (cy + lanes[i])) * Ease(k);
-        if (k >= 1.0f)
-        {
-            D::EnergyMote(s, t0 + (s.right() - 10.0f - pullStart) / 3.2f + 19.0f, t0 + (s.right() - 10.0f - pullStart) / 3.2f + 31.0f, dx, dy, sx, sy);
-            continue;
-        }
-        D::Bullet(x, y, D::BLUE, false, 1.0f - 0.4f * k, s.a);
-    }
-    D::Num("50%", dx, s.y + 14.0f, 12.0f, D::GOLD, s.a * (active ? 1.0f : 0.0f));
 }
 
-// DASH: DASH WHERE YOU MOVE, INVINCIBLE WHILE DASHING, 2.5 S COOLDOWN. A wall of bullets comes in; the ship dashes through it and is not hurt; the cooldown bar fills.
-void SceneDash(const D::Scene& s)
-{
-    const float cy = s.cy(), t = s.t;
-    const float baseX = s.x + 120.0f;
-    const float dash = Ease(Seg01(t, 62.0f, 72.0f));
-    const float back = Ease(Seg01(t, 96.0f, 128.0f));
-    const float sx = baseX + 70.0f * dash - 70.0f * back;
-    const bool dashing = t >= 62.0f && t < 76.0f;
-    // the wall: bullets in a column that flies in
-    const float wallX = s.x + 340.0f - 2.8f * t;
-    for (int i = -3; i <= 3; ++i)
-    {
-        if (wallX > s.x - 8.0f) D::Bullet(wallX, cy + static_cast<float>(i) * 11.0f, ((i + 3) % 2) ? D::RED : D::BLUE, false, 1.0f, s.a);
-    }
-    // the ghosts of the dash
-    if (t >= 62.0f && t < 90.0f)
-    {
-        for (int g = 1; g <= 3; ++g)
-        {
-            const float gt = std::max(62.0f, t - 2.0f * static_cast<float>(g));
-            const float gx = baseX + 70.0f * Ease(Seg01(gt, 62.0f, 72.0f));
-            D::Ship(gx, cy, D::BLUE, s.a * (0.5f - 0.13f * static_cast<float>(g)) * (1.0f - Seg01(t, 76.0f, 90.0f)));
-        }
-    }
-    D::Ship(sx, cy, D::BLUE, s.a * (dashing ? 0.7f : 1.0f));
-    if (dashing) D::Ring(sx, cy, 16.0f, 1.6f, A(D::WHITE, s, 0.7f));
-    D::Bar(s.x + 14.0f, s.bottom() - 11.0f, 100.0f, 5.0f, t < 62.0f ? 1.0f : (t < 72.0f ? 1.0f - Seg01(t, 62.0f, 72.0f) : Seg01(t, 72.0f, 222.0f)), D::GOLD, s.a);
-    D::Num("2.5 S", s.x + 128.0f, s.bottom() - 11.0f, 12.0f, D::DIM, s.a, false);
-}
-
-// CHARGE SHOT: HOLD THE TACTIC KEY: CHARGE A BEAM; A FULL CHARGE BREAKS AN OVERLOAD. A short charge fires a thin beam; a full charge (2 s) fires a thick one that breaks the shield of the overload.
-void SceneChargeShot(const D::Scene& s)
-{
-    const float sx = s.x + 34.0f, cy = s.cy() + 2.0f, t = s.t;
-    const float ex = s.x + 336.0f;
-    float charge = 0.0f;
-    if (t >= 8.0f && t < 26.0f) charge = (t - 8.0f) / 120.0f;
-    if (t >= 54.0f && t < 174.0f) charge = (t - 54.0f) / 120.0f;
-    D::Ship(sx, cy, D::BLUE, s.a);
-    if (charge > 0.0f)
-    {
-        D::Ring(sx + 14.0f, cy, 4.0f + 24.0f * charge, 1.6f, A(D::BLUE, s, 0.9f));
-        D::Disc(sx + 14.0f, cy, 2.0f + 10.0f * charge, A(D::WHITE, s, 0.4f + 0.5f * charge));
-    }
-    const bool broken = t >= 176.0f;
-    D::Enemy(ex, cy, D::GOLD, broken ? D::Pulse(t, 176.0f, 190.0f) : 0.0f, s.a, 1.2f);
-    if (!broken)
-        D::Hex(ex, cy, 19.0f, 2.0f, A(D::GOLD, s, 0.9f));
-    else if (t < 192.0f)
-    {
-        const float k = (t - 176.0f) / 16.0f;
-        for (int i = 0; i < 6; ++i)
-        {
-            const float a = 1.0472f * static_cast<float>(i);
-            D::Line(ex + std::cos(a) * (19.0f + 14.0f * k), cy + std::sin(a) * (17.0f + 12.0f * k), ex + std::cos(a) * (25.0f + 16.0f * k), cy + std::sin(a) * (22.0f + 14.0f * k),
-                    1.8f, A(D::GOLD, s, 1.0f - k));
-        }
-    }
-    if (t >= 26.0f && t < 42.0f) D::Beam(sx + 12.0f, cy, 330.0f * Ease(Seg01(t, 26.0f, 32.0f)), 2.5f, D::WHITE, D::BLUE, s.a * (1.0f - Seg01(t, 36.0f, 42.0f)));
-    if (t >= 174.0f && t < 196.0f) D::Beam(sx + 12.0f, cy, 330.0f * Ease(Seg01(t, 174.0f, 180.0f)), 7.0f, D::WHITE, D::BLUE, s.a * (1.0f - Seg01(t, 188.0f, 196.0f)));
-    D::Bar(s.x + 14.0f, s.bottom() - 11.0f, 120.0f, 5.0f, charge, charge >= 0.99f ? D::GOLD : D::BLUE, s.a);
-    D::Num("2 S", s.x + 148.0f, s.bottom() - 11.0f, 12.0f, D::DIM, s.a, false);
-}
-}
-
-// the demo of a hangar id: a module (0 .. COUNT - 1) or a tactic (TACTIC_ID0 ..); anything else draws nothing
+// the demo of a hangar id: a module (0 .. COUNT - 1); anything else draws nothing
 void DrawModuleDemo(int hangarId, float x, float y, float w, float h, int frame)
 {
-    const bool tactic = hangarId >= TACTIC_ID0 && hangarId < TALENT_ID0;
-    if (!tactic && (hangarId < 0 || hangarId >= COUNT)) return;
+    if (hangarId < 0 || hangarId >= COUNT) return;
     int loop = 200;
-    if (tactic)
-        loop = hangarId == TACTIC_ID0 + 1 ? 230 : (hangarId == TACTIC_ID0 + 2 ? 210 : 220);
-    else if (hangarId == static_cast<int>(Id::Mend) || hangarId == static_cast<int>(Id::Backwater) || hangarId == static_cast<int>(Id::Focus)
-             || hangarId == static_cast<int>(Id::Aegis))
+    if (hangarId == static_cast<int>(Id::Mend) || hangarId == static_cast<int>(Id::Backwater) || hangarId == static_cast<int>(Id::Focus) || hangarId == static_cast<int>(Id::Aegis))
         loop = 220;
     const D::Scene s = D::Begin(x, y, w, h, frame, loop);
-    if (tactic)
-    {
-        switch (hangarId - TACTIC_ID0)
-        {
-        case 0:
-            SceneDecoy(s);
-            break;
-        case 1:
-            SceneDash(s);
-            break;
-        default:
-            SceneChargeShot(s);
-            break;
-        }
-        return;
-    }
     switch (static_cast<Id>(hangarId))
     {
     case Id::Siphon:

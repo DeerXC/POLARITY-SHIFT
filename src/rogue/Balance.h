@@ -189,22 +189,7 @@ constexpr int RES_BREAK_ENERGY_CUT = 10;     // break 2: the beam needs this muc
 constexpr float RES_BREAK_BLAST_HITS = 3.0f; // break 3: when the beam ends it bursts along its line for this many base shots
 constexpr int RES_SURVIVE_HP = 10;           // survive 2: the maximum HP
 constexpr int RES_SURVIVE_PHASE_HEAL = 10;   // survive 3: HP at the start of every phase of the boss
-// ---- tactics (the TACTIC key)
-constexpr int DECOY_FRAMES = 180;          // DECOY: it stays this long ...
-constexpr int DECOY_COOLDOWN = 540;        // ... and can be dropped again after this long
-constexpr float DECOY_PULL_RADIUS = 0.45f; // ... bullets of its colour this close are pulled to it
-constexpr float DECOY_ENERGY = 0.50f;      // ... and give this much of their energy when it absorbs them
-constexpr int DASH_FRAMES = 10;            // DASH: the dash takes this long ...
-constexpr float DASH_DISTANCE = 0.40f;     // ... and goes this far (horizontal units; up / down in the same screen distance)
-constexpr int DASH_INVINCIBLE = 14;        // ... the ship cannot be hurt for this long
-constexpr int DASH_COOLDOWN = 150;
-constexpr int CHARGE_FULL = 120; // CHARGE: frames to a full charge ...
-constexpr int CHARGE_MIN = 20;   // ... a shorter one fires nothing
-constexpr int CHARGE_COOLDOWN = 60;
-constexpr float CHARGE_MOVE = 0.70f;    // ... the ship moves this fast while it charges
-constexpr float CHARGE_HITS_MIN = 2.0f; // ... the beam hits for this many base shots (a short charge) ...
-constexpr float CHARGE_HITS_MAX = 8.0f; // ... up to this many (a full one)
-constexpr int REROLLS_PER_RUN = 1;      // the pick screen can be dealt again this many times per run (R); the talent VETERAN adds to it
+constexpr int REROLLS_PER_RUN = 1;           // the pick screen can be dealt again this many times per run (R); the talent VETERAN adds to it
 
 // ---- the boons: what an elite that was shot down pays (a pick of three, Mod::Boon), and what the routes RESUPPLY and the elite fleet give. They add up. (Halved after the first play test: a boon is the tip of a risk, not a second module.)
 // (They replace the upgrades of the modules: an upgrade was a bigger number, worth about a third of a new card, and the card was never taken.)

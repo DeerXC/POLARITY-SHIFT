@@ -2,7 +2,7 @@
 #include "ui/UiKit.h"
 #include <string>
 
-// DemoKit: the small shapes that the looping demos are drawn from - the demos of the hangar (every module, tactic and synergy) and the animated cards of the
+// DemoKit: the small shapes that the looping demos are drawn from - the demos of the hangar (every module and synergy) and the animated cards of the
 // HOW TO PLAY page. A demo is a DIAGRAM of what something does, not a recording: a ship, bullets, an enemy and the one thing that changes. Everything is flat
 // shapes (no texture), and every line is clipped to the strip of the demo, so a ring that is larger than the strip is cut by its edges.
 //

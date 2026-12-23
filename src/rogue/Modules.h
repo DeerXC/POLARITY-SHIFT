@@ -67,7 +67,7 @@ bool TryDeflect();           // DEFLECT: a white bullet grazes the ship: is it a
 void FlushBossAbsorbBonus(); // gives the bonus for the homing bolts of the boss that were absorbed since the last call
 // extra energy for a special bullet (a homing boss bolt): through the chain and the modules, but it is not another absorb
 void OnAbsorbBonus(float baseEnergy);
-float MoveSpeedScale();      // the tactic CHARGE slows the ship while it charges (1 = plain)
+
 float ShieldFactor();        // what a plain shot does to an enemy that still has its shield (Balance::ELITE_SHIELD; BREACH: all of it)
 float BossResistFactor();    // what the boss lets through of a shot in phase 1 and 2 (BREACH: more)
 void HealPlayer(int amount); // repairs the ship (up to the maximum) with a ring of light and a sound

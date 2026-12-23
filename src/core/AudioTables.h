@@ -83,8 +83,6 @@ const SoundDef SOUNDS[] = {
     SE(AegisBlock, "aegis_block.wav", 2, 0.0f, 0, 0.0f, 1, 0.02f),
     SE_DUCK(BackupRevive, "backup_revive.wav", 1, 0.0f, 0, 0.0f, 1, 0.20f, -8.0f, 60),
     SE(EchoArc, "echo_arc.wav", 3, 0.0f, 3, 0.35f, 1, 0.010f),
-    SE(TacticDecoy, "tactic_decoy.wav", 2, 0.0f, 0, 0.0f, 1, 0.0f),
-    SE(TacticDash, "tactic_dash.wav", 2, 0.0f, 0, 0.15f, 1, 0.0f),
     SE(LowHpPulse, "low_hp_pulse.wav", 2, -2.0f, 0, 0.0f, 1, 0.0f), // (set by its peak, not by its loudness: it is felt more than heard)
     // ---- enemies
     SE(EnemyHitBlue, "enemy_hit_blue.wav", 6, 0.0f, 2, 0.15f, 4, 0.008f),

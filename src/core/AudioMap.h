@@ -6,7 +6,7 @@
 // the game, so that GameAudio.cpp stays a mechanism.
 //
 //   UI      menus, the card screen: never in the way, never ducked
-//   PLAYER  the ship: shots, absorbs, repairs, the tactics, the modules
+//   PLAYER  the ship: shots, absorbs, repairs, the modules
 //   WORLD   enemies and the boss: hits, explosions, the patterns of the boss (this bus has the reverb send)
 //   ALERT   what the player has to react to or must not miss: warnings, the alarm, the break of an overload
 namespace AudioMap
@@ -72,7 +72,7 @@ inline Bus BusOf(GameSound s)
     case GameSound::EnemyHitClash:
         return Bus::World;
     default:
-        return Bus::Player; // the ship, the modules, the tactics, the heartbeat
+        return Bus::Player; // the ship, the modules, the heartbeat
     }
 }
 
@@ -102,8 +102,6 @@ inline AudioLogic::Priority PriorityOf(GameSound s)
     case GameSound::WaveClear:
     case GameSound::SynergyFound:
     case GameSound::Unlock:
-    case GameSound::TacticDecoy:
-    case GameSound::TacticDash:
     case GameSound::AegisBlock:
     case GameSound::RivalTwin:
     case GameSound::LowHpPulse:

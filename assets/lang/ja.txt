@@ -17,8 +17,6 @@ SURVIVE	生存
 MOVE	移動
 SHOT	ショット
 SPECIAL	貫通ビーム
-TACTIC	タクティクス
-TACTICS	タクティクス
 PAUSE	ポーズ
 SWITCH POLARITY	極性切替
 SWITCH COLOR	極性切替
@@ -163,9 +161,6 @@ TWIN	ツイン
 AFTERGLOW	残光
 FOCUS	フォーカス
 BACKWATER	背水
-DECOY	デコイ
-DASH	フェイズダッシュ
-CHARGE SHOT	チャージショット
 
 # ---- modules: effects and costs
 KEEP YOUR COLOR: THE NET GROWS	色を保つと吸収ネットが広がる
@@ -197,12 +192,6 @@ AND SHOT DAMAGE +40% FOR 4 S	ショットの威力 +40%（4 秒間）
 HITS ON ONE TARGET: +6% EACH	同じ敵に当て続けると 1 発ごとに +6%
 UP TO +60%, RESET ON A NEW TARGET	最大 +60%、狙いを変えるとリセット
 UNDER HALF HP: ENERGY PAYS HALF OF A HIT	HP 半分以下：被弾の半分をエネルギーで肩代わり
-TACTIC KEY: DROP A DECOY	タクティクスキー：デコイを置く
-IT PULLS AND ABSORBS BULLETS OF YOUR COLOR	自機と同じ色の弾を引き寄せて吸収
-TACTIC KEY: DASH WHERE YOU MOVE	タクティクスキー：移動方向へダッシュ
-INVINCIBLE WHILE DASHING, 2.5 S COOLDOWN	ダッシュ中は無敵、クールダウン 2.5 秒
-HOLD THE TACTIC KEY: CHARGE A BEAM	タクティクスキー長押し：ビームをチャージ
-A FULL CHARGE BREAKS AN OVERLOAD	フルチャージでオーバーロードを阻止
 MAX HP -20	初期 HP -20
 6 ENERGY FOR EACH POINT OF HP	ダメージ 1 につきエネルギー 6
 A LONGER BEAM DEALS MORE DAMAGE	長いビームほど高威力
@@ -217,7 +206,7 @@ WEAKPOINT LOCK	ウィークポイントロック
 UNYIELDING	不屈
 REVENGE	リベンジ
 
-# ---- tactics, talents, hangar
+# ---- talents, hangar
 TALENT	タレント
 TALENTS	タレント
 DUAL	デュアル
@@ -241,9 +230,6 @@ NEXT UNLOCK	次の解放目標
 READY: H ON TITLE	解放可能：タイトルで H キー
 {0} MORE SHARDS	あと {0} シャード
 ALL UNLOCKED	すべて解放済み
-EQUIPPED	装備中
-PUT BACK	外す
-TAKE ALONG	装備する
 POINT AT A TILE	タイルを選ぶと詳細を表示
 
 # ---- challenge levels, routes, boss practice
@@ -306,8 +292,6 @@ OTHER RUNS	別の記録へ
 
 # ---- training stage, hangar page, mouse / gamepad settings, synergies
 TRAINING	トレーニング
-BOUGHT ONCE WITH SHARDS IN THE HANGAR, ONE PER RUN	ハンガーでシャードを使って一度買えば、1 回の出撃に 1 つ持ち込める
-USE IT WITH {0}	{0} で使う
 PRESS {0} TO SWITCH RED / BLUE	{0} で赤と青を切り替え
 ENERGY FULL: PRESS {0}	エネルギー満タンで {0} を押す
 MOVE WITH {0}	{0} で移動
@@ -342,7 +326,7 @@ MENUS ALWAYS USE A B START	メニューは常に A・B・START
 HINT DEAD ZONE	この値より小さい傾きは動かしていないものとして扱う。大きい：ドリフトに強い／小さい：敏感
 HINT MOUSE BUTTON	ENTER を押してから使いたいマウスボタンを押す。使用中のボタンはこの操作と入れ替わる。ESC で中止
 HINT PAD BUTTON	ENTER を押してからパッドのボタンを押す。使用中のボタンはこの操作と入れ替わる。ESC で中止
-HINT PAD EXTRA	ON：RT=ショット、LB=切り替え、RB=ビーム、B／スティック押し込み=タクティクス（そのボタンを別の操作に割り当てると無効）
+HINT PAD EXTRA	ON：RT=ショット、LB=切り替え、RB=ビーム（そのボタンを別の操作に割り当てると無効）
 HINT RESET MOUSE	マウスボタンを初期設定に戻す
 HINT RESET PAD	パッドのボタン、振動、デッドゾーンを初期設定に戻す
 HINT VIBRATION	被弾や爆発のときのパッドの振動の強さ。0 でオフ。変更すると試しに振動します
@@ -368,9 +352,6 @@ OTHER: DAMAGE	違う色：ダメージ
 FULL ENERGY: {0}	エネルギー満タン：{0}
 WHITE: DODGE ONLY	白弾は吸収できない。避けるだけ
 BIG SHIPS: THE OTHER COLOR HITS 50% HARDER	大きな敵は、敵と違う色で撃つとダメージ+50%
-DROP A DECOY: IT TAKES BULLETS OF YOUR COLOR	デコイを置く：自機と同じ色の弾を吸い寄せる
-DASH WHERE YOU MOVE: INVINCIBLE WHILE DASHING	移動方向へダッシュ：ダッシュ中は無敵
-HOLD TO CHARGE: A FULL CHARGE BREAKS AN OVERLOAD	長押しでチャージ：満タンでオーバーロードを止める
 REPAIR +{0}	修理 +{0}
 
 

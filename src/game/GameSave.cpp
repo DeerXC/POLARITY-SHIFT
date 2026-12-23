@@ -11,7 +11,7 @@ namespace
 {
 constexpr char SAVE_FILE_NAME[] = "save.dat";
 
-constexpr int SAVE_VERSION = 8;
+constexpr int SAVE_VERSION = 9;
 constexpr int RESOLUTION_INDEX_MAX = 4; // 1280x720 ... 3840x2160 (see DisplaySystem)
 
 GameRecordData g_RecordData{};
@@ -304,7 +304,7 @@ void GameSave::Load()
         loadedData.resolutionIndex = 0;
     }
 
-    else if (loadedVersion >= 3 && loadedVersion <= 8)
+    else if (loadedVersion >= 3 && loadedVersion <= SAVE_VERSION)
     {
         inputFile >> loadedData.highScore >> loadedData.maxCombo >> loadedData.playCount >> loadedData.clearCount >> loadedData.bgmVolumePercent >> loadedData.seVolumePercent
             >> loadedData.displayMode >> loadedData.resolutionIndex;
@@ -335,12 +335,14 @@ void GameSave::Load()
 
         if (loadedVersion >= 6)
         {
-            // the settings of the engine layer: vsync, fps cap, shake, flashes, mouse steering, the 8 keys
+            // the settings of the engine layer: vsync, fps cap, shake, flashes, mouse steering, the keys
+            // (up to version 8 there was one more action, the last of each list: read and dropped)
             GameSettings::Values v = GameSettings::Get();
-            int vsync = 1, steer = 1;
+            int vsync = 1, steer = 1, dropped = 0;
             inputFile >> vsync >> v.fpsCap >> v.shakePercent >> v.flashPercent >> steer;
             for (int i = 0; i < GameSettings::ACTION_COUNT; ++i)
                 inputFile >> v.keys[i];
+            if (loadedVersion < 9) inputFile >> dropped;
             if (!inputFile.fail())
             {
                 v.vsync = vsync != 0;
@@ -365,13 +367,15 @@ void GameSave::Load()
 
         if (loadedVersion >= 7)
         {
-            // version 7: the mouse buttons and the gamepad buttons of the four button actions, the vibration, the dead zone of the stick, the extra pad buttons
+            // version 7: the mouse buttons and the gamepad buttons of the button actions, the vibration, the dead zone of the stick, the extra pad buttons
             GameSettings::Values v = GameSettings::Get();
-            int extra = 1;
+            int extra = 1, dropped = 0;
             for (int i = 0; i < GameSettings::BUTTON_ACTION_COUNT; ++i)
                 inputFile >> v.mouseButtons[i];
+            if (loadedVersion < 9) inputFile >> dropped;
             for (int i = 0; i < GameSettings::BUTTON_ACTION_COUNT; ++i)
                 inputFile >> v.padButtons[i];
+            if (loadedVersion < 9) inputFile >> dropped;
             inputFile >> v.vibrationPercent >> v.deadZonePercent >> extra;
             if (!inputFile.fail())
             {
