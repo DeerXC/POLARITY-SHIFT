@@ -20,6 +20,7 @@ Clock::time_point g_PreviousTime{};
 double g_Accumulator = 0.0;
 float g_WorldAt = 1.0f;
 float g_WorldSpeed = 0.0f;
+int g_WorldSteps = 0;
 bool g_BackgroundAdvanced = false;
 
 // statistics
@@ -83,8 +84,9 @@ float GameTimer::RenderAlpha()
     return static_cast<float>(alpha < 0.0 ? 0.0 : (alpha > 1.0 ? 1.0 : alpha));
 }
 
-void GameTimer::SetWorldTime(float at, float speed)
+void GameTimer::SetWorldTime(float at, float speed, bool stepped)
 {
+    if (stepped) ++g_WorldSteps;
     g_WorldAt = at;
     g_WorldSpeed = speed;
 }
@@ -108,6 +110,11 @@ void GameTimer::SetBackgroundAdvanced(bool advanced)
 float GameTimer::Blend(float previous, float current)
 {
     return previous + (current - previous) * WorldAlpha();
+}
+
+float GameTimer::WorldTime()
+{
+    return static_cast<float>(g_WorldSteps) + WorldAlpha();
 }
 
 float GameTimer::BackgroundAlpha()

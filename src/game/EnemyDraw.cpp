@@ -19,7 +19,6 @@ using namespace EnemyInternal;
 
 namespace EnemyInternal
 {
-int g_VisualFrame = 0; // the clock of the drawing (a step of the screen, not of the world)
 }
 
 namespace
@@ -385,7 +384,7 @@ void DrawEnemyEngine(const Enemy& enemy, const EnemyVisualSpec& spec, const Enem
     const float lengthScale = ClampFloat(0.35f + 0.65f * thrust, 0.30f, 2.10f);
     const float widthScale = ClampFloat(0.70f + 0.30f * thrust, 0.65f, 1.35f);
     const float intensity = ClampFloat(0.45f + 0.40f * thrust, 0.45f, 1.00f);
-    const float time = static_cast<float>(g_VisualFrame);
+    const float time = GameTimer::WorldTime();
     const float axisX = std::cos(pose.rot); // the exhaust runs along the hull's own +x, turned by the pose
     const float axisY = std::sin(pose.rot) / ASPECT;
 
@@ -487,7 +486,7 @@ void DrawEnemyCore(const Enemy& enemy, float x, float y, float halfWidth, float 
     float r, g, b;
     DisplayColor(enemy, charge, r, g, b); // (neutral at rest, its colour when it winds up / fires)
 
-    const float pulse = 0.5f + 0.5f * std::sin(static_cast<float>(g_VisualFrame) * 0.09f + enemy.baseY * 7.0f + static_cast<float>(enemy.groupId));
+    const float pulse = 0.5f + 0.5f * std::sin(GameTimer::WorldTime() * 0.09f + enemy.baseY * 7.0f + static_cast<float>(enemy.groupId));
 
     const float unit = ClampFloat(halfWidth, 0.04f, 0.14f);
 
@@ -524,9 +523,10 @@ void DrawEnemyBody(const Enemy& enemy, float velocityX, float velocityY)
     }
 
     const float alpha = enemy.state == EnemyState::Evade ? 0.82f : 1.0f;
-    const float flashRate = enemy.hitFlashTimer > 0 ? ClampFloat(static_cast<float>(enemy.hitFlashTimer) / 4.0f, 0.0f, 1.0f) : 0.0f;
+    const float flashLeft = static_cast<float>(enemy.hitFlashTimer);
+    const float flashRate = enemy.hitFlashTimer > 0 ? ClampFloat(GameTimer::Blend(flashLeft + 1.0f, flashLeft) / 4.0f, 0.0f, 1.0f) : 0.0f;
 
-    const float visualX = enemy.x + flashRate * (Combat::UsesHeavyEnemyAudio(enemy.type) ? 0.007f : 0.014f); // (a hit pushes the hull back, a light one further)
+    const float visualX = enemy.x + flashRate * (Combat::UsesHeavyEnemyAudio(enemy.type) ? 0.003f : 0.006f); // (a hit pushes the hull back, a light one further)
     const int texture = GetEnemyTextureId(enemy.type);
     const EnemyVisualSpec& spec = GetVisualSpec(enemy.type);
 
@@ -545,7 +545,7 @@ void DrawEnemyBody(const Enemy& enemy, float velocityX, float velocityY)
     view.alpha = alpha;
     DisplayColor(enemy, charge, view.r, view.g, view.b);
     view.charge = charge;
-    view.frame = g_VisualFrame;
+    view.time = GameTimer::WorldTime();
     const EnemyArt::Pose pose = EnemyArt::MakePose(view);
 
     EnemyArt::DrawUnder(view, pose);
@@ -715,7 +715,7 @@ void DrawDashLane(const Enemy& enemy, float p, float r, float g, float b)
     // chevrons run along the lane towards the place it is going to
     for (int i = 0; i < 5; ++i)
     {
-        const float t = std::fmod(static_cast<float>(i) / 5.0f + static_cast<float>(g_VisualFrame) * 0.016f, 1.0f) * reach;
+        const float t = std::fmod(static_cast<float>(i) / 5.0f + GameTimer::WorldTime() * 0.016f, 1.0f) * reach;
         const float fade = (1.0f - t / reach) * (0.30f + 0.55f * p);
         const float cx = sx + dx * t;
         const float cy = sy + dy * t / ASPECT;
@@ -733,9 +733,9 @@ void DrawOrbitPreview(const Enemy& enemy, float p, float r, float g, float b)
     constexpr int DOTS = 28;
     for (int i = 0; i < DOTS; ++i)
     {
-        const float a = PI * 2.0f * static_cast<float>(i) / static_cast<float>(DOTS) + static_cast<float>(g_VisualFrame) * 0.03f * (enemy.polarity == Polarity::Red ? 1.0f : -1.0f);
+        const float a = PI * 2.0f * static_cast<float>(i) / static_cast<float>(DOTS) + GameTimer::WorldTime() * 0.03f * (enemy.polarity == Polarity::Red ? 1.0f : -1.0f);
         GameVfx::DrawRound(Sprite::Glow, cx + std::cos(a) * RIVAL_ORBIT_X, cy + std::sin(a) * RIVAL_ORBIT_Y, 0.012f, r, g, b,
-                           (0.10f + 0.30f * p) * (0.5f + 0.5f * std::sin(a * 2.0f + static_cast<float>(g_VisualFrame) * 0.1f)));
+                           (0.10f + 0.30f * p) * (0.5f + 0.5f * std::sin(a * 2.0f + GameTimer::WorldTime() * 0.1f)));
     }
 }
 
@@ -938,8 +938,6 @@ void DrawChargerWarning(const Enemy& enemy)
 
 void GameEnemy::Draw(const Enemy enemies[], int enemyCount)
 {
-    ++g_VisualFrame;
-
     for (int i = 0; i < enemyCount; i++)
     {
         if (!enemies[i].active)
@@ -974,8 +972,7 @@ void GameEnemy::Draw(const Enemy enemies[], int enemyCount)
 
 void GameEnemy::DrawBullets(const EnemyBullet enemyBullets[], int enemyBulletCount)
 {
-    static int frame = 0;
-    frame++;
+    const int frame = static_cast<int>(GameTimer::WorldTime());
 
     for (int i = 0; i < enemyBulletCount; i++)
     {

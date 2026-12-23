@@ -20,7 +20,6 @@ using namespace BossInternal;
 namespace
 {
 constexpr float RAIL_W_PX = 236.0f, RAIL_H_PX = 64.0f;
-int g_DrawFrame = 0;
 
 // The art of the dreadnought (assets/textures/boss/).
 int TexFull()
@@ -83,7 +82,7 @@ constexpr float CRACKS[CRACK_COUNT][4][2] = {{{0.48f, 0.49f}, {0.51f, 0.45f}, {0
 
 float Time()
 {
-    return static_cast<float>(g_DrawFrame);
+    return GameTimer::WorldTime();
 }
 float Pulse(float speed, float phase = 0.0f)
 {
@@ -267,10 +266,10 @@ void DrawBolts()
         const float by = GameTimer::Blend(b.prevY, b.y);
         if (b.white)
         {
-            GameVfx::DrawNeutralBullet(bx, by, std::atan2(vy, vx), g_DrawFrame, b.speed);
+            GameVfx::DrawNeutralBullet(bx, by, std::atan2(vy, vx), static_cast<int>(Time()), b.speed);
             continue;
         }
-        GameVfx::DrawEnemyBullet(bx, by, std::atan2(vy, vx), IsRed(b.polarity), b.homing, g_DrawFrame, b.speed, 1.0f, GameVfx::BulletBoss);
+        GameVfx::DrawEnemyBullet(bx, by, std::atan2(vy, vx), IsRed(b.polarity), b.homing, static_cast<int>(Time()), b.speed, 1.0f, GameVfx::BulletBoss);
         if (b.flips && !b.flipped)
         {
             Ring(bx, by, 0.068f, 1.0f, 1.0f, 1.0f, 0.55f);
@@ -1080,7 +1079,6 @@ void DrawScreenFlash()
 void GameBoss::Draw()
 {
     if (g_State == State::Inactive || g_State == State::Warning) return;
-    ++g_DrawFrame;
     // everything below reads g_X / g_Y / the ship positions: for the time of this function they hold the interpolated values
     const float realX = g_X, realY = g_Y;
     float realShipX[2], realShipY[2];

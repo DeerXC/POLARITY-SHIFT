@@ -34,9 +34,8 @@ constexpr int SWITCH_DURATION = 20;
 constexpr int SWITCH_LOCK_FRAMES = 18; // 0.3 s: mashing C can no longer replace reading the bullets
 constexpr int DEATH_DURATION = 60;
 
-constexpr int SHOT_INTERVAL = 9;       // steps between two shots
-constexpr float SHOT_RECOIL = 0.0045f; // how far a shot pushes the picture of the ship back ...
-constexpr float BEAM_RECOIL = 0.022f;  // ... and the piercing beam
+constexpr int SHOT_INTERVAL = 9;      // steps between two shots
+constexpr float BEAM_RECOIL = 0.022f; // how far the piercing beam pushes the picture of the ship back (a plain shot does not: at seven a second it is a shiver)
 
 int g_MuzzleFlash = 0; // frames left of the muzzle flash after a shot
 int g_PolarityFlashTimer = 0;
@@ -493,8 +492,7 @@ void GamePlayer::Draw(const Player& actualPlayer, int playerHp, int playerDeathT
     Player player = actualPlayer; // drawn between the position of the last step and the new one
     player.x = GetRenderX(actualPlayer);
     player.y = GetRenderY(actualPlayer);
-    const float kick = static_cast<float>(g_MuzzleFlash) / 5.0f;
-    player.x -= SHOT_RECOIL * kick * kick + BEAM_RECOIL * GameSpecialShot::Punch();
+    player.x -= BEAM_RECOIL * GameSpecialShot::Punch();
     const Renderer2DBlendMode previous = Renderer2D_GetBlendMode();
 
     if (playerHp <= 0)

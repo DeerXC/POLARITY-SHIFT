@@ -6,6 +6,8 @@
 
 #include <wrl/client.h>
 
+#include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <vector>
@@ -415,9 +417,14 @@ void PostFx::EndScene()
 {
     if (!g_InScene) return;
     g_InScene = false;
-    g_Time += 1.0f / 60.0f;
+    using Clock = std::chrono::steady_clock;
+    static Clock::time_point last = Clock::now();
+    const Clock::time_point now = Clock::now();
+    const float seconds = (std::min)(std::chrono::duration<float>(now - last).count(), 0.1f); // (the same speed at every frame rate)
+    last = now;
+    g_Time += seconds;
     if (g_Time > 1000.0f) g_Time = 0.0f;
-    g_Kick *= 0.86f;
+    g_Kick *= std::pow(0.86f, seconds * 60.0f);
     if (g_Kick < 0.0002f) g_Kick = 0.0f;
     ID3D11DeviceContext* context = DirectXSystem::GetContext();
 

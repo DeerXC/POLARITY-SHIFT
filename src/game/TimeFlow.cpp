@@ -101,7 +101,7 @@ bool TimeFlow::Step(float menuSpeed)
     }
     // At full speed the world steps in every frame. What is left of the slow motion (g_At) is worked off, or the drawing would run ahead of the last step for ever.
     g_Speed = speed >= 0.999f && g_At > 0.0f ? 1.0f - (std::min)(g_At, CATCH_UP) : speed;
-    GameTimer::SetWorldTime(g_At, g_Speed);
+    GameTimer::SetWorldTime(g_At, g_Speed, step);
     return step;
 }
 

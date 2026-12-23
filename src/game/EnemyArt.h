@@ -28,7 +28,11 @@ struct View
     float g = 1.0f;
     float b = 1.0f;
     float charge = 0.0f; // 0..1: how far its warning has come (0 when it is not warning)
-    int frame = 0;       // counts drawn frames: every animation runs off this
+    float time = 0.0f;   // GameTimer::WorldTime(): every animation runs off this
+    int Frame() const
+    {
+        return static_cast<int>(time);
+    }
 };
 
 // Where the hull picture stands this frame: the position of the logic plus the shake, the recoil and the tilt of the enemy.

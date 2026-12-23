@@ -1,5 +1,6 @@
 #include "game/EnemyArt.h"
 #include "core/AssetManager.h"
+#include "core/GameTimer.h"
 #include "core/Renderer2D.h"
 #include "game/GameEffect.h"
 #include "game/GameVfx.h"
@@ -386,7 +387,7 @@ void DrawChargerWake(const EnemyArt::View& v, const EnemyArt::Pose& p)
     for (int k = 0; k < 4; ++k) // hot streaks
     {
         const float seed = static_cast<float>((e.groupId * 5 + k * 11) & 63) / 63.0f;
-        const float t = Fract(static_cast<float>(v.frame) * 0.05f + seed);
+        const float t = Fract(v.time * 0.05f + seed);
         const float side = (seed - 0.5f) * 1.6f * half;
         const float sx = tailX + bx * (0.04f + t * 0.30f) + nx * side;
         const float sy = tailY + (by * (0.04f + t * 0.30f) + ny * side) / ASPECT;
@@ -397,7 +398,7 @@ void DrawChargerWake(const EnemyArt::View& v, const EnemyArt::Pose& p)
 void DrawScout(const EnemyArt::View& v, const EnemyArt::Pose& p)
 {
     const Enemy& e = *v.enemy;
-    const float t = static_cast<float>(v.frame);
+    const float t = v.time;
     static const float TIPS[2][2] = {{0.80f, 0.10f}, {0.80f, 0.90f}}; // the pods on the wing tips
     for (int k = 0; k < 2; ++k)                                       // navigation lights on the wing tips, blinking in turn
     {
@@ -430,7 +431,7 @@ void DrawSine(const EnemyArt::View& v, const EnemyArt::Pose& p)
     for (int k = 0; k < 2; ++k)
     {
         float x, y;
-        OnCircle(cx, cy, 0.034f, static_cast<float>(v.frame) * 0.12f + static_cast<float>(k) * PI, x, y);
+        OnCircle(cx, cy, 0.034f, v.time * 0.12f + static_cast<float>(k) * PI, x, y);
         Glow(x, y, 0.016f, v.r, v.g, v.b, 0.70f * v.alpha);
     }
 }
@@ -473,7 +474,7 @@ void DrawCharger(const EnemyArt::View& v, const EnemyArt::Pose& p)
         float x, y;
         p.Point(TIPS[k][0], TIPS[k][1], x, y);
         const float rate = winding ? 0.9f : 0.12f;
-        const float on = Clamp01(std::sin(static_cast<float>(v.frame) * rate + static_cast<float>(k) * PI));
+        const float on = Clamp01(std::sin(v.time * rate + static_cast<float>(k) * PI));
         Glow(x, y, 0.016f + 0.014f * on, v.r, v.g, v.b, (0.25f + 0.6f * on) * v.alpha);
     }
 }
@@ -481,7 +482,7 @@ void DrawCharger(const EnemyArt::View& v, const EnemyArt::Pose& p)
 void DrawTurret(const EnemyArt::View& v, const EnemyArt::Pose& p)
 {
     const Enemy& e = *v.enemy;
-    const float t = static_cast<float>(v.frame);
+    const float t = v.time;
     float cx, cy;
     p.Point(0.50f, 0.50f, cx, cy);
     // a ring of dashes turns round the core: slowly at rest, fast while it charges
@@ -513,7 +514,7 @@ void DrawTurret(const EnemyArt::View& v, const EnemyArt::Pose& p)
                 for (int s = 1; s <= STEPS; ++s)
                 {
                     const float f = static_cast<float>(s) / static_cast<float>(STEPS);
-                    const int seed = (v.frame / 2) * 17 + arc * 31 + s * 7 + leg * 101 + e.groupId;
+                    const int seed = (v.Frame() / 2) * 17 + arc * 31 + s * 7 + leg * 101 + e.groupId;
                     const float jx = (GameVfx::Hash(seed) - 0.5f) * 2.0f * p.hw * (leg == 0 ? 0.16f : 0.10f) * std::sin(f * PI);
                     const float jy = (GameVfx::Hash(seed + 977) - 0.5f) * 2.0f * p.hh * (leg == 0 ? 0.03f : 0.10f) * std::sin(f * PI);
                     const float x = Mix(legs[leg][0], legs[leg][2], f) + jx;
@@ -540,7 +541,7 @@ void DrawTurret(const EnemyArt::View& v, const EnemyArt::Pose& p)
 void DrawSniper(const EnemyArt::View& v, const EnemyArt::Pose& p)
 {
     const Enemy& e = *v.enemy;
-    const float t = static_cast<float>(v.frame);
+    const float t = v.time;
     float mx, my;
     p.Point(0.0f, 0.5f, mx, my);
     if (v.charge > 0.02f)
@@ -566,7 +567,7 @@ void DrawSniper(const EnemyArt::View& v, const EnemyArt::Pose& p)
         GameVfx::Draw(Sprite::Spark, mx - 0.05f * k, my, 0.12f * k, 0.020f, 0.0f, 1.0f, 1.0f, 1.0f, k);
     }
     // a glint on the lens of the scope: every 110 steps, for 8
-    const int phase = (v.frame + e.groupId * 23) % 110;
+    const int phase = (v.Frame() + e.groupId * 23) % 110;
     if (phase < 8)
     {
         float lx, ly;
@@ -580,7 +581,7 @@ void DrawSniper(const EnemyArt::View& v, const EnemyArt::Pose& p)
 void DrawRival(const EnemyArt::View& v, const EnemyArt::Pose& p)
 {
     const Enemy& e = *v.enemy;
-    const float t = static_cast<float>(v.frame);
+    const float t = v.time;
     const bool half = e.hp <= e.maxHp / 2;
     const bool last = e.hp <= e.maxHp / 4;
     if (half) // the second half of the duel: a halo of two hexagons that turn against each other
@@ -644,26 +645,25 @@ EnemyArt::Pose EnemyArt::MakePose(const View& v)
     p.y = v.y;
     p.hw = v.hw;
     p.hh = v.hh;
-    const float t = static_cast<float>(v.frame);
+    const float t = v.time;
     const float phase = e.baseY * 7.0f + static_cast<float>(e.groupId) * 1.7f;
     const float charge = v.charge;
-    if (e.kick > 0) // a shot kicks the hull back and it settles
+    if (e.kick > 0) // a shot of a big gun pushes the hull back (out quickly, back slowly, never a jump); the small ships fly on steadily
     {
-        const float k = static_cast<float>(e.kick) / 8.0f;
-        float amount = 0.007f;
+        const float s = Clamp01(1.0f - GameTimer::Blend(static_cast<float>(e.kick + 1), static_cast<float>(e.kick)) / 8.0f);
+        float amount = 0.0f;
         if (e.type == EnemyType::Sniper)
             amount = 0.022f;
         else if (e.type == EnemyType::Turret)
             amount = 0.014f;
         else if (e.type == EnemyType::Heavy)
             amount = 0.012f;
-        p.x += k * k * amount;
+        p.x += 6.75f * s * (1.0f - s) * (1.0f - s) * amount;
     }
     switch (e.type)
     {
     case EnemyType::Scout:
-        p.rot = 0.05f * std::sin(t * 0.08f + phase);
-        p.y += 0.002f * std::sin(t * 0.13f + phase);
+        p.rot = 0.03f * std::sin(t * 0.05f + phase);
         break;
     case EnemyType::Sine:
         p.rot = Clamp(-v.vy * 55.0f, -0.40f, 0.40f); // it banks into the wave
@@ -855,7 +855,7 @@ void EnemyArt::DrawGlow(const View& v, const Pose& p)
         return;
     }
     const TypeSpec& spec = SPECS[index];
-    const float t = static_cast<float>(v.frame);
+    const float t = v.time;
     const float phase = e.baseY * 7.0f + static_cast<float>(e.groupId) * 1.7f;
     const float r = Mix(v.r, 1.0f, spec.whiten);
     const float g = Mix(v.g, 1.0f, spec.whiten);
@@ -874,7 +874,7 @@ void EnemyArt::DrawGlow(const View& v, const Pose& p)
     // a badly damaged elite: the plating gutters, goes dark for a moment, comes back
     if (IsElite(e) && e.hp * 3 < e.maxHp)
     {
-        const float n = GameVfx::Hash(v.frame / 2 + e.groupId * 31);
+        const float n = GameVfx::Hash(v.Frame() / 2 + e.groupId * 31);
         intensity *= n < 0.20f ? 0.12f : 0.60f + 0.40f * std::sin(t * 0.7f + phase);
     }
     if (e.hitFlashTimer > 0)

@@ -137,7 +137,11 @@ float RenderAlpha()
 {
     return 1.0f;
 }
-void SetWorldTime(float, float) {}
+void SetWorldTime(float, float, bool) {}
+float WorldTime()
+{
+    return 0.0f;
+}
 void SetBackgroundAdvanced(bool) {}
 }
 
