@@ -19,9 +19,9 @@ The bots are a yardstick for comparing versions. They do not predict what a cert
 
 | bot | clear | progress of 9 | hits | perfect switches | rank S / A / B / C of the clears |
 |---|---|---|---|---|---|
-| novice | 10 % (8–11) | 5.38 | 36.3 | 0.4 | 0 / 1 / 20 / 79 % |
-| average | 66 % (63–69) | 8.37 | 31.1 | 8.0 | 4 / 23 / 58 / 15 % |
-| expert | 98 % (97–99) | 8.98 | 16.6 | 11.6 | 45 / 38 / 15 / 2 % |
+| novice | 13 % (11–16) | 5.51 | 37.2 | 0.4 | 0 / 0 / 20 / 80 % |
+| average | 74 % (71–76) | 8.53 | 31.3 | 8.0 | 4 / 21 / 57 / 18 % |
+| expert | 99 % (99–100) | 8.99 | 16.3 | 11.5 | 48 / 36 / 14 / 2 % |
 
 What one module adds to a run without any other (baseline 3.69 for the average bot, 5.77 for the expert):
 
@@ -156,3 +156,21 @@ screen changed.
   explicitly.
 
 The rewrite also brought an expert run from 270 ms down to 54 ms. Two thirds of the old time went into opening the log file for every line, which the game did as well.
+
+### The overload
+
+Only a full piercing beam could break the overload of the boss. A ship without a full bar could do nothing but dodge, and the novice broke 28 % of them. Now four plates stand round the weak point while the
+boss charges (2.5 s, not 1.5). Every shot that hits the hull wears them down, the beam breaks all of them at once, and the plates that are left decide how wide and strong the beam of the boss is.
+
+The first setting, 2.6 shots a plate, was far too easy: all three bots broke 95 % or more. Three stronger ones were measured side by side (300 runs per bot):
+
+| shots a plate | novice: broken / clears at the boss | average | expert |
+|---|---|---|---|
+| old rule | 28 % / 16 % | 50 % / 74 % | 79 % / 99 % |
+| 4 | 87 % / 30 % | 92 % / 82 % | 97 % / 99 % |
+| **5** | 72 % / 26 % | 83 % / 76 % | 94 % / 99 % |
+| 6 | 61 % / 23 % | 76 % / 75 % | 90 % / 98 % |
+
+Five was kept. Against the old rule (400 paired runs): novice +0.20 ± 0.06, average +0.10 ± 0.06, expert +0.01 ± 0.01.
+
+BREACH does twice the damage to the plates. On its own that is worth +0.10 ± 0.06 for the expert and nothing for the average bot, which rarely gets to the boss with a single module: the card is still the weakest.

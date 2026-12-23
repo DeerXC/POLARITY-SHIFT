@@ -105,12 +105,14 @@ static void TestPhase(int phase, Player& player)
     int overloads = 0, breaks = 0;
     GameBoss::GetBreakStatsForSim(overloads, breaks);
     const int breaksBefore = breaks;
-    // the thin beam of PRISM (0.045 high) is no piercing beam: it breaks nothing
+    // a thin beam (0.045 high) is no full piercing beam: it only hits the plates like shots do
     GameBoss::GetBreakStatsForSim(overloads, breaks);
     const int breaksThin = breaks;
-    Beam(wy, 0.045f);
+    for (int tick = 0; tick < 2; ++tick)
+        GameBoss::CheckSpecialShotHit(-1.0f, 1.2f, wy, 0.045f, 1);
     GameBoss::GetBreakStatsForSim(overloads, breaks);
-    Check(breaks == breaksThin && GameBoss::GetInterruptWindowForSim(left), "the thin beam of PRISM does not break the overload");
+    Check(breaks == breaksThin && GameBoss::GetInterruptWindowForSim(left), "a thin beam does not break the overload");
+    Check(GameBoss::GetHudInfo().overloadShare < 1.0f, "... but it wears the plates down");
     // 1. the beam on the weak point
     Beam(wy, 0.10f);
     GameBoss::GetBreakStatsForSim(overloads, breaks);
@@ -439,6 +441,68 @@ static void TestOverloadRules(int phase)
     }
 }
 
+// ---- the plates: plain shots break them, and what is left of them is what is left of the beam
+static void Shoot(int shots)
+{
+    for (int i = 0; i < shots; ++i)
+    {
+        float wx = 0.0f;
+        const float wy = WeakY(wx);
+        Bullet b{};
+        b.active = true;
+        b.x = wx - 0.02f;
+        b.y = wy;
+        b.halfWidth = b.halfHeight = 0.02f;
+        GameBoss::CheckPlayerBullets(&b, 1);
+    }
+}
+
+static void TestPlates(int phase)
+{
+    std::printf("the plates, phase %d\n", phase);
+    for (int broken = 1; broken <= Balance::OVERLOAD_PLATES; ++broken)
+    {
+        Rng::Seed(700 + phase);
+        Player player = MakePlayer();
+        if (!ToPhase(phase, player) || !WaitForOverload(player, 60 * 60))
+        {
+            Check(false, "an overload charges");
+            return;
+        }
+        int overloads = 0, breaks = 0, before = 0, left = 0;
+        GameBoss::GetBreakStatsForSim(overloads, before);
+        const float want = 1.0f - static_cast<float>(broken) / static_cast<float>(Balance::OVERLOAD_PLATES);
+        int shots = 0;
+        while (GameBoss::GetInterruptWindowForSim(left) && GameBoss::GetHudInfo().overloadShare > want + 0.01f && shots < 200)
+        {
+            Shoot(1);
+            ++shots;
+        }
+        if (broken == Balance::OVERLOAD_PLATES)
+        {
+            GameBoss::GetBreakStatsForSim(overloads, breaks);
+            std::printf("  (%d shots break them all)\n", shots);
+            Check(breaks == before + 1 && GameBoss::GetHudInfo().vent > 0.0f, "plain shots break the overload, without any energy");
+            continue;
+        }
+        int damage = 0;
+        float half = 0.0f;
+        for (int i = 0; i < 300 && damage == 0; ++i)
+        {
+            player.x = -0.85f;
+            GameBoss::Update(player);
+            GameBoss::SimLane lanes[8];
+            if (GameBoss::GetAttackForSim() != OVERLOAD || GameBoss::GetLanesForSim(lanes, 8) < 1 || lanes[0].framesUntil != 0) continue;
+            half = lanes[0].halfHeight;
+            player.y = lanes[0].y;
+            if (GameBoss::CheckPlayerCollision(player, false) == BossBulletHitResult::Damaged) damage = GameBoss::GetLastHitDamage();
+        }
+        std::printf("  (%d plates broken: the beam takes %d HP, half height %.3f)\n", broken, damage, half);
+        Check(damage == static_cast<int>(std::lround(Balance::OVERLOAD_BEAM_HP_RATE * want * static_cast<float>(Mod::MaxHp()))),
+              "every plate that is broken takes its share of the beam away");
+    }
+}
+
 int main()
 {
     for (int phase = 1; phase <= 3; ++phase)
@@ -451,6 +515,8 @@ int main()
     TestRam(3);
     TestBeamAngle();
     TestHullAlone();
+    for (int phase = 1; phase <= 3; ++phase)
+        TestPlates(phase);
     TestOverloadRules(1);
     TestOverloadRules(2);
     TestOverloadRules(3);

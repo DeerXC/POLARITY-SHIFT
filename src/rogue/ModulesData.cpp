@@ -10,7 +10,7 @@ const Info INFO[COUNT] = {{"SIPHON", "KEEP YOUR COLOR: THE NET GROWS", "UP TO +1
                           {"MOMENTUM", "EACH ABSORB: FIRE RATE +5%, MAX +40%", "STACKS FADE AFTER 4 SECONDS", nullptr, "momentum", Verb::Absorb, 0},
                           {"DEFLECT", "WHITE BULLETS THAT COME CLOSE: 85% ABSORBED", "AND THEY GIVE TRIPLE ENERGY", nullptr, "deflect", Verb::Absorb, 0},
                           {"EMBER", "FIRE BAND AFTER SPECIAL", "THE FIRE BURNS BULLETS INTO ENERGY", nullptr, "ember", Verb::Break, 0},
-                          {"BREACH", "IGNORES ALL DAMAGE REDUCTION", "ELITE SHIELDS, BOSS RESISTANCE", nullptr, "breach", Verb::Break, 0},
+                          {"BREACH", "IGNORES ALL DAMAGE REDUCTION", "BREAKS OVERLOAD PLATES TWICE AS FAST", nullptr, "breach", Verb::Break, 0},
                           {"TWIN", "A FULL HALF: A HALF BEAM", "BOTH FULL: BEAM +25%, ABSORB BOTH COLORS 3 S", "EACH COLOR FILLS ITS OWN HALF", "twin", Verb::Break, 0},
                           {"AFTERGLOW", "AFTER THE BEAM: FIRE RATE +40%", "AND SHOT DAMAGE +40% FOR 4 S", nullptr, "afterglow", Verb::Break, 0},
                           {"FOCUS", "HITS ON ONE TARGET: +6% EACH", "UP TO +60%, RESET ON A NEW TARGET", nullptr, "focus", Verb::Break, 0},

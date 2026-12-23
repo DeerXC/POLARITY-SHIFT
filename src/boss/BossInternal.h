@@ -12,6 +12,7 @@
 //   BossDraw.cpp       how all of it is drawn
 //   BossSim.cpp        what the tests and the simulator read
 
+#include "rogue/Balance.h"
 #include "game/GameEffect.h"
 #include "game/GameTypes.h"
 #include "game/GameVfx.h"
@@ -253,6 +254,8 @@ extern int g_EnergyReward;
 extern int g_HitSoundCooldown;
 extern int g_FlipSoundCooldown;
 extern float g_RailExt;
+extern float g_PlateHp[Balance::OVERLOAD_PLATES]; // the plates of the overload that charges (0: broken)
+extern int g_PlateFlash[Balance::OVERLOAD_PLATES];
 
 // ---- GameBoss.cpp
 bool CoreExposed();
@@ -318,6 +321,11 @@ void UpdateDrones();
 
 // ---- BossScheduler.cpp
 int OverloadDamage(float rate);
+int PlatesLeft();
+float OverloadShare();
+float OverloadHalfHeight();
+void PlatePoint(int i, float& x, float& y, float& angle);
+void HitPlates(float amount, float hy);
 int ScaledHit(int damage, float phase3Mul);
 const char* AtkName(int id);
 int TelegraphFrames(AtkId id);

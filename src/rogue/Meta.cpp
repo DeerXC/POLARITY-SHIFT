@@ -31,7 +31,6 @@ struct SaveData
     int mode = 0;                            // selected mode on the title screen (see ModeCount)
     std::string lastModules;                 // module codes of the last finished run, comma separated
     int talentLevel[Mod::TALENT_COUNT] = {}; // 0 = not bought
-    int overloadBreaks = 0;                  // overloads of the boss that the player has broken (the HUD explains the break until it is known)
     bool comboFound[COMBO_COUNT] = {};
 };
 
@@ -116,7 +115,6 @@ static void Save()
         talents += std::string(Mod::TALENTS[i].code) + ":" + std::to_string(g_Save.talentLevel[i]);
     }
     file << "talents=" << talents << "\n";
-    file << "overload_breaks=" << g_Save.overloadBreaks << "\n";
 
     std::string combos;
     for (int i = 0; i < COMBO_COUNT; ++i)
@@ -211,8 +209,6 @@ static void Load()
                 if (combo >= 0) g_Save.comboFound[combo] = true;
             }
         }
-        else if (key == "overload_breaks")
-            g_Save.overloadBreaks = (std::max)(0, std::atoi(value.c_str()));
     }
 
     // test switches (config.ini): shards=N sets the balance, unlock_all=1 opens every module / mode
@@ -302,20 +298,6 @@ int NextTarget(int& missing)
     }
     missing = best >= 0 ? (std::max)(0, Price(best) - g_Save.shards) : 0;
     return best;
-}
-
-int OverloadBreaks()
-{
-    Ensure();
-    return g_Save.overloadBreaks;
-}
-
-void NoteOverloadBreak()
-{
-    Ensure();
-    if (g_Save.overloadBreaks >= 1000) return;
-    ++g_Save.overloadBreaks;
-    Save();
 }
 
 // ---------------------------------------------------------------- modes (title screen: LEFT / RIGHT while START GAME is selected)

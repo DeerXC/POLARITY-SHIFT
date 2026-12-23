@@ -76,7 +76,13 @@ constexpr int DMG_BOSS_BODY = 16;         // touching the hull
 constexpr float BOSS_P3_BOLT_MUL = 1.25f; // phase 3 of the boss: its bullets hurt this much more ...
 constexpr float BOSS_P3_HIT_MUL = 1.20f;  // ... its beams and its hull this much more
 constexpr float BOSS_P3_SPEED_MUL = 1.08f;
-constexpr float OVERLOAD_BEAM_HP_RATE = 0.30f; // an overload beam of the boss that goes off takes this share of the maximum HP ...
+// ---- the OVERLOAD of the boss: while it charges, plates stand round its weak point. Every shot that hits the hull wears down the plate next to it; without plates there is no beam.
+constexpr float OVERLOAD_BEAM_HP_RATE = 0.30f; // a beam that goes off with all its plates takes this share of the maximum HP; each plate that is gone takes its part away
+constexpr int OVERLOAD_PLATES = 4;
+constexpr float OVERLOAD_PLATE_HP = 5.0f;   // in base shots
+constexpr int OVERLOAD_CHARGE_FRAMES = 150; // the time to shoot them down
+constexpr float OVERLOAD_THIN = 0.35f;      // the beam is never thinner than this (times its full width)
+constexpr float BREACH_PLATE_MUL = 2.0f;    // BREACH: a shot does this much more to a plate
 
 // ---- hit points of the enemies (in shots; multiplied by HP_UNIT in the game): scout, sine, heavy, charger, turret, sniper, rival
 constexpr int ENEMY_HP[7] = {1, 2, 21, 2, 30, 19, 108};
@@ -149,7 +155,7 @@ constexpr float DEFLECT_CHANCE = 0.85f;    // DEFLECT: a white bullet that graze
 constexpr float DEFLECT_ENERGY_MUL = 3.0f; // ... and a bullet that was absorbed that way gives this many times the energy
 // break
 constexpr float BOSS_RESIST = 0.25f; // the boss takes this much less in phase 1 and 2 (not while it is staggered, never in phase 3) ...
-// BREACH ignores every damage reduction (the shields of the elites, the resistance of the boss)
+// BREACH ignores every damage reduction (the shields of the elites, the resistance of the boss), and see BREACH_PLATE_MUL
 // TWIN: the bar is two halves, red and blue. Absorbing a colour (or a mote of a killed enemy of that colour) fills its half, and a half holds no more than half a bar.
 // A full half fires a half beam of that colour on its own; both halves full fire a two-colour beam that hits harder.
 constexpr float TWIN_DAMAGE = 1.30f;     // a half beam lasts half as long and hits this hard (a tick of it) ...

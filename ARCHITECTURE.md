@@ -60,11 +60,13 @@ The two biggest systems, the boss and the enemies, are split in two: the files o
 
 **Hit stop and slow motion.** `TimeFlow` decides how fast the world runs. A *blow* (a big ship falls, the beam fires, the ship is hit) stops it for 3 to 10 frames, then it picks up speed again. Small ships do not stop it: they fall too often, and a row of stops looks like a bad frame rate. A *slow* (the perfect switch, the last kill of a wave) ramps down, holds and ramps back; the camera moves in a little, the colours fade and the music is muffled, so that it reads as intended. Particles, flashes and the shake run in the time of the screen and go on during a stop. The world still moves in whole steps; the time between two steps is a fraction, and the drawing follows it (see below). A key pressed in a frame without a step is kept for the next one.
 
+**The overload.** After every round of attacks the boss charges a beam for `Balance::OVERLOAD_CHARGE_FRAMES`. Shots that hit the hull wear down the plate next to them (`HitPlates` in `BossScheduler.cpp`), so it takes no exact aim and no energy. All plates broken: the beam is cancelled and the boss is staggered. Some left: the beam is thinner and hurts less by their share. A full piercing beam breaks all of them at once.
+
 **Signs in place of text.** What the player has to do in the middle of a fight is shown by the picture, not by a sentence:
 
 | moment | sign | code |
 |---|---|---|
-| the boss charges an overload | light along the edges of the screen meets in the middle when the charge is full. Gold with chevrons in front of the ship: fire the beam. Red: not enough energy, dodge. The key stands next to the ship until three overloads are broken | `GameHud::DrawOverloadCue`, `DrawBreakCue` in `BossDraw.cpp` |
+| the boss charges an overload | four bright plates close in round its weak point; a plate that is hit flashes, one that is nearly broken is thin and flickers. With every plate that breaks, the lane of the beam gets narrower. Light along the edges of the screen meets in the middle when the charge is full | `DrawPlates` in `BossDraw.cpp`, `GameHud::DrawOverloadCue` |
 | the overload is broken | the bar of the boss turns gold; a gold line under it shows the time left | `GameHud::DrawBossBar` |
 | the core is behind its shell (phase 3) | a gold frame round the drones that hold the shell; it moves to the core when the shell opens | `DrawCoreShell` in `BossDraw.cpp` |
 | a perfect switch | a white ring and four rays outside the coloured ring of a normal switch | `Mod::DrawWorld` |

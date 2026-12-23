@@ -22,9 +22,9 @@ struct BossHudInfo
     float shipRespawn[2] = {0.0f, 0.0f}; // ... a drone that is down: 0..1, how far it is from coming back
     bool shellClosed = false;            // phase 3: the shell of the core is closed (shoot the drones)
     float vent = 0.0f;                   // 1..0: what is left of the stagger after a broken overload (the boss does not resist a shot), 0: none
-    bool overload = false;               // the overload charges: a piercing beam on the weak point breaks it
+    bool overload = false;               // the overload charges: its plates can be shot down
     float overloadRate = 0.0f;           // 0..1: how far the charge has come
-    bool overloadHint = false;           // the player has broken fewer than three overloads in all: the HUD shows the key
+    float overloadShare = 0.0f;          // 1..0: the share of its plates that still stand
     bool berserk = false;
     bool transition = false;
     int bannerPhase = 0; // > 0 while the phase banner is visible
@@ -111,6 +111,6 @@ int GetBoltsForSim(SimBolt* out, int capacity);
 int GetLanesForSim(SimLane* out, int capacity);
 int GetAttackForSim();                          // the attack that is running (AtkId as a number), 0 = none
 float GetLaneSlopeForSim();                     // the slope (y per x) of the lane of the ram / the beam that is running (0 = a level one)
-bool GetInterruptWindowForSim(int& framesLeft); // the overload charges: a piercing beam on the weak point breaks it (frames left to do it)
+bool GetInterruptWindowForSim(int& framesLeft); // the overload charges: frames left to break its plates
 void GetBreakStatsForSim(int& overloads, int& breaks);
 }

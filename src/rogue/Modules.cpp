@@ -470,6 +470,12 @@ float ShieldFactor()
     return Balance::ELITE_SHIELD;
 }
 
+// what a shot does to a plate of the overload of the boss
+float PlateFactor()
+{
+    return Has(Id::Breach) ? Balance::BREACH_PLATE_MUL : 1.0f;
+}
+
 // what the boss lets through of a shot in phase 1 and 2 (it resists BOSS_RESIST of it; BREACH takes some of that away; WEAKPOINT LOCK all of it)
 float BossResistFactor()
 {

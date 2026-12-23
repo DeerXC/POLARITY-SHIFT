@@ -2,7 +2,6 @@
 #include "boss/BossInternal.h"
 #include "core/Rng.h"
 #include "rogue/Modules.h"
-#include "rogue/Meta.h"
 #include "core/GameAudio.h"
 #include <algorithm>
 #include <cmath>
@@ -30,7 +29,7 @@ int g_BagSize = 0;
 int g_BagPos = 0;
 
 // ------------------------------------------------------------------ attack tables
-// An overload that goes off takes this share of the maximum HP of the ship (a bit less than a third of it): AEGIS stops the beam, BACKUP CORE and the healing are what
+// An overload that goes off with all its plates takes this share of the maximum HP of the ship (a bit less than a third of it): AEGIS stops the beam, BACKUP CORE and the healing are what
 // carry the ship through a failure. (The piercing beam does not make the ship invulnerable.)
 int OverloadDamage(float rate)
 {
@@ -73,7 +72,7 @@ int TelegraphFrames(AtkId id)
     case AtkId::RailShot:
         return 34;
     case AtkId::OverloadBeam:
-        return 90;
+        return Balance::OVERLOAD_CHARGE_FRAMES;
     case AtkId::PolarityStorm:
     case AtkId::CombSweep:
         return 34;
@@ -223,6 +222,11 @@ void BeginAttack(AtkId id)
     if (id == AtkId::OverloadBeam)
     {
         ++g_StatOverloads;
+        for (int i = 0; i < Balance::OVERLOAD_PLATES; ++i)
+        {
+            g_PlateHp[i] = Balance::OVERLOAD_PLATE_HP;
+            g_PlateFlash[i] = 0;
+        }
         g_HitStopRequest = std::max(g_HitStopRequest, 6); // a beat of silence: the world stops for a moment and the boss does not fire again until the charge is over
         PushShake(6, 0.004f);
     }
@@ -315,17 +319,16 @@ void FinishAttack()
     if (g_Phase >= 3 && !finisher && IsHeavyAttack(finished)) g_ATimer += HEAVY_BREATH; // (the overload has its own, longer rest)
 }
 
-// Is the overload charging, so that a piercing beam on the weak point would break it?
+// Is the overload charging, so that it can be broken?
 bool Interruptible()
 {
     return g_State == State::Battle && g_AState == AtkState::Telegraph && g_Id == AtkId::OverloadBeam;
 }
 
-// A beam hit the weak point while the overload charged: the finisher is cancelled, the boss is staggered, and what it had fired becomes energy.
+// The last plate is gone while the overload charged (shot down, or all at once by a piercing beam on the weak point): the finisher is cancelled, the boss is staggered, and what it had fired becomes energy.
 void BreakOverload(float hx, float hy)
 {
     ++g_StatBreaks;
-    Meta::NoteOverloadBreak();
     Mod::LogEvent("overload", "boss_break");
     g_LastId = g_Id;
     StartVent(); // the window: VENT_FRAMES without resistance (it also clears the finisher and the beams)
@@ -336,6 +339,78 @@ void BreakOverload(float hx, float hy)
     PushShake(14, 0.012f);
     g_HitStopRequest = std::max(g_HitStopRequest, 8);
     GameAudio::Play(GameSound::OverloadBreak);
+}
+
+// ---- the plates
+int PlatesLeft()
+{
+    int left = 0;
+    for (float hp : g_PlateHp)
+        left += hp > 0.0f ? 1 : 0;
+    return left;
+}
+
+// how much of the beam the plates that still stand are worth: 1 = all of it
+float OverloadShare()
+{
+    return static_cast<float>(PlatesLeft()) / static_cast<float>(Balance::OVERLOAD_PLATES);
+}
+
+float OverloadHalfHeight()
+{
+    return BEAM_HALF_H * (Balance::OVERLOAD_THIN + (1.0f - Balance::OVERLOAD_THIN) * OverloadShare());
+}
+
+// where a plate stands: on an arc in front of the weak point, from the top to the bottom. They close in on it when the charge begins.
+void PlatePoint(int i, float& x, float& y, float& angle)
+{
+    const float age = static_cast<float>(TelegraphFrames(AtkId::OverloadBeam) - g_ATimer);
+    const float radius = 0.185f + 0.12f * (1.0f - EaseOut(Clamp01(age / 16.0f)));
+    angle = PI + (static_cast<float>(i) - 0.5f * static_cast<float>(Balance::OVERLOAD_PLATES - 1)) * 0.62f;
+    x = WeakX() + std::cos(angle) * radius;
+    y = g_Y + std::sin(angle) * radius / ASPECT;
+}
+
+// A shot has hit the hull at the height hy while the overload charges: the plate next to it takes the damage, and what is left over goes on to the next one.
+void HitPlates(float amount, float hy)
+{
+    if (!Interruptible()) return;
+    amount *= Mod::PlateFactor();
+    while (amount > 0.0f)
+    {
+        int near = -1;
+        float nearX = 0.0f, nearY = 0.0f, best = 9.0f;
+        for (int i = 0; i < Balance::OVERLOAD_PLATES; ++i)
+        {
+            float x, y, angle;
+            PlatePoint(i, x, y, angle);
+            if (g_PlateHp[i] <= 0.0f || std::fabs(y - hy) >= best) continue;
+            best = std::fabs(y - hy);
+            near = i;
+            nearX = x;
+            nearY = y;
+        }
+        if (near < 0) return;
+        const float taken = std::min(amount, g_PlateHp[near]);
+        amount -= taken;
+        g_PlateHp[near] -= taken;
+        g_PlateFlash[near] = 5;
+        if (g_PlateHp[near] > 0.001f)
+        {
+            BurstSparks(nearX, nearY, 2, 0.012f, 1.0f, 0.90f, 0.60f);
+            return;
+        }
+        g_PlateHp[near] = 0.0f;
+        if (PlatesLeft() == 0)
+        {
+            BreakOverload(nearX, nearY);
+            return;
+        }
+        BurstShards(nearX, nearY, 7, 0.018f, 0.06f);
+        SpawnShock(nearX, nearY, 1.0f, 0.90f, 0.60f, 0.26f, 18);
+        PushShake(5, 0.004f);
+        GameAudio::Play(GameSound::BossCannonBreak);
+    }
 }
 
 void ChooseNextAttack()

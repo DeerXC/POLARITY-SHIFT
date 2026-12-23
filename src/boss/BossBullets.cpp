@@ -214,6 +214,8 @@ void UpdateEffects()
     if (g_HitSoundCooldown > 0) --g_HitSoundCooldown;
     if (g_FlipSoundCooldown > 0) --g_FlipSoundCooldown;
     if (g_BodyFlash > 0) --g_BodyFlash;
+    for (int& flash : g_PlateFlash)
+        if (flash > 0) --flash;
     if (g_CoreFlash > 0) --g_CoreFlash;
     for (auto& s : g_Ship)
     {

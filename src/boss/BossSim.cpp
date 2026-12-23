@@ -93,8 +93,8 @@ int GameBoss::GetLanesForSim(SimLane* out, int capacity)
     }
     if (g_AState == AtkState::Telegraph && g_Id == AtkId::OverloadBeam)
     {
-        add(g_Beam[0].y, BEAM_HALF_H, g_ATimer, 0.0045f, false, TwinBeams() ? BEAM_MIN_SEP : 0.0f);
-        if (TwinBeams()) add(g_Beam[1].y, BEAM_HALF_H, g_ATimer, 0.0045f, true, BEAM_MIN_SEP);
+        add(g_Beam[0].y, OverloadHalfHeight(), g_ATimer, 0.0045f, false, TwinBeams() ? BEAM_MIN_SEP : 0.0f);
+        if (TwinBeams()) add(g_Beam[1].y, OverloadHalfHeight(), g_ATimer, 0.0045f, true, BEAM_MIN_SEP);
     }
     if (g_Id == AtkId::Ram && (g_AState == AtkState::Telegraph || g_AState == AtkState::Fire))
     {

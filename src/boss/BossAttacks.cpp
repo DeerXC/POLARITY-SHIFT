@@ -275,7 +275,7 @@ void FireOverloadBeam()
 {
     if (g_AT == 1)
     {
-        g_BeamHalf = BEAM_HALF_H;
+        g_BeamHalf = OverloadHalfHeight();
         g_BeamLen = 50;
         g_BeamT = 0;
 

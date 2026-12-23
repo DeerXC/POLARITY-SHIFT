@@ -88,9 +88,6 @@ bool TryUnlock(int id); // buys the next level of the talent
 bool AnyAffordable();
 // ---- talents: three levels each
 int TalentLevel(Mod::Talent talent);
-// ---- the break of an overload: the HUD explains it until the player has done it three times
-int OverloadBreaks();
-void NoteOverloadBreak();
 // ---- how far the best run came (percent): the defeat screen shows it next to the run that has just ended
 int BestMission();                                                     // the whole mission (waves + boss), normal runs
 int BestBoss();                                                        // how much of the boss bar was shot away, normal runs and practice

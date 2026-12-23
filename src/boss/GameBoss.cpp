@@ -14,7 +14,6 @@
 #include "boss/BossInternal.h"
 #include "rogue/Balance.h"
 #include "rogue/Modules.h"
-#include "rogue/Meta.h"
 #include "core/Collision.h"
 #include "game/GameEffect.h"
 #include "core/GameAudio.h"
@@ -35,9 +34,10 @@ constexpr float TOTAL_HP = P1_HP + P2_BODY_HP + P3_HP;
 // damage model
 constexpr float SPECIAL_SCALE = 3.0f; // the special beam hits harder than a normal shot
 
-// OVERLOAD / BREAK: after a combo of two attacks the boss charges a finisher (the overload). The charge is long and lit up: a piercing beam that hits
-// the weak point meanwhile BREAKS it. The finisher is cancelled, the boss is staggered (VENT_FRAMES: it does not resist a shot) and the bullets it had out become energy.
-constexpr float BREAK_MIN_HALF_H = 0.05f; // only the full piercing beam breaks an overload (it is 0.10 high, 0.06 with LANCE); the thin beam of PRISM (0.045) does not
+// OVERLOAD / BREAK: after a round of attacks the boss charges a finisher (the overload), and plates stand round its weak point. Plain shots take them down one by one, the full
+// piercing beam all at once: with the last one the finisher is cancelled, the boss is staggered (VENT_FRAMES: it does not resist a shot) and the bullets it had out become
+// energy. Plates that are left when the charge is over make the beam: the fewer, the thinner and weaker.
+constexpr float BREAK_MIN_HALF_H = 0.05f; // only the full piercing beam breaks all the plates at once (it is 0.10 high, 0.06 with LANCE); the thin beam of PRISM (0.045) does not
 
 // ------------------------------------------------------------------ state
 State g_State = State::Inactive;
@@ -122,6 +122,8 @@ int g_LastHitDamage = Balance::DMG_BOSS_BOLT; // what the last hit that CheckPla
 
 // A beam is a line from the weak point of the boss through its lane (the point at the column of the ship that the telegraph showed): it has an ANGLE, the beam of the
 // boss is aimed, and the ship can leave it sideways as well as up and down.
+float g_PlateHp[Balance::OVERLOAD_PLATES] = {};
+int g_PlateFlash[Balance::OVERLOAD_PLATES] = {};
 float g_RailExt = 0.0f; // 0 = the rail gun is in its pod, 1 = it is out
 
 void PlayHitSound(bool armored)
@@ -394,6 +396,7 @@ bool GameBoss::CheckPlayerBullets(Bullet bullets[], int bulletCount)
         }
         bullet.active = false;
         const float dealt = Mod::DamageMul() * Mod::OnShotHit(1001 + hitShip); // AFTERGLOW, FOCUS (the core / the hull: 1000, a drone: 1001 / 1002)
+        if (hitShip < 0) HitPlates(dealt, hy);
         if (HitBoss(hitShip, dealt, bullet.polarity, false, hx, hy)) return true;
         if (g_State != State::Battle) return false;
     }
@@ -425,7 +428,10 @@ bool GameBoss::CheckSpecialShotHit(float shotStartX, float shotEndX, float shotC
     const float weakH = g_Phase == 3 ? CoreHalfH() : BODY_HALF_H;
     const bool weak = overlaps(WeakX(), g_Y, weakW, weakH);
     if (!weak && !onHull) return false;
-    if (weak && breaks && Interruptible()) BreakOverload(WeakX() - weakW, g_Y);
+    if (weak && breaks && Interruptible())
+        BreakOverload(WeakX() - weakW, g_Y);
+    else
+        HitPlates(amount, shotCenterY); // (a thin beam, or one that only touches the hull: it wears them down like shots do)
     const float fxX = weak ? WeakX() - weakW : hitX;
     const bool killed = HitBoss(-1, amount, Polarity::Red, true, fxX, Clamp(shotCenterY, g_Y - weakH, g_Y + weakH));
     return g_Phase == 2 ? false : killed;
@@ -447,7 +453,9 @@ bool GameBoss::TakeDamage(int damage)
     int ship = -1;
     if (g_Phase == 3 && !CoreExposed()) // the damage of a module goes to a drone while the shell of the core is closed
         ship = g_Ship[0].alive ? 0 : 1;
-    return HitBoss(ship, static_cast<float>(damage) * Mod::DamageMul(), Polarity::Red, true, g_X, g_Y);
+    const float dealt = static_cast<float>(damage) * Mod::DamageMul();
+    if (ship < 0) HitPlates(dealt, g_Y);
+    return HitBoss(ship, dealt, Polarity::Red, true, g_X, g_Y);
 }
 
 BossBulletHitResult GameBoss::CheckPlayerCollision(const Player& player, bool playerIsInvincible)
@@ -464,7 +472,8 @@ BossBulletHitResult GameBoss::CheckPlayerCollision(const Player& player, bool pl
         const bool overlap = (player.y + hurtHalfHeight >= lineY - half) && (player.y - hurtHalfHeight <= lineY + half) && player.x < BeamOriginX();
         if (overlap && !playerIsInvincible)
         {
-            g_LastHitDamage = (g_Id == AtkId::OverloadBeam) ? OverloadDamage(Balance::OVERLOAD_BEAM_HP_RATE) : ScaledHit(Balance::DMG_BOSS_BEAM, Balance::BOSS_P3_HIT_MUL);
+            g_LastHitDamage = (g_Id == AtkId::OverloadBeam) ? OverloadDamage(Balance::OVERLOAD_BEAM_HP_RATE * OverloadShare())
+                                                            : ScaledHit(Balance::DMG_BOSS_BEAM, Balance::BOSS_P3_HIT_MUL);
             std::snprintf(g_LastHitSource, sizeof g_LastHitSource, "boss_beam_%s", AtkName(static_cast<int>(g_Id)));
             return BossBulletHitResult::Damaged;
         }
@@ -650,7 +659,7 @@ BossHudInfo GameBoss::GetHudInfo()
     info.shellClosed = g_Phase == 3 && g_State == State::Battle && !CoreExposed();
     info.vent = static_cast<float>(g_Vent) / static_cast<float>(VENT_FRAMES);
     info.overload = Interruptible();
-    info.overloadHint = Meta::OverloadBreaks() < 3;
+    info.overloadShare = info.overload ? OverloadShare() : 0.0f;
     info.overloadRate = info.overload ? 1.0f - static_cast<float>(g_ATimer) / static_cast<float>(TelegraphFrames(g_Id)) : 0.0f;
     info.berserk = g_Berserk;
     info.transition = (g_State == State::Transition);

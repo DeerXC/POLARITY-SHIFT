@@ -319,38 +319,32 @@ void DrawSlantLane(float lane, float laneX, float half, float r, float g, float 
     }
 }
 
-// The overload charges: the weak point is framed, and a second frame closes in on it as the charge fills. A piercing beam that reaches the weak point before the
-// frames meet breaks the overload. Without a full energy bar only the first frame stays, dim, and the ring is red.
-void DrawBreakCue(float p)
+// The plates of the overload: bright bars on an arc in front of the weak point. A plate that has been hit flashes white, one that is nearly gone is thin and flickers; what is broken
+// is gone, and the lane of the beam is narrower by its share. The last fifth of the charge: a ring runs out of the weak point until the beam goes off.
+void DrawPlates(float p)
 {
-    const float pulse = Pulse(0.5f);
-    const float k = 1.8f - 0.8f * p;
-    const bool ready = GameState::energy >= Mod::EnergyMax();
-    const float g = ready ? 0.90f : 0.25f, b = ready ? 0.40f : 0.20f;
-    if (p > 0.80f) // the last fifth of the charge: a ring runs out of the weak point, faster and brighter until the beam goes off
+    if (p > 0.80f)
     {
         const float q = (p - 0.80f) / 0.20f;
-        float cx, cy;
-        GameBoss::GetTargetPosition(cx, cy);
-        Ring(cx, cy, 0.10f + 0.50f * std::fmod(q * 3.0f, 1.0f), 1.0f, g, b, 0.35f + 0.45f * q);
-        Glow(cx, cy, 0.30f + 0.20f * q, 1.0f, g, b, 0.10f + 0.20f * q);
+        Ring(WeakX(), g_Y, 0.10f + 0.50f * std::fmod(q * 3.0f, 1.0f), 1.0f, 0.80f, 0.45f, 0.35f + 0.45f * q);
+        Glow(WeakX(), g_Y, 0.30f + 0.20f * q, 1.0f, 0.80f, 0.45f, 0.10f + 0.20f * q);
     }
-    auto mark = [&](float x, float y, float halfW, float halfH)
+    constexpr float HALF = 0.052f; // half of the length of a plate
+    for (int i = 0; i < Balance::OVERLOAD_PLATES; ++i)
     {
-        if (ready) Brackets(x, y, halfW * k, halfH * k, 0.045f, 1.0f, g, b, 0.45f + 0.40f * pulse);
-        Brackets(x, y, halfW, halfH, 0.03f, 1.0f, 1.0f, 1.0f, ready ? 0.55f + 0.30f * pulse : 0.20f);
-    };
-    if (g_Phase == 1)
-    {
-        mark(BodyX(), g_Y, BODY_HALF_W + 0.02f, BODY_HALF_H + 0.02f);
-    }
-    else if (g_Phase == 2)
-    {
-        mark(WeakX(), g_Y, BODY_HALF_W + 0.02f, BODY_HALF_H + 0.02f);
-    }
-    else
-    {
-        mark(WeakX(), g_Y, CORE_HALF_W + 0.02f, CORE_HALF_H + 0.03f);
+        if (g_PlateHp[i] <= 0.0f) continue;
+        const float life = g_PlateHp[i] / Balance::OVERLOAD_PLATE_HP;
+        const float flash = static_cast<float>(g_PlateFlash[i]) / 5.0f;
+        const float alpha = life < 0.45f ? 0.65f + 0.35f * Pulse(1.3f, static_cast<float>(i)) : 1.0f;
+        float x, y, angle;
+        PlatePoint(i, x, y, angle);
+        x += 0.010f * flash; // (a hit pushes it)
+        const float tx = -std::sin(angle) * HALF, ty = std::cos(angle) * HALF / ASPECT;
+        const float thick = 0.014f + 0.016f * life;
+        Glow(x, y, 0.22f, 1.0f, 0.70f, 0.30f, (0.25f + 0.30f * flash) * alpha);
+        GameVfx::DrawBar(x - tx * 1.12f, y - ty * 1.12f, x + tx * 1.12f, y + ty * 1.12f, thick + 0.008f, 0.10f, 0.06f, 0.03f, 0.85f * alpha, false);
+        GameVfx::DrawBar(x - tx, y - ty, x + tx, y + ty, thick, 1.0f, 0.72f + 0.28f * flash, 0.28f + 0.72f * flash, alpha, false);
+        GameVfx::DrawBar(x - tx * 0.8f, y - ty * 0.8f, x + tx * 0.8f, y + ty * 0.8f, thick * 0.35f, 1.0f, 0.97f, 0.86f, alpha);
     }
 }
 
@@ -364,7 +358,6 @@ void DrawTelegraphs()
     }
     const float p = secondLane ? Clamp01(static_cast<float>(g_AT - 17) / 31.0f) : (ramFire ? 1.0f : TelegraphProgress());
     const float intensity = 0.35f + 0.65f * p;
-    if (Interruptible()) DrawBreakCue(p);
 
     switch (g_Id)
     {
@@ -476,10 +469,9 @@ void DrawTelegraphs()
     {
         const int count = TwinBeams() ? 2 : 1;
         for (int k = 0; k < count; ++k)
-            DrawSlantLane(g_Beam[k].y, g_Beam[k].xl, BEAM_HALF_H, 0.86f, 0.90f, 1.0f, 0.02f + 0.07f * p, 0.20f + 0.55f * p, 0.7f);
+            DrawSlantLane(g_Beam[k].y, g_Beam[k].xl, OverloadHalfHeight(), 0.86f, 0.90f, 1.0f, 0.02f + 0.07f * p, 0.20f + 0.55f * p, 0.7f);
         ChargeGlow(BeamOriginX(), g_Y, p, 1.3f, false, Polarity::Red);
         BeamFx::DrawChargeUp(BeamOriginX(), g_Y, 0.28f, p, Time(), BeamFx::BossPalette(), 9);
-        Hexagon(WeakX(), g_Y, 0.14f, Time() * 0.03f, 0.004f, 0.92f, 0.94f, 1.0f, 0.55f * p);
         break;
     }
     case AtkId::CombSweep:
@@ -1099,6 +1091,7 @@ void GameBoss::Draw()
     DrawTelegraphs();
     DrawBeams();
     DrawHullPhases();
+    if (Interruptible()) DrawPlates(TelegraphProgress()); // (over the hull: the wings must not hide them)
     DrawDroneLaser();
     DrawWhiteWarning();
     DrawDefeatFlash();

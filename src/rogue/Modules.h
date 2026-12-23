@@ -69,6 +69,7 @@ void FlushBossAbsorbBonus(); // gives the bonus for the homing bolts of the boss
 void OnAbsorbBonus(float baseEnergy);
 
 float ShieldFactor();        // what a plain shot does to an enemy that still has its shield (Balance::ELITE_SHIELD; BREACH: all of it)
+float PlateFactor();         // what a shot does to a plate of the overload (BREACH: more)
 float BossResistFactor();    // what the boss lets through of a shot in phase 1 and 2 (BREACH: more)
 void HealPlayer(int amount); // repairs the ship (up to the maximum) with a ring of light and a sound
 int RerollsLeft();           // unused rerolls of this run (R on the pick screen)

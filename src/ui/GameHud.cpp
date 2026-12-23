@@ -402,31 +402,19 @@ void DrawDroneBars(const BossHudInfo& info, float x, float y, float w, float alp
     }
 }
 
-// The overload of the boss is charging. No words: light runs along the edges of the screen and meets in the middle when the charge is full. With a full energy bar it is gold,
-// and chevrons run from the ship along the line of the beam; the first few times the key stands next to the ship. Without the energy it is red: get out of the way.
-void DrawOverloadCue(float rate, bool hint, const HudState& s)
+// The overload of the boss is charging: light runs along the edges of the screen and meets in the middle when the charge is full. It is weaker with every plate that is broken.
+void DrawOverloadCue(float rate, float share)
 {
     const float pulse = 0.5f + 0.5f * std::sin(static_cast<float>(g_DrawTick) * 0.35f);
-    const bool ready = s.energy >= s.maxEnergy;
-    const Color tint = ready ? GOLD : RED;
-    const float glow = (0.35f + 0.40f * rate) * (0.70f + 0.30f * pulse);
+    const float glow = (0.35f + 0.40f * rate) * (0.70f + 0.30f * pulse) * (0.30f + 0.70f * share);
     const float run = 640.0f * Clamp01(rate);
     for (int side = 0; side < 2; ++side)
     {
         const float y = side == 0 ? 0.0f : 715.0f;
-        UiKit::Fill(0.0f, y, run, 5.0f, Mul(tint, glow));
-        UiKit::Fill(1280.0f - run, y, run, 5.0f, Mul(tint, glow));
-        UiKit::Fill(side == 0 ? 0.0f : 1275.0f, 0.0f, 5.0f, 720.0f, Mul(tint, glow * 0.7f));
+        UiKit::Fill(0.0f, y, run, 5.0f, Mul(GOLD, glow));
+        UiKit::Fill(1280.0f - run, y, run, 5.0f, Mul(GOLD, glow));
+        UiKit::Fill(side == 0 ? 0.0f : 1275.0f, 0.0f, 5.0f, 720.0f, Mul(GOLD, glow * 0.7f));
     }
-    if (!ready || GameState::playerHp <= 0) return;
-    const float x = (GameState::player.x + 1.0f) * 640.0f, y = (1.0f - GameState::player.y) * 360.0f;
-    constexpr int CHEVRONS = 4;
-    for (int i = 0; i < CHEVRONS; ++i)
-    {
-        const float t = std::fmod(static_cast<float>(i) / CHEVRONS + static_cast<float>(g_DrawTick) * 0.014f, 1.0f);
-        UiKit::ImageRotated(Id::Chevron, x + 80.0f + 200.0f * t, y, 16.0f, 16.0f, PI, Mul(GOLD, 0.85f * std::sin(t * PI)));
-    }
-    if (hint) UiKit::KeyCap("V", x - 14.0f, y < 130.0f ? y + 52.0f : y - 80.0f, 28.0f, Mul(Mix(GOLD, WHITE, pulse * 0.5f), 0.70f + 0.30f * pulse));
 }
 
 void DrawBossBar(const BossHudInfo& info, float alpha)
@@ -683,7 +671,7 @@ void GameHud::Draw(const HudState& s)
         DrawWaveLabel(s, inTop);
         UiKit::SetOrigin(0.0f, 0.0f);
     }
-    if (boss.visible && boss.overload) DrawOverloadCue(boss.overloadRate, boss.overloadHint, s);
+    if (boss.visible && boss.overload) DrawOverloadCue(boss.overloadRate, boss.overloadShare);
     UiKit::SetOrigin(-(1.0f - inCluster) * 150.0f, 0.0f);
     DrawCluster(s, g_Fade[FadeCluster] * inCluster);
     UiKit::SetOrigin((1.0f - inCombo) * 150.0f, 0.0f);

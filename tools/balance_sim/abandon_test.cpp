@@ -50,7 +50,7 @@ static void TestRefund()
         f << "shards=40\ntactics=decoy,dash\ntactic=dash\ntalents=\n";
     }
     Check(Meta::Shards() == 340, "40 shards and two moves: 340 shards");
-    Meta::NoteOverloadBreak(); // (it writes the file)
+    Meta::NoteProgress(10, 0, false); // (it writes the file)
     std::ifstream in("meta.sav");
     const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
     Check(text.find("shards=340") != std::string::npos && text.find("tactic") == std::string::npos, "the new file has the shards and not the moves: it is paid once");
